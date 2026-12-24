@@ -20,5 +20,5 @@ ColumnLayout {
                   onClicked: { const r = Studio.oficio.guardarArchivo("convocatoria"); raiz.error = r ? "" : qsTr("No se pudo guardar."); raiz.hecho = r ? qsTr("Quedó en la carpeta de la asamblea: %1").arg(r) : "" } }
     Text { visible: raiz.hecho !== ""; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; text: raiz.hecho; color: Theme.ok; font { family: Theme.font; pixelSize: 14 } }
     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
-           text: qsTr("Al lado, la página de la asamblea. A los que votan de lejos se les manda el enlace: antes, en «Tu dirección», elegí una que no venza. La provisoria cambia a la hora y los deja afuera.") }
+           text: qsTr("Al lado, la página de la asamblea. A los que votan de lejos se les manda el enlace: antes, en Configuración, «Acceso desde internet», elegí una dirección que no venza. La provisoria cambia a la hora y los deja afuera.") }
 }

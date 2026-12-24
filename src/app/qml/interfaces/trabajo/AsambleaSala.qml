@@ -68,7 +68,6 @@ Item {
             width: hoja.width - (hoja.interactive ? 14 : 0)
             height: Math.max(hoja.height, implicitHeight)
             spacing: 14
-            AsambleaAvisos { avisos: raiz.p.ensayo ? [ { que: "ensayo", texto: qsTr("Esto es un ensayo: no va a quedar nada. Se dice que terminó en «Miembros».") } ] : [] }
             Rectangle { // lo que pidió el asistente y decide una persona
                 visible: !!raiz.p.pedido
                 Layout.fillWidth: true

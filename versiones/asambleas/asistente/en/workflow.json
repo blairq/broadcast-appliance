@@ -51,10 +51,10 @@
             "secretaria"
           ],
           "pantalla": "Start",
-          "que": "Choose the closest template (with voting, remote, or condominium or club) and give it a name, date and place. If there was one last year, repeat it and change what changed.",
-          "toca": "\"Call an assembly\" and the template. To repeat the last one, tap it in \"Saved assemblies\".",
-          "resultado": "The assembly, saved, with its parts in order.",
-          "comprueba": "Its name shows at the top and in \"Your assemblies\"."
+          "que": "Choose the closest template (with voting, remote, or condominium or club) and name it. Then, whose assembly it is, the day, both times and the place. If there was one last year, repeat it and change what changed.",
+          "toca": "\"Call an assembly\" and the template; in \"Prepare\", \"When and where\". To repeat the last one, tap it in \"Saved assemblies\".",
+          "resultado": "The assembly, saved, with its day, times and place.",
+          "comprueba": "Its name shows in \"Your assemblies\", and the page gives the day with the year."
         },
         {
           "id": "padron",
@@ -63,10 +63,10 @@
             "secretaria"
           ],
           "pantalla": "Members",
-          "que": "Copy the unit, name, coefficient, email and who owes from the spreadsheet, and paste it all together. Someone with two units is taken as one person; if they are two people with the same name, fix it in \"⋯\".",
-          "toca": "\"Load the list\". If it changes later, \"Paste the corrected list\": whoever was there keeps their code and proxy.",
+          "que": "Copy the unit, name, coefficient, email and who owes from the spreadsheet, and paste it all together. If a name is listed twice, the program asks whether it is one person with two units or two people: until someone answers, they count separately.",
+          "toca": "\"Load the list\", and \"Yes, they vote for both\" or \"No, they are two people\" for each repeated name. If it changes later, \"Paste the corrected list\": whoever was there keeps their code and proxy.",
           "resultado": "The list used to count the quorum and the votes.",
-          "comprueba": "The three numbers match the spreadsheet and the coefficients add up to 100. If something is off, a yellow notice says so."
+          "comprueba": "The three numbers match the spreadsheet, the coefficients add up to 100 and no repeated name is left unanswered. If something is off, a yellow notice says so."
         },
         {
           "id": "reglas",
@@ -76,8 +76,8 @@
             "presidencia"
           ],
           "pantalla": "Rules",
-          "que": "With the bylaws at hand, choose how votes and quorum are counted, how much each call needs and at what time, what it takes to pass, how many proxies one person can bring and what happens with someone who owes. The program counts with that; a professional confirms what the law requires in each place.",
-          "toca": "One button per answer in \"The bylaws\", and the two times.",
+          "que": "With the bylaws at hand, choose how votes and quorum are counted, how much each call needs, what it takes to pass, whether \"of all\" counts those who owe, how many proxies one person can bring and what happens with someone who owes. The program counts with that; a professional confirms what the law requires in each place.",
+          "toca": "One button per answer in \"The bylaws\". Both times are set in \"Prepare\", \"When and where\".",
           "resultado": "The rules are set before anybody knows how a vote will turn out.",
           "comprueba": "Read them aloud with the chair, article by article."
         },
@@ -89,7 +89,7 @@
             "presidencia"
           ],
           "pantalla": "Items",
-          "que": "Enter each item as a question answered \"in favor\" or \"against\", in the order of the notice. Say whether it is approved, elects someone or is for information only, with what majority, and whether it is secret.",
+          "que": "Enter each item as a question answered \"in favor\" or \"against\", in the order of the notice. Say whether it is approved, elects someone or is for information only, with what majority, and whether it is secret. For an election, write the candidates; \"Blank\" is added by itself.",
           "toca": "\"Add\" and then the item, to open its options. \"Move up\" and \"Move down\" reorder it.",
           "resultado": "The agenda, the same in the notice, on screen, on phones and in the minutes.",
           "comprueba": "Under each item you can read what it takes to pass and whether it is secret."
@@ -131,16 +131,28 @@
           "comprueba": "The list says it is unlisted. The link opens on a phone with another account. If it is set to private, the link doesn't let people in."
         },
         {
+          "id": "direccion_fija",
+          "nombre": "Set a permanent internet address",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Call",
+          "que": "Choose your own address before sending the notice or the first voting link. Without it, the outside link stops after an hour and the next one is different: remote voters are left out.",
+          "toca": "Settings, \"Internet access\": add the Pinggy account and choose the address.",
+          "resultado": "The link you send today is the same on the day of the event.",
+          "comprueba": "Close and reopen the program: the link is the same and opens on a phone off the venue's Wi-Fi. The page can be seen while the program is open."
+        },
+        {
           "id": "convocar",
           "nombre": "Send the notice",
           "quien": [
             "secretaria"
           ],
           "pantalla": "Call",
-          "que": "Check the page and send the notice by the means and with the days the bylaws ask for: email, notice board or letter. The program prepares the text and the page; the secretary sends it and keeps the proof.",
-          "toca": "\"Open\" to see the page. Ask the assistant for the text with \"Write the notice of meeting\".",
-          "resultado": "Everyone notified, with the date, both times, the items and the documents.",
-          "comprueba": "The page opens on a phone and shows no names. \"For the minutes\" says how and when notice was given."
+          "que": "Check the page, print the notice and send it by the means and with the days the bylaws ask for: email, notice board or letter. It has the day, both times, the place, the items and, at the bottom, the proxy letter to cut out. The secretary sends it and keeps the proof.",
+          "toca": "\"Notice to print\". On the right, \"Open\" to see the page.",
+          "resultado": "Everyone notified, with the letter to give their proxy.",
+          "comprueba": "It doesn't say the notice is missing anything. The page opens on a phone and shows no names. \"For the minutes\" says how and when notice was given."
         },
         {
           "id": "poderes",
@@ -176,10 +188,10 @@
             "puerta"
           ],
           "pantalla": "Work",
-          "que": "Mark them as arrived, start, open a vote, vote from your own phone and from one with a proxy, close it and look at the minutes. At the end, clear the rehearsal.",
-          "toca": "The big button at the bottom right, which says what comes next. Then, in \"Members\", \"Clear the rehearsal arrivals\".",
+          "que": "Tell the program it is a rehearsal. Mark them as arrived, start, open a vote, vote from your own phone and from one with a proxy, close it and look at the minutes, which come out with the word \"REHEARSAL\". At the end, end the rehearsal: arrivals and votes are cleared, and the list, the proxies, the rules and the items stay.",
+          "toca": "In \"Members\", \"I'm rehearsing\". Then the big button at the bottom right, which says what comes next and at the end says \"End the rehearsal\".",
           "resultado": "The desk has done everything once before doing it in front of eighty people.",
-          "comprueba": "After clearing, everyone is missing again and no item has a result."
+          "comprueba": "The rehearsal notice is gone, everyone is missing again and no item has a result."
         }
       ]
     },
@@ -195,8 +207,8 @@
             "operador"
           ],
           "pantalla": "Work",
-          "que": "Plug in the computer, put the camera and the microphone on the desk, and a TV where everyone can read the question and the QR code. Keep a phone at the desk for anyone without one.",
-          "toca": "\"On screen\", to check the camera. When the first item is discussed, \"Show on a TV\".",
+          "que": "Plug in the computer, put the camera and the microphone on the desk, and a TV where everyone can read the question and the QR code. Keep a phone at the desk for anyone without one: it clears itself after each vote, and the next person sees nothing of the previous one.",
+          "toca": "\"On screen\", to check the camera. When the first item is discussed, \"Show on a TV\" and \"Desk phone\", which shows the QR code to scan with that phone.",
           "resultado": "The room is ready and people know where to look.",
           "comprueba": "From the last row you can read the TV and hear the chair."
         },
@@ -221,7 +233,7 @@
             "puerta"
           ],
           "pantalla": "Members",
-          "que": "If someone else is at the door, give them the list on their phone: they search, mark arrivals and see the code, but don't open or close anything. With eighty people, have two at the door.",
+          "que": "If someone else is at the door, give them the list on their phone: they search, mark arrivals and see the code only of the person they are receiving. They don't open or close anything. With eighty people, have two at the door.",
           "toca": "\"Add a phone at the door\", scan the QR code and \"Approve\".",
           "resultado": "The door and the desk work on the same list.",
           "comprueba": "What is marked on the phone shows on the computer within two seconds."
@@ -246,8 +258,8 @@
             "socio"
           ],
           "pantalla": "Work",
-          "que": "Search by surname or unit, mark the arrival, take the proxies they bring and give them their code. If they owed and paid at the door, fix it there. If you marked the wrong one, \"It wasn't this person\" undoes it. Whoever isn't listed waits for the secretary to decide.",
-          "toca": "Type in the search box and tap \"Arrived\". \"⋯\" for a proxy or a debt.",
+          "que": "Search by surname or unit, mark the arrival, take the proxies they bring and give them their code. Someone who said on their phone that they arrived doesn't count until somebody looks at them and confirms it. If you marked the wrong one, \"It wasn't this person\" undoes it. Whoever isn't listed waits for the secretary to decide.",
+          "toca": "Type in the search box and tap \"Arrived\". \"They are here\" for someone who announced themselves. \"⋯\" for a proxy or a debt.",
           "resultado": "The quorum goes up by itself, and each person knows the code they vote with.",
           "comprueba": "The code shows in large type at the top, with who they vote for. On the left, how many are here and how many are needed."
         },
@@ -277,8 +289,8 @@
             "a_distancia"
           ],
           "pantalla": "Work",
-          "que": "When someone is waiting in the virtual room, look at them, confirm who they are, let them in and mark them as remote.",
-          "toca": "\"Admit\", in \"Remote\". Then, in \"The door\", \"⋯\" and \"Is remote\".",
+          "que": "When someone is waiting in the virtual room, look at them, confirm who they are, let them in and mark them as remote. If they joined the room under another name, say who they are: that way the program tells you if they drop off.",
+          "toca": "\"Admit\", in \"Remote\". Then, in \"The door\", \"⋯\" and \"Is remote\". If it asks who they are in the video room, tap their name.",
           "resultado": "They are present, count for the quorum and can vote.",
           "comprueba": "Both sides see and hear each other, and the door says \"remote since…\"."
         },
@@ -305,7 +317,7 @@
           "que": "On time, the chair reads how many are here and how many are needed. If it falls short, wait until the second call's time, and only then move to it.",
           "toca": "The big button: \"Start the assembly\", or \"Second call\" when its time comes.",
           "resultado": "The time, the call and the quorum are kept for the minutes.",
-          "comprueba": "On the left you read \"In session since…\". Without a quorum, the button doesn't let you start."
+          "comprueba": "On the left you read \"In session since…\". Without a quorum, the button doesn't let you start. If remote members aren't connected, it warns you first."
         },
         {
           "id": "tratar",
@@ -328,8 +340,8 @@
             "secretaria"
           ],
           "pantalla": "Work",
-          "que": "Read the question exactly as it will appear, say what majority it needs and whether it is secret, and open it. From then on neither the question nor the rule changes. Someone who arrives late and registers while it is open can vote.",
-          "toca": "\"Open the vote\" and, the first time, \"Show on a TV\".",
+          "que": "Read the question exactly as it will appear, say what majority it needs and whether it is secret, and open it. From then on neither the question nor the rule changes. Someone who arrives late and registers while it is open can vote. If it was opened by accident and nobody voted, it closes without going in the minutes.",
+          "toca": "\"Open the vote\" and, the first time, \"Show on a TV\". If it was an accident, \"I opened it by mistake\".",
           "resultado": "The question appears on every phone and on the TV.",
           "comprueba": "It says \"Voting now\", and the QR code is in sight."
         },
@@ -341,10 +353,10 @@
             "a_distancia"
           ],
           "pantalla": "Work",
-          "que": "Scan the QR code, enter the code and choose. Someone who represents others votes the same for all or separately for each. It can be changed until it closes. Anyone without a phone uses the desk's, with their code.",
+          "que": "Scan the QR code, enter the code and choose. Someone who represents others votes the same for all or separately for each. It can be changed until it closes. Anyone without a phone uses the desk's, with their code, and at the end taps \"Done: next person\". In a secret vote, not even the phone that voted shows the choice again.",
           "toca": "The option. With proxies, first \"The same for everyone\" or each name.",
           "resultado": "One vote per member, and a receipt that doesn't say how they voted.",
-          "comprueba": "The phone says the vote was recorded and shows the receipt. The same one will be in the minutes."
+          "comprueba": "The phone says the vote was recorded and shows the receipt. The same one will be in the minutes: it proves the vote was counted, not for which option."
         },
         {
           "id": "cerrar_votacion",
@@ -355,8 +367,8 @@
             "observador"
           ],
           "pantalla": "Work",
-          "que": "Name those still missing, warn that it is closing, close it and read out the result with the numbers. If it is a tie, the chair decides, if the bylaws allow it. The observer can check the count on screen. In a secret vote by coefficient, if an option got fewer than five votes, how much it added up to is not shown: people would know who voted.",
-          "toca": "\"Close the vote\". \"Show the board\" if some follow it on the live stream, and then \"Back to the room\". In a tie, \"Approve\" or \"Reject\".",
+          "que": "Name those still missing, warn that it is closing, close it and read out the result with the numbers. In a secret vote by coefficient you say how many votes each option got, but not how much it added up to; and if fewer than five voted, only what won: with more, people would know who voted what.",
+          "toca": "\"Close the vote\". \"Show the board\" if some follow it on the live stream, and then \"Back to the room\".",
           "resultado": "The result worked out with the item's rule, on screen, on the page and in the minutes.",
           "comprueba": "\"Approved\" or \"Rejected\" shows in large type, with how many voted out of how many and the time."
         },
@@ -368,7 +380,7 @@
           ],
           "pantalla": "Work",
           "que": "Stay at the door during the whole assembly. Whoever leaves says so, and can leave their proxy to someone else. Each person's time is kept for the minutes.",
-          "toca": "The \"The door\" tab, and \"Arrived\" or \"Left\".",
+          "toca": "The \"The door\" tab, and \"Arrived\" or \"Left\", which asks you to confirm.",
           "resultado": "The quorum is the one at that moment, not the one at the start.",
           "comprueba": "The number on the left changes when you mark it. If the quorum is lost, a red notice appears."
         },
@@ -420,6 +432,20 @@
           "comprueba": "The options light up on their phone without coming in again."
         },
         {
+          "id": "empate",
+          "nombre": "A vote ends in a tie",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "cuando": "The result says \"Tie\".",
+          "que": "Check what the bylaws say. If they let the chair decide, write who decided it and why they can. In an election you can vote again only between those who tied. If they say nothing, the item stays tied and goes in the minutes that way.",
+          "toca": "\"Approve\" or \"Reject\" (or the candidate), the reason and \"Confirm\". In an election, \"Vote again between those tied\".",
+          "resultado": "The tie and how it was settled, both in the minutes.",
+          "comprueba": "Under the result you can read who decided it. It can be corrected until you move to the next item."
+        },
+        {
           "id": "anular",
           "nombre": "A vote has to be repeated",
           "quien": [
@@ -450,17 +476,17 @@
         },
         {
           "id": "mano_alzada",
-          "nombre": "There is no internet to vote",
+          "nombre": "Phones can't be used to vote",
           "quien": [
             "presidencia",
             "secretaria"
           ],
           "pantalla": "Work",
           "cuando": "The phones don't open the page, or the power is out.",
-          "que": "Vote by show of hands, count aloud and write down the three numbers. Each hand counts as one vote: by coefficient or in secret, vote on paper and let the desk count. With no power, go on with the sheet and enter it later.",
-          "toca": "\"It was voted by show of hands\", the three numbers and \"Record it\".",
+          "que": "Vote by show of hands or on paper, count aloud and write down how many votes each option got, in an election too. By coefficient, also write how much each one added up to. With no power, go on with the sheet and enter it later.",
+          "toca": "\"It was counted in the room, by hand or on paper\", the numbers, who counted and \"Record it\".",
           "resultado": "The decision is still made, and the minutes say how it was voted.",
-          "comprueba": "The result shows like the others, with \"By show of hands\" in the minutes."
+          "comprueba": "If the numbers can't be right, the program says so. The result shows like the others, and the minutes say it was counted in the room and who counted."
         },
         {
           "id": "lejos_sin_conexion",
@@ -470,11 +496,11 @@
             "puerta"
           ],
           "pantalla": "Work",
-          "cuando": "\"Remote\" shows that they dropped, or they call on the phone.",
-          "que": "They come back with the same link. Voting doesn't need the room: their voting link is enough. If they don't return, mark them as left.",
-          "toca": "\"Left\", at the door, if they don't come back.",
+          "cuando": "\"The door\" says they dropped off, or they call on the phone.",
+          "que": "They come back with the same link. Voting doesn't need the room: their voting link is enough. Until someone says they left, they still count for the quorum.",
+          "toca": "In the notice in \"The door\", \"Left\" or \"They are still on the phone\".",
           "resultado": "They keep taking part, or the quorum tells the truth.",
-          "comprueba": "You see them again, or the number present went down."
+          "comprueba": "The notice goes away, and the number present is the true one."
         },
         {
           "id": "transmision_corte",
@@ -504,7 +530,7 @@
           ],
           "pantalla": "Work",
           "que": "Ask whether anything else must be recorded, go over the results aloud and end it, so the time is kept.",
-          "toca": "\"End the assembly\".",
+          "toca": "\"End the assembly\". If it was tapped too early, \"I ended it by mistake\" and \"Go on with the assembly\": it stays in the minutes.",
           "resultado": "The closing time in the minutes, and nothing else to discuss.",
           "comprueba": "It says \"Ended at…\" and the big button changes to \"Go to the minutes\"."
         },
@@ -529,8 +555,8 @@
             "observador"
           ],
           "pantalla": "Minutes",
-          "que": "Fill in who chaired, who acted as secretary and who else signs. Read it through, print it and sign it before people leave.",
-          "toca": "\"Make the minutes\". They open in the browser to print, or in Word to correct.",
+          "que": "Fill in who chaired, who acted as secretary and who else signs. Read it through, print it and sign it before people leave. Anything corrected after starting appears with its time. The attendance record says when each person arrived and left, with room for the signature.",
+          "toca": "\"Make the minutes\", which open in the browser to print or in Word to correct, and \"Attendance record\".",
           "resultado": "The minutes with attendance, proxies, quorum, votes, receipts and remarks.",
           "comprueba": "\"The minutes are missing\" does not show. A member looks for their receipt and finds it."
         }
@@ -547,7 +573,7 @@
             "secretaria"
           ],
           "pantalla": "Minutes",
-          "que": "Send the summary to everyone, including those who didn't come. It has no names and doesn't say who voted what. The page already shows the results.",
+          "que": "Send the summary to everyone, including those who didn't come. It doesn't say who voted what; the only name it can carry is that of whoever was elected. The page already shows the results, without that name.",
           "toca": "\"Summary to send\".",
           "resultado": "Nobody finds out in the elevator.",
           "comprueba": "Read it as someone who wasn't there: it is clear what was decided."
@@ -560,10 +586,10 @@
             "observador"
           ],
           "pantalla": "Minutes",
-          "que": "With the minutes corrected and the signed scans in the same folder, make the backup: it gathers the minutes, the attendance, the summary and the recordings, and takes a fingerprint of each file. Print the record and sign it together with the minutes. The paper proxies and the proof of notice go with it.",
+          "que": "With the minutes corrected and the signed scans in the same folder, make the backup: it gathers the minutes, the attendance, the record of each vote and the recordings, and takes a fingerprint of each file. Print the record, which carries the backup code, and sign it together with the minutes. The paper proxies and the proof of notice go with it.",
           "toca": "In \"In case someone disputes them\", \"Make the backup folder\" and \"Open the record\". Then copy the folder somewhere else.",
           "resultado": "If someone contests it six months later, it is all there, and you can prove it is what was there that day.",
-          "comprueba": "\"Check that nothing changed\" says everything is the same. On another computer, comprobar.html says so too. If something changed, go back to the copy that matches the signed code."
+          "comprueba": "\"Check that nothing changed\", typing the code on the signed paper: it says it is the one on the paper. On another computer, comprobar.html does the same. If it doesn't match, go back to the copy that does."
         },
         {
           "id": "transmision_revisar",

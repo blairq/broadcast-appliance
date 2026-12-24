@@ -1283,6 +1283,7 @@ json vista(const json& d, const Momento& m) {
             {"cerrada", !d["cerrada"].is_null()},
             {"votando", d["votando"]},
             {"asuntos", publicos},
+            {"fecha", texto(d["mesa"], "fecha")},
             {"lugar", texto(d["mesa"], "lugar")},
             {"privado",
              {{"miembros", miembros},

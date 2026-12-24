@@ -666,6 +666,7 @@ json Votacion::estadoPublico(const std::string& quien, const std::string& codigo
     if (modo_ != Modo::Formal) {
         if (const auto mio = votos_.find(quien); mio != votos_.end()) e["miVoto"] = mio->second;
     } else {
+        if (ponderada_) e["podianPeso"] = pesoJson(podianPeso_); // sobre cuánto es cada porcentaje: no siempre suman 100
         e["presentes"] = presentes_; // si cambia, llegó alguien: cada teléfono vuelve a preguntar qué puede votar
         const std::string dueno = marca(codigo);
         const std::vector<std::string> mias = codigo.empty() ? std::vector<std::string>{} : boletasDeSinLock(dueno);

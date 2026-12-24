@@ -48,7 +48,7 @@
       n.textContent = texto;
       const c = document.createElement("span");
       c.className = "n";
-      c.textContent = !res ? "" : res[i].votos + (res[i].peso !== undefined ? " · " + res[i].peso.toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }) + " %" : "");
+      c.textContent = !res ? "" : res[i].votos + (res[i].peso !== undefined ? " · " + (res[i].peso * 100 / (v.podianPeso || 100)).toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }) + " %" : "");
       fila.append(n, c);
       const riel = document.createElement("div");
       riel.className = "riel";

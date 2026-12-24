@@ -412,7 +412,7 @@
       const n = document.createElement('span');
       n.textContent = o.opcion;
       const c = document.createElement('span');
-      c.textContent = t('%n voto', { n: o.votos }) + (pesa ? ' · ' + (o.peso || 0).toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }) + ' %' : '');
+      c.textContent = t('%n voto', { n: o.votos }) + (pesa ? ' · ' + ((o.peso || 0) * 100 / (v.podianPeso || 100)).toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }) + ' %' : '');
       arriba.append(n, c);
       const riel = document.createElement('div');
       riel.className = 'riel';
