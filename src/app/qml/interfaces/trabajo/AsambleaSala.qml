@@ -106,7 +106,7 @@ Item {
                 RowLayout {
                     spacing: 12
                     Text { text: raiz.urna.votaron || 0; color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 84; weight: Font.Bold } }
-                    Text { text: qsTr("votos de %1").arg(raiz.urna.presentes || 0); color: Theme.textDim; font { family: Theme.font; pixelSize: 20 } }
+                    Text { text: ((raiz.urna.votaron || 0) === 1 ? qsTr("voto de %1") : qsTr("votos de %1")).arg(raiz.urna.presentes || 0); color: Theme.textDim; font { family: Theme.font; pixelSize: 20 } }
                 }
                 Rectangle { Layout.fillWidth: true; implicitHeight: 14; radius: Theme.redondeo(7); color: Theme.velo(0.12)
                     Rectangle { width: parent.width * Math.min(1, (raiz.urna.votaron || 0) / Math.max(1, raiz.urna.presentes || 0)); height: 14; radius: Theme.redondeo(7); color: Theme.destacado
@@ -254,7 +254,7 @@ Item {
                 Layout.fillWidth: true
                 spacing: 12
                 GlassButton { implicitHeight: 42; active: raiz.tableroSeVe; text: raiz.tableroSeVe ? qsTr("Volver a la sala") : qsTr("Mostrar el tablero"); onClicked: raiz.mostrarTablero() }
-                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: raiz.votando ? qsTr("En lo que se ve sale cuántos votaron, no qué votaron.") : qsTr("En lo que se ve sale el resultado, sin nombres.")
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: raiz.votando ? qsTr("En lo que se ve sale cuántos votaron, no qué votaron.") : qsTr("En lo que se ve sale el resultado, sin decir quién votó qué.")
                        color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
             }
         }
