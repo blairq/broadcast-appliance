@@ -18,6 +18,7 @@ Item {
     readonly property var ultimo: { const x = asuntos.filter(a => a.estado === "votado"); return x.length > 0 ? x.reduce((m, a) => (a.votadoMs || 0) >= (m.votadoMs || 0) ? a : m) : null }
     readonly property var a: actual || ultimo
     readonly property bool empezo: !!p.constituida
+    readonly property bool eleccion: !!raiz.a && raiz.a.tipo === "eleccion"
     property string error: ""
     property bool aMano: false
     property bool anulando: false
@@ -191,7 +192,8 @@ Item {
                         readonly property var u: raiz.ultimo ? raiz.ultimo.votacion || ({}) : ({})
                         readonly property bool pesa: u.ponderada === true && !u.pesoReservado
                         readonly property real cuanto: pesa ? modelData.peso || 0 : modelData.votos
-                        readonly property real de: pesa ? u.podianPeso : u.presentes
+                        // Sobre la base con que decide su mayoría: la misma del tablero y el acta (Acreditacion.cpp: basePeso).
+                        readonly property real de: pesa ? (raiz.ultimo && raiz.ultimo.basePeso ? raiz.ultimo.basePeso.peso : u.podianPeso) : u.presentes
                         Layout.fillWidth: true
                         spacing: 4
                         RowLayout {
@@ -204,6 +206,14 @@ Item {
                             Rectangle { width: parent.width * Math.min(1, op.cuanto / Math.max(1e-6, op.de)); height: 14; radius: Theme.redondeo(7); color: op.index === 0 ? Theme.destacado : Theme.textDim } }
                     }
                 }
+                Text { // sobre qué son los porcentajes, para que nadie los discuta con otra base
+                       readonly property var u: raiz.ultimo ? raiz.ultimo.votacion || ({}) : ({})
+                       readonly property string sobre: raiz.ultimo && raiz.ultimo.basePeso && u.ponderada === true && !u.pesoReservado && !u.repartoReservado ? raiz.ultimo.basePeso.sobre : ""
+                       visible: sobre !== ""; Layout.fillWidth: true; wrapMode: Text.WordWrap
+                       text: sobre === "todos" ? qsTr("Los porcentajes son del coeficiente de todos los miembros, deban o no.")
+                             : sobre === "miembros" ? qsTr("Los porcentajes son del coeficiente de los miembros que pueden votar.")
+                             : qsTr("Los porcentajes son del coeficiente de los presentes o representados.")
+                       color: Theme.textDim; font { family: Theme.font; pixelSize: 15 } }
                 Text { visible: text !== ""; Layout.fillWidth: true; wrapMode: Text.WordWrap
                        readonly property var u: raiz.ultimo ? raiz.ultimo.votacion || ({}) : ({})
                        text: u.repartoReservado ? qsTr("Fue secreta y votaron muy pocos: no se muestra cuántos votos tuvo cada opción, porque se sabría quién votó qué.")
@@ -254,8 +264,22 @@ Item {
                 Layout.fillWidth: true
                 spacing: 12
                 GlassButton { implicitHeight: 42; active: raiz.tableroSeVe; text: raiz.tableroSeVe ? qsTr("Volver a la sala") : qsTr("Mostrar el tablero"); onClicked: raiz.mostrarTablero() }
-                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: raiz.votando ? qsTr("En lo que se ve sale cuántos votaron, no qué votaron.") : qsTr("En lo que se ve sale el resultado, sin decir quién votó qué.")
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap
+                       text: raiz.votando ? qsTr("En lo que se ve sale cuántos votaron, no qué votaron.")
+                             : !raiz.eleccion ? qsTr("En lo que se ve sale el resultado, sin decir quién votó qué.")
+                             : raiz.p.nombresAlAire ? qsTr("En lo que se ve salen los candidatos y quién salió elegido, sin decir quién votó qué. Se ve en la transmisión.")
+                             : qsTr("En lo que se ve sale que la elección se hizo, sin nombres. Los nombres están en el resumen para los miembros.")
                        color: Theme.textDim; font { family: Theme.font; pixelSize: 14 } }
+            }
+            // En una elección, los nombres al aire los elige quien arma la asamblea: la transmisión la ve cualquiera.
+            RowLayout {
+                visible: !!raiz.tablero && raiz.eleccion && !raiz.votando
+                Layout.fillWidth: true
+                spacing: 10
+                Toggle { checked: !!raiz.p.nombresAlAire; onToggled: (si) => raiz.hacer("nombres_al_aire", { si: si })
+                         Accessible.role: Accessible.CheckBox; Accessible.name: nombresAlAire.text }
+                Text { id: nombresAlAire; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Mostrar al aire los candidatos y quién salió elegido")
+                       color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
             }
         }
     }

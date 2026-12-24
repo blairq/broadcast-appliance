@@ -58,10 +58,15 @@
     const v = a.votos, p = v.porcentajes;
     const filas = [[t("A favor"), v.si, p && p.si, "si"], [t("En contra"), v.no, p && p.no, "no"], [t("Abstenciones"), v.abstenciones, p && p.abstenciones, "abst"]];
     const pesa = !!p && (p.si + p.no + p.abstenciones) > 0;
-    const total = filas.reduce((s, f) => s + (pesa ? f[2] : f[1] || 0), 0) || 1;
+    // Con coeficiente, la barra mide el porcentaje que tiene escrito al lado (sobre la base de su mayoría), no
+    // la parte de lo que se votó: 20,84 % con nadie en contra no es una barra llena.
+    const total = filas.reduce((s, f) => s + (f[1] || 0), 0) || 1;
     return h("div.cuenta-votos", filas.map((f) => h("div.fila-voto." + f[3], h("span", f[0]),
-      h("div.barra", { "aria-hidden": "true" }, h("i", { estilo: { "--ancho": Math.round(((pesa ? f[2] : f[1] || 0) / total) * 100) + "%" } })),
+      h("div.barra", { "aria-hidden": "true" }, h("i", { estilo: { "--ancho": Math.round(Math.min(100, pesa ? f[2] || 0 : ((f[1] || 0) / total) * 100)) + "%" } })),
       h("b.num", String(f[1] || 0), pesa && h("small", numero(f[2]) + " %")))),
+      pesa && h("p.tenue", p.sobre === "todos" ? t("Los porcentajes son del coeficiente de todos los miembros, deban o no.")
+        : p.sobre === "miembros" ? t("Los porcentajes son del coeficiente de los miembros que pueden votar.")
+        : t("Los porcentajes son del coeficiente de los presentes o representados.")),
       a.pesoReservado && h("p.tenue", t("Se decidió por coeficiente. Como es secreta, no se muestra cuánto sumó cada opción: se sabría quién votó qué.")));
   }
   function pendiente(a, fin) {
