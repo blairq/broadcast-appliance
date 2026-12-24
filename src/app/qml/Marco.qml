@@ -52,6 +52,9 @@ ApplicationWindow {
     minimumHeight: 700
     title: Qt.application.name
     color: Theme.bg
+    // El fondo también como elemento: la foto de la ventana que toma el asistente (FotoVentana.hpp)
+    // sale del contenido, y el color de la ventana no es parte de él.
+    background: Rectangle { color: Theme.bg }
     font.family: Theme.font
 
     // Los controles de Qt, en oscuro. Los colores salen de Theme porque esta
