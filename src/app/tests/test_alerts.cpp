@@ -227,9 +227,11 @@ int main(int argc, char** argv) {
     w.status = {true, true, 0, 1000};
     step(250);
     w.status.totalFrames = 1300;
-    w.status.droppedFrames = 30; // 10%
+    w.status.droppedFrames = 900; // salieron 300 y se perdieron 900: 75 %, nunca más de 100
     step(1000);
     CHECK(fired.size() == 1 && fired[0]["type"] == "stream_health", "cuadros perdidos");
+    CHECK(fired.size() == 1 && fired[0]["text"].get<std::string>().find("75") != std::string::npos,
+          "el porcentaje es sobre salidos y perdidos");
     w.disk = 3;
     step(250);
     CHECK(fired.size() == 2 && fired[1]["type"] == "disk", "poco disco grabando");
