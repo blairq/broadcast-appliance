@@ -2658,7 +2658,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/correccion</name>
     <message numerus="yes">
-        <location line="+568"/>
+        <location line="+570"/>
         <source>%n esperando</source>
         <translation>
             <numerusform>%n esperando</numerusform>

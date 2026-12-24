@@ -27076,7 +27076,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 249
+        "linea": 251
       },
       "roles": [
         "asistente",
@@ -27110,7 +27110,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 485
+        "linea": 487
       },
       "roles": [
         "asistente",
@@ -27137,7 +27137,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 379
+        "linea": 381
       },
       "roles": [
         "asistente",
@@ -27164,7 +27164,9 @@
               "responder",
               "descartar",
               "limpiar",
-              "vaciar"
+              "vaciar",
+              "moderar_antes",
+              "sin_moderar"
             ]
           },
           "id": {
@@ -27233,7 +27235,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 139
+        "linea": 141
       },
       "roles": [
         "asistente",
@@ -27304,7 +27306,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 544
+        "linea": 546
       },
       "roles": [
         "asistente",
@@ -27331,7 +27333,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 196
+        "linea": 198
       },
       "roles": [
         "asistente",
@@ -27381,7 +27383,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 173
+        "linea": 175
       },
       "roles": [
         "asistente",
@@ -27442,7 +27444,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 266
+        "linea": 268
       },
       "roles": [
         "asistente",
@@ -27481,7 +27483,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 330
+        "linea": 332
       },
       "roles": [
         "asistente",
@@ -27564,7 +27566,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 206
+        "linea": 208
       },
       "roles": [
         "asistente",

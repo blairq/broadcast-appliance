@@ -13333,7 +13333,7 @@ The previous PIN stops working for joining.</translation>
 <context>
     <name>ControlWeb</name>
     <message>
-        <location filename="../src/app/control/ControlWeb.cpp" line="+509"/>
+        <location filename="../src/app/control/ControlWeb.cpp" line="+526"/>
         <source>Este aparato fue quitado.</source>
         <translation>This device was removed.</translation>
     </message>
@@ -19590,7 +19590,22 @@ Turn it on from the Log.</translation>
         <translation>Event starts</translation>
     </message>
     <message>
-        <location line="+394"/>
+        <location line="+149"/>
+        <source>Volvió la luz: el programa quedó en pausa donde estaba. Contá qué está pasando para seguir.</source>
+        <translation>Power came back: the program is paused where it was. Tell what&apos;s happening to continue.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Volvió la luz en medio del evento y el programa quedó en pausa donde estaba. Contale al asistente qué está pasando para seguir.</source>
+        <translation>Power came back in the middle of the event and the program is paused where it was. Tell the assistant what&apos;s happening to continue.</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Sigue como estaba: el programa sigue</source>
+        <translation>It continues as it was: the program goes on</translation>
+    </message>
+    <message>
+        <location line="+218"/>
         <source>HOLD: este paso no se va solo</source>
         <translation>HOLD: this step doesn&apos;t advance on its own</translation>
     </message>
@@ -19599,13 +19614,8 @@ Turn it on from the Log.</translation>
         <source>HOLD suelto: el paso vuelve a irse solo</source>
         <translation>HOLD released: the step advances on its own again</translation>
     </message>
-    <message>
-        <location line="-245"/>
-        <source>Volvió la luz: la línea quedó en HOLD. Contá qué está pasando para seguir.</source>
-        <translation>Power is back: the timeline was left on HOLD. Say what&apos;s going on to continue.</translation>
-    </message>
     <message numerus="yes">
-        <location line="-175"/>
+        <location line="-420"/>
         <source>El ensayo grabó los tiempos de %n paso: confirmalos para que queden como duraciones previstas</source>
         <translation>
             <numerusform>The rehearsal recorded the times of %n step: confirm them so they become the planned durations</numerusform>
@@ -19613,12 +19623,7 @@ Turn it on from the Log.</translation>
         </translation>
     </message>
     <message>
-        <location line="+176"/>
-        <source>Volvió la luz en medio del evento: la línea quedó en HOLD. ¿Qué está pasando?</source>
-        <translation>Power came back in the middle of the event: the timeline was left on HOLD. What&apos;s going on?</translation>
-    </message>
-    <message>
-        <location line="+7"/>
+        <location line="+183"/>
         <source>Volvió la luz en medio del evento «%1» y la línea de tiempo quedó en HOLD en todas las salidas (el aire volvió como estaba). La persona que opera cuenta qué está pasando: «%2». Mirá linea_estado (y linea_recorrido si hace falta) y PROPONÉ cómo adecuar la línea: dónde reenganchar, qué saltear, qué reponer y qué recortar, probándolo con linea_editar o linea_ajustar con probar:true. Mostrale la propuesta y esperá que la confirme; recién ahí aplicala y soltá el HOLD con linea_soltar (en `decision`, lo que se decidió). Si dice que siga como estaba, linea_soltar sin cambiar nada. El resumen de la retoma: %3</source>
         <translation>Power came back in the middle of the event “%1” and the timeline was left on HOLD on every output (on air came back as it was). The operator says what&apos;s going on: “%2”. Check linea_estado (and linea_recorrido if needed) and PROPOSE how to adjust the timeline: where to rejoin, what to skip, what to bring back and what to cut, testing it with linea_editar or linea_ajustar with probar:true. Show them the proposal and wait for them to confirm it; only then apply it and release the HOLD with linea_soltar (in `decision`, what was decided). If they say to continue as it was, linea_soltar without changing anything. The resume summary: %3</translation>
     </message>
@@ -19628,12 +19633,7 @@ Turn it on from the Log.</translation>
         <translation>What&apos;s going on: %1</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Sigue como estaba: se suelta el HOLD</source>
-        <translation>Continues as it was: the HOLD is released</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+8"/>
         <location line="+320"/>
         <source>seguir como estaba</source>
         <translation>continue as it was</translation>
@@ -52844,7 +52844,12 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>This system covered it: uncover it from where it was covered.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+6"/>
+        <source>Se cortó lo que salía sin la placa (la señal limpia o una cámara grabada aparte). Prendelo de nuevo en «Avanzado…» cuando se destape.</source>
+        <translation>What was going out without the cover was stopped (the clean feed or a camera recorded separately). Turn it back on in &quot;Advanced…&quot; once it&apos;s uncovered.</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <source>Volvemos enseguida</source>
         <translation>We&apos;ll be right back</translation>
     </message>
@@ -56037,12 +56042,17 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>The conference didn&apos;t restart (%1): press “Restart the conference” in Settings or on the Conference page.</translation>
     </message>
     <message>
+        <location line="+863"/>
+        <source>El enlace de la página cambió: el de antes ya no abre. Mandá el nuevo a quien corresponda.</source>
+        <translation>The page link changed: the old one no longer opens. Send the new one to whoever needs it.</translation>
+    </message>
+    <message>
         <location filename="../src/app/ui/BitacoraEvento.cpp" line="+355"/>
         <source>El disco de los eventos está al %1 % (quedan %2 GB)</source>
         <translation>The events disk is %1 % full (%2 GB left)</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+331"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-532"/>
         <source>La interfaz estuvo trabada %1 s; el aire siguió</source>
         <translation>The interface froze for %1 s; the broadcast kept going</translation>
     </message>
@@ -71113,8 +71123,8 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>El estado de la línea de tiempo volvió dañado tras el corte: la línea quedó en HOLD sin saber en qué paso iba. Contá qué está pasando y reenganchala a mano.</source>
-        <translation>The timeline state came back damaged after the outage: the timeline was left on HOLD without knowing which step it was on. Say what&apos;s going on and rejoin it by hand.</translation>
+        <source>El estado del programa volvió dañado tras el corte: quedó en pausa sin saber en qué paso iba. Contá qué está pasando y seguilo a mano desde el paso que corresponde.</source>
+        <translation>The program&apos;s state came back damaged after the outage: it&apos;s paused without knowing which step it was on. Tell what&apos;s happening and continue by hand from the right step.</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -75776,7 +75786,7 @@ Data (from %2): %3</translation>
         <translation>the room screen</translation>
     </message>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4101"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4103"/>
         <source>«%1» tiene que ser una de estas: %2.</source>
         <translation>&quot;%1&quot; has to be one of these: %2.</translation>
     </message>
@@ -76960,7 +76970,7 @@ Data (from %2): %3</translation>
 <context>
     <name>control-web</name>
     <message>
-        <location filename="../src/app/control/ControlWeb.cpp" line="-278"/>
+        <location filename="../src/app/control/ControlWeb.cpp" line="-295"/>
         <source>el perfil es una lista de categorías (texto) o &quot;*&quot;</source>
         <translation>the profile is a list of categories (text) or &quot;*&quot;</translation>
     </message>
@@ -76970,12 +76980,13 @@ Data (from %2): %3</translation>
         <translation>the profile is a list of categories or &quot;*&quot; (all)</translation>
     </message>
     <message>
-        <location line="+80"/>
+        <location line="+93"/>
+        <location line="+6"/>
         <source>Esta página no dice bien qué puede hacer el teléfono: no se empareja.</source>
         <translation>This page does not state clearly what the phone can do: it will not be paired.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+14"/>
         <source>venció: era para el evento y hace un día que no se usa</source>
         <translation>expired: it was for the event and has not been used for a day</translation>
     </message>
@@ -77030,7 +77041,7 @@ Data (from %2): %3</translation>
         <translation>pairing denied: “%1” (%2)</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+26"/>
         <source>emparejado desde %1 con el perfil %2</source>
         <translation>paired from %1 with profile %2</translation>
     </message>
@@ -77080,8 +77091,8 @@ Data (from %2): %3</translation>
         <translation>outside access (tunnel, with PIN): ENABLED</translation>
     </message>
     <message>
-        <location line="-345"/>
-        <location line="+394"/>
+        <location line="-362"/>
+        <location line="+411"/>
         <source>Este aparato no está emparejado (o fue quitado).</source>
         <translation>This device isn&apos;t paired (or was removed).</translation>
     </message>
@@ -77106,13 +77117,13 @@ Data (from %2): %3</translation>
         <translation>Too many commands per second: wait a moment.</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+18"/>
         <source>pidió «%1», que no existe</source>
         <translation>requested “%1”, which doesn&apos;t exist</translation>
     </message>
     <message>
-        <location line="-539"/>
-        <location line="+540"/>
+        <location line="-562"/>
+        <location line="+563"/>
         <source>No existe la herramienta «%1».</source>
         <translation>The tool “%1” doesn&apos;t exist.</translation>
     </message>
@@ -77122,29 +77133,29 @@ Data (from %2): %3</translation>
         <translation>REJECTED %1 (category “%2” outside its profile)</translation>
     </message>
     <message>
-        <location line="-545"/>
-        <location line="+546"/>
+        <location line="-568"/>
+        <location line="+569"/>
         <source>«%1» (categoría «%2») no está en el perfil de este aparato. Lo amplía una persona desde la app.</source>
         <translation>“%1” (category “%2”) isn&apos;t in this device&apos;s profile. A person can expand it from the app.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+24"/>
         <source>a confirmar (de aire, con aire) %1 %2</source>
         <translation>to confirm (on-air action, while on air) %1 %2</translation>
     </message>
     <message>
-        <location line="-546"/>
-        <location line="+551"/>
+        <location line="-587"/>
+        <location line="+592"/>
         <source>«%1» cambia lo que sale y hay aire (transmisión o grabación). ¿Lo hacés igual?</source>
         <translation>“%1” changes what goes out and you&apos;re on air (streaming or recording). Do it anyway?</translation>
     </message>
     <message>
-        <location line="-563"/>
+        <location line="-604"/>
         <source>La app todavía está arrancando.</source>
         <translation>The app is still starting.</translation>
     </message>
     <message>
-        <location line="+547"/>
+        <location line="+570"/>
         <source>RECHAZADA %1 (no es de las de su página)</source>
         <translation>REJECTED %1 (not one of its page&apos;s actions)</translation>
     </message>
@@ -77154,7 +77165,12 @@ Data (from %2): %3</translation>
         <translation>This phone cannot do that. Do it on the computer.</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+16"/>
+        <source>repetido, no se hace de nuevo: %1</source>
+        <translation>repeated, not done again: %1</translation>
+    </message>
+    <message>
+        <location line="+22"/>
         <source>llamó (confirmada) %1 %2</source>
         <translation>called (confirmed) %1 %2</translation>
     </message>
@@ -77164,7 +77180,7 @@ Data (from %2): %3</translation>
         <translation>called %1 %2</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+36"/>
         <source>la app no está lista</source>
         <translation>the app isn&apos;t ready</translation>
     </message>
@@ -82074,7 +82090,7 @@ Data (from %2): %3</translation>
         <translation>no WireGuard tunnel is configured</translation>
     </message>
     <message>
-        <location line="+584"/>
+        <location line="+588"/>
         <source>salida inválida</source>
         <translation>invalid output</translation>
     </message>
@@ -94275,7 +94291,7 @@ If the event has no date, the invitation goes out without one and a warning is g
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../src/app/mcp/McpPreguntaTools.cpp" line="+572"/>
+        <location filename="../src/app/mcp/McpPreguntaTools.cpp" line="+574"/>
         <source>el enlace por internet en vez del de la red local</source>
         <translation>the internet link instead of the local network one</translation>
     </message>
@@ -98918,7 +98934,7 @@ Don&apos;t use the main monitor (where the interface is) unless asked: it covers
         <translation>The cameras and microphones GStreamer sees, each with the `gst` ready for an input&apos;s pipeline (e.g. “avfvideosrc device-index=1”) and its formats; and the USB devices (vid:pid, brand, whether it is UVC), HID and serial ports. It is the first step for an unusual device: knowing what it is and how to talk to it. The first time it downloads pyusb/hidapi/pyserial (a few seconds).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpPreguntaTools.cpp" line="-521"/>
+        <location filename="../src/app/mcp/McpPreguntaTools.cpp" line="-523"/>
         <source>Preguntas del público</source>
         <translation>Audience questions</translation>
     </message>
@@ -98958,12 +98974,7 @@ Don&apos;t use the main monitor (where the interface is) unless asked: it covers
         <translation>Moves a question through the queue: choose it to be asked, put it on air, mark it answered or discard it.</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Las acciones:\n- `elegir`: la manda AL FINAL de la cola de las que se van a preguntar. Es moderar.\n- `des_elegir`: la saca de la cola y la devuelve a las nuevas.\n- `al_aire`: es la que se esta preguntando AHORA. Hay una sola: poner otra da por terminada la anterior, porque si se saco otra es que con aquella ya se termino.\n- `responder`: ya se contesto.\n- `descartar`: no se va a preguntar. El que la mando lo ve; los demas no, porque enterarse de que a alguien se la bocharon no le sirve a nadie.\n- `limpiar`: borra las respondidas y las descartadas, sin tocar las que esperan.\n- `vaciar`: las borra TODAS. Es para empezar un evento nuevo, no para hacer lugar.\n\n`limpiar` y `vaciar` no llevan `id`; las demas si.\n\nPara que la pregunta se vea en pantalla hace falta ademas un grafico: `al_aire` la marca como la que se esta preguntando, no la dibuja.</source>
-        <translation>The actions:\n- `elegir`: sends it to the END of the queue of questions to be asked. This is moderating.\n- `des_elegir`: takes it out of the queue and returns it to the new ones.\n- `al_aire`: it is the one being asked NOW. There is only one: putting another one ends the previous one, because if another was brought up, that one is done.\n- `responder`: it was already answered.\n- `descartar`: it won&apos;t be asked. The sender sees it; the others don&apos;t, because finding out someone&apos;s question got turned down doesn&apos;t help anyone.\n- `limpiar`: deletes the answered and discarded ones, without touching the waiting ones.\n- `vaciar`: deletes them ALL. It&apos;s for starting a new event, not for making room.\n\n`limpiar` and `vaciar` take no `id`; the others do.\n\nFor the question to show on screen you also need a graphic: `al_aire` marks it as the one being asked, it doesn&apos;t draw it.</translation>
-    </message>
-    <message>
-        <location line="+21"/>
+        <location line="+26"/>
         <source>el id que da preguntas_ver</source>
         <translation>the id given by preguntas_ver</translation>
     </message>
@@ -99057,7 +99068,12 @@ With `historial` you also get ALL the ones closed in this event, which is what g
         <translation>Adds to the queue a question that didn&apos;t come from the audience page: from the conference chat, from YouTube&apos;s, or asked out loud in the room.</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-38"/>
+        <source>Las acciones:\n- `elegir`: la manda AL FINAL de la cola de las que se van a preguntar. Es moderar.\n- `des_elegir`: la saca de la cola y la devuelve a las nuevas.\n- `al_aire`: es la que se esta preguntando AHORA. Hay una sola: poner otra da por terminada la anterior, porque si se saco otra es que con aquella ya se termino.\n- `responder`: ya se contesto.\n- `descartar`: no se va a preguntar. El que la mando lo ve; los demas no, porque enterarse de que a alguien se la bocharon no le sirve a nadie.\n- `limpiar`: borra las respondidas y las descartadas, sin tocar las que esperan.\n- `vaciar`: las borra TODAS. Es para empezar un evento nuevo, no para hacer lugar.\n- `moderar_antes`: las que manda el publico llegan a los demas telefonos recien cuando se eligen (quien la mando la sigue viendo). `sin_moderar`: llegan en el acto, como de fabrica.\n\n`limpiar`, `vaciar`, `moderar_antes` y `sin_moderar` no llevan `id`; las demas si.\n\nPara que la pregunta se vea en pantalla hace falta ademas un grafico: `al_aire` la marca como la que se esta preguntando, no la dibuja.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Es lo que mantiene UNA SOLA COLA. El que pregunta por el chat de YouTube y el que levanta la mano en la sala tienen que terminar en la misma lista, moderada en el mismo lugar: si no, el publico remoto es publico de segunda.\n\n`deDonde` deja dicho por donde entro, para poder nombrarlo al aire («nos preguntan por YouTube...»).\n\nEl nombre es opcional: mucha gente prefiere preguntar sin dar el nombre y eso esta bien.</source>
         <translation>This is what keeps ONE SINGLE QUEUE. Whoever asks in the YouTube chat and whoever raises a hand in the room have to end up in the same list, moderated in the same place: otherwise the remote audience is a second-class audience.\n\n`deDonde` records where it came in, so it can be named on air (“we&apos;re getting a question on YouTube...”).\n\nThe name is optional: many people prefer to ask without giving their name and that&apos;s fine.</translation>
     </message>
@@ -119064,7 +119080,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+73"/>
-        <location filename="../src/app/oficio/Oficio.cpp" line="+297"/>
+        <location filename="../src/app/oficio/Oficio.cpp" line="+302"/>
         <source>No encontré «%1» en la lista.</source>
         <translation>&quot;%1&quot; is not on the list.</translation>
     </message>
@@ -120912,15 +120928,20 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The teacher confirms that in the window.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Oficio.cpp" line="-261"/>
+        <location filename="../src/app/oficio/Oficio.cpp" line="-266"/>
         <location line="+4"/>
         <source>Los datos no tienen la forma que pide esa acción.</source>
         <translation>The data doesn&apos;t have the shape that action needs.</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+56"/>
         <source>Eso ya no se puede deshacer.</source>
         <translation>That can no longer be undone.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Eso se hizo en la computadora: se deshace ahí.</source>
+        <translation>That was done on the computer: undo it there.</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -120929,12 +120950,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location filename="../src/app/oficio/Cartelera.cpp" line="-394"/>
-        <location filename="../src/app/oficio/Oficio.cpp" line="-20"/>
+        <location filename="../src/app/oficio/Oficio.cpp" line="-24"/>
         <source>No hay nada para deshacer.</source>
         <translation>There&apos;s nothing to undo.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Oficio.cpp" line="+270"/>
+        <location filename="../src/app/oficio/Oficio.cpp" line="+274"/>
         <source>No conozco la acción «%1». Con «ver» salen las que hay.</source>
         <translation>I don&apos;t know the action &quot;%1&quot;. &quot;ver&quot; lists the available ones.</translation>
     </message>
@@ -126783,9 +126804,9 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>the conference didn&apos;t accept it</translation>
     </message>
     <message>
-        <location filename="../src/app/sala/PreguntasSala.cpp" line="+21"/>
-        <source>accion: elegir, des_elegir, al_aire, responder, descartar, limpiar o vaciar</source>
-        <translation>action: elegir, des_elegir, al_aire, responder, descartar, limpiar or vaciar</translation>
+        <location filename="../src/app/sala/PreguntasSala.cpp" line="+26"/>
+        <source>accion: elegir, des_elegir, al_aire, responder, descartar, limpiar, vaciar, moderar_antes o sin_moderar</source>
+        <translation>accion: elegir, des_elegir, al_aire, responder, descartar, limpiar, vaciar, moderar_antes or sin_moderar</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -127280,6 +127301,21 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+2"/>
         <source>con el enlace cargado la demora sube de %1 a %2 ms</source>
         <translation>under load the delay rises from %1 to %2 ms</translation>
+    </message>
+    <message>
+        <location filename="../src/app/sala/ClavesEvento.cpp" line="+113"/>
+        <source>No hay un evento abierto.</source>
+        <translation>No event is open.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>No se pudo generar una clave nueva.</source>
+        <translation>A new key could not be generated.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>No se pudo guardar la clave nueva.</source>
+        <translation>The new key could not be saved.</translation>
     </message>
 </context>
 <context>
@@ -129262,7 +129298,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/board</name>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4096"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4098"/>
         <source>Este enlace no trae la clave del tablero. Escaneá el QR desde la consola del operador.</source>
         <translation>This link doesn&apos;t include the board key. Scan the QR from the operator console.</translation>
     </message>
@@ -130005,12 +130041,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Open the page from the app&apos;s QR (Services → Control) to pair it.</translation>
     </message>
     <message>
-        <location line="+3114"/>
+        <location line="+3116"/>
         <source>se cortó la conexión</source>
         <translation>connection lost</translation>
     </message>
     <message>
-        <location line="-3120"/>
+        <location line="-3122"/>
         <source>Conectado</source>
         <translation>Connected</translation>
     </message>
@@ -130030,7 +130066,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>It was removed in the app. Pair it again from the QR.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>no se pudo</source>
         <translation>could not do it</translation>
     </message>
@@ -130065,17 +130101,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Control</translation>
     </message>
     <message>
-        <location line="-88"/>
+        <location line="-90"/>
         <source>Desconectado</source>
         <translation>Disconnected</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+98"/>
         <source>Pantalla completa</source>
         <translation>Full screen</translation>
     </message>
     <message>
-        <location line="-92"/>
+        <location line="-94"/>
         <source>Emparejar este aparato</source>
         <translation>Pair this device</translation>
     </message>
@@ -130115,7 +130151,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Yes, do it</translation>
     </message>
     <message>
-        <location line="+178"/>
+        <location line="+180"/>
         <source>Escenas</source>
         <translation>Scenes</translation>
     </message>
@@ -130250,7 +130286,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Next ▶</translation>
     </message>
     <message>
-        <location line="-144"/>
+        <location line="-146"/>
         <source>Cámara %1</source>
         <translation>Camera %1</translation>
     </message>
@@ -130295,7 +130331,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The connection dropped and it&apos;s unknown whether it was done: check how it ended up before tapping again.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+6"/>
+        <source>Eso ya se había hecho antes del corte: no se hizo otra vez.</source>
+        <translation>That had already been done before the connection dropped: it wasn&apos;t done again.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>La app no contesta todavía. Esperá antes de volver a tocar: puede que llegue.</source>
         <translation>The app hasn&apos;t answered yet. Wait before tapping again: it may still arrive.</translation>
     </message>
