@@ -241,7 +241,7 @@ Rectangle {
                 spacing: 0
                 Text {
                     Layout.fillWidth: true; elide: Text.ElideRight
-                    text: { const a = Array.from(Studio.configuraciones.lista).find(p => p.activa); return a ? a.nombre : Qt.application.name }
+                    text: { const a = Array.from(Studio.configuraciones.lista).find(p => p.activa); return a ? a.titulo || a.nombre : Qt.application.name }
                     color: tr.c.sobrePrincipal; font { family: Theme.letraTitulo; pixelSize: 23; weight: Font.Bold }
                 }
                 Text {
