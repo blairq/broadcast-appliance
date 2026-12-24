@@ -82,6 +82,9 @@ using ba::i18n::traducir;
 
 namespace {
 
+/// Si en los teléfonos se lee quién hizo cada pregunta. En una clase son menores: no.
+bool conNombres() { return ba::ajustes::siNo("evento.nombresEnPreguntas", true); }
+
 /// Un QR como SVG, para la pagina que se manda a un televisor. En SVG y no en
 /// PNG porque un QR son cuadraditos: escala sin verse borroso en una pantalla
 /// de 55 pulgadas y pesa menos que la imagen.
@@ -1709,7 +1712,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             const std::uint64_t v = publicoVersion_.load();
             if (publicoCache_.empty() || publicoCacheVersion_ != v) {
                 publicoCache_ = json{{"ok", true}, {"version", v}, {"votacion", votacion_.estadoPublico("", "")},
-                                     {"preguntas", preguntas_.listaComun()}}
+                                     {"preguntas", preguntas_.listaComun(conNombres())}}
                                     .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
                 publicoCacheVersion_ = v;
             }
@@ -1887,7 +1890,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         if (method == "GET") {
             http::sendResponse(fd, 200, "application/json",
                                json{{"ok", true},
-                                    {"preguntas", preguntas_.listaPublica(quien)},
+                                    {"preguntas", preguntas_.listaPublica(quien, conNombres())},
                                     {"recuento", preguntas_.recuento()}}
                                    .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
             return;
@@ -1901,7 +1904,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
                 const bool sumo = preguntas_.votar(req["votar"].get<std::string>(), quien);
                 if (sumo) avisarPreguntas();
                 http::sendResponse(fd, 200, "application/json",
-                                   json{{"ok", sumo}, {"preguntas", preguntas_.listaPublica(quien)}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+                                   json{{"ok", sumo}, {"preguntas", preguntas_.listaPublica(quien, conNombres())}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
                 return;
             }
             const std::string id =
@@ -1918,7 +1921,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             avisarPreguntas();
             http::sendResponse(
                 fd, 200, "application/json",
-                json{{"ok", true}, {"id", id}, {"preguntas", preguntas_.listaPublica(quien)}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+                json{{"ok", true}, {"id", id}, {"preguntas", preguntas_.listaPublica(quien, conNombres())}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
             return;
         }
     }
