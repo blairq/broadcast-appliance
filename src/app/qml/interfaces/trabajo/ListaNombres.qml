@@ -178,7 +178,7 @@ Item {
             Rectangle {
                 readonly property string elegida: raiz.opciones.escenaSinImagen || ""
                 readonly property bool falta: elegida !== "" && !raiz.escenas.includes(elegida)
-                visible: (raiz.v.sinImagen > 0 || (raiz.v.sinDato > 0 && raiz.opciones.sinDato === "no")) && (elegida === "" || falta)
+                visible: (raiz.v.sinImagen > 0 || raiz.v.sinDatoPorElegir > 0 || (raiz.v.sinDato > 0 && raiz.opciones.sinDato === "no")) && (elegida === "" || falta)
                 Layout.fillWidth: true
                 implicitHeight: cuidado.implicitHeight + 20; radius: Theme.redondeo(12)
                 color: "transparent"; border { width: 2; color: Theme.live }
@@ -249,7 +249,7 @@ Item {
                                color: fila.letra; font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold } }
                         Text { Layout.maximumWidth: 260; elide: Text.ElideRight; textFormat: Text.PlainText
                                text: fila.f.estado === "ausente" ? qsTr("No vino") : (fila.f.avisos || []).length > 0 ? raiz.queAvisa(fila.f.avisos[0])
-                                     : fila.f.imagen === "no" || (fila.f.seLlama && fila.f.cuidar) ? qsTr("Sin permiso de imagen") : raiz.v.sinDatoPorElegir === true && fila.f.seLlama && !fila.f.imagen ? qsTr("Sin dato del permiso") : fila.f.revisado ? "✓" : ""
+                                     : fila.f.porElegir ? qsTr("Sin dato del permiso") : fila.f.imagen === "no" || (fila.f.seLlama && fila.f.cuidar) ? qsTr("Sin permiso de imagen") : fila.f.revisado ? "✓" : ""
                                color: fila.puesta ? fila.letra : text === "✓" ? Theme.ok : Theme.amber; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
                     }
                 }
@@ -464,9 +464,14 @@ Item {
                              cosas: [["nada", qsTr("Ninguno")], ["inicial", qsTr("Nombre e inicial")], ["completo", qsTr("Nombre y apellido")]]
                              onElegida: (x) => raiz.hacer("opciones", { publicar: x }) }
                     Titulo { text: qsTr("Permiso de imagen") }
-                    Opcion { etiqueta: qsTr("De %n persona no hay dato. ¿Cómo se la cuenta?", "", raiz.v.sinDato || 0); valor: raiz.opciones.sinDato || "si"
+                    Opcion { etiqueta: qsTr("De %n persona no hay dato. ¿Cómo se la cuenta?", "", raiz.v.sinDato || 0); valor: raiz.v.sinDatoPorElegir > 0 ? "" : raiz.opciones.sinDato || ""
                              cosas: [["si", qsTr("Como si hubiera autorizado")], ["no", qsTr("Como sin permiso")]]
                              onElegida: (x) => raiz.hacer("opciones", { sinDato: x }) }
+                    Repeater {
+                        model: Array.from(raiz.opciones.autorizaron || [])
+                        delegate: Rotulo { required property var modelData
+                                           text: qsTr("%1: alguien eligió que autorizaron, de %n sin dato.", "", modelData.cuantos).arg(new Date(modelData.ms).toLocaleString(Qt.locale(), Locale.ShortFormat)) }
+                    }
                     Titulo { text: qsTr("Durante la entrega") }
                     Opcion { etiqueta: qsTr("Escena de quien recibe el diploma"); valor: raiz.opciones.escenaEntrega || ""
                              cosas: [["", qsTr("No cambiar")]].concat(Array.from(Studio.escenas.nombres || []).map(n => [n, n]))

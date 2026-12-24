@@ -112,7 +112,7 @@
           "que": "Marcar a quien no autorizó que se lo filme, y decidir cómo se cuenta a quien no contestó. Elegir la escena de lejos para ese momento y cuántos segundos tarda en bajar de la tarima. Definir también si los nombres se ven en la página de las familias (de fábrica, no) y en el mural. Si se transmite, decidir si se tapan todas las caras mientras pasa.",
           "toca": "El nombre y «Permiso de imagen»: «No». En «Opciones», «Escena de quien no tiene permiso de imagen», «De … personas no hay dato», «Mientras pasa, tapar todas las caras en la transmisión» y qué nombres se ven.",
           "resultado": "El plano general sale solo cuando pasa, y su nombre no está en la página.",
-          "comprueba": "«Sin permiso de imagen» dice la misma cantidad que las autorizaciones que faltan, y no hay ningún recuadro rojo arriba de la lista. Si a la planilla le falta la columna del permiso, el recuadro dice de cuántos no hay dato: hasta que elijas, salen de cerca.",
+          "comprueba": "«Sin permiso de imagen» dice la misma cantidad que las autorizaciones que faltan, y no hay ningún recuadro rojo arriba de la lista. Si a la planilla le falta la columna del permiso, el recuadro dice de cuántos no hay dato: hasta que elijas, van como sin permiso.",
           "falta": "Tapar las caras se elige antes de salir en vivo, y puede escaparse una lejana o de costado: la escena de lejos sigue haciendo falta. En el salón y en la grabación no se tapan."
         },
         {
