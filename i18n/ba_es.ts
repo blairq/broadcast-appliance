@@ -603,7 +603,7 @@
 <context>
     <name>EnlacesViewModel</name>
     <message numerus="yes">
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+226"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+229"/>
         <source>%n aparato conectado</source>
         <translation>
             <numerusform>%n aparato conectado</numerusform>
