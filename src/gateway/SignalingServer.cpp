@@ -1495,7 +1495,11 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             http::sendResponse(fd, 400, "application/json", R"({"ok":false})");
             return;
         }
-        superficies_.latido(r.value("tipo", ""), r.value("id", ""), r.value("que", ""), clientIp);
+        // Conocida si dice la clave de la página del evento (la tele la tiene en su dirección).
+        std::string k = http::getHeader(headers, "X-BA-Clave");
+        if (k.empty() && r.contains("k") && r["k"].is_string()) k = r["k"].get<std::string>();
+        const bool conocida = !k.empty() && claveDePaginaVale(eventoWeb(), k);
+        superficies_.latido(r.value("tipo", ""), r.value("id", ""), r.value("que", ""), clientIp, conocida);
         http::sendResponse(fd, 200, "application/json", R"({"ok":true})");
         return;
     }
@@ -2441,8 +2445,12 @@ std::string SignalingServer::wsOpen(long long fd, const std::string& query, cons
         json extra = json::object();
         for (const char* k : {"p", "vista", "nombre"})
             if (!arg(k).empty()) extra[k] = arg(k).substr(0, 64);
+        // Conocida: dijo una clave del evento (la de su tipo, o la de la página, que es la que
+        // tienen las teles en su dirección). Una desconocida no se hace pasar por ella.
+        const std::string kDicha = arg("k");
+        const bool conocida = !kDicha.empty() && (!claveDeSuperficie(tipo).empty() || claveDePaginaVale(eventoWeb(), kDicha));
         bien();
-        superficies_.conectar(pid, tipo, id, clientIp, extra);
+        superficies_.conectar(pid, tipo, id, clientIp, extra, conocida);
         log_.info(llenar(traducir("gateway", "ws: superficie %1 (%2) conectada"), {tipo, id}));
         return pid;
     }
@@ -3534,7 +3542,7 @@ void SignalingServer::handleWsMessage(const std::string& pid, uint64_t gen, cons
         // que llega de un televisor es informacion, no ordenes.
         if (pid.rfind("superficie:", 0) == 0) {
             if (type == "late") {
-                if (superficies_.latido(msg.value("tipo", ""), pid.substr(11), msg.value("que", ""), 0))
+                if (superficies_.latido(msg.value("tipo", ""), pid.substr(11), msg.value("que", ""), 0, superficies_.conocida(pid)))
                     // Código 101 (docs/desarrollo/I18N.md, «Códigos de log»): lo lee quien diagnostica el retardo de la TV.
                     ba::diag::registro().linea(ba::diag::Nivel::Info, kLogComponent, 101,
                                                llenar(traducir("gateway", "pantalla %1: %2"), {pid.substr(11), msg.value("que", "").substr(0, 200)}));
