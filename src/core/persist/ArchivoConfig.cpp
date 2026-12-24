@@ -92,6 +92,7 @@ const std::vector<EsquemaConfig>& esquemasConfig() {
         {"notificadores.json", 2, {listaEn("notificadores")}},
         {"oficio-equipo.json"}, // en la raíz: lo del oficio que sirve para todos los eventos
         {"oficio.json"},
+        {"oficio.copia.json"}, // la copia que deja cada guardado del de arriba
         {"orden-del-dia.json"},
         {"pantallas.json", 2, {listaEn("pantallas")}}, // antes, la lista de pantallas a secas
         {"personas-opciones.json"},

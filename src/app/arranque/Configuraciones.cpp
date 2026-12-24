@@ -139,8 +139,9 @@ std::string copiar(const fs::path& de, const fs::path& a, bool conGrabaciones, b
     }
     fs::remove_all(a / "Config" / ".restaurar", ec);
     // Config/sesiones/: las sesiones anteriores enteras, también lo que se trató en reserva.
+    // oficio.copia.json: la copia de los datos de antes, con la gente que estaba.
     if (sinHistorial)
-        for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "sesion-cuerpo.json", "al-aire.json", "sesiones"})
+        for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "sesion-cuerpo.json", "al-aire.json", "sesiones", "oficio.copia.json"})
             fs::remove_all(a / "Config" / f, ec);
     return {};
 }
@@ -292,13 +293,15 @@ void sinCodigos(const fs::path& a) {
         if (e.path().filename() == "padron.json") padrones.push_back(e.path());
     for (const fs::path& p : padrones)
         if (json j = leerJson(p); j.is_object() && j.contains("gente") && j["gente"].is_array() && vaciar(j["gente"])) escribirJson(p, j);
-    const fs::path oficio = a / "Config" / "oficio.json";
-    json doc = leerJson(oficio);
-    bool habia = false;
-    if (doc.is_object())
-        for (auto& [tipo, d] : doc.items())
-            if (d.is_object() && d.contains("miembros") && d["miembros"].is_array()) habia = vaciar(d["miembros"]) || habia;
-    if (habia) ba::persist::guardarConfigYa(oficio, doc);
+    for (const char* n : {"oficio.json", "oficio.copia.json"}) {
+        const fs::path oficio = a / "Config" / n;
+        json doc = leerJson(oficio);
+        bool habia = false;
+        if (doc.is_object())
+            for (auto& [tipo, d] : doc.items())
+                if (d.is_object() && d.contains("miembros") && d["miembros"].is_array()) habia = vaciar(d["miembros"]) || habia;
+        if (habia) ba::persist::guardarConfigYa(oficio, doc);
+    }
 }
 } // namespace
 
@@ -539,7 +542,7 @@ std::string Configuraciones::crearEvento(const std::string& nombre, const std::s
         err = crearSinAvisar(nombre, origen, descripcion);
         if (err.empty()) {
             for (const char* d : {"Eventos", "Recordings", "Exportado"}) fs::remove_all(dst / d, ec);
-            for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "sesion-cuerpo.json", "al-aire.json", "sesiones"})
+            for (const char* f : {"orden-del-dia.json", "quorum.json", "votaciones-oficiales.json", "sesion-cuerpo.json", "al-aire.json", "sesiones", "oficio.copia.json"})
                 fs::remove_all(dst / "Config" / f, ec);
         }
     } else {
