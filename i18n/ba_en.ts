@@ -30932,8 +30932,8 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Time of the next one</translation>
     </message>
     <message>
-        <location line="-35"/>
-        <location line="+41"/>
+        <location line="-34"/>
+        <location line="+40"/>
         <source>Preparar la próxima</source>
         <translation>Prepare the next one</translation>
     </message>
@@ -30968,7 +30968,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>The next one has no date: enter it under “Invite” before sending the invitation.</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Todavía no</source>
         <translation>Not yet</translation>
     </message>
@@ -51035,7 +51035,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
 <context>
     <name>Reuniones</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Reuniones.qml" line="+68"/>
+        <location filename="../src/app/qml/interfaces/Reuniones.qml" line="+73"/>
         <source>¿Ya les avisaste que se graba?</source>
         <translation>Have you told them it is being recorded?</translation>
     </message>
@@ -51055,7 +51055,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Not yet</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+54"/>
         <source>Antes de grabar hay que avisarles a todos. Tocá «Grabar» y confirmá que ya lo saben.</source>
         <translation>Everyone must be told before recording. Press “Record” and confirm that they know.</translation>
     </message>
@@ -51206,22 +51206,22 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Send a single link. People who arrive wait until you let them in.</translation>
     </message>
     <message>
-        <location line="-107"/>
+        <location line="-127"/>
         <source>Volver al tema anterior</source>
         <translation>Back to the previous topic</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>¿Terminar la reunión? Se abre la minuta.</source>
         <translation>Finish the meeting? The minutes open.</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="+42"/>
         <source>El tablero volvió al tema de ahora: la reunión se está viendo en internet.</source>
         <translation>The board went back to the current topic: the meeting is being seen on the internet.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+37"/>
         <source>Una reunión no sale a internet sin avisar: antes confirmá las tres cosas en «Transmitir».</source>
         <translation>A meeting does not go out to the internet without telling people: first confirm the three things under “Stream”.</translation>
     </message>
@@ -51282,13 +51282,13 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Go live</translation>
     </message>
     <message>
-        <location line="-141"/>
-        <location line="+98"/>
+        <location line="-161"/>
+        <location line="+118"/>
         <source>Empezar la reunión</source>
         <translation>Start the meeting</translation>
     </message>
     <message>
-        <location line="-95"/>
+        <location line="-115"/>
         <source>Siguiente tema</source>
         <translation>Next topic</translation>
     </message>
@@ -51298,9 +51298,14 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Close the topic</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
         <source>¿Terminar la reunión? Se deja de grabar y se abre la minuta.</source>
         <translation>Finish the meeting? Recording stops and the minutes open.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Se deja de grabar.</source>
+        <translation>Recording stops.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -51318,12 +51323,12 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>What is said stops being saved as text.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+9"/>
         <source>Lo que se dice dejó de quedar escrito. Si hace falta, prendelo de nuevo en «Probar».</source>
         <translation>What is said is no longer being saved as text. If you need it, turn it back on under “Test”.</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+57"/>
         <source>Cualquiera va a poder ver y oír la reunión.</source>
         <translation>Anyone will be able to see and hear the meeting.</translation>
     </message>
@@ -51399,8 +51404,8 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Scenes</translation>
     </message>
     <message>
-        <location line="-124"/>
-        <location line="+127"/>
+        <location line="-145"/>
+        <location line="+148"/>
         <source>Terminar</source>
         <translation>Finish</translation>
     </message>
@@ -119859,7 +119864,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>There is nothing to bring back.</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+13"/>
+        <source>Se está grabando: la próxima la prepara la persona, en «La minuta», así decide cortar.</source>
+        <translation>Recording is on: the person prepares the next one, under “The minutes”, so they decide to stop it.</translation>
+    </message>
+    <message>
+        <location line="+64"/>
         <source>%1/%2</source>
         <translation>%1/%2</translation>
     </message>
