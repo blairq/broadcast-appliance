@@ -833,6 +833,26 @@ void basquetSinEmpate() {
     CHECK(!resultado(s, 2, 70, 70), "un resultado empatado tampoco");
 }
 
+/// Cada deporte, con sus tarjetas y su forma de desempatar: en básquet no hay tarjetas ni penales.
+void cadaDeporteConLoSuyo() {
+    Sesion b("torneo");
+    b("armar", {{"equipos", nombresDe(4)}, {"formato", "eliminacion"}, {"deporte", "basquet"}});
+    CHECK(b.v()["privado"]["colores"].empty() && b.v()["privado"]["desempate"] == "suplementario", "básquet: ni tarjetas ni penales");
+    b("siguiente", {{"arranca", true}});
+    CHECK(!b("tarjeta", {{"lado", "local"}, {"color", "amarilla"}}), "básquet: la tarjeta se rechaza");
+    CHECK(b.v()["privado"]["enVivo"][b.d["enJuego"].get<std::string>()]["penales"] == false, "básquet: el marcador no ofrece penales");
+    Sesion h("torneo");
+    h("armar", {{"equipos", nombresDe(4)}, {"formato", "liga"}, {"deporte", "hockey"}});
+    h("siguiente", {{"arranca", true}});
+    CHECK(h("tarjeta", {{"lado", "local"}, {"color", "verde"}}) && !h("tarjeta", {{"lado", "local"}, {"color", "azul"}}), "hockey: verde sí, azul no");
+    Sesion f("torneo");
+    f("armar", {{"equipos", nombresDe(4)}, {"formato", "eliminacion"}});
+    CHECK(f.v()["privado"]["colores"] == json({"amarilla", "roja"}) && f.v()["privado"]["desempate"] == "penales", "fútbol: amarilla, roja y penales");
+    Sesion v("torneo");
+    v("armar", {{"equipos", nombresDe(4)}, {"formato", "eliminacion"}, {"deporte", "voley"}});
+    CHECK(v.v()["privado"]["desempate"] == "", "vóley: no empata");
+}
+
 /// Las tarjetas se quitan y se cambian, también con el partido terminado.
 void tarjetasQueSeCorrigen() {
     Sesion s("torneo");
@@ -1016,6 +1036,7 @@ int main() {
     suspendidoYSeguido();
     elRetiradoNoEsCampeon();
     basquetSinEmpate();
+    cadaDeporteConLoSuyo();
     tarjetasQueSeCorrigen();
     laIdaYLosPenales();
     deNoche();

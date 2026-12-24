@@ -70,3 +70,20 @@ def test_lo_que_manda_el_telefono_esta_permitido():
     assert pide <= solo, f"el teléfono pide y no puede: {sorted(pide - solo)}"
     acciones = set(re.findall(r'accion == "(\w+)"', MOTOR)) | {"ver", "deshacer"}  # esas dos las atiende el oficio
     assert solo <= acciones, f"permitidas que el motor no conoce: {sorted(solo - acciones)}"
+
+
+def test_cada_deporte_ofrece_lo_suyo():
+    """En básquet, «Resultados» ofrecía penales y el marcador tarjetas: el motor dice qué usa cada deporte."""
+    for nombre in ("colores", "desempate"):
+        assert re.search(rf'\{{"{nombre}", (coloresDe|desempateDe)\(dep\)\}}', MOTOR), nombre
+    assert re.search(r'if \(id == "basquet"\) return \{\};', MOTOR)
+    recibe = json.loads((RAIZ / "versiones/deportes/control/planilla/permisos.json").read_text(encoding="utf-8"))["recibe"]["oficio"]
+    assert {"vista.privado.colores", "vista.privado.desempate"} <= set(recibe)
+    js = (RAIZ / "versiones/deportes/control/planilla/planilla.js").read_text(encoding="utf-8")
+    datos = (RAIZ / "src/app/qml/interfaces/trabajo/TorneoDatos.qml").read_text(encoding="utf-8")
+    for texto in (js, datos):
+        assert "desempate" in texto and "colores" in texto
+    # Las tarjetas que se ofrecen salen de la lista del deporte, no fijas.
+    assert 'colores().includes(c)' in js
+    for qml in ("TorneoPartido", "TorneoResultados"):
+        assert 'd.usa(' in (RAIZ / f"src/app/qml/interfaces/trabajo/{qml}.qml").read_text(encoding="utf-8"), qml
