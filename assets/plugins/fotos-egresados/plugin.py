@@ -102,10 +102,11 @@ def elegir(p, cuantas):
 def sacar_una(corte, desde, hasta, carpeta, cuantas):
     base = nombre_de_archivo(" - ".join(x for x in (corte.get("grupo"), corte["nombre"]) if x))
     quedan = []
-    for k, i in enumerate(elegir(puntajes(mirar(corte["archivo"], desde, hasta)), cuantas), 1):
+    archivo, desde, hasta = herramientas.en_tramo(corte["archivo"], desde, hasta)
+    for k, i in enumerate(elegir(puntajes(mirar(archivo, desde, hasta)), cuantas), 1):
         salida = carpeta / f"{base} {k}.jpg"
         r = herramientas.correr("ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", f"{desde + i / POR_SEGUNDO:.2f}", "-i",
-                                corte["archivo"], "-map_metadata", "-1", "-frames:v", "1", "-q:v", "2", str(salida), tope=120)
+                                archivo, "-map_metadata", "-1", "-frames:v", "1", "-q:v", "2", str(salida), tope=120)
         if r.returncode or not salida.is_file():
             raise RuntimeError(r.stderr.strip()[-300:] or "no se pudo guardar la foto")
         quedan.append(str(salida))

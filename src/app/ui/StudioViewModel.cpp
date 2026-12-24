@@ -38,6 +38,7 @@
 #include "dispositivos/Dispositivos.hpp"
 #include "dispositivos/Registro.hpp"
 #include "emision/AvisoFueraDeUi.hpp"
+#include "emision/Tramos.hpp"
 #include "emision/VentanillaMotor.hpp"
 #include "escenas/Conmutador.hpp"
 #include "escenas/ControlGrillas.hpp"
@@ -539,7 +540,8 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .escena = [this](const std::string& e) { escenas_->takeScene(QString::fromStdString(e)); },
         .rotulador = rotulador_.get()});
     marca("oficio");
-    cortador_ = std::make_unique<oficio::Cortador>(QString::fromStdWString(ba::platform::herramienta("ffmpeg").wstring()));
+    cortador_ = std::make_unique<oficio::Cortador>(QString::fromStdWString(ba::platform::herramienta("ffmpeg").wstring()), nullptr,
+                                                   QString::fromStdWString((rt.dataRoot() / "Config" / "videos-separados.json").wstring()));
     enlaceAsamblea_ = std::make_unique<EnlaceAsamblea>(*oficio_, *evento_, sala_->votacion());
     // Quien entra a la sala tiene que saber enseguida que se graba o se transmite.
     connect(aire_.get(), &EstadoAireViewModel::aireChanged, &evento_->webVm(), &WebEventoViewModel::publicarWeb);
@@ -1468,7 +1470,11 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
     if (m.transmiteDesdeMs != 0) m.transmiteDesdeMs -= ba::ajustes::entero64("stream.retardoS", 0) * 1000;
     m.escena = currentScene().toStdString();
     if (m.grabaDesdeMs != 0)
-        if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) m.grabaArchivo = s->archivo;
+        if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) {
+            // El segundo del video se cuenta desde el primer tramo de lo que se está grabando.
+            m.grabaArchivo = tramos::primero(s->archivo);
+            if (s->parteDesdeMs != 0) m.grabaDesdeMs = s->parteDesdeMs;
+        }
     m.azar = QRandomGenerator::global()->generate();
     m.tema = uiValor("equipo.tema").toString().toStdString();
     if (const EventoAbierto& e = evento_->eventoAbierto(); e.hay())

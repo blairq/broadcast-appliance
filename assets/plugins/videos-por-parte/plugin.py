@@ -122,17 +122,34 @@ def _grabaciones() -> tuple[list, list]:
         archivo = g.get("archivo") or ""
         if not g.get("hasta_ms"):
             no.append({"archivo": archivo, "motivo": "grabando"})
-        elif not archivo or not os.path.isfile(archivo):
+        elif not archivo or not (os.path.isfile(archivo) or herramientas.tramos(archivo)):
             no.append({"archivo": archivo, "motivo": "no_esta"})
         else:
             sirven.append(g)
     return sirven, no
 
 
+def _por_tramos(grabaciones: list) -> list:
+    """Una grabación larga queda en varios archivos y la app anota uno solo, con la hora de toda: uno por archivo.
+
+    Solo si entre todos duran lo anotado: con una pausa o un corte en el medio no se sabe a qué hora es cada
+    cuadro, y queda como está para que se descarte."""
+    r = []
+    for g in grabaciones:
+        todos = herramientas.tramos(g["archivo"])
+        largo = sum(d for _, _, d in todos)
+        if len(todos) < 2 or abs(g["hasta_ms"] - g["desde_ms"] - largo * 1000) > TOLERANCIA_MS:
+            r.append({**g, "archivo": todos[0][0]} if len(todos) == 1 else g)
+            continue
+        ini = g["desde_ms"]
+        r += [{**g, "archivo": a, "desde_ms": ini + round(d * 1000), "hasta_ms": ini + round((d + n) * 1000)} for a, d, n in todos]
+    return r
+
+
 def _trabajar(partes: list, fuera: list, grabaciones: list, descartadas: list, carpeta: str, idioma: str) -> None:
     try:
         fichas, usables = {}, []
-        for g in grabaciones:
+        for g in _por_tramos(grabaciones):
             f = _ficha(g["archivo"])
             corrimiento = abs((g["hasta_ms"] - g["desde_ms"]) - f["dura"] * 1000)
             if corrimiento > TOLERANCIA_MS:

@@ -151,6 +151,9 @@ struct FotoMotor {
         /// Pedido y el motor todavía no dijo si arrancó (AppRuntime: lo pedido de cada salida).
         bool grabacionPendiente = false, transmisionPendiente = false;
         std::int64_t grabaDesdeMs = 0, transmiteDesdeMs = 0; ///< como en EstadoAire (0 = no)
+        /// Cuándo empezó la parte que se está grabando (emision/Tramos.hpp): igual a `grabaDesdeMs`,
+        /// salvo que la grabación se haya cortado y vuelto. 0 = no se graba.
+        std::int64_t parteDesdeMs = 0;
         nlohmann::json destinos = nlohmann::json::array(); ///< los suyos: [{id, nombre, activo, reconectando, respaldo}]
         nlohmann::json placa = nlohmann::json::object();   ///< {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio}
         std::vector<std::string> afv;  ///< las fuentes que siguen al video en ella
