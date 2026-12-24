@@ -112,7 +112,7 @@ json Acciones::catalogo() const {
             if (g_.oficioTiene(accion)) c.push_back(herr("oficio_" + accion, nombre, oficio, "oficio", {{"accion", accion}}));
         // Las que hace su ventana (la escena de pausa, los micrófonos): no son un cambio para deshacer.
         for (const auto& [accion, nombre] : {std::pair<std::string, std::string>{"pausa", traducir("acciones", "Pausa, o volver")},
-                                             {"repetir", traducir("acciones", "Repetir lo último")},
+                                             {"repetir", g_.oficioTiene("estribillo") ? traducir("acciones", "Repetir la estrofa") : traducir("acciones", "Repetir lo último")},
                                              {"microfono", traducir("acciones", "Cerrar o abrir los micrófonos")}})
             if (g_.oficioTiene(accion))
                 c.push_back(herr("oficio_" + accion, nombre, oficio, "oficio", {{"accion", accion}, {"datos", {{"sinDeshacer", true}}}}));

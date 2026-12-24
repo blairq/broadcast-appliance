@@ -63102,6 +63102,11 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Replay the last seconds</translation>
     </message>
     <message>
+        <location line="+0"/>
+        <source>Repetir la estrofa</source>
+        <translation>Repeat the verse</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Cerrar o abrir los micrófonos</source>
         <translation>Close or open the microphones</translation>
