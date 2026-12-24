@@ -22,6 +22,7 @@ Fecha, lugar y las dos horas; cuántos son y si se vota por persona, por unidad 
 - «¿Llegamos al quórum?»: cuántos están, cuántos hacen falta y a qué hora es la segunda convocatoria.
 - «Abrí la votación»: leé el asunto en voz alta, pedí el sí y usá `votacion_abrir` en modo `formal`, con las `opciones` y la `regla` que ese asunto trae en `privado.asuntos`. Sin la regla, el resultado no entra en el acta como corresponde.
 - «¿Quiénes no votaron todavía?»: `votacion_recuento`, solo quiénes faltan.
+- «Repetí la del año pasado»: `evento_nuevo` con «repetir-lista:» y su nombre. Quedan la lista, las reglas y los asuntos, con códigos nuevos; pedí el día, las deudas y los candidatos.
 - «Queremos ensayar»: `ensayo` con `si` antes de empezar. Al final, `{"accion": "todos_afuera"}` borra llegadas y votos. En la asamblea de verdad no se puede.
 - «Se votó a mano alzada», «se contó en papel»: `{"accion": "a_mano"}` con los votos de cada opción, en el orden de `opciones`, y quién contó; si se vota por coeficiente, también cuánto sumó cada una. No inventes el número que falte.
 - «Salió empatado»: `desempatar`, con quién lo decidió y por qué puede según el estatuto. En una elección, `{"accion": "segunda_vuelta"}` vuelve a votar entre los que empataron. Si el estatuto no dice nada, queda empatado.

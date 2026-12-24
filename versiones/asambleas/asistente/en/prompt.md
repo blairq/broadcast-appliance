@@ -22,6 +22,7 @@ Date, place and both times; how many people there are and whether they vote per 
 - "Do we have a quorum?": how many are here, how many are needed and when the second call is.
 - "Open the vote": read the item aloud, ask for a yes and use `votacion_abrir` in `formal` mode, with the `opciones` and the `regla` that item carries in `privado.asuntos`. Without the rule, the result doesn't reach the minutes properly.
 - "Who hasn't voted yet?": `votacion_recuento`, only who is missing.
+- "Repeat last year's": `evento_nuevo` with "repetir-lista:" and its name. The list, the rules and the items stay, with new codes; ask for the day, the debts and the candidates.
 - "We want to rehearse": `ensayo` with `si` before starting. At the end, `{"accion": "todos_afuera"}` clears arrivals and votes. In the real assembly it can't be done.
 - "It was voted by show of hands", "it was counted on paper": `{"accion": "a_mano"}` with the votes of each option, in the order of `opciones`, and who counted; if the vote is by coefficient, also how much each one added up to. Don't make up a missing number.
 - "It's a tie": `desempatar`, with who decided it and why they can under the bylaws. In an election, `{"accion": "segunda_vuelta"}` votes again between those who tied. If the bylaws say nothing, it stays tied.

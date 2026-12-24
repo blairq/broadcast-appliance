@@ -52,7 +52,7 @@
           ],
           "pantalla": "Inicio",
           "que": "Elegir la plantilla que más se parece (con votación, a distancia, o consorcio o club) y ponerle nombre. Después, de quién es la asamblea, el día, las dos horas y el lugar. Si hubo una el año pasado, se puede repetir y cambiar lo que cambió.",
-          "toca": "«Convocar una asamblea» y la plantilla; en «Preparar», «Cuándo y dónde». Para repetir la anterior, tocarla en «Asambleas guardadas».",
+          "toca": "«Convocar una asamblea» y la plantilla; en «Preparar», «Cuándo y dónde». Para repetir la del año pasado, abrirla en «Asambleas guardadas» y, en «Cuándo y dónde», «Convocar otra»: quedan la lista, las reglas y los asuntos, con códigos nuevos.",
           "resultado": "La asamblea guardada, con su día, sus horas y su lugar.",
           "comprueba": "Su nombre aparece en «Tus asambleas», y la página dice el día con el año."
         },

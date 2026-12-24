@@ -417,10 +417,31 @@ void equivocaciones() {
     s("constituir");
     CHECK(!s("se_fue", {{"id", "m1"}, {"error", true}}), "si ya se contó con ella, no se borra");
 }
+/// La del año que viene sale de ésta: lo que no cambia, y nada de lo que pasó.
+void repetir() {
+    Sesion s("acreditacion");
+    s("cargar", {{"texto", "1A; Zulma Ríos; 40; ; sí\n1B; Yamila Paz; 30\n2A; Zulma Ríos; 30"}});
+    s("misma_persona", {{"id", "m3"}, {"de", "m1"}});
+    s("agregar", {{"nombre", "Un abogado"}, {"invitado", true}});
+    s("poder", {{"id", "m2"}, {"a", "m1"}});
+    s("mesa", {{"entidad", "Los Tilos"}, {"fecha", "2026-10-24"}, {"observaciones", "algo"}});
+    s("asunto", {{"titulo", "Consejo"}, {"tipo", "eleccion"}, {"secreta", true}, {"opciones", {"Zulma", "Yamila"}}});
+    s("padron", {{"gente", {{{"id", "m1"}, {"nombre", "Zulma Ríos"}, {"codigo", "AAAA22"}, {"estado", "llego"}, {"llegoMs", 5}}, {{"id", "m2"}, {"nombre", "Yamila Paz"}}, {{"id", "m4"}, {"nombre", "Un abogado"}}}}});
+    CHECK(!s("reiniciar", {{"lista", true}}) && s.d["miembros"].size() == 4, "la asamblea abierta no se vacía");
+    json d = s.d;
+    CHECK(hacer(*s.o, d, "reiniciar", {{"lista", true}}, {}).empty() && d["miembros"].size() == 3 && d["miembros"][2]["titular"] == "m1", "la lista, sin los de afuera");
+    const std::string todo = d.dump();
+    for (const char* x : {"AAAA22", "2026-10-24", "algo", "\"debe\":true", "\"presente\":true", "\"apoderado\":\"m1\""})
+        CHECK(todo.find(x) == std::string::npos, "ni códigos, ni fecha, ni deudas, ni poderes");
+    CHECK(d["mesa"]["entidad"] == "Los Tilos" && d["asuntos"].size() == 1 && d["asuntos"][0]["secreta"] == true && d["asuntos"][0]["opciones"].size() <= 1, "los asuntos, sin los candidatos");
+    d = s.d;
+    CHECK(hacer(*s.o, d, "reiniciar", {}, {}).empty() && d["miembros"].empty(), "sin pedirla, sin la lista");
+}
 } // namespace
 
 int main() {
     equivocaciones();
+    repetir();
     consorcio();
     planilla();
     poderes();

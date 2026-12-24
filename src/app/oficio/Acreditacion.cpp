@@ -1027,6 +1027,29 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         d["ensayoHastaMs"] = m.ahoraMs;
         return {};
     }
+    if (accion == "reiniciar") { // la del año que viene: quedan el estatuto, el lugar y los asuntos para corregir
+        if (m.ahoraMs > 0) return traducir("oficio", "Una asamblea no se vacía: se repite en otra nueva, y ésta queda como está.");
+        json n = vacio();
+        for (const char* k : {"estatuto", "maxPoderes", "primera", "segunda"}) n[k] = d[k];
+        copiarTextos(n["mesa"], d["mesa"], {"entidad", "tipo", "lugar", "preside", "secretaria", "logo"});
+        for (const json& x : d["asuntos"]) {
+            json y = json::object();
+            for (const char* k : {"titulo", "texto", "tipo", "mayoria", "secreta"})
+                if (x.contains(k)) y[k] = x[k];
+            if (e = aplicarUna(n, "asunto", y, m); !e.empty()) return e;
+        }
+        // Ni códigos, ni poderes, ni deudas de la anterior: un papelito viejo no vota.
+        if (logico(a, "lista"))
+            for (json x : d["miembros"]) {
+                if (logico(x, "invitado")) continue;
+                json y = miembroNuevo(json::array(), texto(x, "nombre"));
+                for (const char* k : {"id", "unidad", "coeficiente", "contacto", "titular", "parecido"})
+                    if (x.contains(k)) y[k] = x[k];
+                n["miembros"].push_back(y);
+            }
+        d = n;
+        return {};
+    }
     return noConozco(accion);
 }
 
@@ -1819,6 +1842,7 @@ json acciones() {
             {"pedido", "si: lo que contesta la persona en la ventana a lo que pidió el asistente"},
             {"quitar", "id"},
             {"todos_afuera", "termina el ensayo: borra llegadas y resultados; quedan la lista, los poderes, las reglas y los asuntos. En la asamblea de verdad no se puede"},
+            {"reiniciar", "la usa el programa al repetir una asamblea en otro evento (evento_nuevo con «repetir:» o «repetir-lista:»)"},
             {"padron", "gente: la lista del padrón del evento (la manda el programa)"}};
 }
 } // namespace

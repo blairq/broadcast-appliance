@@ -52,7 +52,7 @@
           ],
           "pantalla": "Start",
           "que": "Choose the closest template (with voting, remote, or condominium or club) and name it. Then, whose assembly it is, the day, both times and the place. If there was one last year, repeat it and change what changed.",
-          "toca": "\"Call an assembly\" and the template; in \"Prepare\", \"When and where\". To repeat the last one, tap it in \"Saved assemblies\".",
+          "toca": "\"Call an assembly\" and the template; in \"Prepare\", \"When and where\". To repeat last year's, open it in \"Saved assemblies\" and, in \"When and where\", \"Call another one\": the list, the rules and the items stay, with new codes.",
           "resultado": "The assembly, saved, with its day, times and place.",
           "comprueba": "Its name shows in \"Your assemblies\", and the page gives the day with the year."
         },
