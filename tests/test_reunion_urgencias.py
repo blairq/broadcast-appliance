@@ -171,3 +171,24 @@ def test_dar_la_palabra_no_cambia_la_escena(tmp_path):
     assert r["habla"] == ["Ya habló"], "quien habla deja de figurar como que la pide"
     assert r["sacada"] == ["palabra:a:false", "pedir:a:lower-hand"]
     assert r["escena"] == "La mesa"
+
+
+def test_preparar_la_proxima_cierra_como_terminar(tmp_path):
+    """La ventana o el asistente: al subir el número de la reunión se corta todo, como con «Terminar»."""
+    r = correr(tmp_path, "6", """
+        Studio.conference.inside.append({ uid: "a", name: "Ana", hand: false, connected: true, speaker: false, cam: false, mic: false })
+        empezada = true; avisadoGrabar = true
+        Studio.hecho = []
+        boton("minuta:proxima").clicked()
+        const d = Array.from(data).concat(Array.from(contentItem.data)).find(x => x && x.acceptText !== undefined && x.opened)
+        const pregunta = d ? d.text : ""
+        // Lo que hace el motor con «nueva», venga de donde venga.
+        Studio.oficio.vista = { temas: [{ id: "m1", titulo: "Obra", estado: "pendiente" }], privado: { numero: 2 } }
+        return JSON.stringify({ pregunta: pregunta, hecho: Array.from(Studio.hecho), empezada: empezada, avisado: avisadoGrabar, boton: loQueToca().texto })""",
+               {"escenas.nombres": list(ESCENAS), "evento.guionVm.abierto": "Lunes de operaciones",
+                "oficio.vista": {"temas": [{"id": "m1", "titulo": "Presupuesto", "estado": "hecho"}],
+                                 "decisiones": [{"id": "d1", "texto": "Se aprueba"}], "privado": {"numero": 1}}})
+    assert "1 persona a distancia" in r["pregunta"], "pregunta antes de despedir"
+    assert "sacar:a" in r["hecho"] or "despedir:a" in r["hecho"], "no queda nadie a distancia"
+    assert r["empezada"] is False and r["avisado"] is False, "la próxima vuelve a avisar antes de grabar"
+    assert r["boton"] == "Empezar la reunión"
