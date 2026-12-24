@@ -89,7 +89,7 @@ Guiada {
     })
     // Lo que se transmite es para los miembros: nunca público por descuido.
     transmision: ({
-        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, calla: true, grabar: true,
+        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, calla: true, grabar: true, caras: true,
         avisoPublico: qsTr("Cualquiera va a poder ver la asamblea, con los nombres y las caras de los miembros."),
         titulo: qsTr("Asamblea"), espera: qsTr("La asamblea empieza en unos minutos")
     })

@@ -245,8 +245,8 @@
             "operador"
           ],
           "pantalla": "Go live",
-          "que": "Check that the chosen live event is today's, and record one minute speaking from where the chair will be and from the back. Make sure the camera doesn't show the list, the slips or a phone voting.",
-          "toca": "\"Go live\" to see the destinations, and \"Record\" for the one-minute test.",
+          "que": "Check that the chosen live event is today's, and record one minute speaking from where the chair will be and from the back. Make sure the camera doesn't show the list, the slips or a phone voting. If some members don't want to appear, cover the faces and leave only the desk camera uncovered. A distant or sideways face can slip through: seat anyone who doesn't want to appear off camera.",
+          "toca": "\"Go live\" to see the destinations and, if needed, \"Cover the faces in the stream\". \"Record\" for the one-minute test.",
           "resultado": "Picture, sound and destination are right before going out.",
           "comprueba": "The recording looks and sounds right, and only today's live event is ticked in the list."
         },
@@ -301,7 +301,7 @@
             "operador"
           ],
           "pantalla": "Go live",
-          "que": "When the chair opens the assembly, say aloud that it is streamed and recorded, open the microphones and take the card off. If anyone objects, settle it before going out.",
+          "que": "When the chair opens the assembly, say aloud that it is streamed and recorded, open the microphones and take the card off. If someone doesn't want to appear, cover the faces before going out. The recording and the video room still show them: say so.",
           "toca": "\"Go live\" and \"Start for real\".",
           "resultado": "Members watching from afar see and hear, and it is recorded.",
           "comprueba": "The button at the top counts the time in red and says it is recording. On the phone, with headphones, you can see and hear it."
