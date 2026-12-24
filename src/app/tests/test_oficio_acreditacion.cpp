@@ -530,6 +530,31 @@ void adversarial() {
         CHECK(s.v()["privado"]["pedido"]["texto"].get<std::string>().find("coeficiente de «Dora» a 5") != std::string::npos, "y se le dice qué");
         CHECK(s("corregir", {{"id", "m4"}, {"debe", true}}) == false || s.d["miembros"][3]["debe"] == true, "la deuda la sigue marcando la puerta");
     }
+    { // urna: una secreta que la urna no pudo leer no da resultado; el asunto sigue abierto
+        Sesion s("acreditacion");
+        s("cargar", {{"texto", "Ana\nBeto\nCaro"}});
+        for (const char* i : {"m1", "m2", "m3"}) s("llego", {{"id", i}});
+        s("asunto", {{"titulo", "Obra"}}), s("constituir");
+        json v = cerrada(50, 0, 0, 0, 3, 3, s.v()["privado"]["asuntos"][0]["regla"]);
+        v.erase("huella"), v["votaron"] = 3, v["secreta"] = true, v["ilegible"] = true, v["resultado"] = json::array(), v.erase("quienes");
+        v["decision"] = {{"veredicto", "ilegible"}, {"ilegible", true}, {"primeros", json::array()}};
+        const bool okv = s("votacion", {{"votacion", firmada(v)}});
+        CHECK(okv && s.d["asuntos"][0]["estado"] != "votado" && s.d["asuntos"][0]["veredicto"] == "", "ilegible: ni aprobado ni rechazado, sigue abierto");
+        CHECK(s.v()["privado"]["avisos"].dump().find("\"ilegible\"") != std::string::npos, "la sala ve que hay que repetirla");
+        CHECK(acta(s).find("no se pudo contar") != std::string::npos && acta(s).find("Atención") == std::string::npos, "el acta lo dice, sin falsa alarma");
+        CHECK(s("votacion", {{"votacion", cerrada(9000, 3, 0, 0, 3, 3, s.v()["privado"]["asuntos"][0]["regla"])}}) && veredicto(s, 0) == "aprobado" &&
+                  s.v()["privado"]["avisos"].dump().find("\"ilegible\"") == std::string::npos,
+              "repetida, cuenta");
+    }
+    { // urna: un final borrado se nota aunque la cadena siga intacta
+        Sesion s("acreditacion");
+        s("cargar", {{"texto", "Ana\nBeto"}});
+        CHECK(s("cadena", {{"intacta", true}, {"completa", true}, {"n", 3}, {"huella", "h3"}, {"primera", "h1"}}) && acta(s).find("Atención") == std::string::npos, "se anota la última");
+        CHECK(s("cadena", {{"intacta", true}, {"completa", false}, {"n", 2}, {"huella", "h2"}, {"primera", "h1"}}), "faltó la 3");
+        CHECK(s("cadena", {{"intacta", true}, {"completa", true}, {"n", 2}, {"huella", "h2"}, {"primera", "h1"}}), "y después sigue intacta");
+        CHECK(acta(s).find("faltan votaciones guardadas") != std::string::npos && acta(s).find("número 3") != std::string::npos, "el acta lo sigue diciendo");
+        CHECK(s.v()["privado"]["avisos"].dump().find("ya no está en la urna") != std::string::npos, "y la ventana");
+    }
     { // 7: «no era esta persona» con la urna abierta no borra una llegada que pudo votar
         Sesion s("acreditacion");
         s("cargar", {{"texto", "Ana\nBeto\nCaro\nDora"}}), s("llego", {{"id", "m1"}}), s("llego", {{"id", "m2"}}), s("llego", {{"id", "m3"}});

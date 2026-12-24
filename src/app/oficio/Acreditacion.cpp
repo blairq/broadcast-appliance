@@ -439,7 +439,7 @@ bool resultadoNoCuadra(const json& d, const json& x) {
 
 /// Alguna votación guardada (acá o en la urna del evento) ya no es la que cerró.
 bool tocadoPorAfuera(const json& d) {
-    return logico(d, "cadenaRota") || !std::all_of(d["registros"].begin(), d["registros"].end(), intacto);
+    return logico(d, "cadenaRota") || d.contains("cadenaCorta") || !std::all_of(d["registros"].begin(), d["registros"].end(), intacto);
 }
 
 std::string T(const char* s) { return traducirEvento("oficio", s); }
@@ -811,6 +811,15 @@ std::string constituir(json& d, const Momento& m, const json& a) {
 /// Lo que salió de una votación (de la urna o contada en la sala) pasa a su asunto.
 void anotarVotacion(json& d, json& x, json v, const std::string& may, const std::string& voto, const Momento& m) {
     // Nadie votó: no se decidió nada. Queda en el acta y el asunto sigue abierto para votarlo de nuevo.
+    // La urna no pudo leer una secreta (se siguió con otra clave, o el archivo se tocó): no hay resultado.
+    // Igual que sin votos, el asunto sigue abierto para repetirla, y el acta lo dice.
+    if (logico(v, "ilegible") || (v.contains("decision") && v["decision"].is_object() && texto(v["decision"], "veredicto") == "ilegible")) {
+        v["mayoria"] = may, v["voto"] = voto, v["ilegible"] = true;
+        v.erase("faltanVotar");
+        reservar(v);
+        x["anteriores"].push_back(std::move(v));
+        return;
+    }
     if (entero(v, "votaron") == 0) {
         v["mayoria"] = may, v["voto"] = voto, v["sinVotos"] = true;
         v.erase("faltanVotar");
@@ -1242,6 +1251,10 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
     }
     if (accion == "cadena") { // la urna guardada en el evento: `intacta` false si alguien tocó el archivo
         d["cadenaRota"] = !logico(a, "intacta", true);
+        // `n` y `huella`: la última que guarda la urna. Si la que se vio la vez anterior ya no está
+        // (`completa` false), le borraron el final: queda anotado para siempre, aunque después siga intacta.
+        if (!logico(a, "completa", true) && d.value("cadenaFin", json()).is_object() && !d.contains("cadenaCorta")) d["cadenaCorta"] = d["cadenaFin"];
+        if (entero(a, "n") > 0) d["cadenaFin"] = {{"n", entero(a, "n")}, {"huella", texto(a, "huella")}, {"primera", texto(a, "primera")}, {"hora", m.hora}};
         return {};
     }
     if (accion == "mover") {
@@ -1563,6 +1576,11 @@ json avisos(const Cuenta& c, const EstadoQuorum& q) {
             break;
         }
     if (const std::string b = poderesDeMas(c); !b.empty()) decir("poderes", b);
+    for (const json& x : c.d["asuntos"]) // la última se cerró sin poder leerse: hay que repetirla
+        if (!votado(x) && !x["anteriores"].empty() && logico(x["anteriores"].back(), "ilegible")) {
+            decir("ilegible", llenar(traducir("oficio", "«%1» no se pudo contar: la urna no pudo leer los votos. Hay que repetir la votación."), {texto(x, "titulo")}));
+            break;
+        }
     if (c.d.contains("noEntro") && c.d["noEntro"].is_object())
         decir("no_entro", llenar(traducir("oficio", "La votación «%1», que cerró la urna, no entró al acta: %2"), {texto(c.d["noEntro"]["votacion"], "pregunta"), texto(c.d["noEntro"], "error")}));
     for (const char* k : {"primera", "segunda"}) // las guardadas antes de que dos tercios fuera una fracción
@@ -1570,7 +1588,9 @@ json avisos(const Cuenta& c, const EstadoQuorum& q) {
             decir("dos_tercios", traducir("oficio", "El quórum pide el 67 %: con eso, 2 de 3 no alcanzan. Si el estatuto dice dos tercios, elegí «Dos tercios» de nuevo en «Reglas»."));
             break;
         }
-    if (tocadoPorAfuera(c.d)) decir("huella", traducir("oficio", "El archivo de esta asamblea se tocó por afuera: el registro de una votación ya no coincide con su huella."));
+    if (c.d.contains("cadenaCorta"))
+        decir("huella", llenar(traducir("oficio", "Faltan votaciones guardadas en este evento: la número %1 ya no está en la urna."), {std::to_string(entero(c.d["cadenaCorta"], "n"))}));
+    else if (tocadoPorAfuera(c.d)) decir("huella", traducir("oficio", "El archivo de esta asamblea se tocó por afuera: el registro de una votación ya no coincide con su huella."));
     if (!c.d["constituida"].is_null() && c.d["cerrada"].is_null() && !q.hay)
         decir("sin_quorum", traducir("oficio", "Se perdió el quórum: fijate si pueden seguir votando."));
     return out;
@@ -2036,6 +2056,9 @@ json acta(const json& d, const Momento& m) {
     }
     o += "</table>\n<h2>" + h(T("Asuntos tratados")) + "</h2>\n";
     if (logico(d, "cadenaRota")) o += "<p><b>" + h(T("Atención: las votaciones guardadas en este evento se cambiaron después de cerrarlas.")) + "</b></p>\n";
+    if (d.contains("cadenaCorta"))
+        o += "<p><b>" + h(T("Atención: faltan votaciones guardadas en este evento. La número %1 se vio a las %2 y después ya no estaba.",
+                            {std::to_string(entero(d["cadenaCorta"], "n")), texto(d["cadenaCorta"], "hora")})) + "</b></p>\n";
     // Lo que imprime el acta tiene que ser lo que cerró la urna: se vuelve a calcular la huella.
     const auto tocada = [&d](const json& v) {
         if (texto(v, "modo") == "mano") return false;
@@ -2057,7 +2080,8 @@ json acta(const json& d, const Momento& m) {
         o += "<h3>" + std::to_string(++n) + ". " + h(texto(x, "titulo")) + "</h3>\n" + p(texto(x, "texto")) + p(texto(x, "notas"));
         const bool eleccion = texto(x, "tipo") == "eleccion";
         for (const json& v : x.value("anteriores", json::array())) {
-            o += p(logico(v, "sinVotos")             ? T("Se abrió la votación a las %1 y nadie votó: no se decidió nada.", {texto(v, "abrio")})
+            o += p(logico(v, "ilegible")             ? T("La votación de las %1 no se pudo contar: la urna no pudo leer los votos. No se decidió nada y se repite.", {texto(v, "abrio")})
+                   : logico(v, "sinVotos")             ? T("Se abrió la votación a las %1 y nadie votó: no se decidió nada.", {texto(v, "abrio")})
                    : !texto(v, "anulada").empty() ? T("Votación anulada a las %1. Motivo: %2", {texto(v, "anulo"), texto(v, "anulada")})
                    : logico(v, "empato")      ? T("Hubo empate y se volvió a votar entre los que empataron:")
                                               : T("Votación anterior, reemplazada por la siguiente:"));
