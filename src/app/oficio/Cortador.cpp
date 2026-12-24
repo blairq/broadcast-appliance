@@ -58,7 +58,8 @@ Entrada entradaPara(const QString& ffmpeg, const QStringList& tramos, qint64 des
         if (fin > desde - Cortador::kMargenSeg || ultimo) {
             if (lineas.isEmpty()) corrido = ini, primero = tramos[i], lineas << "ffconcat version 1.0";
             lineas << "file '" + QString(tramos[i]).replace("'", "'\\''") + "'";
-            if (d > 0) lineas << "duration " + QString::number(d, 'f', 3);
+            // Sin la del último (se cortó la luz), ffmpeg no salta al principio pedido: alcanza con cualquiera.
+            if (d > 0 || ultimo) lineas << "duration " + QString::number(d > 0 ? d : 86400, 'f', 3);
         }
         ini = fin;
         if (hasta > 0 && fin > hasta + Cortador::kMargenSeg) break;
@@ -68,6 +69,32 @@ Entrada entradaPara(const QString& ffmpeg, const QStringList& tramos, qint64 des
     const qint64 menos = static_cast<qint64>(corrido);
     const bool uno = lineas.filter(QRegularExpression("^file ")).size() == 1;
     return {primero, uno ? QString() : lineas.join('\n') + '\n', desde - menos, hasta > 0 ? hasta - menos : 0};
+}
+
+/// Los tramos en un solo formato. Si al terminar se estaba pasando a MP4, o uno no pasó, quedan mezclados: cada
+/// formato cuenta el tiempo a su manera y el video unido se corta en la costura. Los que no son .mkv se copian
+/// a uno, al lado de `salida` y sin volver a comprimir. Devuelve lo copiado; `error`: no se pudo.
+QStringList emparejar(const QString& ffmpeg, Entrada& e, const QString& salida, const std::atomic<bool>& dejar, bool& error) {
+    QStringList archivos, copias;
+    for (const QString& l : e.lista.split('\n'))
+        if (l.startsWith("file '")) archivos << l.mid(6, l.size() - 7).replace("'\\''", "'");
+    const auto esMkv = [](const QString& a) { return a.endsWith(".mkv", Qt::CaseInsensitive); };
+    if (std::none_of(archivos.begin(), archivos.end(), esMkv)) return copias;
+    for (const QString& a : archivos) {
+        if (esMkv(a)) continue;
+        const QString copia = parcial(salida) + "." + QString::number(copias.size()) + ".mkv";
+        copias << copia;
+        QProcess p;
+        p.start(ffmpeg, {"-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", a, "-map", "0:v?", "-map", "0:a?", "-c", "copy", copia});
+        while (!p.waitForFinished(200) && p.state() != QProcess::NotRunning)
+            if (dejar) p.kill();
+        if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0 || p.error() == QProcess::FailedToStart) {
+            error = true;
+            break;
+        }
+        e.lista.replace("file '" + QString(a).replace("'", "'\\''") + "'", "file '" + QString(copia).replace("'", "'\\''") + "'");
+    }
+    return copias;
 }
 
 QJsonObject leerMemoria(const QString& ruta) {
@@ -130,11 +157,13 @@ Cortador::Cortador(QString ffmpeg, QObject* parent, QString memoria)
     : QObject(parent), ffmpeg_(std::move(ffmpeg)), memoria_(std::move(memoria)) { fondo_.setMaxThreadCount(1); }
 
 Cortador::~Cortador() {
+    dejar_ = true;
     if (proceso_ != nullptr) {
         proceso_->disconnect(this);
         delete proceso_; // lo mata y espera a que suelte el archivo
-        fondo_.start([hecho = parcial(cola_.front().salida), lista = cola_.front().lista ? cola_.front().entrada : QString()] {
+        fondo_.start([hecho = parcial(cola_.front().salida), lista = cola_.front().lista ? cola_.front().entrada : QString(), prestados = cola_.front().prestados] {
             QFile::remove(hecho);
+            for (const QString& x : prestados) QFile::remove(x);
             if (!lista.isEmpty()) QFile::remove(lista);
         });
     }
@@ -171,6 +200,7 @@ void Cortador::cancelar() {
         cola_.pop_back();
     }
     cancelado_ = true;
+    dejar_ = true;
     if (proceso_ != nullptr) proceso_->kill(); // termina por `finished`
     emit cambio();
 }
@@ -179,6 +209,7 @@ void Cortador::cancelar() {
 void Cortador::seguir() {
     if (cola_.empty()) return;
     cancelado_ = false;
+    dejar_ = false;
     anotar(cola_.front().id, "cortando");
     fondo_.start([this, archivo = cola_.front().archivo, titulo = cola_.front().titulo, sub = cola_.front().carpeta,
                   desde = cola_.front().desde, hasta = cola_.front().hasta, foto = cola_.front().foto, ffmpeg = ffmpeg_] {
@@ -187,6 +218,7 @@ void Cortador::seguir() {
         QString salida, error;
         bool ya = false;
         Entrada e;
+        QStringList prestados;
         const QStringList tramos = tramosDe(archivo);
         if (tramos.isEmpty()) error = decir(traducir("oficio", "No está la grabación: fijate si se movió o si el disco está conectado."));
         else if (e = entradaPara(ffmpeg, tramos, desde, hasta); e.archivo.isEmpty()) error = decir(traducir("oficio", "La grabación termina antes de esa parte."));
@@ -196,16 +228,21 @@ void Cortador::seguir() {
             salida = carpeta.filePath(nombre + (foto ? ".jpg" : ".mp4"));
             ya = foto && QFileInfo(salida).size() > 0;
             for (int n = 2; !foto && QFileInfo::exists(salida); ++n) salida = carpeta.filePath(QStringLiteral("%1 (%2).mp4").arg(nombre).arg(n));
-            if (!ya && !e.lista.isEmpty()) {
+            bool mal = false;
+            if (!ya && !e.lista.isEmpty()) prestados = emparejar(ffmpeg, e, salida, dejar_, mal);
+            if (mal) error = decir(traducir("oficio", "No se pudo separar el video."));
+            else if (!ya && !e.lista.isEmpty()) {
                 QFile l(parcial(salida) + ".txt");
                 if (l.open(QIODevice::WriteOnly) && l.write(e.lista.toUtf8()) > 0) e.archivo = l.fileName();
                 else error = decir(traducir("oficio", "No se puede escribir en la carpeta de la grabación."));
             }
         }
-        QMetaObject::invokeMethod(this, [this, salida, error, e, ya] {
+        if (!error.isEmpty() || dejar_)
+            for (const QString& x : prestados) QFile::remove(x);
+        QMetaObject::invokeMethod(this, [this, salida, error, e, ya, prestados] {
             Pedido& p = cola_.front();
-            p.salida = salida, p.entrada = e.archivo, p.lista = !e.lista.isEmpty(), p.desde = e.desde, p.hasta = e.hasta;
-            if (!error.isEmpty()) terminar({}, error);
+            p.salida = salida, p.entrada = e.archivo, p.lista = !e.lista.isEmpty(), p.desde = e.desde, p.hasta = e.hasta, p.prestados = prestados;
+            if (!error.isEmpty() && !cancelado_) terminar({}, error);
             else if (cancelado_) cerrar(decir(traducir("oficio", "Se canceló.")));
             else if (ya) terminar(salida, {});
             else arrancar();
@@ -236,6 +273,7 @@ void Cortador::cerrar(const QString& error) {
     fondo_.start([this, p = cola_.front(), error, memoria = memoria_] {
         const QString salida = p.salida, hecho = parcial(salida);
         if (p.lista) QFile::remove(p.entrada);
+        for (const QString& x : p.prestados) QFile::remove(x);
         const bool bien = error.isEmpty() && QFileInfo(hecho).size() > 0 && QFile::rename(hecho, salida);
         if (!bien) QFile::remove(hecho);
         if (bien && !memoria.isEmpty()) {

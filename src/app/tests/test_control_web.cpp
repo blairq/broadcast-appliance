@@ -385,6 +385,7 @@ int main(int argc, char** argv) {
         const json puerta = escribir(R"({"solo": {"oficio": ["ver", "llego"], "ptz_camaras": true}, "dice": {"es": "Anota quién llega."}, "vence": "evento"})");
         cw.solicitud("p1", cw.nuevoCodigo(json::array({"oficio"}), "La puerta", puerta).value("codigo", ""), "", "192.168.1.20");
         CHECK(cw.solicitudesUi().last().toMap()["dice"].toString() == "Anota quién llega.", "quien aprueba lee qué va a poder");
+        CHECK(!cw.solicitudesUi().last().toMap()["hasta"].toString().isEmpty(), "y que se olvida solo");
         cw.aprobarUi("p1", true, "oficio"); // como lo aprueban las pantallas
         const std::string tel = cw.aparatos().back().value("id", "");
         cw.conexion("cp", tel, true, "192.168.1.20", "sala");
