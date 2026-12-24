@@ -70,7 +70,7 @@ Bloque {
     Text {
         visible: raiz.faltaDecirSala
         Layout.fillWidth: true; wrapMode: Text.WordWrap
-        text: qsTr("Decí qué sala se transmite. Mientras tanto no sale ningún nombre en pantalla, las pausas no tapan ni silencian nada, no se anota la grabación de ninguna charla y no se puede salir en vivo.")
+        text: qsTr("Decí qué sala se transmite. Mientras tanto, con charlas a la vez en dos salas no sale ningún nombre en pantalla, las pausas no tapan ni silencian nada, no se anota la grabación de ninguna charla y no se puede salir en vivo.")
         color: Theme.warn; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
     }
     ADistancia { visible: hace; charla: raiz.actual || raiz.lista.find(c => c.id === (raiz.fila || {}).sigue) || null }

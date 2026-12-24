@@ -11,6 +11,8 @@ ColumnLayout {
     readonly property var charlas: (Studio.oficio.vista.privado || {}).charlas || []
     property string abierta: ""  ///< la que se está corrigiendo; "+" = una nueva
     property bool pegando: false
+    /// El programa llegó por otro lado (el asistente, una plantilla): el cuadro vacío no queda tapando las charlas.
+    onCharlasChanged: if (pegando && pegado.text.trim() === "") pegando = false
     /// Lo que cambió en la ficha abierta y todavía no se guardó.
     property var borrador: ({})
     readonly property var ficha: charlas.find(c => c.id === abierta) || ({ tipo: "charla", minutos: 30, preguntasMin: 0, laminas: "falta" })
@@ -47,7 +49,10 @@ ColumnLayout {
     }
     function diaLargo(dia) {
         const d = Date.fromLocaleString(Qt.locale(), dia, "yyyy-MM-dd")
-        return isNaN(d) ? dia : d.toLocaleDateString(Qt.locale(), Locale.LongFormat)
+        if (isNaN(d)) return dia
+        // Solo la primera en mayúscula: «Jueves, 24 de diciembre de 2026», no «De Diciembre De».
+        const t = d.toLocaleDateString(Qt.locale(), Locale.LongFormat)
+        return t.charAt(0).toUpperCase() + t.slice(1)
     }
 
     Flow {
@@ -168,7 +173,7 @@ ColumnLayout {
                 visible: una.abreDia
                 Layout.topMargin: una.index > 0 ? 10 : 0
                 text: raiz.diaLargo(una.modelData.dia)
-                color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 17; weight: Font.Bold; capitalization: Font.Capitalize }
+                color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 17; weight: Font.Bold }
             }
             Rectangle {
                 Layout.fillWidth: true

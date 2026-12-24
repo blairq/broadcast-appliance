@@ -40,14 +40,16 @@ Bloque {
         Layout.fillWidth: true; Layout.fillHeight: true
         spacing: 8
         Rectangle {
+            id: caja
             Layout.fillWidth: true; Layout.fillHeight: true
             Layout.maximumHeight: width * 9 / 16
             Layout.minimumHeight: 60
             radius: Theme.redondeo(12)
             color: Theme.cajaDeVideo
             readonly property string clave: raiz.pdf ? "entrada:" + raiz.pdf.nombre : ""
-            Suscripcion { objetivo: Studio.frames; que: parent.clave; activa: raiz.visible && !!raiz.pdf }
-            VideoItem { anchors { fill: parent; margins: 4 } source: parent.clave }
+            // Por id: la suscripción no es un ítem y no tiene `parent`.
+            Suscripcion { objetivo: Studio.frames; que: caja.clave; activa: raiz.visible && !!raiz.pdf }
+            VideoItem { anchors { fill: parent; margins: 4 } source: caja.clave }
         }
         Text {
             Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
