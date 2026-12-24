@@ -611,10 +611,10 @@ void formatosDePlanilla() {
     CHECK(lee("2026-05-14\n09:00; 30; ; Pausa para el café")[0]["tipo"] == "pausa", "una pausa lo dice al principio");
     for (const char* pausa : {"Segundo café", "2.º receso", "2º receso", "El segundo café", "Pausa de la tarde", "Otro café",
                               "Second coffee break", "2nd break", "Afternoon coffee break", "Last break", "Lunch break"})
-        CHECK(lee(std::string("2026-05-14\n09:00; 30; ; ") + pausa)[0]["tipo"] == "pausa", std::string("con un orden antes: ") + pausa);
+        CHECK(lee(std::string("2026-05-14\n09:00; 30; ; ") + pausa)[0]["tipo"] == "pausa", (std::string("con un orden antes: ") + pausa).c_str());
     for (const char* charla : {"Charla: café y ciencia", "Taller de café", "Segundo taller: café", "Talk: coffee and science",
                                "Second workshop: coffee", "2 charlas sobre el café"})
-        CHECK(lee(std::string("2026-05-14\n09:00; 30; ; ") + charla)[0]["tipo"] == "charla", std::string("no es una pausa: ") + charla);
+        CHECK(lee(std::string("2026-05-14\n09:00; 30; ; ") + charla)[0]["tipo"] == "charla", (std::string("no es una pausa: ") + charla).c_str());
     CHECK(lee("2026-05-14\n09:00; 30; Ana Prado; Segundo café")[0]["tipo"] == "charla", "con orador es una charla");
 }
 
