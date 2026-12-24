@@ -81,9 +81,17 @@ Rectangle {
         if (conCarrusel) laminas.ir(Math.max(0, Math.min(laminas.laminas.length - 1, laminas.posicion + d)))
         else if (conPdf) Studio.pdfEscena.paso(pdf.nombre, d)
     }
+    /// Después de un toque, un instante sin aceptar otro: dos seguidos hacen una sola cosa.
+    function tomarToque() {
+        if (freno.running) return false
+        freno.start()
+        return true
+    }
+    Timer { id: freno; interval: 600 }
+    function hacerAnterior() { if (principal.anterior && tomarToque()) principal.anterior.hace() }
     function hacerPrincipal() {
         const p = principal
-        if (p.activo === false || !p.hace) return
+        if (p.activo === false || !p.hace || !tomarToque()) return
         if (!p.confirmar) { p.hace(); return }
         ventana.confirm({ title: p.texto, text: p.confirmar, accept: p.texto, reject: qsTr("Cancelar"), action: p.hace, peligro: p.peligro !== false })
     }
@@ -92,8 +100,12 @@ Rectangle {
         const f = ventana.activeFocusItem
         return visible && (!f || (f.cursorPosition === undefined && !f.activeFocusOnTab && f.checkable === undefined && f.currentIndex === undefined))
     }
-    Shortcut { sequences: ["Space", "Right", "PgDown"]; enabled: tr.teclasLibres && !tr.votando; onActivated: tr.hacerPrincipal() }
-    Shortcut { sequences: ["Left", "PgUp"]; enabled: tr.teclasLibres && !!tr.principal.anterior; onActivated: tr.principal.anterior.hace() }
+    // Las de un pasador de diapositivas. Donde el botón grande lo arma el oficio (`principal` es una función)
+    // no lo tocan, salvo que ponga `teclas`: terminaban la charla, nombraban a dos chicos o cerraban una votación.
+    readonly property var teclas: propio && propio.teclas ? propio.teclas : dato.teclas ? dato.teclas
+                                  : typeof dato.principal === "function" ? [] : ["Space", "Right", "PgDown"]
+    Shortcut { sequences: tr.teclas; autoRepeat: false; enabled: tr.teclasLibres && !tr.votando && tr.teclas.length > 0; onActivated: tr.hacerPrincipal() }
+    Shortcut { sequences: ["Left", "PgUp"]; autoRepeat: false; enabled: tr.teclasLibres && tr.teclas.length > 0 && !!tr.principal.anterior; onActivated: tr.hacerAnterior() }
     function pedir() {
         if (agente.porElegir) { irInicio(); return } // ahí se elige con qué anda
         const t = pedido.text.trim()
@@ -344,7 +356,7 @@ Rectangle {
                 visible: !!tr.principal.anterior
                 implicitHeight: 54; radius: Theme.redondeo(16); letra: 15
                 icon: "←"; text: tr.principal.anterior ? tr.principal.anterior.texto : ""
-                onClicked: tr.principal.anterior.hace()
+                onClicked: tr.hacerAnterior()
             }
             GlassButton {
                 objectName: "trabajo:principal"

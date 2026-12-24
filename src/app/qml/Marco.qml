@@ -134,9 +134,20 @@ ApplicationWindow {
     /// La ventana «Salir en vivo»: para empezar y, ya en vivo, para ver cómo va y terminar.
     function openStreamDialog() { streamDlg.open() }
     function confirm(opts) { confirmDlg.ask(opts) }
-    /// Grabar o dejar de grabar, desde los botones de la interfaz. La que tiene que avisar antes a la
-    /// gente lo redefine.
-    function pedirGrabar() { Studio.emision.toggleRecording() }
+    /// Grabar o dejar de grabar, desde los botones de la interfaz.
+    /// Dejar de grabar pregunta: es un toque al lado de «Salir en vivo» y lo que sigue no queda.
+    function pedirGrabar() { if (Studio.aire.recording) confirmarDejarDeGrabar(); else empezarAGrabar() }
+    /// La que tiene que avisar antes a la gente la redefine.
+    function empezarAGrabar() { Studio.emision.toggleRecording() }
+    function confirmarDejarDeGrabar() {
+        confirm({
+            title: qsTr("¿Dejar de grabar?"),
+            text: Studio.aire.transmitiendo ? qsTr("Lo que siga no queda en el video. La transmisión sigue.") : qsTr("Lo que siga no queda en el video."),
+            accept: qsTr("Dejar de grabar"), reject: qsTr("Seguir grabando"),
+            // Alterna: si ya se cortó con la pregunta abierta, no se vuelve a grabar.
+            action: function() { if (Studio.aire.recording) Studio.emision.toggleRecording() }
+        })
+    }
     /// La cola de descargas (controls/PanelDescargas.qml).
     function abrirDescargas() { descargasDlg.open() }
     function confirmStopStream() {

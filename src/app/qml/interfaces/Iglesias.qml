@@ -59,6 +59,7 @@ Guiada {
         izquierda: ["EnLasCasas", "Proyector", "ClaseSonido"], centro: ["Programa"], abajo: "Escenas", derecha: ["Letras"],
         titulos: { EnLasCasas: qsTr("En las casas"), Proyector: qsTr("El proyector"), ClaseSonido: qsTr("Sonido"), Letras: qsTr("Letras y lecturas") },
         empezar: qsTr("Empezar la celebración"), seguir: qsTr("Siguiente"), principal: pasarLetras,
+        teclas: ["Space", "Right", "PgDown"], // la letra se pasa con un pasador
         pedido: qsTr("Cambiá la primera lectura por la que te pego")
     })
     pasos: [

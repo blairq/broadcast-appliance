@@ -201,12 +201,24 @@ def intentar(que, corte):
         return None, OTRO
 
 
+def en_su_tramo(corte):
+    """El mismo corte con los segundos del archivo donde cayó: una grabación larga queda partida en varios."""
+    archivo, desde, hasta = herramientas.en_tramo(corte["archivo"], corte["desde"], corte["hasta"])
+    antes = corte["desde"] - desde if desde > 0 else corte["hasta"] - hasta  # lo que duran los anteriores
+    otro = {**corte, "archivo": archivo, "desde": desde, "hasta": hasta}
+    if "nombrado" in corte:
+        otro["nombrado"] = corte["nombrado"] - antes
+    return otro
+
+
 def uno(corte, raiz, para_mirar, cuantas):
     """El video y las fotos de una persona, en su carpeta. Devuelve lo que se anota en la lista del acto."""
     base, mirar_antes = nombre_de(corte), bool(corte.get("vecino"))
     hecho = {"id": corte.get("id", ""), "desde": corte["desde"], "hasta": corte["hasta"], "video": "", "fotos": 0,
              "problema": "", "mirar": mirar_antes}
-    if not pathlib.Path(corte["archivo"]).is_file():
+    try:
+        corte = en_su_tramo(corte)
+    except FileNotFoundError:
         return {**hecho, "problema": NO_ESTA}
     carpeta = (raiz / para_mirar if mirar_antes else raiz) / base
 

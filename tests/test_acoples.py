@@ -70,8 +70,11 @@ DEUDA_CPP = {
     "net/Descargas.cpp|bloqueante": 5,
     "net/Descargas.cpp|disco": 7,
     "net/Descargas.cpp|red": 2,
-    # El destructor espera a que se borre un video a medio cortar: solo al cerrar el programa.
-    "oficio/Cortador.cpp|bloqueante": 1,
+    # El destructor espera a que se borre un video a medio cortar: solo al cerrar el programa. Lo que
+    # dura cada pedazo de la grabación se le pregunta a ffmpeg en el hilo propio (fondo_).
+    "oficio/Cortador.cpp|bloqueante": 2,
+    # Lo que ya se separó de cada grabación: se lee y se escribe en el mismo hilo propio.
+    "oficio/Cortador.cpp|disco": 1,
     "plugins/Plugins.cpp|disco": 50,
     "plugins/Plugins.cpp|motor": 7,
     "plugins/Plugins.cpp|runtime": 2,
