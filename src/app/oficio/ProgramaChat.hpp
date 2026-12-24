@@ -42,6 +42,9 @@ int suscripciones(const json& aviso);
 json gracias(const json& d);
 /// Hay algo abierto que cuenta mensajes (o que espera los últimos, después de cerrarlo).
 bool escucha(const json& d);
+/// Si alguno de estos mensajes puede cambiar algo (un aviso, un voto, alguien nuevo en el sorteo). Con miles de
+/// anotados, cada `contar` cuesta: la charla que no vota ni se anota no se pasa.
+bool importa(const json& d, const json& mensajes);
 /// Un sorteo con gente anotada y sin ganador: sacarlo o reemplazarlo pierde la lista.
 bool hayGente(const json& d);
 json acciones();

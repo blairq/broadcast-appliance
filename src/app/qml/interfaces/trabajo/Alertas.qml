@@ -49,6 +49,20 @@ Bloque {
                 raiz.ventana.toast(qsTr("Se ve unos segundos en la escena. La meta vuelve sola a lo que era."), Studio.aire.transmitiendo ? "warn" : "info")
         }
     }
+    // El nombre de un raid o de un Super Chat sale al instante: el que tenga una de estas palabras (o un enlace)
+    // queda solo en la lista. Borrar o silenciar a alguien en el chat también saca sus alertas.
+    TextField {
+        id: palabras
+        Layout.fillWidth: true
+        implicitHeight: 38; leftPadding: 10
+        text: raiz.ajustes.palabras || ""
+        placeholderText: qsTr("Palabras que no salen en pantalla, separadas por coma")
+        background: Rectangle { radius: Theme.redondeo(10); color: Theme.panel; border.color: parent.activeFocus ? Theme.text : Theme.glassBorder }
+        color: Theme.text; placeholderTextColor: Theme.textDim
+        font { family: Theme.font; pixelSize: 14 }
+        Accessible.name: placeholderText
+        onEditingFinished: if (text !== (raiz.ajustes.palabras || "")) raiz.ventana.anotar("alertas", { palabras: text, sinDeshacer: true })
+    }
     ListView {
         Layout.fillWidth: true; Layout.fillHeight: true
         implicitHeight: contentHeight
@@ -75,6 +89,7 @@ Bloque {
                 Text {
                     Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
                     text: raiz.ventana.nombreDeAlerta(aviso.modelData) + " · " + (raiz.plataformas[aviso.modelData.fuente] || aviso.modelData.fuente)
+                          + (aviso.modelData.filtrado ? " · " + qsTr("no sale en pantalla") : "")
                     color: Theme.textDim; font { family: Theme.font; pixelSize: 12 }
                 }
             }

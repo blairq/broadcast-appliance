@@ -1,5 +1,6 @@
 // test_oficio_programa.cpp — una noche de verdad de oficio/Programa.cpp
 #include "OficioPrueba.hpp"
+#include "oficio/ProgramaChat.hpp"
 
 #include <array>
 
@@ -232,6 +233,53 @@ static void probarRevision() {
         CHECK(!s("borrar_momentos") && !s("nuevo") && s.v()["privado"]["momentos"].size() == 2, "desde afuera, borrar vuelve con una pregunta");
         CHECK(s("borrar_momentos", {{"confirmar", true}}) && s.v()["privado"]["momentos"].empty(), "y con la respuesta, se hace");
         s.m.deAfuera = false;
+    }
+    // Los nombres de las alertas: con un enlace o una palabra elegida no salen; borrar o silenciar las saca.
+    {
+        Sesion s("programa");
+        const auto llega = [&s](const char* quien, const char* dijo = "") {
+            return s("contar", {{"mensajes", {json{{"source", "youtube"}, {"author", quien}, {"text", dijo}, {"tipo", "superchat"}, {"ms", s.m.ahoraMs}}}}});
+        };
+        const auto enPantalla = [&s] { return s.v()["privado"]["alerta"]; };
+        CHECK(s("alertas", {{"web", true}, {"palabras", "tonto, feo"}}) && llega("Juan Tonto") && enPantalla().is_null() && s.v()["gracias"].empty() &&
+                  s.v()["privado"]["avisos"][0]["filtrado"] == true,
+              "una palabra elegida en el nombre: queda solo en la lista");
+        CHECK(llega("Pepe", "entren a www.estafa.com") && enPantalla().is_null() && llega("ganá-plata.gg") && enPantalla().is_null(), "con un enlace, tampoco");
+        CHECK(llega("Ana", "gracias!") && enPantalla()["nombre"] == "Ana" && s.v()["gracias"].size() == 1, "las demás salen");
+        CHECK(s("sacar_de", {{"fuente", "youtube"}, {"nombre", "Ana"}, {"texto", "gracias!"}}) && enPantalla().is_null() && s.v()["gracias"].empty(),
+              "borrar el mensaje en el chat saca su alerta");
+        s.m.ahoraMs += 10 * S;
+        CHECK(s("sacar_de", {{"fuente", "youtube"}, {"nombre", "Lu"}, {"minutos", 10}}) && llega("Lu") && enPantalla().is_null(), "silenciada, lo que manda en ese rato no sale");
+        s.m.ahoraMs += 11 * 60 * S;
+        CHECK(llega("Lu") && enPantalla()["nombre"] == "Lu", "pasado el rato, sí");
+    }
+    // Una mención que cruza dos grabaciones: quedan los dos pedazos.
+    {
+        Sesion s("programa");
+        const std::int64_t t0 = s.m.ahoraMs;
+        s.m.grabaDesdeMs = t0, s.m.grabaArchivo = "/v/ba-1798000000-00000.mkv";
+        CHECK(s("temas", {{"texto", "$ Marca\nB"}}) && s("siguiente"), "empieza la mención");
+        s.m.ahoraMs = t0 + 90 * S, s.m.grabaDesdeMs = t0 + 80 * S, s.m.grabaArchivo = "/v/ba-1798000080-00000.mkv";
+        CHECK(s("siguiente"), "y termina en otra grabación");
+        const json l = s.v()["privado"]["momentos"];
+        CHECK(l.size() == 2 && l[0]["archivo"] == "/v/ba-1798000000-00000.mkv" && l[0]["desdeSeg"] == 0 && l[0]["dura"] == 80 && l[1]["archivo"] == "/v/ba-1798000080-00000.mkv" &&
+                  l[1]["desdeSeg"] == 0 && l[1]["dura"] == 10 && l[0]["titulo"] == "Marca (1 de 2)",
+              "cada pedazo en su grabación");
+        Sesion t("programa");
+        t.m.grabaDesdeMs = 0;
+        CHECK(t("temas", {{"texto", "$ Marca\nB"}}) && t("siguiente"), "empieza sin grabar");
+        t.m.ahoraMs += 60 * S, t.m.grabaDesdeMs = t.m.ahoraMs - 20 * S, t.m.grabaArchivo = "/v/ba-2-00000.mkv";
+        CHECK(t("siguiente") && t.v()["privado"]["momentos"][0]["incompleta"] == true && t.v()["privado"]["momentos"][0]["dura"] == 20, "la que empezó sin grabar dice que está incompleta");
+    }
+    // La charla que no vota ni se anota no se le pasa al programa: con miles de anotados, cada tanda cuesta.
+    {
+        Sesion s("programa");
+        const auto uno = [](const char* quien, const char* que, const char* tipo = "") { return json::array({json{{"source", "twitch"}, {"author", quien}, {"text", que}, {"tipo", tipo}}}); };
+        CHECK(!chat::importa(s.d, uno("a", "hola")) && chat::importa(s.d, uno("a", "", "suscripcion")), "sin juego, solo los avisos");
+        CHECK(s("sorteo", {{"palabra", "yo"}}) && !chat::importa(s.d, uno("a", "jaja")) && chat::importa(s.d, uno("a", "yo")) &&
+                  s("contar", {{"mensajes", uno("a", "yo")}}) && !chat::importa(s.d, uno("a", "yo")),
+              "en un sorteo, quien escribe la palabra y todavía no está");
+        CHECK(s("votacion", {{"titulo", "x"}, {"opciones", "a\nb"}, {"confirmar", true}}) && chat::importa(s.d, uno("b", "2")) && !chat::importa(s.d, uno("b", "2 kills")), "en una votación, los votos");
     }
     // Muchas suscripciones juntas: la lista dice cuántas más hubo.
     {

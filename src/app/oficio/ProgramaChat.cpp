@@ -213,6 +213,22 @@ bool esNuevo(const json& d, const json& x, const Momento& m) {
     });
 }
 
+/// El nombre o lo que escribió no sale en la pantalla ni en la página: tiene un enlace, una de las palabras que
+/// se eligieron, o es de alguien que se silenció en el chat. Queda en la lista de la ventana.
+bool filtrado(const json& d, const json& a, const Momento& m) {
+    const std::string nombre = plano(texto(a, "nombre")), dijo = plano(texto(a, "texto"));
+    for (const char* enlace : {"http", "www.", ".com", ".net", ".gg", ".tv", ".io", ".ly", "discord"})
+        if (nombre.find(enlace) != std::string::npos || dijo.find(enlace) != std::string::npos) return true;
+    const json ajustes = d.value("alertas", json::object());
+    std::string lista = ajustes.is_object() ? texto(ajustes, "palabras") : std::string();
+    for (char& c : lista) if (c == ',' || c == ';') c = '\n';
+    for (const std::string& p : lineas(lista))
+        if (palabras(p) != " " && (dice(nombre, p) || dice(dijo, p))) return true;
+    for (const auto& c : d.value("callados", json::array()))
+        if (texto(c, "fuente") == texto(a, "fuente") && texto(c, "nombre") == texto(a, "nombre") && c.value("hastaMs", 0LL) > m.ahoraMs) return true;
+    return false;
+}
+
 /// Un aviso nuevo: a la lista, a la fila de la pantalla y a la meta.
 void avisar(json& d, const json& x, const Momento& m) {
     json& l = d["avisos"];
@@ -220,7 +236,8 @@ void avisar(json& d, const json& x, const Momento& m) {
     json a = {{"id", idNuevo(l, "a")}, {"tipo", texto(x, "tipo")}, {"nombre", texto(x, "author")}, {"fuente", texto(x, "source")},
               {"cantidad", std::clamp(entero(x, "cantidad", 1), 1, kCantidadMax)}, {"monto", texto(x, "monto")}, {"texto", texto(x, "text")},
               {"ms", x.value("ms", 0LL) > 0 ? x.value("ms", 0LL) : m.ahoraMs}, {"desdeMs", 0}, {"prueba", logico(x, "prueba")}};
-    if (logico(d["alertas"], "pantalla", true) || logico(a, "prueba")) {
+    if (!logico(a, "prueba") && filtrado(d, a, m)) a["filtrado"] = true;
+    if ((logico(d["alertas"], "pantalla", true) || logico(a, "prueba")) && !logico(a, "filtrado")) {
         std::int64_t desde = m.ahoraMs;
         for (const auto& o : l)
             if (const std::int64_t s = o.value("desdeMs", 0LL); s > 0) desde = std::max(desde, s + kAlertaMs + kHuecoMs);
@@ -342,10 +359,29 @@ std::optional<std::string> aplicar(json& d, const std::string& accion, const jso
         if (!j["salieron"].empty() && texto(j["salieron"].back(), "id") == id) j["salieron"].erase(j["salieron"].size() - 1), j["mostrado"] = false;
         return "";
     }
+    if (accion == "sacar_de") {
+        // Se borró o se silenció a alguien en el chat: sus alertas salen de la pantalla, de la fila y de la página.
+        // Con `texto`, solo esa; con `minutos`, también las que lleguen en ese rato.
+        const std::string fuente = texto(a, "fuente"), nombre = texto(a, "nombre"), dijo = texto(a, "texto");
+        if (nombre.empty()) return traducir("oficio", "Falta a quién.");
+        for (auto it = d["avisos"].begin(); it != d["avisos"].end();) {
+            const bool es = !logico(*it, "prueba") && texto(*it, "nombre") == nombre && (fuente.empty() || texto(*it, "fuente") == fuente) &&
+                            (dijo.empty() || texto(*it, "texto") == dijo);
+            it = es ? d["avisos"].erase(it) : it + 1;
+        }
+        if (const int minutos = std::clamp(entero(a, "minutos"), 0, 24 * 60); minutos > 0) {
+            json& c = d["callados"];
+            if (!c.is_array()) c = json::array();
+            for (auto it = c.begin(); it != c.end();) it = it->value("hastaMs", 0LL) <= m.ahoraMs ? c.erase(it) : it + 1;
+            c.push_back({{"fuente", fuente}, {"nombre", nombre}, {"hastaMs", m.ahoraMs + minutos * 60'000LL}});
+        }
+        return "";
+    }
     if (accion == "alertas") {
         if (!d["alertas"].is_object()) d["alertas"] = json::object();
         for (const char* k : {"pantalla", "meta", "web"})
             if (a.contains(k)) d["alertas"][k] = logico(a, k);
+        if (a.contains("palabras")) d["alertas"]["palabras"] = texto(a, "palabras");
         // Apagarlas saca también la que se está viendo y las que esperan.
         if (!logico(d["alertas"], "pantalla", true))
             for (auto& x : d["avisos"]) x["desdeMs"] = 0;
@@ -480,13 +516,30 @@ json gracias(const json& d) {
     json l = json::array();
     if (!logico(d.value("alertas", json::object()), "web")) return l;
     for (const auto& a : d.value("avisos", json::array()))
-        if (!logico(a, "prueba")) l.push_back({{"tipo", a["tipo"]}, {"nombre", a["nombre"]}, {"cantidad", a["cantidad"]}});
+        if (!logico(a, "prueba") && !logico(a, "filtrado")) l.push_back({{"tipo", a["tipo"]}, {"nombre", a["nombre"]}, {"cantidad", a["cantidad"]}});
     return l;
 }
 
 bool escucha(const json& d) {
     const auto j = d.find("juego");
     return j != d.end() && j->is_object() && texto(*j, "estado") == "abierto";
+}
+
+bool importa(const json& d, const json& mensajes) {
+    const auto j = d.find("juego");
+    const bool hay = j != d.end() && j->is_object() && texto(*j, "estado") == "abierto";
+    for (const auto& x : mensajes) {
+        if (esAviso(texto(x, "tipo"))) return true;
+        if (!hay) continue;
+        const std::string t = texto(x, "text");
+        if (texto(*j, "tipo") == "votacion") {
+            if (votoDe((*j)["opciones"], t) >= 0) return true;
+        } else if (palabras(t) == palabras(texto(*j, "palabra"))) {
+            const std::string cuenta = texto(x, "cuenta");
+            if (!(*j)["gente"].contains(texto(x, "source") + ":" + (cuenta.empty() ? texto(x, "author") : cuenta))) return true;
+        }
+    }
+    return false;
 }
 
 bool hayGente(const json& d) {
@@ -502,7 +555,8 @@ json acciones() {
             {"sacar_anotado", "id: saca a alguien del sorteo y no lo deja volver a anotarse"},
             {"cerrar_juego", "cierra la votación o el sorteo: cuenta lo escrito hasta ahora que todavía no llegó (unos segundos); el resultado sigue a la vista"},
             {"quitar_juego", "lo saca de la pantalla y de la página; el resultado queda guardado. Un sorteo sin ganador se pierde: pide confirmar: true"},
-            {"alertas", "pantalla, meta, web (cada una true o false): si las suscripciones, los regalos, los raids y los Super Chat se ven en la escena, si los suscriptores suman solos a la meta y si los nombres salen en la página web"},
+            {"alertas", "pantalla, meta, web (cada una true o false): si las suscripciones, los regalos, los raids y los Super Chat se ven en la escena, si los suscriptores suman solos a la meta y si los nombres salen en la página web; palabras (separadas por coma): un nombre o un mensaje con alguna no sale en la escena ni en la página (con un enlace, tampoco)"},
+            {"sacar_de", "fuente, nombre, texto (solo esa), minutos (también las que lleguen en ese rato): saca las alertas de alguien que se borró o silenció en el chat"},
             {"probar_alerta", "tipo (suscripcion, regalo, raid, superchat, miembro), cantidad, monto: una de mentira, para verla en la escena; la meta sube solo mientras se ve"},
             {"quitar_aviso", "id, de_la_meta (true: también lo descuenta): saca a alguien de la lista y de la página"},
             {"colores", "acento, fondo, tinta (#rrggbb), redondeo (0 a 40), tema: los colores de la meta, la votación, las alertas, la cuenta y «Auspicia» en pantalla; vacío, los de fábrica"}};
