@@ -103,7 +103,7 @@
             "slot": 1,
             "video_invitado": true
           },
-          "visible": true,
+          "visible": false,
           "volume": 1.0
         },
         {
@@ -127,7 +127,7 @@
             "slot": 2,
             "video_invitado": true
           },
-          "visible": true,
+          "visible": false,
           "volume": 1.0
         },
         {

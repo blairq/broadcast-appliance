@@ -53,3 +53,18 @@ def test_cada_escena_tiene_su_grafico(repo_root: Path):
                     faltan.append(f"{app.relative_to(repo_root)}: {g}")
     assert vistos > 100
     assert not faltan, "\n".join(sorted(faltan))
+
+
+def test_la_primera_escena_no_muestra_lugares_vacios(repo_root: Path):
+    """Al abrir una plantilla no hay nadie conectado: un lugar de invitado a la vista es un cuadro gris."""
+    mal, vistas = [], 0
+    for raiz in [repo_root / "assets/demo", *(repo_root / "versiones").glob("*/plantillas")]:
+        for app in raiz.glob("*/*/Config/app.json"):
+            escena = json.loads(app.read_text(encoding="utf-8"))["scenes"][0]
+            vistas += 1
+            for f in escena["sources"]:
+                es_lugar = f["id"] == "ba_guest_video" or f["settings"].get("video_invitado")
+                if es_lugar and f["visible"]:
+                    mal.append(f"{app.relative_to(repo_root)}: {escena['name']} / {f['name']}")
+    assert vistas > 60
+    assert not mal, "\n".join(sorted(mal))
