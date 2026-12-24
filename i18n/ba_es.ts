@@ -209,7 +209,7 @@
 <context>
     <name>Auspiciantes</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/Auspiciantes.qml" line="+34"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Auspiciantes.qml" line="+52"/>
         <source>%n vez</source>
         <translation>
             <numerusform>%n vez</numerusform>

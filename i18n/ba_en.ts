@@ -5868,7 +5868,7 @@ Add a microphone or a system input.</translation>
 <context>
     <name>Auspiciantes</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Auspiciantes.qml" line="+19"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Auspiciantes.qml" line="+37"/>
         <source>Sumá a cada auspiciante para contar cuánto se ve su logo y mostrarlo en la página.</source>
         <translation>Add each sponsor to count how long the logo is shown and list them on the page.</translation>
     </message>
@@ -5923,7 +5923,8 @@ Add a microphone or a system input.</translation>
         <translation>Add</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-49"/>
+        <location line="+50"/>
         <location line="+0"/>
         <source>Auspiciantes</source>
         <translation>Sponsors</translation>
@@ -6042,6 +6043,31 @@ Add a microphone or a system input.</translation>
         <location line="+0"/>
         <source>No se pudo guardar</source>
         <translation>Could not be saved</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Sacando: %1 de %2</source>
+        <translation>Taking: %1 of %2</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sacar las capturas (%1)</source>
+        <translation>Take the pictures (%1)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Abrir las capturas</source>
+        <translation>Open the pictures</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Alguna captura no salió: %1</source>
+        <translation>A picture could not be taken: %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Las capturas salen de la grabación: dejá de grabar para sacarlas.</source>
+        <translation>The pictures come from the recording: stop recording to take them.</translation>
     </message>
 </context>
 <context>
@@ -112250,7 +112276,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+14"/>
         <location filename="../src/app/oficio/Agenda.cpp" line="+166"/>
-        <location line="+562"/>
+        <location line="+611"/>
         <location filename="../src/app/oficio/Clase.cpp" line="+142"/>
         <location line="+52"/>
         <location line="+13"/>
@@ -112513,7 +112539,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+6"/>
-        <location filename="../src/app/oficio/Agenda.cpp" line="+263"/>
+        <location filename="../src/app/oficio/Agenda.cpp" line="+264"/>
         <source>grabación %1</source>
         <translation>recording %1</translation>
     </message>
@@ -112594,7 +112620,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../src/app/oficio/Agenda.cpp" line="-320"/>
+        <location filename="../src/app/oficio/Agenda.cpp" line="-321"/>
         <source>y %1 más</source>
         <translation>and %1 more</translation>
     </message>
@@ -112660,7 +112686,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>You&apos;re already on the first one.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Agenda.cpp" line="-505"/>
+        <location filename="../src/app/oficio/Agenda.cpp" line="-554"/>
         <source>«%1» tiene que ser un texto.</source>
         <translation>“%1” has to be text.</translation>
     </message>
@@ -112756,12 +112782,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Saturday</translation>
     </message>
     <message>
-        <location line="+104"/>
+        <location line="+124"/>
         <source>Inicio</source>
         <translation>Start</translation>
     </message>
     <message>
-        <location line="+154"/>
+        <location line="+183"/>
         <location line="+38"/>
         <source>Con el apoyo de</source>
         <translation>With support from</translation>
@@ -112912,7 +112938,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>I could not find that sponsor.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <location filename="../src/app/oficio/Cartelera.cpp" line="+741"/>
         <source>No conozco la acción «%1».</source>
         <translation>I do not know the action “%1”.</translation>
@@ -113208,7 +113234,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location filename="../src/app/oficio/Acreditacion.cpp" line="-316"/>
-        <location filename="../src/app/oficio/Agenda.cpp" line="-132"/>
+        <location filename="../src/app/oficio/Agenda.cpp" line="-133"/>
         <location filename="../src/app/oficio/Nombres.cpp" line="+1250"/>
         <location line="+34"/>
         <source>Falta el nombre.</source>
@@ -113996,12 +114022,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Talk</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+39"/>
         <source>Falta ffmpeg en esta instalación.</source>
         <translation>This installation is missing ffmpeg.</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-11"/>
         <source>Esa charla no se grabó.</source>
         <translation>That talk was not recorded.</translation>
     </message>
@@ -114011,7 +114037,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The end goes after the start.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+5"/>
+        <source>Ese momento no se grabó.</source>
+        <translation>That moment was not recorded.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Ese video ya se está separando.</source>
         <translation>That video is already being separated.</translation>
     </message>
@@ -114021,7 +114052,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Talks</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>No está la grabación de esa charla: fijate si se movió o si el disco está conectado.</source>
         <translation>The recording of that talk is not there: check whether it was moved or the disk is connected.</translation>
     </message>
@@ -114031,8 +114062,8 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The recording folder cannot be written to.</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <location line="+11"/>
+        <location line="+10"/>
+        <location line="+12"/>
         <source>Se canceló.</source>
         <translation>Cancelled.</translation>
     </message>
