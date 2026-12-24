@@ -53,10 +53,10 @@
             "organizador"
           ],
           "pantalla": "El acto",
-          "que": "Repasar con la dirección quién habla, en qué orden y con qué cargo. No escribir nombres de alumnos en el título de un momento.",
+          "que": "Repasar con la dirección quién habla, en qué orden y con qué cargo. No escribir nombres de alumnos en el título de un momento. Dictarle al asistente la hora de la placa de espera: «en la placa de espera poné: Empezamos a las 18».",
           "toca": "El «Guion»: se cambian el orden y los minutos de cada momento.",
           "resultado": "Un solo orden, el mismo para el locutor, la cabina y la dirección.",
-          "comprueba": "Quien dirige la escuela lee el guion y no cambia nada."
+          "comprueba": "Quien dirige la escuela lee el guion y no cambia nada. La escena «Espera» muestra la hora de verdad."
         },
         {
           "id": "nombres",
@@ -65,10 +65,10 @@
             "organizador"
           ],
           "pantalla": "Nombres",
-          "que": "Copiar las columnas de la planilla de la secretaría: apellido, nombre, curso, mención y cómo se dice. Se pega una vez para los egresados y otra para las autoridades.",
-          "toca": "«Pegar la lista», «Egresados» o «Autoridades», y «Usar esta lista».",
+          "que": "Copiar las columnas de la planilla de la secretaría: apellido, nombre, curso, mención, cómo se dice y permiso de imagen. Se pega una vez para los egresados y otra para las autoridades, con su cargo. Si la planilla no trae títulos, el programa pregunta qué hay en la primera columna.",
+          "toca": "«Pegar la lista», «Egresados» o «Autoridades», «Ver cómo queda» y «Usar esta lista». Para sumar a una sola persona, «Agregar a alguien».",
           "resultado": "Cada curso con su gente, en el orden en que sube.",
-          "comprueba": "El número al lado de cada curso es igual al de la planilla."
+          "comprueba": "Los tres primeros nombres salen al derecho en la vista previa, y el número al lado de cada curso es igual al de la planilla."
         },
         {
           "id": "revisar",
@@ -104,10 +104,10 @@
             "organizador"
           ],
           "pantalla": "Nombres",
-          "que": "Marcar a quien no autorizó que se lo filme, y elegir el plano general para ese momento. Definir también si los nombres se ven en la página de las familias: de fábrica, no.",
-          "toca": "El nombre y «Permiso de imagen»: «No». En «Opciones», la escena de quien no tiene permiso y qué nombres se ven.",
-          "resultado": "La cabina se entera antes de que suba, y en la página no sale su nombre.",
-          "comprueba": "«Sin permiso de imagen» dice la misma cantidad que las autorizaciones que faltan."
+          "que": "Marcar a quien no autorizó que se lo filme, y decidir cómo se cuenta a quien no contestó. Elegir la escena de lejos para ese momento y cuántos segundos tarda en bajar de la tarima. Definir también si los nombres se ven en la página de las familias (de fábrica, no) y en el mural.",
+          "toca": "El nombre y «Permiso de imagen»: «No». En «Opciones», «Escena de quien no tiene permiso de imagen», «De … personas no hay dato» y qué nombres se ven.",
+          "resultado": "El plano general sale solo cuando pasa, y su nombre no está en la página.",
+          "comprueba": "«Sin permiso de imagen» dice la misma cantidad que las autorizaciones que faltan, y no hay ningún recuadro rojo arriba de la lista."
         },
         {
           "id": "mural",
@@ -117,8 +117,8 @@
             "operador"
           ],
           "pantalla": "Nombres",
-          "que": "Decidir si los nombres se van sumando a un mural, en una escena, en la pantalla del salón y en la página. Elegir título, tema y si se ven solo quienes ya pasaron.",
-          "toca": "«Opciones», «Título del mural» y «Tema del mural».",
+          "que": "Decidir si los nombres se van sumando a un mural, en una escena, en la pantalla del salón y en la página. Elegir título, tema, si se ven solo quienes ya pasaron, si salen con el nombre completo y si está quien no tiene permiso de imagen.",
+          "toca": "«Opciones», «Mural de egresados»: ahí mismo se ve en chico, y «Ponerlo en la pantalla del salón» lleva a elegir el monitor.",
           "resultado": "La escena «Mural», con los datos de la lista. No se escribe ningún nombre dos veces.",
           "comprueba": "Con «Ensayo» prendido se nombra a dos personas y aparecen las dos en la escena «Mural»."
         },
@@ -129,10 +129,10 @@
             "sonido"
           ],
           "pantalla": "Himno y música",
-          "que": "Poner en orden el ingreso, el himno y el cierre. Confirmar qué versión del himno y si es cantada, porque algunas duran el doble.",
-          "toca": "«Música»: «Sumar» y «▶ Play».",
+          "que": "Cargar y poner en orden el ingreso, el himno y el cierre. Confirmar qué versión del himno y si es cantada, porque algunas duran el doble. Dejar sin tildar «Pasar solo al siguiente»: detrás del himno no tiene que arrancar nada.",
+          "toca": "«Cargar música» y «▶ Play».",
           "resultado": "La música correcta, en el orden del acto.",
-          "comprueba": "Se escuchó cada tema entero, hasta el final."
+          "comprueba": "Se escuchó cada tema entero, en el salón y en una grabación de prueba con la escena del escenario."
         },
         {
           "id": "pantallas",
@@ -141,8 +141,8 @@
             "operador"
           ],
           "pantalla": "Pantallas",
-          "que": "Elegir qué se ve en cada pantalla y sentarse en la última fila a leer un nombre largo.",
-          "toca": "«Identificar» y «Elegir qué mostrar…».",
+          "que": "Elegir qué se ve en cada pantalla y sentarse en la última fila a leer un nombre largo. En un televisor puede ir el mural mientras el proyector muestra el acto.",
+          "toca": "«Identificar» y «Elegir qué mostrar…»: lo que sale al aire, o la escena «Mural».",
           "resultado": "Los de atrás también ven.",
           "comprueba": "El nombre más largo de la lista entra entero y se lee desde el fondo."
         },
@@ -190,7 +190,7 @@
             "escuela"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Mandar por el canal de siempre de la escuela el enlace del vivo, la hora con el huso, y a quién avisarle si no anda. Pedir que no lo publiquen en redes.",
+          "que": "Mandar por el canal de siempre de la escuela el enlace del vivo, la hora con el huso, y a quién avisarle si no anda. Ese enlace no cambia. Decirles que el de la página, con los nombres, llega el mismo día. Pedir que no lo publiquen en redes.",
           "toca": "«Salir en vivo» y «Copiar enlace».",
           "resultado": "Quien está lejos sabe dónde y a qué hora entrar.",
           "comprueba": "Una familia de afuera confirma que lo abrió y vio la fecha."
@@ -204,10 +204,10 @@
             "sonido"
           ],
           "pantalla": "Trabajo",
-          "que": "Recorrer el acto con el locutor y nombrar a los diez primeros, sin salir al aire. Probar un ausente y uno que llega tarde.",
+          "que": "Recorrer el acto con el locutor y nombrar a los diez primeros, sin salir al aire. Probar un ausente, uno que llega tarde y uno sin permiso de imagen.",
           "toca": "La llave «Ensayo», «Empezar la entrega» y el botón grande de abajo, que dice a quién nombra.",
           "resultado": "El locutor y la cabina van al mismo ritmo.",
-          "comprueba": "Al apagar «Ensayo», la cuenta vuelve a 0."
+          "comprueba": "Con quien no tiene permiso se vio la escena de lejos. Al apagar «Ensayo», la cuenta vuelve a 0 y la lista está en su orden."
         }
       ]
     },
@@ -222,10 +222,23 @@
             "organizador"
           ],
           "pantalla": "Nombres",
-          "que": "Pegar la planilla nueva encima. Lo que ya se revisó y cómo se dice cada nombre no se pierde.",
-          "toca": "«Pegar la lista», «Ver qué cambia» y, si está bien, «Usar esta lista».",
+          "que": "Pegar la planilla nueva encima. Lo que ya se revisó y cómo se dice cada nombre no se pierde. Quien no está en lo pegado sale de la lista, y el programa pregunta antes de sacarlo.",
+          "toca": "«Pegar la lista», «Ver cómo queda» y, si está bien, «Usar esta lista».",
           "resultado": "La lista de hoy, con lo que se anotó en los días anteriores.",
           "comprueba": "«Se suman», «Ya no están» y «Se escriben distinto» dicen lo que avisó la secretaría, y nada más."
+        },
+        {
+          "id": "enlace_familias",
+          "nombre": "Mandar el enlace de la página",
+          "quien": [
+            "escuela",
+            "organizador"
+          ],
+          "pantalla": "Pantallas",
+          "que": "Una hora antes, con el programa abierto, mandar la dirección completa de la página: ahí cada familia ve cuánto falta para su egresado. Si no se publica ningún nombre, mandar a cada una su propio enlace.",
+          "toca": "En «Página de las familias», copiar la dirección. Para uno por familia: «Nombres», «Opciones», «El enlace de cada familia».",
+          "resultado": "Un solo mensaje, el mismo día, con la página que anda.",
+          "comprueba": "Una familia de afuera la abre y ve el nombre de su egresado o «Tu egresado»."
         },
         {
           "id": "sonido_salon",
@@ -259,9 +272,9 @@
             "organizador",
             "operador"
           ],
-          "pantalla": "Trabajo",
-          "que": "Marcar dónde se para sin tapar la cámara, y pasarle quiénes no tienen permiso de imagen.",
-          "toca": "Nada: se mira el plano en «Lo que se ve».",
+          "pantalla": "Nombres",
+          "que": "Marcar dónde se para sin tapar la cámara, y darle en papel quiénes no tienen permiso de imagen.",
+          "toca": "«Nombres», «Opciones», «Guardar»: «Sin permiso de imagen» y «Abrir la carpeta» para imprimirla.",
           "resultado": "La cámara y las fotos no se estorban.",
           "comprueba": "Con alguien parado en la marca, la tarima se ve entera."
         },
@@ -316,7 +329,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Una cámara quieta, sin nombres en pantalla y sin cortes hasta que termina el himno y salen los aplausos.",
-          "toca": "«Empezar el acto» y «▶ Play» en la música. Después, nada.",
+          "toca": "«Empezar el acto» y, a la izquierda, en «Himno y música», «Poner». Después, nada: mientras dura, el programa no deja poner nombres y pregunta antes de pasar de momento.",
           "resultado": "El momento más formal, sin interrupciones.",
           "comprueba": "En «El acto» está marcado el himno, y en el teléfono se oye."
         },
@@ -328,7 +341,7 @@
             "locutor"
           ],
           "pantalla": "Trabajo",
-          "que": "Mostrar nombre y cargo cuando cada autoridad empieza a hablar, en el orden que dio la dirección.",
+          "que": "Mostrar nombre y cargo cuando cada autoridad empieza a hablar, en el orden que dio la dirección. Los nombres salen de la lista de «Autoridades», no del guion.",
           "toca": "A la derecha, en «Autoridades»: «Mostrar» y, a los pocos segundos, «Sacar».",
           "resultado": "Cada persona, con su nombre y su cargo bien puestos.",
           "comprueba": "En la pantalla del salón se lee el cargo, no el grupo."
@@ -354,8 +367,8 @@
             "locutor"
           ],
           "pantalla": "Trabajo",
-          "que": "Tocar cuando el locutor empieza a decir el nombre. Antes de tocar, mirar que quien está al pie sea quien dice «Sigue».",
-          "toca": "El botón grande «Nombrar a …», o la barra espaciadora.",
+          "que": "Tocar cuando el locutor empieza a decir el nombre. Antes de tocar, mirar que quien está al pie sea quien dice «Sigue». Si arriba dice «No se graba», tocar «Grabar»: sin grabación no hay video para nadie.",
+          "toca": "El botón grande «Nombrar a …», la barra espaciadora o un control de presentaciones.",
           "resultado": "Un toque cambia el nombre en pantalla, el teleprompter y la página, y anota el minuto.",
           "comprueba": "«En pantalla» es quien está en la tarima, y la cuenta sube de a uno."
         },
@@ -366,10 +379,10 @@
             "operador"
           ],
           "pantalla": "Trabajo",
-          "que": "Pasar al plano general antes de que suba y volver con quien sigue. El locutor lo nombra igual.",
-          "toca": "Si se eligieron las escenas en «Opciones», nada: cambian solas. Si no, la escena del plano general.",
+          "que": "El plano general sale solo cuando pasa y se queda hasta que baja. Si aparece el recuadro rojo es que se está viendo otra escena: cambiarla ya. El locutor lo nombra igual.",
+          "toca": "En el recuadro rojo, «Poner «Plano general»». Cuando ya no está en la tarima, «Ya bajó», o esperar.",
           "resultado": "Recibe su diploma como todos, sin un primer plano.",
-          "comprueba": "Bajo su nombre dice «Sin permiso de imagen» y «Lo que se ve» muestra el plano general."
+          "comprueba": "Bajo su nombre dice «Sin permiso de imagen: se ve «Plano general»», y la imagen grande lo confirma."
         },
         {
           "id": "transmision_control",
@@ -390,10 +403,23 @@
             "organizador"
           ],
           "pantalla": "Trabajo",
-          "que": "Tener abierta la página en un teléfono, como la ve un abuelo en otro país: elige el nombre, ve cuántos faltan y puede pedir un aviso con sonido.",
-          "toca": "En el teléfono: «¿A quién venís a ver?» y «Avisarme con un sonido».",
+          "que": "Tener abierta la página en un teléfono, como la ve un abuelo en otro país: elige el nombre, o entra con su propio enlace, ve cuántos faltan y puede pedir un aviso con sonido.",
+          "toca": "En el teléfono: «¿A quién venís a ver?», si se publican los nombres, y «Avisarme con un sonido».",
           "resultado": "Nadie se pierde el momento por no saber cuándo es.",
           "comprueba": "La cuenta del teléfono baja con cada nombre. El video llega unos segundos después."
+        },
+        {
+          "id": "pausa",
+          "nombre": "Parar entre curso y curso",
+          "quien": [
+            "operador",
+            "locutor"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Si entre un curso y otro hay un baile o unas palabras, poner la entrega en pausa: el botón grande vuelve al guion y el último nombre sale de la pantalla.",
+          "toca": "«Pausa». Para volver, «Seguir con la entrega».",
+          "resultado": "El número sale sin un nombre encima, y no queda pegado al video del último egresado.",
+          "comprueba": "El botón grande dice «Siguiente momento» y, al volver, «Nombrar a …» con quien seguía."
         },
         {
           "id": "entrega_termina",
@@ -404,7 +430,7 @@
           ],
           "pantalla": "Trabajo",
           "que": "Preguntar en voz baja si llegó alguien que faltaba. Después, sacar el último nombre y seguir con las palabras y la foto de todos.",
-          "toca": "«Llegó: es quien sigue», si hace falta, y «Terminar la entrega».",
+          "toca": "«Llegó», si hace falta, y «Terminar la entrega».",
           "resultado": "Nadie presente se queda sin que lo nombren.",
           "comprueba": "La cuenta llegó al total menos los que figuran en «No estaban», y no hay ningún nombre en pantalla."
         }
@@ -465,8 +491,8 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "El docente del curso hace la seña, o no hay nadie al pie de la tarima.",
-          "que": "Saltearlo antes de nombrarlo. No se borra: puede llegar.",
-          "toca": "«No vino: saltear a quien sigue».",
+          "que": "Saltearlo antes de nombrarlo. Si ya se lo nombró y no subió, marcarlo igual. No se borra: puede llegar.",
+          "toca": "«No vino», para quien sigue. «No subió», para quien ya está en pantalla.",
           "resultado": "Sigue la persona de después, sin un silencio en la sala.",
           "comprueba": "Está en «No estaban» y «Sigue» muestra a otra persona."
         },
@@ -480,8 +506,8 @@
           "pantalla": "Trabajo",
           "cuando": "Aparece corriendo mientras se nombra a otro curso.",
           "que": "Preguntarle si sube ahora o al final, y avisar al locutor con un gesto.",
-          "toca": "En «No estaban»: «Llegó: es quien sigue» o «Al final».",
-          "resultado": "Tiene su momento igual que los demás.",
+          "toca": "En «No estaban»: «Llegó», para nombrarlo ahora, o «Al final».",
+          "resultado": "Tiene su momento igual que los demás, con su propio curso.",
           "comprueba": "Su nombre aparece en «Sigue», o el último en «Después»."
         },
         {
@@ -506,8 +532,8 @@
           ],
           "pantalla": "Nombres",
           "cuando": "Dos hermanos suben juntos, un curso pasa antes o falta alguien en la lista.",
-          "que": "Moverlo en la lista. Para sumar a alguien, dictárselo al asistente con el lugar: «sumá a … después de …».",
-          "toca": "El nombre y «↑ Antes» o «↓ Después». Si fue un error, «Deshacer».",
+          "que": "Moverlo en la lista, o sumarlo en su lugar: primero se elige a quien va adelante. No volver a pegar la lista para una sola persona.",
+          "toca": "El nombre y «↑ Antes» o «↓ Después». Para un curso entero, «Cambiar». Para sumar, «Agregar a alguien».",
           "resultado": "El orden nuevo, igual para la pantalla, el locutor y la página.",
           "comprueba": "«Sigue» y «Después» muestran el orden nuevo."
         },
@@ -518,10 +544,10 @@
             "sonido",
             "locutor"
           ],
-          "pantalla": "Himno y música",
+          "pantalla": "Trabajo",
           "cuando": "Pasan tres segundos y la sala está en silencio.",
           "que": "El locutor invita a cantarlo a capela y la cabina no lo interrumpe si después arranca la pista.",
-          "toca": "«▶ Play» una sola vez más y mirar el nivel en «Sonido». Si ya cantan, «⏹ Parar».",
+          "toca": "A la izquierda, «Parar» y «Poner» una sola vez más. Si ya cantan, «Parar».",
           "resultado": "El himno se canta entero.",
           "comprueba": "La sala canta y no hay dos músicas a la vez."
         },
@@ -547,7 +573,7 @@
           "pantalla": "Trabajo",
           "cuando": "Alguien se descompone, se cae o llora y no quiere que lo filmen.",
           "que": "Pasar al plano general o a la placa, y seguir grabando. Cerrar los micrófonos de la tarima si hace falta.",
-          "toca": "La escena del plano general, o «Salir en vivo» y «Poner la placa».",
+          "toca": "«Plano general», a la derecha, o «Salir en vivo» y «Poner la placa».",
           "resultado": "Se cuida a la persona y el acto puede seguir.",
           "comprueba": "En el teléfono ya no se ve, unos segundos después."
         }
@@ -565,10 +591,10 @@
             "operador"
           ],
           "pantalla": "Trabajo",
-          "que": "Si se preparó el mural: con la entrega terminada, dejarlo un rato con toda la promoción, mientras se acomodan para la foto.",
-          "toca": "La escena «Mural», abajo.",
-          "resultado": "Todos los nombres juntos, en el salón y en el vivo.",
-          "comprueba": "Están los que subieron. Si falta alguien que llegó tarde, se lo nombra desde «La entrega» y se suma solo."
+          "que": "Si se preparó el mural: con la entrega terminada, dejarlo un rato, mientras se acomodan para la foto. Con muchos egresados pasa solo de hoja en hoja, y abajo dice en cuál va.",
+          "toca": "«Mostrar el mural», a la derecha, o «Siguiente momento» hasta «Mural de egresados».",
+          "resultado": "Todos los nombres, en el salón y en el vivo.",
+          "comprueba": "Pasaron todas las hojas al menos una vez. Si falta alguien que llegó tarde, se lo nombra desde «La entrega» y se suma solo."
         },
         {
           "id": "despedida",
@@ -602,8 +628,8 @@
             "operador"
           ],
           "pantalla": "Terminar",
-          "que": "Abrir la grabación, mirar el principio y el final, y copiarla en otro disco antes de apagar.",
-          "toca": "«Grabación y transmisión».",
+          "que": "Abrir la grabación, mirar el principio y el final, y copiarla en otro disco antes de apagar. No mover ni cambiarle el nombre al archivo original hasta tener la carpeta de cada egresado.",
+          "toca": "«La carpeta de cada egresado», «Ver la grabación».",
           "resultado": "La escuela tiene su copia, aunque el video se baje de internet.",
           "comprueba": "El archivo copiado se abre en otra computadora y tiene sonido."
         }
@@ -633,35 +659,35 @@
             "organizador"
           ],
           "pantalla": "Nombres",
-          "que": "Pegar el enlace del video publicado y guardar la planilla: trae, por persona, el enlace que abre el video justo antes de su nombre. Si están todos corridos, decirle al asistente en qué minuto aparece uno.",
+          "que": "Pegar el enlace del video publicado y guardar la planilla: trae, por persona, el enlace que abre el video justo antes de su nombre. Si están todos corridos, ajustar los segundos en «Terminar».",
           "toca": "«Opciones», «Enlace del video publicado» y «El minuto de cada uno».",
           "resultado": "Un enlace para cada familia, sin cortar el video a mano.",
           "comprueba": "Se abren el primero, uno del medio y el último, y cada uno empieza con su nombre."
         },
         {
           "id": "videos",
-          "nombre": "Separar el video de cada egresado",
+          "nombre": "Armar la carpeta de cada egresado",
           "quien": [
             "operador"
           ],
           "pantalla": "Terminar",
-          "que": "Con la grabación ya cerrada, separar un archivo por persona: desde un momento antes de su nombre hasta quien sigue. La grabación original no se toca. A quien no tiene permiso de imagen no se lo separa.",
-          "toca": "«Separar un video por egresado».",
-          "resultado": "Un video corto por familia, en una carpeta al lado de la grabación.",
-          "comprueba": "Todos dicen «Listo». Se abren tres al azar y en cada uno está la persona del nombre."
+          "que": "Con la grabación ya cerrada y la transmisión terminada, separar por persona su video y hasta tres fotos. Primero se prueba con tres. Las fotos son cuadros de lo que salió al aire: suman a lo del fotógrafo, no lo reemplazan. A quien no tiene permiso de imagen no se le separa nada.",
+          "toca": "«Probar con tres», «−» o «+» si empiezan tarde o temprano, y «Separar los … que faltan».",
+          "resultado": "Una carpeta por persona, con su video en MP4 y sus fotos, al lado de la grabación.",
+          "comprueba": "La lista dice «Video listo» en cada uno, o por qué falta. Se abren tres al azar y está la persona del nombre."
         },
         {
-          "id": "fotos",
-          "nombre": "Sacar las mejores fotos de la grabación",
+          "id": "mirar_antes",
+          "nombre": "Mirar antes de mandar",
           "quien": [
-            "operador",
-            "escuela"
+            "escuela",
+            "operador"
           ],
           "pantalla": "Terminar",
-          "que": "Con la grabación cerrada, guardar los cuadros más nítidos del momento de cada persona. Suma a lo del fotógrafo, no lo reemplaza. Se eligen a mano: el programa no mira si alguien cerró los ojos. Quien no tiene permiso de imagen queda afuera.",
-          "toca": "«Sacar las mejores fotos».",
-          "resultado": "Hasta tres fotos por persona, con su nombre, en una carpeta al lado de la grabación.",
-          "comprueba": "Se miran todas antes de mandar una. En ninguna se ve de cerca a alguien sin permiso."
+          "que": "Mirar una por una las de la carpeta «Para mirar»: son de quienes pasaron al lado de alguien sin permiso de imagen. De las fotos, elegir a mano: el programa no mira si alguien cerró los ojos.",
+          "toca": "«Abrir la carpeta».",
+          "resultado": "Ninguna familia recibe la imagen de un chico que no se podía mostrar.",
+          "comprueba": "En ninguna se ve de cerca a alguien sin permiso."
         },
         {
           "id": "compartir",
@@ -669,11 +695,11 @@
           "quien": [
             "escuela"
           ],
-          "pantalla": "Nombres",
-          "que": "Mandar a cada familia solo su enlace o su video, por el canal de la escuela. No mandar la planilla entera: tiene los nombres de todos.",
-          "toca": "La planilla guardada, en la carpeta del evento, y los videos separados.",
+          "pantalla": "Terminar",
+          "que": "Mandar a cada familia su carpeta, o su enlace, por el canal de la escuela. No mandar la carpeta «Para mirar» sin revisarla, ni la planilla entera: tiene los nombres de todos.",
+          "toca": "«Abrir» al lado de cada nombre.",
           "resultado": "Cada familia guarda su momento y el abuelo lo ve cuando quiere.",
-          "comprueba": "Una familia confirma que se abrió en el nombre correcto."
+          "comprueba": "Una familia confirma que abrió su video en el teléfono y es el de su egresado."
         },
         {
           "id": "guardar_menos",
