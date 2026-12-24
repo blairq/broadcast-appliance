@@ -14,7 +14,7 @@
       "titulo": "What it shows",
       "tipo": "texto",
       "porDefecto": "ahora",
-      "ayuda": "ahora (now), temas (topics), tareas (tasks), decisiones (decisions) or nada (nothing). Visitors also see the tasks and decisions."
+      "ayuda": "ahora (now), temas (topics), tareas (tasks), decisiones (decisions) or nada (nothing). In OurMeet it is chosen under “Show” or with the meeting tool (oficio, action tablero), which also saves it."
     },
     {
       "clave": "lugar",
@@ -38,25 +38,11 @@
       "ayuda": "si (yes): changing the program's theme changes the board. no: it keeps the one chosen here."
     },
     {
-      "clave": "fondo",
-      "titulo": "Custom background",
-      "tipo": "texto",
-      "porDefecto": "",
-      "ayuda": "A color, such as #14191b, instead of the theme's background. The text lightens or darkens by itself."
-    },
-    {
-      "clave": "acento",
-      "titulo": "Custom accent",
-      "tipo": "texto",
-      "porDefecto": "",
-      "ayuda": "A color, such as #0f5c63, instead of the theme's accent."
-    },
-    {
       "clave": "letra",
       "titulo": "Text size",
       "tipo": "texto",
       "porDefecto": "normal",
-      "ayuda": "chica (small), normal or grande (large). For people watching on a phone, grande."
+      "ayuda": "chica (small), normal, grande (large) or telefono (full width and few lines, for people watching on a phone)."
     },
     {
       "clave": "renglones",
@@ -64,6 +50,13 @@
       "tipo": "texto",
       "porDefecto": "6",
       "ayuda": "From 1 to 12; if there are more, it says how many were left out."
+    },
+    {
+      "clave": "tanda",
+      "titulo": "Which batch",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "When they don't all fit: 0 the first ones, 1 the next ones, and so on."
     },
     {
       "clave": "ahora",
@@ -98,12 +91,12 @@
     {
       "icono": "≣",
       "titulo": "Show the topics",
-      "prompt": "Show the meeting's topics on the board (muestra: temas)."
+      "prompt": "Show the meeting's topics on the board (oficio tool, action tablero, muestra: temas)."
     },
     {
       "icono": "✓",
       "titulo": "Review who does what",
-      "prompt": "Before closing, show who does what on the board (muestra: tareas), and tell me if any task is missing an owner or a date."
+      "prompt": "Before closing, show who does what on the board (oficio tool, action tablero, muestra: tareas), and tell me if any task is missing an owner or a date."
     }
   ]
 }

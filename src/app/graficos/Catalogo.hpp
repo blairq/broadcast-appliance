@@ -70,6 +70,7 @@ class Catalogo {
     /// El pedido para el renderizador de un gráfico guardado, con `valores`
     /// encima de los por defecto. Vacío y el motivo en `error` si no se puede
     /// (también si lo dibuja un plugin: ese se pide con Emisor::resolver).
+    /// Un valor que el QML no declara no va: el gráfico sale igual, sin eso.
     QJsonObject pedido(const QString& nombre, const QJsonObject& valores, QString* error) const;
     /// Ídem, con un texto que puede no estar guardado (el del editor): la
     /// descripción en JSON si la ficha es declarativa, o el QML. El tamaño de

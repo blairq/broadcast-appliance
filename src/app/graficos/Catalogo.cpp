@@ -3,6 +3,7 @@
 // ============================================================================
 #include "graficos/Catalogo.hpp"
 #include <QCoreApplication>
+#include "diag/Registro.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "platform/Paths.hpp"
 
@@ -33,6 +34,32 @@ bool escribir(const QString& ruta, const QByteArray& datos) {
     if (!f.open(QIODevice::WriteOnly)) return false;
     f.write(datos);
     return f.commit();
+}
+
+/// Sin los valores que ese QML no declara. Un proyecto se queda con la copia del gráfico que tenía al
+/// crearse: si después el programa le manda uno nuevo, el renderizador no dibujaba nada y la escena
+/// salía vacía al aire. Se dibuja con lo que conoce y queda anotado una vez.
+QJsonObject losQueConoce(const QString& nombre, const QJsonObject& ficha, const QString& qml, const QJsonObject& valores) {
+    QStringList declarados;
+    for (const QJsonValue& p : ficha.value("parametros").toArray()) declarados << p.toObject().value("clave").toString();
+    QJsonObject out;
+    for (auto it = valores.begin(); it != valores.end(); ++it) {
+        const QRegularExpression propiedad(R"(\bproperty\s+[\w.<>]+\s+)" + QRegularExpression::escape(it.key()) + R"(\b)");
+        if (declarados.contains(it.key()) || qml.contains(propiedad)) {
+            out[it.key()] = it.value();
+            continue;
+        }
+        static std::mutex mu;
+        static QStringList anotados;
+        const QString cual = nombre + '\n' + it.key();
+        const std::lock_guard<std::mutex> l(mu);
+        if (anotados.contains(cual)) continue;
+        anotados << cual;
+        ba::diag::registro().linea(ba::diag::Nivel::Aviso, "graficos", 0,
+                                   ba::i18n::llenar(ba::i18n::traducir("graficos", "«%1» no conoce «%2»: se dibuja sin eso"),
+                                                    {nombre.toStdString(), it.key().toStdString()}));
+    }
+    return out;
 }
 
 } // namespace
@@ -175,7 +202,8 @@ QJsonObject Catalogo::pedido(const QString& nombre, const QJsonObject& valores, 
                          .arg(nombre, pluginDe(f));
         return {};
     }
-    return pedidoCon(f, texto(nombre), valores, error, carpeta(nombre));
+    const QString t = texto(nombre);
+    return pedidoCon(f, t, f.contains("declarativo") ? valores : losQueConoce(nombre, f, t, valores), error, carpeta(nombre));
 }
 
 QJsonObject Catalogo::pedidoCon(const QJsonObject& ficha, const QString& texto, const QJsonObject& valores,
