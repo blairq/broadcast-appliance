@@ -1581,7 +1581,7 @@ void StudioViewModel::pasarChatAlOficio(bool contar) {
             if (!x["tipo"].get_ref<const std::string&>().empty()) avisos.push_back(std::move(x));
         nuevos = std::move(avisos);
     }
-    if (!nuevos.empty()) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
+    if (!nuevos.empty() && oficio::chat::importa(oficio_->datos(), nuevos)) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
 }
 QObject* StudioViewModel::oficioQml() const { return oficio_.get(); }
 QObject* StudioViewModel::cortadorQml() const { return cortador_.get(); }

@@ -61,16 +61,51 @@ json momentoNuevo(const json& d, const std::string& titulo, std::int64_t desde, 
             {"vivoSeg", vivo}, {"archivo", m.grabaArchivo}, {"escena", escena}, {"publico", false}, {"iniMs", std::max(desde, m.grabaDesdeMs)}};
 }
 
-/// La marca necesita la mención entera, no los segundos de alrededor de una marca hecha a mano.
+/// La marca necesita la mención entera, no los segundos de alrededor de una marca hecha a mano. Si en el
+/// medio se cortó la grabación y empezó otra, quedan los dos pedazos, cada uno en la suya; si una parte no se
+/// grabó, el momento lo dice (`incompleta`).
 void anotarMencion(json& d, const std::string& id, const Momento& m) {
+    const auto dura = [](std::int64_t desde, std::int64_t hasta) { return static_cast<int>(std::clamp<std::int64_t>((hasta - desde) / 1000, 3, 600)); };
     for (const auto& t : d["temas"])
         if (texto(t, "id") == id && logico(t, "mencion") && t.value("empezoMs", 0LL) > 0) {
-            const std::int64_t desde = t.value("empezoMs", 0LL);
-            json k = momentoNuevo(d, texto(t, "titulo"), desde, static_cast<int>(std::clamp<std::int64_t>((m.ahoraMs - desde) / 1000, 3, 600)), m.escena, m);
-            k["mencion"] = true;
-            d["momentos"].push_back(k);
+            const std::int64_t desde = t.value("empezoMs", 0LL), grababa = t.value("grabaDesdeMs", -1LL);
+            const std::string titulo = texto(t, "titulo");
+            // De un programa anterior no se sabe con qué grabación empezó: se toma la de ahora, como antes.
+            const bool otra = grababa >= 0 && (grababa != m.grabaDesdeMs || texto(t, "grabaArchivo") != m.grabaArchivo);
+            if (!otra) {
+                json k = momentoNuevo(d, titulo, desde, dura(desde, m.ahoraMs), m.escena, m);
+                k["mencion"] = true;
+                if (m.grabaDesdeMs > desde) k["incompleta"] = true; // empezó antes de grabar
+                d["momentos"].push_back(k);
+                return;
+            }
+            // El primer pedazo, en la grabación que había: hasta que empezó la otra (o hasta ahora).
+            const std::int64_t corte = m.grabaDesdeMs > desde ? m.grabaDesdeMs : m.ahoraMs;
+            const int partes = (grababa > 0 ? 1 : 0) + (m.grabaDesdeMs > 0 ? 1 : 0);
+            int n = 0;
+            if (grababa > 0) {
+                Momento antes = m;
+                antes.grabaDesdeMs = grababa, antes.grabaArchivo = texto(t, "grabaArchivo");
+                json k = momentoNuevo(d, partes > 1 ? llenar(traducir("oficio", "%1 (%2 de %3)"), {titulo, "1", "2"}) : titulo, desde, dura(desde, corte), m.escena, antes);
+                k["mencion"] = true, k["parte"] = ++n;
+                if (partes < 2) k["incompleta"] = true;
+                d["momentos"].push_back(k);
+            }
+            if (m.grabaDesdeMs > 0) {
+                const std::int64_t ini = std::max(desde, m.grabaDesdeMs);
+                json k = momentoNuevo(d, partes > 1 ? llenar(traducir("oficio", "%1 (%2 de %3)"), {titulo, "2", "2"}) : titulo, ini, dura(ini, m.ahoraMs), m.escena, m);
+                k["mencion"] = true, k["parte"] = ++n;
+                if (partes < 2) k["incompleta"] = true;
+                d["momentos"].push_back(k);
+            }
             return;
         }
+}
+
+/// El tema que empieza ahora anota con qué grabación empezó: la mención puede terminar en otra.
+void anotarComienzo(json& d, const Momento& m) {
+    for (auto& t : d["temas"])
+        if (texto(t, "estado") == "actual" && t.value("empezoMs", 0LL) == m.ahoraMs) t["grabaDesdeMs"] = m.grabaDesdeMs, t["grabaArchivo"] = m.grabaArchivo;
 }
 /// Hasta cuándo va la cuenta regresiva: dentro de `minutos` o a una `hora` de hoy (o de esta madrugada). 0 = ninguna.
 std::string ponerCuenta(json& d, const json& a, const Momento& m) {
@@ -164,7 +199,8 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
             // El que ya estaba conserva su hora: corregir la lista en vivo no borra los capítulos.
             for (auto it = antes.begin(); it != antes.end(); ++it)
                 if (texto(*it, "titulo") == texto(t, "titulo")) {
-                    for (const char* k : {"estado", "empezoMs", "terminoMs"}) t[k] = (*it)[k];
+                    for (const char* k : {"estado", "empezoMs", "terminoMs", "grabaDesdeMs", "grabaArchivo"})
+                        if (it->contains(k)) t[k] = (*it)[k];
                     antes.erase(it);
                     break;
                 }
@@ -196,12 +232,14 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         for (auto& o : d["temas"])
             if (texto(o, "estado") == "actual" && &o != x) o["estado"] = "hecho", o["terminoMs"] = m.ahoraMs;
         (*x)["estado"] = "actual", (*x)["empezoMs"] = m.ahoraMs;
+        anotarComienzo(d, m);
         return {};
     }
     if (accion == "siguiente") {
         const std::string era = elActual(d);
         if (!avanzar(d["temas"], m.ahoraMs)) return traducir("oficio", "No quedan temas.");
         anotarMencion(d, era, m);
+        anotarComienzo(d, m);
         return {};
     }
     if (accion == "terminar_tema") { // el último no tiene otro que lo termine
@@ -245,7 +283,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         // Otra noche con lo preparado: los temas, la meta, los colores y las alertas. Lo que pasó no va: ni los
         // momentos, ni lo tapado, ni quién aportó, ni el juego que quedó abierto, ni cuándo empezó el vivo.
         for (auto& o : d["temas"])
-            o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0;
+            o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0, o.erase("grabaDesdeMs"), o.erase("grabaArchivo");
         const json v = vacio();
         for (const char* k : {"momentos", "tapados", "avisos", "juego", "resultados", "orden", "cuentaMs", "ratosCaras", "vivoDesdeMs"}) d[k] = v[k];
         for (const char* k : {"vivoAhoraMs", "vivoVistoMs", "vivoCortes", "relojes", "avisosFuera"}) d.erase(k);
@@ -312,7 +350,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         d["avisos"] = json::array();
         if (json& r = d["ratosCaras"]; !r.empty()) r = r.back().value("hastaMs", 0LL) == 0 ? json::array({r.back()}) : json::array();
         for (auto& o : d["temas"])
-            o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0;
+            o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0, o.erase("grabaDesdeMs"), o.erase("grabaArchivo");
         d["momentos"] = json::array(), d["tapados"] = json::array(), d["cuentaMs"] = 0;
         if (d["juego"].is_object()) chat::aplicar(d, "quitar_juego", {{"confirmar", true}}, m); // guarda cómo salió
         d["vivoDesdeMs"] = m.transmiteDesdeMs, d["vivoAhoraMs"] = m.transmiteDesdeMs, d["vivoCortes"] = json::array();
