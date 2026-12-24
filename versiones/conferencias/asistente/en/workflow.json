@@ -120,6 +120,18 @@
           "comprueba": "The list title says how many are left to check."
         },
         {
+          "id": "direccion_fija",
+          "nombre": "Set a permanent internet address",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Promote",
+          "que": "Choose your own address before sending the first link to a speaker or printing the code for questions. Without it, the outside link stops after an hour and the next one is different.",
+          "toca": "Settings, \"Internet access\": add the Pinggy account and choose the address.",
+          "resultado": "The link you send today is the same on the days of the congress.",
+          "comprueba": "Close and reopen the program: the link is the same and opens on a phone off the venue's Wi-Fi. The page can be seen while the program is open."
+        },
+        {
           "id": "pagina",
           "nombre": "Publish the event page",
           "quien": [

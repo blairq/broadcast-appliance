@@ -120,6 +120,18 @@
           "comprueba": "El título de la lista dice a cuántos falta revisar."
         },
         {
+          "id": "direccion_fija",
+          "nombre": "Dejar fija la dirección de internet",
+          "quien": [
+            "productor"
+          ],
+          "pantalla": "Difundir",
+          "que": "Elegir una dirección propia antes de mandar el primer enlace a un orador o de imprimir el código de las preguntas. Sin eso, el enlace de afuera se corta a la hora y el siguiente es otro.",
+          "toca": "Configuración, «Acceso desde internet»: cargar la cuenta de Pinggy y elegir la dirección.",
+          "resultado": "El enlace que se manda hoy es el mismo los días del congreso.",
+          "comprueba": "Cerrar y volver a abrir el programa: el enlace es el mismo y se abre en un teléfono sin el wifi del lugar. La página se ve mientras el programa esté abierto."
+        },
+        {
           "id": "pagina",
           "nombre": "Publicar la página del evento",
           "quien": [
