@@ -89,7 +89,7 @@
 <context>
     <name>AbrirVotacion</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/AbrirVotacion.qml" line="+16"/>
+        <location filename="../src/app/qml/interfaces/trabajo/AbrirVotacion.qml" line="+18"/>
         <source>Simple: más votos a favor que en contra</source>
         <translation>Simple: more votes in favor than against</translation>
     </message>
@@ -124,7 +124,7 @@
         <translation>Three quarters of all members</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Expte. %1: %2</source>
         <translation>File %1: %2</translation>
     </message>
@@ -139,7 +139,22 @@
         <translation>Vote on a motion</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+5"/>
+        <source>El resultado es</source>
+        <translation>The result belongs to</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>del punto %1</source>
+        <translation>item %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>de una moción, sin punto</source>
+        <translation>a motion, no item</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Qué se vota (así va al acta)</source>
         <translation>What is voted on (as it goes in the minutes)</translation>
     </message>
@@ -185,8 +200,8 @@
     </message>
     <message>
         <location line="+0"/>
-        <source>Cargás los totales de la urna. No queda registro de quién votó qué.</source>
-        <translation>You enter the ballot box totals. Nothing records who voted what.</translation>
+        <source>Cargás los totales de la urna. No queda registro de quién votó qué. Los que están a distancia no pueden votar en secreto.</source>
+        <translation>You enter the totals from the ballot box. There is no record of who voted what. Remote members cannot vote in secret.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -4077,7 +4092,7 @@
 <context>
     <name>AsambleaViewModel</name>
     <message>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+201"/>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+202"/>
         <source>Central DCN, banca %1: %2</source>
         <translation>DCN central unit, seat %1: %2</translation>
     </message>
@@ -4113,17 +4128,27 @@
         <translation>The transcript is automatic: it may contain errors; the stenographic record is the official one.</translation>
     </message>
     <message>
-        <location line="+100"/>
+        <location line="+113"/>
         <source>La sesión remota no está andando.</source>
         <translation>The remote session isn&apos;t running.</translation>
     </message>
     <message>
         <location line="+34"/>
-        <source>La sesión es reservada: se volvió a cerrar lo que se había abierto.</source>
-        <translation>The session is closed to the public: what had been opened was closed again.</translation>
+        <source>La sesión es reservada: se volvió a cerrar lo que se había abierto. Se destapa con «Volver a pública».</source>
+        <translation>The sitting is closed: what had been opened was closed again. Uncover it with &quot;Back to public&quot;.</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+1"/>
+        <source>La sesión está en cuarto intermedio: se volvió a tapar. Se destapa con «Reanudar».</source>
+        <translation>The sitting is in recess: it was covered again. Uncover it with &quot;Resume&quot;.</translation>
+    </message>
+    <message>
+        <location line="+532"/>
+        <source>Se cortó la señal limpia: salía sin la placa. Prendela de nuevo cuando siga la sesión.</source>
+        <translation>The clean feed was cut: it went out without the card. Turn it on again when the sitting resumes.</translation>
+    </message>
+    <message>
+        <location line="-506"/>
         <source>%1 (banca %2)</source>
         <translation>%1 (seat %2)</translation>
     </message>
@@ -4138,17 +4163,22 @@
         <translation>%1: time&apos;s up</translation>
     </message>
     <message>
-        <location line="+423"/>
+        <location line="+452"/>
+        <source>La sesión está en cuarto intermedio: se destapa con «Reanudar».</source>
+        <translation>The sitting is in recess: uncover it with &quot;Resume&quot;.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La sesión está reservada: se destapa con «Volver a pública».</source>
+        <translation>The sitting is closed: uncover it with &quot;Back to public&quot;.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>La placa no se pudo cambiar: %1</source>
         <translation>The card could not be changed: %1</translation>
     </message>
     <message>
-        <location line="+24"/>
-        <source>Se cortó la señal limpia: salía sin la placa. Prendela de nuevo cuando la sesión vuelva a ser pública.</source>
-        <translation>The clean feed was cut: it went out without the card. Turn it on again when the sitting is public.</translation>
-    </message>
-    <message>
-        <location line="+36"/>
+        <location line="+68"/>
         <source>La grabación no volvió a empezar: %1</source>
         <translation>Recording did not start again: %1</translation>
     </message>
@@ -4173,8 +4203,8 @@
         <translation>%1 of %2 present</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/Tablero.cpp" line="+79"/>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+14"/>
+        <location filename="../src/app/asamblea/Tablero.cpp" line="+90"/>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+12"/>
         <source>APROBADO</source>
         <translation>PASSED</translation>
     </message>
@@ -6301,19 +6331,19 @@ Add a microphone or a system input.</translation>
     <name>Bancas</name>
     <message>
         <location filename="../src/app/asamblea/Bancas.cpp" line="+71"/>
-        <location line="+63"/>
+        <location line="+71"/>
         <location line="+60"/>
         <location line="+12"/>
         <source>no hay nadie con esa banca, id o nombre en el cuerpo</source>
         <translation>nobody in the body has that seat, id or name</translation>
     </message>
     <message>
-        <location line="-119"/>
+        <location line="-127"/>
         <source>Falta el nombre de quien va a hablar.</source>
         <translation>Enter the name of the person who will speak.</translation>
     </message>
     <message>
-        <location line="+110"/>
+        <location line="+118"/>
         <source>la banca no tiene preset de cámara (Cuerpo)</source>
         <translation>the seat has no camera preset (Body)</translation>
     </message>
@@ -9874,6 +9904,39 @@ Bennett, Thomas
         <location line="+7"/>
         <source>Los de la ventana</source>
         <translation>Same as the window</translation>
+    </message>
+</context>
+<context>
+    <name>ComoQuedo</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/ComoQuedo.qml" line="+25"/>
+        <source>La transmisión sigue: todavía los están viendo.</source>
+        <translation>The stream is still on: people are still watching.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No se está transmitiendo.</source>
+        <translation>Not streaming.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cortar…</source>
+        <translation>End…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Se sigue grabando.</source>
+        <translation>Still recording.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No se está grabando. Lo grabado está en la carpeta de la sesión.</source>
+        <translation>Not recording. Anything recorded is in the sitting&apos;s folder.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Abrir la carpeta</source>
+        <translation>Open the folder</translation>
     </message>
 </context>
 <context>
@@ -19099,6 +19162,54 @@ Turn it on from the Log.</translation>
     </message>
 </context>
 <context>
+    <name>FormasDeSala</name>
+    <message>
+        <location filename="../src/app/qml/controls/FormasDeSala.qml" line="+15"/>
+        <source>Hemiciclo</source>
+        <translation>Semicircle</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Herradura</source>
+        <translation>Horseshoe</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Enfrentadas</source>
+        <translation>Facing benches</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Filas</source>
+        <translation>Rows</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Mesa</source>
+        <translation>Table</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>¿Acomodar todas de nuevo?</source>
+        <translation>Arrange them all again?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Las bancas que moviste a mano pierden su lugar.</source>
+        <translation>The seats you moved by hand lose their place.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Acomodar</source>
+        <translation>Arrange</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+</context>
+<context>
     <name>FormularioPropiedades</name>
     <message>
         <location filename="../src/app/qml/controls/FormularioPropiedades.qml" line="+24"/>
@@ -19326,7 +19437,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>Gobierno</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Gobierno.qml" line="+38"/>
+        <location filename="../src/app/qml/interfaces/Gobierno.qml" line="+56"/>
         <source>Recinto</source>
         <translation>Chamber</translation>
     </message>
@@ -19427,18 +19538,18 @@ Turn it on from the Log.</translation>
         <translation>Anthem, speeches and press</translation>
     </message>
     <message>
-        <location line="-36"/>
-        <location line="+49"/>
+        <location line="-51"/>
+        <location line="+67"/>
         <source>Abrir la sesión</source>
         <translation>Open the sitting</translation>
     </message>
     <message>
-        <location line="-56"/>
+        <location line="-77"/>
         <source>Hay %1 presentes y hacen falta %2.</source>
         <translation>%1 present, %2 needed.</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Falta el desempate</source>
         <translation>Tie: casting vote needed</translation>
     </message>
@@ -19448,19 +19559,24 @@ Turn it on from the Log.</translation>
         <translation>Announce result</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>¿La presidencia proclamó el resultado? A favor %1, en contra %2, abstenciones %3.</source>
-        <translation>Has the chair announced the result? In favor %1, against %2, abstentions %3.</translation>
-    </message>
-    <message>
-        <location line="+4"/>
+        <location line="+7"/>
         <source>Cargar los integrantes</source>
         <translation>Load the members</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
+        <source>Empezar el ensayo</source>
+        <translation>Start the rehearsal</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>¿La presidencia abrió la sesión? %1</source>
         <translation>Has the chair opened the sitting? %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Es un ensayo: la página no cuenta nada. %1</source>
+        <translation>This is a rehearsal: the page tells nothing. %1</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -19488,7 +19604,17 @@ Turn it on from the Log.</translation>
         <translation>Write the minutes</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
+        <source>El punto %1 no se votó: queda como tratado, sin resultado.</source>
+        <translation>Item %1 was not voted: it stays as discussed, with no result.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El punto %1 se agregó en reserva: al tratarlo en público, la página lo muestra.</source>
+        <translation>Item %1 was added in closed session: once discussed in public, the page shows it.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Pasar al punto %1</source>
         <translation>Go to item %1</translation>
     </message>
@@ -19498,12 +19624,7 @@ Turn it on from the Log.</translation>
         <translation>No items left</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>El punto %1 no se votó: queda como tratado, sin resultado. ¿Pasar igual?</source>
-        <translation>Item %1 was not voted on: it stays as discussed, with no result. Move on anyway?</translation>
-    </message>
-    <message>
-        <location line="+33"/>
+        <location line="+46"/>
         <source>La sesión la va a poder ver cualquiera. Para un ensayo, elegí «No listado».</source>
         <translation>Anyone will be able to watch the sitting. For a rehearsal, choose &quot;Unlisted&quot;.</translation>
     </message>
@@ -19513,7 +19634,7 @@ Turn it on from the Log.</translation>
         <translation>Public sitting of the council. The files and how each seat voted are on the sitting page.</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>La sesión está por comenzar</source>
         <translation>The sitting is about to start</translation>
     </message>
@@ -19524,7 +19645,8 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+28"/>
+        <location line="+26"/>
+        <location line="+4"/>
         <location line="+14"/>
         <source>La sesión</source>
         <translation>The sitting</translation>
@@ -19615,7 +19737,12 @@ Turn it on from the Log.</translation>
         <translation>One video per item</translation>
     </message>
     <message>
-        <location line="-35"/>
+        <location line="+1"/>
+        <source>Acta de la sesión</source>
+        <translation>Sitting minutes</translation>
+    </message>
+    <message>
+        <location line="-36"/>
         <source>Sesiones y actos</source>
         <translation>Sittings and ceremonies</translation>
     </message>
@@ -19625,8 +19752,8 @@ Turn it on from the Log.</translation>
         <translation>Files</translation>
     </message>
     <message>
-        <location line="-9"/>
-        <location line="+15"/>
+        <location line="-11"/>
+        <location line="+17"/>
         <location line="+3"/>
         <location line="+12"/>
         <location line="+7"/>
@@ -19639,12 +19766,7 @@ Turn it on from the Log.</translation>
         <translation>Check in</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Participan a distancia</source>
-        <translation>Taking part remotely</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Sesionar</source>
         <translation>Hold the sitting</translation>
     </message>
@@ -19665,7 +19787,52 @@ Turn it on from the Log.</translation>
         <translation>Speakers&apos; list</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-103"/>
+        <source>Se perdió el quórum</source>
+        <translation>Quorum lost</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Queda APROBADO. A favor %1, en contra %2, abstenciones %3.</source>
+        <translation>It PASSES. In favor %1, against %2, abstentions %3.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Queda RECHAZADO: no alcanza la mayoría. A favor %1, en contra %2, abstenciones %3.</source>
+        <translation>It is REJECTED: short of the majority. In favor %1, against %2, abstentions %3.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>¿Eso proclamó la presidencia?</source>
+        <translation>Is that what the chair announced?</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>¿Pasar igual?</source>
+        <translation>Move on anyway?</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>¿El punto %1 se sigue tratando a la vista de todos?</source>
+        <translation>Does item %1 go on in public?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se empezó a tratar en reserva. Si sigue en público, la página lo muestra y dice cómo quedó. Si no, queda «en sesión reservada».</source>
+        <translation>It was started in closed session. If it goes on in public, the page shows it and how it ended. If not, it stays &quot;in closed session&quot;.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sí, sigue en público</source>
+        <translation>Yes, in public</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No, quedó en reserva</source>
+        <translation>No, it stays closed</translation>
+    </message>
+    <message>
+        <location line="+78"/>
         <source>Votar</source>
         <translation>Vote</translation>
     </message>
@@ -19675,12 +19842,7 @@ Turn it on from the Log.</translation>
         <translation>Finish</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Informe de la sesión</source>
-        <translation>Sitting report</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Grabación y transmisión</source>
         <translation>Recording and streaming</translation>
     </message>
@@ -26369,24 +26531,24 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
 <context>
     <name>MesaSesion</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/MesaSesion.qml" line="+21"/>
-        <location line="+136"/>
+        <location filename="../src/app/qml/interfaces/trabajo/MesaSesion.qml" line="+25"/>
+        <location line="+193"/>
         <source>Todavía no</source>
         <translation>Not yet</translation>
     </message>
     <message>
-        <location line="-120"/>
+        <location line="-163"/>
         <source>Sesión abierta</source>
         <translation>Sitting open</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+53"/>
+        <location line="+65"/>
         <source>Cuarto intermedio</source>
         <translation>Recess</translation>
     </message>
     <message>
-        <location line="-52"/>
+        <location line="-64"/>
         <source>Sesión reservada</source>
         <translation>Closed session</translation>
     </message>
@@ -26402,6 +26564,11 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
     </message>
     <message>
         <location line="+6"/>
+        <source>Atención: alguna salida quedó destapada o con sonido. Avisale a prensa ahora.</source>
+        <translation>Warning: an output is uncovered or has sound. Tell the press office now.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>No sale nada: ni imagen, ni sonido, ni grabación.</source>
         <translation>Nothing goes out: no picture, no sound, no recording.</translation>
     </message>
@@ -26416,7 +26583,42 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Card on, no sound.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+1"/>
+        <source>Quedó puesta la placa «La sesión terminó», sin sonido.</source>
+        <translation>The card &quot;The sitting has ended&quot; is still on, with no sound.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Ensayo: la página no cuenta nada de esto.</source>
+        <translation>Rehearsal: the page tells none of this.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Sacar la placa</source>
+        <translation>Take the card off</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>¿Sacar la placa?</source>
+        <translation>Take the card off?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Vuelven la imagen y el sonido de la sala a la transmisión, si sigue.</source>
+        <translation>The room&apos;s picture and sound return to the stream, if it is still on.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sacarla</source>
+        <translation>Take it off</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Escribir el motivo</source>
+        <translation>Write the reason</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>Faltan los integrantes</source>
         <translation>Members are missing</translation>
     </message>
@@ -26431,12 +26633,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>No quorum yet</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Cargalos en «Preparar», con su banca.</source>
-        <translation>Add them in &quot;Prepare&quot;, with their seat.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+4"/>
         <source>Están %1 de %2. Faltan %3.</source>
         <translation>%1 of %2 present. %3 more needed.</translation>
     </message>
@@ -26446,35 +26643,49 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>%1 of %2 present. %3 needed.</translation>
     </message>
     <message>
-        <location line="+11"/>
-        <source>%1 espera</source>
-        <translation>%1 is waiting</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+89"/>
         <source>Dejar pasar</source>
         <translation>Let in</translation>
     </message>
     <message>
-        <location line="+10"/>
-        <location line="+3"/>
+        <location line="-65"/>
         <source>Pasar a reservada</source>
         <translation>Close to the public</translation>
     </message>
     <message>
-        <location line="-2"/>
-        <source>Pasar a sesión reservada</source>
-        <translation>Go into closed session</translation>
+        <location line="-26"/>
+        <source>Cargalos en «Integrantes», con su banca.</source>
+        <translation>Add them under &quot;Members&quot;, with their seat.</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Sale una placa, se corta el sonido y se frenan la grabación y la transcripción. El motivo va al acta.</source>
-        <translation>A card goes up, the sound is cut and recording and transcription stop. The reason goes in the minutes.</translation>
+        <location line="+8"/>
+        <source>Esperan para entrar</source>
+        <translation>Waiting to join</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
+        <source>Integrante</source>
+        <translation>Member</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Invitado</source>
+        <translation>Guest</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Cambiar la hora de vuelta</source>
+        <translation>Change the return time</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Levantar la sesión</source>
         <translation>Adjourn</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Levantar sin reanudar</source>
+        <translation>Adjourn without resuming</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -26483,16 +26694,32 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
     </message>
     <message>
         <location line="+1"/>
+        <source>Queda la hora en el acta y la placa pasa a decir que la sesión terminó. El sonido sigue cortado.</source>
+        <translation>The time goes in the minutes and the card changes to say the sitting has ended. The sound stays off.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Queda la hora en el acta. La transmisión y la grabación siguen hasta que las cortes.</source>
         <translation>The time goes in the minutes. The stream and the recording go on until you end them.</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>Sí, la levantó</source>
         <translation>Yes, adjourned</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+0"/>
+        <source>Si fue sin querer, se puede reabrir.</source>
+        <translation>If it was a mistake, it can be reopened.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+3"/>
+        <source>Anotar…</source>
+        <translation>Note…</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Abrir en minoría</source>
         <translation>Open without quorum</translation>
     </message>
@@ -26512,6 +26739,16 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Open the sitting</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Es la sesión de verdad</source>
+        <translation>This is the real sitting</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Es un ensayo</source>
+        <translation>This is a rehearsal</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>Lo decidido está en la página y se puede buscar por calle, tema o expediente.</source>
         <translation>The decisions are on the page and can be searched by street, topic or file.</translation>
@@ -26522,7 +26759,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Check the results against the minutes. Then publish the decisions: they stay on the page, searchable by street, topic or file.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+10"/>
         <source>Sacar de la página</source>
         <translation>Take off the page</translation>
     </message>
@@ -26562,12 +26799,82 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Publish</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+3"/>
         <source>Preparar otra sesión</source>
         <translation>Prepare another sitting</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+1"/>
+        <source>Terminar el ensayo</source>
+        <translation>End the rehearsal</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>¿Terminar el ensayo?</source>
+        <translation>End the rehearsal?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>La asistencia y las votaciones vuelven a cero, y quedan los mismos temas, sin tratar.</source>
+        <translation>Attendance and votes go back to zero, and the same items stay, not yet discussed.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Terminar</source>
+        <translation>End</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reabrir la sesión</source>
+        <translation>Reopen the sitting</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>¿Reabrir la sesión?</source>
+        <translation>Reopen the sitting?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sigue como estaba antes de levantarla, con la misma asistencia y los mismos votos. Queda la hora en el acta.</source>
+        <translation>It goes on as it was before adjourning, with the same attendance and votes. The time goes in the minutes.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Reabrir</source>
+        <translation>Reopen</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Dejar pasar a %1</source>
+        <translation>Let %1 in</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>La sesión ya es reservada</source>
+        <translation>The sitting is now closed</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Por qué se pasó a reservada</source>
+        <translation>Why the sitting was closed</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Escribí el motivo para el acta, o hacelo después: el botón queda en la mesa.</source>
+        <translation>Write the reason for the minutes, or do it later: the button stays at the desk.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Guardar</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Después</source>
+        <translation>Later</translation>
+    </message>
+    <message>
+        <location line="+14"/>
         <source>¿Empezar otra sesión?</source>
         <translation>Start another sitting?</translation>
     </message>
@@ -26588,18 +26895,68 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
     </message>
     <message>
         <location line="+3"/>
-        <source>Fue un ensayo: los mismos temas, sin tratar</source>
-        <translation>It was a rehearsal: same items, starting over</translation>
+        <source>Los mismos temas, sin tratar (fue un ensayo)</source>
+        <translation>The same items, starting over (it was a rehearsal)</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+49"/>
+        <source>Anotar para el acta</source>
+        <translation>Note for the minutes</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Estás en reserva: la nota queda en la computadora y no va al acta pública.</source>
+        <translation>The sitting is closed: the note stays on this computer and out of the public minutes.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Queda con la hora</source>
+        <translation>Kept with the time</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>el punto %1</source>
+        <translation>item %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>y quien habla: %1</source>
+        <translation>and who is speaking: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pidió insertar su discurso</source>
+        <translation>Asked to insert their speech</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Nota</source>
+        <translation>Note</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Anotar</source>
+        <translation>Add note</translation>
+    </message>
+    <message>
+        <location line="-47"/>
         <source>¿Cuánto dura el cuarto intermedio?</source>
         <translation>How long is the recess?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>¿Cuánto falta para volver?</source>
+        <translation>How long until you return?</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Sale una placa con la hora de vuelta y se corta el sonido. La transmisión sigue.</source>
         <translation>A card shows the return time and the sound is cut. The stream goes on.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Cambia la hora de la placa, contando desde ahora.</source>
+        <translation>Changes the time on the card, counting from now.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -26613,6 +26970,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
     </message>
     <message>
         <location line="+2"/>
+        <location line="+29"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
@@ -28683,17 +29041,18 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
 <context>
     <name>Palabra</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Palabra.qml" line="+42"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Palabra.qml" line="+47"/>
         <source>Terminar</source>
         <translation>Finish</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+38"/>
         <source>Banca %1</source>
         <translation>Seat %1</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+2"/>
+        <location line="+29"/>
         <source>Darle la palabra a %1</source>
         <translation>Give the floor to %1</translation>
     </message>
@@ -28703,7 +29062,7 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>Give the floor</translation>
     </message>
     <message>
-        <location line="-50"/>
+        <location line="-55"/>
         <source>+1 min</source>
         <translation>+1 min</translation>
     </message>
@@ -28718,7 +29077,17 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <translation>%1 stops speaking</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+40"/>
+        <source>Hablar</source>
+        <translation>Speak</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Subir a %1 en la lista</source>
+        <translation>Move %1 up the list</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Sacar a %1 de la lista</source>
         <translation>Take %1 off the list</translation>
     </message>
@@ -34371,7 +34740,37 @@ Add images from the Files tab.</translation>
         <translation>Three quarters of all members</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+12"/>
+        <source>Estos integrantes son inventados, para que veas cómo queda.</source>
+        <translation>These members are made up, so you can see how it looks.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Empezar con los nuestros</source>
+        <translation>Start with our own</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>¿Sacar los integrantes de ejemplo?</source>
+        <translation>Remove the sample members?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Quedan las bancas vacías para cargar los de tu cuerpo.</source>
+        <translation>The seats stay empty, ready for your own members.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sacarlos</source>
+        <translation>Remove them</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Cargar integrantes…</source>
         <translation>Add members…</translation>
     </message>
@@ -34428,7 +34827,7 @@ Add images from the Files tab.</translation>
         <translation>%1 members, %2 needed to meet.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+24"/>
         <source>Entrar a distancia</source>
         <translation>Remote access</translation>
     </message>
@@ -37223,15 +37622,35 @@ for everyone to sing</translation>
 <context>
     <name>PanelSubtitulosSesion</name>
     <message>
-        <location filename="../src/app/qml/controls/PanelSubtitulosSesion.qml" line="+39"/>
-        <source>Lo que se dice sale escrito en el vivo. Quien mira los prende con el botón CC de su reproductor.</source>
-        <translation>What is said shows as text on the stream. Viewers turn it on with the CC button in their player.</translation>
+        <location filename="../src/app/qml/controls/PanelSubtitulosSesion.qml" line="+46"/>
+        <source>Lo que se dice queda escrito en un archivo, para el acta. Para que además salga en el vivo de YouTube, pegá la dirección de subtítulos.</source>
+        <translation>What is said is written to a file, for the minutes. To show it on the YouTube stream too, paste the captions address.</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+8"/>
         <source>Qué sonido se escucha</source>
         <translation>Which sound to listen to</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Dirección de subtítulos de YouTube (si querés que salgan)</source>
+        <translation>YouTube captions address (if you want them shown)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Ya está guardada</source>
+        <translation>Already saved</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Dirección de subtítulos de YouTube</source>
+        <translation>YouTube captions address</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Está en YouTube Studio, en la transmisión: Subtítulos, «Publicar subtítulos en la URL».</source>
+        <translation>It is in YouTube Studio, in the live stream: Subtitles, &quot;Post captions to URL&quot;.</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -37267,6 +37686,16 @@ for everyone to sing</translation>
         <location line="+1"/>
         <source>Escuchando. Decí algo para probar.</source>
         <translation>Listening. Say something to test it.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Salen en el vivo de YouTube: quien mira los prende con el botón CC.</source>
+        <translation>Shown on the YouTube stream: viewers turn them on with the CC button.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Quedan en un archivo. En el vivo no salen.</source>
+        <translation>Saved to a file. Not shown on the stream.</translation>
     </message>
 </context>
 <context>
@@ -40998,7 +41427,7 @@ Questions from the chat</translation>
 <context>
     <name>PedirMotivo</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/PedirMotivo.qml" line="+35"/>
+        <location filename="../src/app/qml/interfaces/trabajo/PedirMotivo.qml" line="+36"/>
         <location line="+4"/>
         <source>Motivo</source>
         <translation>Reason</translation>
@@ -41346,6 +41775,34 @@ Front, side, with and without glasses: that&apos;s how they get recognized on th
         <location filename="../src/app/ui/TarjetasRostros.cpp" line="+54"/>
         <source>Cámara · %1</source>
         <translation>Camera · %1</translation>
+    </message>
+</context>
+<context>
+    <name>PlanoDeSala</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/PlanoDeSala.qml" line="+59"/>
+        <source>Banca %1, vacía</source>
+        <translation>Seat %1, empty</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>presente</source>
+        <translation>present</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>ausente</source>
+        <translation>absent</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>¿Se va?</source>
+        <translation>Leaving?</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Presidencia</source>
+        <translation>Chair</translation>
     </message>
 </context>
 <context>
@@ -44234,22 +44691,12 @@ Croissant $ 3.00</translation>
         <translation>Keep it private</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>¿Pasar al punto %1?</source>
-        <translation>Go to item %1?</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+12"/>
         <source>El punto %1 no se votó: queda como tratado, sin resultado.</source>
         <translation>Item %1 was not voted on: it stays as discussed, with no result.</translation>
     </message>
     <message>
-        <location line="+0"/>
-        <source>Pasar</source>
-        <translation>Go</translation>
-    </message>
-    <message>
-        <location line="+0"/>
+        <location line="+4"/>
         <source>Quedarse</source>
         <translation>Stay</translation>
     </message>
@@ -44289,17 +44736,49 @@ Croissant $ 3.00</translation>
         <translation>Put to the vote…</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-75"/>
+        <location line="+76"/>
         <source>Vuelve a comisión</source>
         <translation>Back to committee</translation>
     </message>
     <message>
+        <location line="-77"/>
+        <source>¿El punto %1 vuelve a comisión?</source>
+        <translation>Send item %1 back to committee?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>¿El punto %1 se retira?</source>
+        <translation>Withdraw item %1?</translation>
+    </message>
+    <message>
         <location line="+1"/>
+        <location line="+77"/>
         <source>Se retira</source>
         <translation>Withdraw</translation>
     </message>
     <message>
+        <location line="-77"/>
+        <source>«%1». Queda así en el acta y en la página.</source>
+        <translation>&quot;%1&quot;. It stays that way in the minutes and on the page.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>El punto %1 se trató en reserva: si se trata ahora, la página lo muestra.</source>
+        <translation>Item %1 was discussed in closed session: if you take it up now, the page shows it.</translation>
+    </message>
+    <message>
         <location line="+2"/>
+        <source>¿Tratar el punto %1?</source>
+        <translation>Take up item %1?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tratarlo</source>
+        <translation>Take it up</translation>
+    </message>
+    <message>
+        <location line="+68"/>
         <source>Decir en la página cómo quedó…</source>
         <translation>Say on the page how it ended…</translation>
     </message>
@@ -44314,12 +44793,7 @@ Croissant $ 3.00</translation>
         <translation>Put item %1 to the vote</translation>
     </message>
     <message>
-        <location line="+0"/>
-        <source>Votar una moción</source>
-        <translation>Vote on a motion</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Agregar sobre tablas</source>
         <translation>Add urgent item</translation>
     </message>
@@ -44332,6 +44806,11 @@ Croissant $ 3.00</translation>
         <location line="+1"/>
         <source>Entra al final de la lista. Si el cuerpo tiene que aceptarlo, votá antes la moción.</source>
         <translation>It goes at the end of the list. If the council has to accept it, vote on the motion first.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Estás en reserva: este tema no se publica.</source>
+        <translation>The sitting is closed: this item is not published.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -44349,12 +44828,18 @@ Croissant $ 3.00</translation>
         <translation>Who submits it</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-118"/>
+        <location line="+122"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-29"/>
+        <source>Votar una moción…</source>
+        <translation>Vote on a motion…</translation>
+    </message>
+    <message>
+        <location line="+30"/>
         <source>Agregar</source>
         <translation>Add</translation>
     </message>
@@ -44962,7 +45447,7 @@ Croissant $ 3.00</translation>
 <context>
     <name>RecintoGrilla</name>
     <message>
-        <location filename="../src/app/qml/controls/RecintoGrilla.qml" line="+101"/>
+        <location filename="../src/app/qml/controls/RecintoGrilla.qml" line="+108"/>
         <source>La foto del integrante</source>
         <translation>The member&apos;s photo</translation>
     </message>
@@ -44983,22 +45468,17 @@ Croissant $ 3.00</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+480"/>
+        <location line="+487"/>
         <source>Cerrar</source>
         <translation>Close</translation>
     </message>
     <message>
-        <location line="-480"/>
+        <location line="-487"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+26"/>
-        <source>Hemiciclo</source>
-        <translation>Hemicycle</translation>
-    </message>
-    <message>
-        <location line="+0"/>
+        <location line="+29"/>
         <source>Grilla</source>
         <translation>Grid</translation>
     </message>
@@ -45013,7 +45493,7 @@ Croissant $ 3.00</translation>
         <translation>How seats are drawn</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Filas</source>
         <translation>Rows</translation>
     </message>
@@ -45054,17 +45534,12 @@ Croissant $ 3.00</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+489"/>
+        <location line="+492"/>
         <source>Listo</source>
         <translation>Done</translation>
     </message>
     <message>
-        <location line="-489"/>
-        <source>Editar lugares</source>
-        <translation>Edit layout</translation>
-    </message>
-    <message>
-        <location line="+8"/>
+        <location line="-484"/>
         <source>Todavía no hay grilla. A cada integrante ponele su banca (botón «Integrantes» de arriba), y tocá «Acomodar solas».</source>
         <translation>No grid yet. Give each member their seat (“Members” button above), and tap “Auto-arrange”.</translation>
     </message>
@@ -45074,7 +45549,7 @@ Croissant $ 3.00</translation>
         <translation>Seat %1: tap the empty spot where it goes, or «CHAIR» (or «Remove»).</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Tocá una banca y después el lugar vacío donde va, o arrastrala a donde está en la sala (aparece una grilla). Las filas son los arcos (la primera, la más cerca de la presidencia). La de la presidencia: elegila y tocá «PRESIDENCIA».</source>
         <translation>Tap a seat and then the empty spot where it goes, or drag it to where it is in the room (a grid appears). The rows are the arcs (the first one, the closest to the chair). For the chair&apos;s seat: select it and tap «CHAIR».</translation>
     </message>
@@ -45142,7 +45617,27 @@ Croissant $ 3.00</translation>
         <translation>WAITING</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-173"/>
+        <source>Por arcos</source>
+        <translation>In arcs</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Ver en lista</source>
+        <translation>View as a list</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Mover las bancas</source>
+        <translation>Move the seats</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Arrastrá cada banca a donde está en la sala. La de la presidencia: tocala y después «A la presidencia».</source>
+        <translation>Drag each seat to where it is in the room. For the chair&apos;s: tap it, then &quot;To the chair&quot;.</translation>
+    </message>
+    <message>
+        <location line="+124"/>
         <source>CEL</source>
         <translation>PHONE</translation>
     </message>
@@ -45197,7 +45692,7 @@ Croissant $ 3.00</translation>
         <translation>CHAIR</translation>
     </message>
     <message>
-        <location line="+172"/>
+        <location line="+174"/>
         <source>Hablarle a %1</source>
         <translation>Talk to %1</translation>
     </message>
@@ -45979,7 +46474,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
 <context>
     <name>Remotos</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Remotos.qml" line="+20"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Remotos.qml" line="+24"/>
         <source>%1 espera</source>
         <translation>%1 is waiting</translation>
     </message>
@@ -46959,7 +47454,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
 <context>
     <name>SalaDeSesiones</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/SalaDeSesiones.qml" line="+33"/>
+        <location filename="../src/app/qml/interfaces/trabajo/SalaDeSesiones.qml" line="+54"/>
         <source>Volver a la sala</source>
         <translation>Back to the chamber</translation>
     </message>
@@ -46974,21 +47469,78 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>Puts the vote on screen. Until the result is announced it shows how many voted, not how.</translation>
     </message>
     <message>
+        <location line="+6"/>
+        <source>Mayoría simple: más a favor que en contra</source>
+        <translation>Simple majority: more in favor than against</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Más de la mitad de los presentes: hacen falta %1</source>
+        <translation>More than half of those present: %1 needed</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Más de la mitad del cuerpo: hacen falta %1</source>
+        <translation>More than half of all members: %1 needed</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dos tercios de los presentes: hacen falta %1</source>
+        <translation>Two thirds of those present: %1 needed</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dos tercios del cuerpo: hacen falta %1</source>
+        <translation>Two thirds of all members: %1 needed</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tres cuartos de los presentes: hacen falta %1</source>
+        <translation>Three quarters of those present: %1 needed</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tres cuartos del cuerpo: hacen falta %1</source>
+        <translation>Three quarters of all members: %1 needed</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Aprobado. Empate %1 a %2, desempató la presidencia</source>
+        <translation>Passed. Tie %1 to %2, broken by the chair</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Rechazado. Empate %1 a %2, desempató la presidencia</source>
+        <translation>Rejected. Tie %1 to %2, broken by the chair</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Aprobado, %1 a %2</source>
+        <translation>Passed, %1 to %2</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Rechazado, %1 a %2</source>
+        <translation>Rejected, %1 to %2</translation>
+    </message>
+    <message>
         <location line="+9"/>
-        <location line="+62"/>
-        <location line="+14"/>
+        <location line="+78"/>
+        <location line="+11"/>
+        <location line="+15"/>
         <source>A favor</source>
         <translation>In favor</translation>
     </message>
     <message>
-        <location line="-76"/>
-        <location line="+62"/>
-        <location line="+14"/>
+        <location line="-104"/>
+        <location line="+78"/>
+        <location line="+11"/>
+        <location line="+15"/>
         <source>En contra</source>
         <translation>Against</translation>
     </message>
     <message>
-        <location line="-75"/>
+        <location line="-103"/>
         <source>Se abstiene</source>
         <translation>Abstains</translation>
     </message>
@@ -47004,6 +47556,16 @@ Add one in Scenes and sources: place it where you want the lower third to appear
     </message>
     <message>
         <location line="+3"/>
+        <source>Elegí la forma de la sala, o arrastrá cada banca a su lugar. Queda para las próximas sesiones, el tablero y la página.</source>
+        <translation>Choose the shape of the room, or drag each seat to its place. It stays for later sittings, the board and the page.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>¿%1 se retira? Tocá otra vez para confirmar: queda en el acta.</source>
+        <translation>Is %1 leaving? Tap again to confirm: it goes in the minutes.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Tocá una banca cuando llega o cuando se va: la hora queda en el acta.</source>
         <translation>Tap a seat when its member arrives or leaves: the time goes in the minutes.</translation>
     </message>
@@ -47018,8 +47580,39 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>All votes are in. Ready to announce.</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Alcanza.</source>
+        <translation>Enough.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No alcanza.</source>
+        <translation>Not enough.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Sala</source>
+        <translation>Room</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tarjetas</source>
+        <translation>Cards</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Listo</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Mover las bancas</source>
+        <translation>Move the seats</translation>
+    </message>
+    <message>
         <location line="+5"/>
-        <location line="+14"/>
+        <location line="+11"/>
+        <location line="+15"/>
         <source>Abstenciones</source>
         <translation>Abstentions</translation>
     </message>
@@ -47054,7 +47647,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>Load the members</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+65"/>
         <source>presente</source>
         <translation>present</translation>
     </message>
@@ -47064,7 +47657,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>absent</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+25"/>
         <source>Ausente</source>
         <translation>Absent</translation>
     </message>
@@ -47072,6 +47665,11 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <location line="+0"/>
         <source>Conectado</source>
         <translation>Remote</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>¿Se retira? Tocá otra vez</source>
+        <translation>Leaving? Tap again</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -47084,25 +47682,121 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+67"/>
+        <source>Resultados (%1)…</source>
+        <translation>Results (%1)…</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Proclamar sin quórum</source>
+        <translation>Announce without a quorum</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Mientras se votaba se perdió el quórum: hay %1 presentes y hacen falta %2. El motivo va al acta.</source>
+        <translation>The quorum was lost during the vote: %1 are present and %2 are needed. The reason goes in the minutes.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Proclamar</source>
+        <translation>Announce</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Lo que se votó</source>
+        <translation>What was voted</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Para corregir un voto, anulá el resultado y votalo de nuevo con los votos cargados: cambiás solo la banca que estaba mal.</source>
+        <translation>To correct a vote, void the result and vote again with the votes filled in: you change only the seat that was wrong.</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>En reserva: no se publica</source>
+        <translation>Closed session: not published</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Anular…</source>
+        <translation>Void…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Anular este resultado</source>
+        <translation>Void this result</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Votar de nuevo con los votos cargados</source>
+        <translation>Vote again with the votes filled in</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Votar de nuevo</source>
+        <translation>Vote again</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Cerrar</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <location line="-365"/>
         <source>Sí</source>
         <comment>voto</comment>
         <translation>Yes</translation>
     </message>
     <message>
+        <location line="-78"/>
+        <location line="+1"/>
+        <source>Cómo se ve el tablero</source>
+        <translation>How the board looks</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>La sala, como está</source>
+        <translation>The room, as it is</translation>
+    </message>
+    <message>
         <location line="+0"/>
+        <source>Lista con nombres</source>
+        <translation>List with names</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Solo los totales</source>
+        <translation>Totals only</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Franja abajo, con la sala a la vista</source>
+        <translation>Strip at the bottom, room in view</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Con los colores de la ventana</source>
+        <translation>With the window&apos;s colors</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Alto contraste</source>
+        <translation>High contrast</translation>
+    </message>
+    <message>
+        <location line="+65"/>
         <source>No</source>
         <comment>voto</comment>
         <translation>No</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>Abs.</source>
         <comment>voto</comment>
         <translation>Abst.</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+271"/>
         <source>Con el teclado: 1 sí, 2 no, 3 se abstiene, 4 no vota.</source>
         <translation>Keyboard: 1 yes, 2 no, 3 abstains, 4 not voting.</translation>
     </message>
@@ -47117,7 +47811,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>Chair votes against</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>¿Así votó la presidencia?</source>
         <translation>Is this how the chair voted?</translation>
     </message>
@@ -47132,7 +47826,12 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>Go back</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
+        <source>Proclamar sin quórum…</source>
+        <translation>Announce without a quorum…</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <location line="+0"/>
         <source>Dejar sin efecto</source>
         <translation>Void</translation>
@@ -47148,32 +47847,12 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>The votes entered are lost. The reason goes in the minutes.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-299"/>
         <source>Sin efecto: %1</source>
         <translation>Void: %1</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Aprobado, %1 a %2: %3</source>
-        <translation>Passed, %1 to %2: %3</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Rechazado, %1 a %2: %3</source>
-        <translation>Rejected, %1 to %2: %3</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Anular el resultado</source>
-        <translation>Void the result</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Anular el último resultado</source>
-        <translation>Void the last result</translation>
-    </message>
-    <message>
-        <location line="+0"/>
+        <location line="+367"/>
         <source>En el acta quedan el resultado y el motivo. En la página y en los rótulos deja de salir.</source>
         <translation>The minutes keep the result and the reason. The page and the lower thirds stop showing it.</translation>
     </message>
@@ -57589,7 +58268,7 @@ Listens to:
 <context>
     <name>VideosPorParte</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/VideosPorParte.qml" line="+39"/>
+        <location filename="../src/app/qml/interfaces/trabajo/VideosPorParte.qml" line="+40"/>
         <source>Se trató en reserva: no lleva video</source>
         <translation>Debated in closed session: no video</translation>
     </message>
@@ -57649,7 +58328,13 @@ Listens to:
         <translation>Splitting the videos</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+38"/>
+        <location line="+1"/>
+        <source>Segundos de más al principio y al final</source>
+        <translation>Extra seconds at the start and end</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Separar otra vez</source>
         <translation>Split again</translation>
     </message>
@@ -65460,17 +66145,22 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+238"/>
+        <location line="+409"/>
         <source>falta la posición de la cámara</source>
         <translation>the camera position is missing</translation>
     </message>
     <message>
-        <location line="-154"/>
+        <location line="-168"/>
         <source>distribucion: grilla, hemiciclo o lista</source>
         <translation>distribucion: grilla, hemiciclo or lista</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
+        <source>forma: hemiciclo, herradura, enfrentadas, filas o mesa</source>
+        <translation>shape: hemiciclo, herradura, enfrentadas, filas or mesa</translation>
+    </message>
+    <message>
+        <location line="+22"/>
         <source>filas entre 1 y 40 y columnas entre 1 y 60</source>
         <translation>rows between 1 and 40 and columns between 1 and 60</translation>
     </message>
@@ -65480,7 +66170,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>bancas: a list of {banca, fila, columna}</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+34"/>
         <source>no entran %1 bancas en %2×%3</source>
         <translation>%1 seats don&apos;t fit in %2×%3</translation>
     </message>
@@ -65535,7 +66225,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>the name is missing</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+91"/>
         <source>no se pudo abrir %1</source>
         <translation>couldn&apos;t open %1</translation>
     </message>
@@ -65545,7 +66235,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>the spreadsheet doesn&apos;t have the “nombre” column</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+34"/>
         <source>fila %1: %2</source>
         <translation>row %1: %2</translation>
     </message>
@@ -65596,13 +66286,14 @@ Choose something else in Outputs → Screens.</translation>
         <translation>I didn&apos;t find items in the text (one line per item: “1. File 123/24 – Title”)</translation>
     </message>
     <message>
-        <location line="+69"/>
+        <location line="+113"/>
         <source>estado: pendiente, en_tratamiento, tratado, votado, comision o retirado</source>
         <translation>state: pendiente, en_tratamiento, tratado, votado, comision or retirado</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <location line="+61"/>
+        <location line="-20"/>
+        <location line="+24"/>
+        <location line="+67"/>
         <source>no hay un punto %1</source>
         <translation>there&apos;s no item %1</translation>
     </message>
@@ -65617,7 +66308,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>The item needs a title.</translation>
     </message>
     <message>
-        <location line="+80"/>
+        <location line="+76"/>
         <source>Punto %1: %2</source>
         <translation>Item %1: %2</translation>
     </message>
@@ -65633,18 +66324,8 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Expediente</source>
-        <translation>File</translation>
-    </message>
-    <message>
-        <location line="+0"/>
         <source>Punto</source>
         <translation>Item</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Estado</source>
-        <translation>Status</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -65657,8 +66338,8 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Result</translation>
     </message>
     <message>
-        <location line="+14"/>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-650"/>
+        <location line="+21"/>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-700"/>
         <source>pendiente</source>
         <translation>pending</translation>
     </message>
@@ -65693,13 +66374,34 @@ Choose something else in Outputs → Screens.</translation>
         <translation>withdrawn</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-22"/>
+        <location line="+26"/>
         <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+1"/>
         <source>en sesión reservada</source>
         <translation>in closed session</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="-240"/>
+        <source>(tema agregado en sesión reservada)</source>
+        <translation>(item added in closed session)</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>La sesión es reservada: esto se dice cuando vuelva a ser pública.</source>
+        <translation>The sitting is closed: this is told once it is public again.</translation>
+    </message>
+    <message>
+        <location line="+198"/>
+        <source>Tema agregado en sesión reservada</source>
+        <translation>Item added in closed session</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>Expte. %1</source>
+        <translation>File %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Uso de la palabra</source>
         <translation>Speaking time</translation>
     </message>
@@ -65760,7 +66462,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Debate</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/Quorum.cpp" line="+48"/>
+        <location filename="../src/app/asamblea/Quorum.cpp" line="+49"/>
         <source>mayoría absoluta</source>
         <translation>absolute majority</translation>
     </message>
@@ -65811,14 +66513,14 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../src/app/asamblea/Sesion.cpp" line="+238"/>
+        <location filename="../src/app/asamblea/Sesion.cpp" line="+331"/>
         <source>los votos no pueden ser negativos</source>
         <translation>votes can&apos;t be negative</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/OrdenDelDia.cpp" line="-153"/>
+        <location filename="../src/app/asamblea/OrdenDelDia.cpp" line="-158"/>
         <location filename="../src/app/asamblea/Quorum.cpp" line="+2"/>
-        <location filename="../src/app/asamblea/Sesion.cpp" line="-39"/>
+        <location filename="../src/app/asamblea/Sesion.cpp" line="-45"/>
         <source>mayoría desconocida</source>
         <translation>unknown majority</translation>
     </message>
@@ -65833,14 +66535,49 @@ Choose something else in Outputs → Screens.</translation>
         <translation>the number of members is missing (quorum_regla): this majority counts everyone</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+28"/>
+        <source>1 abstención</source>
+        <translation>1 abstention</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1 abstenciones</source>
+        <translation>%1 abstentions</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Aprobado: empate %1 a %2, %3. Desempató la presidencia</source>
+        <translation>Passed: tie %1 to %2, %3. The chair broke the tie</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Rechazado: empate %1 a %2, %3. Desempató la presidencia</source>
+        <translation>Rejected: tie %1 to %2, %3. The chair broke the tie</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Aprobado: %1 a favor, %2 en contra, %3</source>
+        <translation>Passed: %1 in favor, %2 against, %3</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Rechazado: %1 a favor, %2 en contra, %3</source>
+        <translation>Rejected: %1 in favor, %2 against, %3</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>(votación en sesión reservada)</source>
+        <translation>(vote in closed session)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>no hay una votación %1</source>
         <translation>there is no vote number %1</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../src/app/asamblea/Sesion.cpp" line="-55"/>
-        <location line="+170"/>
+        <location filename="../src/app/asamblea/Sesion.cpp" line="-111"/>
+        <location line="+243"/>
         <source>Falta el motivo: va al acta.</source>
         <translation>The reason is missing: it goes in the minutes.</translation>
     </message>
@@ -65875,12 +66612,12 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Present when the minutes were closed: %1 (NO quorum)</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Votaciones oficiales</source>
         <translation>Official votes</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>(sin asunto)</source>
         <translation>(no subject)</translation>
     </message>
@@ -66284,6 +67021,16 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>«Acta de la sesión», o «Resultado de la sesión» si no se abrió ninguna</source>
+        <translation>&quot;Sitting minutes&quot;, or &quot;Sitting result&quot; if none was opened</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>el acta entera: asistencia, horas, puntos, cada votación con su voto por banca y uso de la palabra</source>
+        <translation>the full minutes: attendance, times, items, each vote seat by seat, and who spoke</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>la fecha y la hora del evento</source>
         <translation>the date and time of the event</translation>
     </message>
@@ -66334,6 +67081,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+17"/>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-19"/>
         <source>Resultado de la sesión</source>
         <translation>Session results</translation>
     </message>
@@ -66371,7 +67119,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>no PDF converter available</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/Sesion.cpp" line="-215"/>
+        <location filename="../src/app/asamblea/Sesion.cpp" line="-312"/>
         <source>No es un integrante con banca.</source>
         <translation>This is not a member with a seat.</translation>
     </message>
@@ -66387,60 +67135,89 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+87"/>
+        <location line="+167"/>
         <source>No hay quórum: hay %1 presentes y hacen falta %2.</source>
         <translation>No quorum: %1 present and %2 needed.</translation>
     </message>
     <message>
-        <location line="-76"/>
-        <location line="+15"/>
-        <location line="+27"/>
-        <location line="+23"/>
+        <location line="-142"/>
+        <location line="+14"/>
+        <location line="+41"/>
+        <location line="+43"/>
+        <location line="+33"/>
         <source>La sesión no está abierta.</source>
         <translation>The sitting is not open.</translation>
     </message>
     <message>
-        <location line="-64"/>
-        <location line="+15"/>
-        <location line="+27"/>
+        <location line="-130"/>
+        <location line="+14"/>
+        <location line="+41"/>
         <source>Hay una votación en curso: proclamala o anulala primero.</source>
         <translation>A vote is under way: announce it or void it first.</translation>
     </message>
     <message>
-        <location line="-40"/>
-        <location line="+234"/>
+        <location line="-64"/>
+        <location line="+368"/>
         <source>Cuarto intermedio</source>
         <translation>Recess</translation>
     </message>
     <message>
-        <location line="-231"/>
+        <location line="-366"/>
         <source>Volvemos a las %1</source>
         <translation>Back at %1</translation>
     </message>
     <message>
-        <location line="+13"/>
-        <location line="+180"/>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+506"/>
+        <location line="-4"/>
         <source>Sesión reservada</source>
         <translation>Closed session</translation>
     </message>
     <message>
-        <location line="-179"/>
+        <location line="+0"/>
         <source>La transmisión sigue cuando vuelva a ser pública</source>
         <translation>The broadcast resumes when the sitting is public again</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+1"/>
+        <source>La sesión terminó</source>
+        <translation>The sitting has ended</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>La sesión no pasó a reservada.</source>
+        <translation>The sitting was not closed to the public.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>La sesión no está en pausa.</source>
         <translation>The sitting is not paused.</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+27"/>
+        <source>La sesión no está levantada.</source>
+        <translation>The sitting is not adjourned.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>La sesión no tiene la placa puesta.</source>
+        <translation>The sitting has no card on.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>El ensayo se elige antes de abrir la sesión.</source>
+        <translation>A rehearsal is chosen before opening the sitting.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Falta el texto de la nota.</source>
+        <translation>The note has no text.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
         <source>Primero hay que levantar la sesión en curso.</source>
         <translation>Adjourn the current sitting first.</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+14"/>
         <source>Ya hay una votación en curso.</source>
         <translation>A vote is already under way.</translation>
     </message>
@@ -66455,15 +67232,15 @@ Choose something else in Outputs → Screens.</translation>
         <translation>method: nominal, mano or secreta</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+26"/>
         <location line="+16"/>
-        <location line="+49"/>
-        <location line="+31"/>
+        <location line="+54"/>
+        <location line="+37"/>
         <source>No hay una votación en curso.</source>
         <translation>No vote is under way.</translation>
     </message>
     <message>
-        <location line="-95"/>
+        <location line="-106"/>
         <source>En esta votación se cargan los totales.</source>
         <translation>This vote takes totals only.</translation>
     </message>
@@ -66498,12 +67275,17 @@ Choose something else in Outputs → Screens.</translation>
         <translation>There are no votes.</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+21"/>
         <source>Empate: falta el voto de desempate de la presidencia.</source>
         <translation>Tie: the chair&apos;s casting vote is missing.</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+3"/>
+        <source>Se perdió el quórum: hay %1 presentes y hacen falta %2. Para proclamar igual hace falta el motivo.</source>
+        <translation>The quorum was lost: %1 are present and %2 are needed. To announce the result anyway, write the reason.</translation>
+    </message>
+    <message>
+        <location line="+116"/>
         <source>Se abre la sesión</source>
         <translation>The sitting opens</translation>
     </message>
@@ -66514,7 +67296,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-513"/>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+12"/>
         <source>Hay quórum</source>
         <translation>Quorum present</translation>
     </message>
@@ -66538,6 +67320,21 @@ Choose something else in Outputs → Screens.</translation>
         <location line="+2"/>
         <source>Se reanuda la sesión</source>
         <translation>The sitting resumes</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se reabre la sesión</source>
+        <translation>The sitting is reopened</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Votación en sesión reservada</source>
+        <translation>Vote in closed session</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pasa a sesión reservada</source>
+        <translation>Goes into closed session</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -66575,7 +67372,22 @@ Choose something else in Outputs → Screens.</translation>
         <translation>The sitting is adjourned</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+10"/>
+        <source>Asistencia</source>
+        <translation>Attendance</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>**Presentes:** %1.</source>
+        <translation>**Present:** %1.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>**Ausentes:** %1.</source>
+        <translation>**Absent:** %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Desarrollo de la sesión</source>
         <translation>Course of the sitting</translation>
     </message>
@@ -66593,6 +67405,21 @@ Choose something else in Outputs → Screens.</translation>
         <location line="+0"/>
         <source>Presentes</source>
         <translation>Present</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>punto %1</source>
+        <translation>item %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Nota: %1</source>
+        <translation>Note: %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Nota (%1): %2</source>
+        <translation>Note (%1): %2</translation>
     </message>
     <message>
         <location filename="../src/app/asamblea/PruebaAsambleaReglas.cpp" line="+54"/>
@@ -66773,7 +67600,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>a test is running: finish it</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/Tablero.cpp" line="-67"/>
+        <location filename="../src/app/asamblea/Tablero.cpp" line="-77"/>
         <source>Mayoría simple</source>
         <translation>Simple majority</translation>
     </message>
@@ -66843,19 +67670,24 @@ Choose something else in Outputs → Screens.</translation>
         <translation>%1 votes</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+398"/>
+        <location line="+61"/>
+        <source>Empate %1 a %2: desempató la presidencia</source>
+        <translation>Tie %1 to %2: the chair broke it</translation>
+    </message>
+    <message>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-10"/>
+        <source>Acta de la sesión</source>
+        <translation>Sitting minutes</translation>
+    </message>
+    <message>
+        <location line="+442"/>
         <source>Lo decidido se publica cuando la presidencia levanta la sesión.</source>
         <translation>Decisions are published once the chair adjourns the sitting.</translation>
     </message>
     <message>
-        <location line="+93"/>
-        <source>Aprobado: %1 a favor, %2 en contra, %3 abstenciones</source>
-        <translation>Passed: %1 in favor, %2 against, %3 abstentions</translation>
-    </message>
-    <message>
         <location line="+1"/>
-        <source>Rechazado: %1 a favor, %2 en contra, %3 abstenciones</source>
-        <translation>Rejected: %1 in favor, %2 against, %3 abstentions</translation>
+        <source>Fue un ensayo: no hay nada para publicar.</source>
+        <translation>It was a rehearsal: there is nothing to publish.</translation>
     </message>
 </context>
 <context>
@@ -82009,7 +82841,7 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>sends a camera to a position (if on air, it shows)</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpRecintoTools.cpp" line="+111"/>
+        <location filename="../src/app/mcp/McpRecintoTools.cpp" line="+115"/>
         <source>lleva una cámara a una banca, persona o posición (si está al aire, se ve)</source>
         <translation>sends a camera to a seat, person or position (if on air, it shows)</translation>
     </message>
@@ -97359,27 +98191,12 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Adds (`agregar`) or removes (`quitar`) a seat in the queue of in-person speakers: by seat number, id or member name. With `persona`, someone without a seat (a registered speaker at a hearing); `cargo`: who they represent, for the lower third.</translation>
     </message>
     <message>
-        <location line="+152"/>
-        <source>Los puntos con su estado (pendiente, en_tratamiento, tratado, votado, comision, retirado), cuando se trataron y el resultado; el punto actual; el uso de la palabra por orador (y por punto); y, si se esta grabando, los capitulos por punto para pegar en YouTube.</source>
-        <translation>The items with their state (pendiente, en_tratamiento, tratado, votado, comision, retirado), when they were discussed and the result; the current item; speaking time per speaker (and per item); and, while recording, chapters per item to paste into YouTube.</translation>
-    </message>
-    <message>
-        <location line="+18"/>
-        <source>El punto `n` pasa a `estado` (en_tratamiento: cierra el anterior, pone «Punto N: …» en {punto} para los zocalos y lo marca para el acta y los capitulos), con `resultado` opcional («aprobado por unanimidad»). Con `siguiente`: true, el proximo pendiente pasa a tratamiento. Con `datos` cambia titulo, expediente, autor, comision, mayoria o resumen; sin `n`, agrega un punto al final (entra sobre tablas).</source>
-        <translation>Item `n` moves to `estado` (en_tratamiento: closes the previous one, puts &quot;Item N: …&quot; in {punto} for the lower thirds and marks it for the minutes and the chapters), with an optional `resultado` (&quot;passed unanimously&quot;). With `siguiente`: true, the next pending item comes up. With `datos` it changes titulo, expediente, autor, comision, mayoria or resumen; without `n`, it adds an item at the end (an urgent motion).</translation>
-    </message>
-    <message>
-        <location line="+36"/>
+        <location line="+221"/>
         <source>En qué está la sesión</source>
         <translation>Where the sitting stands</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>La sesion del cuerpo: si esta sin abrir, abierta, en cuarto intermedio, reservada o levantada; quien esta en su banca; la votacion en curso con cuantos votos hay y quienes faltan; y lo que fue pasando, con su hora.</source>
-        <translation>The council sitting: whether it is not open yet, open, in recess, closed to the public or adjourned; who is in their seat; the vote under way with how many votes are in and who is missing; and what has happened, with times.</translation>
-    </message>
-    <message>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Abrir, pausar o levantar la sesión</source>
         <translation>Open, pause or adjourn the sitting</translation>
     </message>
@@ -97389,23 +98206,13 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>opens, covers or uncovers the sitting that is on air</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Lo que ordena la presidencia, y SOLO cuando lo ordeno: `abrir` (pide quorum; con `motivo` abre en minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas; `minutos` pone la hora de vuelta), `reservar` (ademas frena grabaciones y transcripcion; pide `motivo`), `reanudar` (vuelve a salir al aire), `levantar`, `nueva` (con `con_pendientes`, el orden del dia queda con lo que no se trato). Con la sesion levantada, `publicar` deja lo decidido en la pagina para buscarlo despues y `retirar` lo saca. `presente` y `ausente` marcan a `integrante` (su id, de sesion_ver) en su banca.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+24"/>
+        <location line="+34"/>
         <source>La votación del cuerpo</source>
         <translation>The council&apos;s vote</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>La votacion de los integrantes, la que vale: `abrir` ({asunto, punto, mayoria, metodo: nominal, mano o secreta}, cuando la presidencia la puso a votacion), `votar` ({integrante, voto}), `contar` ({afirmativos, negativos, abstenciones, no_participan}, a mano o secreta), `proclamar` (carga el resultado oficial; no deja si falta un voto o la cuenta no da los presentes; con `desempate` si empato) y `anular` (con `motivo`). Los votos los dice la sala: nunca se suponen.</source>
-        <translation>The members&apos; vote, the one that counts: `abrir` ({asunto, punto, mayoria, metodo: nominal, mano or secreta}, once the chair calls the vote), `votar` ({integrante, voto}), `contar` ({afirmativos, negativos, abstenciones, no_participan}, by hand or secret), `proclamar` (enters the official result; refused if a vote is missing or the count does not match those present; with `desempate` on a tie) and `anular` (with `motivo`). The votes are what the room says: never guess them.</translation>
-    </message>
-    <message>
         <location filename="../src/app/mcp/McpTotemTools.cpp" line="+146"/>
-        <location filename="../src/app/mcp/McpTransmisionTools.cpp" line="-385"/>
+        <location filename="../src/app/mcp/McpTransmisionTools.cpp" line="-407"/>
         <source>Mandado.</source>
         <translation>Sent.</translation>
     </message>
@@ -97520,7 +98327,17 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>microphone levels (default) or the chamber&apos;s conference system (plugin conferencia-recinto)</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="+26"/>
+        <source>Carga los puntos de la sesion desde `texto`: una linea por punto («1. Expte. 123/24 – Titulo», «2) Titulo») o CSV («n;expediente;titulo;autor;comision;mayoria;resumen», de titulo en adelante son opcionales). Reemplaza los que habia (el uso de la palabra sigue). Con `limpiar`: true borra antes los puntos y los tiempos. Si la sesion anterior esta levantada no carga nada y lo dice: primero el acta y publicar lo decidido; despues, si lo ordenan, `otra_sesion`: true (borra su asistencia y sus votaciones).</source>
+        <translation>Loads the sitting&apos;s items from `texto`: one line per item (&quot;1. File 123/24 – Title&quot;, &quot;2) Title&quot;) or CSV (&quot;n;expediente;titulo;autor;comision;mayoria;resumen&quot;, from titulo on they are optional). It replaces the ones there were (speaking times stay). With `limpiar`: true it first clears the items and the times. If the previous sitting is adjourned it loads nothing and says so: first the minutes and publishing what was decided; then, if ordered, `otra_sesion`: true (clears its attendance and votes).</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>La sesión anterior está levantada y sigue acá. ¿Ya está el acta y se publicó lo decidido? Si te ordenan empezar otra, repetilo con otra_sesion: true: se borran su asistencia y sus votaciones.</source>
+        <translation>The previous sitting is adjourned and still here. Are the minutes ready and was what was decided published? If you are told to start another one, repeat this with otra_sesion: true: its attendance and votes are cleared.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Sesion nueva.</source>
         <translation>New session.</translation>
     </message>
@@ -97530,9 +98347,34 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Loaded %1 items.</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+10"/>
+        <source>Los puntos con su estado (pendiente, en_tratamiento, tratado, votado, comision, retirado), cuando se trataron y el resultado; el punto actual; el uso de la palabra por orador (y por punto); y, si se esta grabando, los capitulos por punto para pegar en YouTube. De lo tratado en sesion reservada solo dice que fue en reserva.</source>
+        <translation>The items with their state (pendiente, en_tratamiento, tratado, votado, comision, retirado), when they were discussed and the result; the current item; speaking time per speaker (and per item); and, if recording, the chapters per item to paste into YouTube. Of what was discussed in closed session it only says that it was closed.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Cambiar el estado de un punto</source>
         <translation>Change an item&apos;s status</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>El punto `n` pasa a `estado` (en_tratamiento: cierra el anterior, pone «Punto N: …» en {punto} para los zocalos y lo marca para el acta y los capitulos), con `resultado` opcional («aprobado por unanimidad»). Con `siguiente`: true, el proximo pendiente pasa a tratamiento. Con `datos` cambia titulo, expediente, autor, comision, mayoria o resumen; sin `n`, agrega un punto al final (entra sobre tablas; agregado en reserva, no se publica). `revelar`: true dice en publico como quedo un punto tratado en reserva: SOLO con la orden expresa de la Secretaria para ese punto.</source>
+        <translation>Item `n` goes to `estado` (en_tratamiento: closes the previous one, puts &quot;Item N: …&quot; in {punto} for the lower thirds and marks it for the minutes and the chapters), with an optional `resultado` (&quot;passed unanimously&quot;). With `siguiente`: true, the next pending item is taken up. With `datos` it changes titulo, expediente, autor, comision, mayoria or resumen; without `n`, it adds an item at the end (from the floor; added in closed session, it is not published). `revelar`: true tells the public how an item discussed in closed session ended: ONLY on the clerk&apos;s express order for that item.</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>La sesion del cuerpo: si esta sin abrir, abierta, en cuarto intermedio, reservada o levantada; quien esta en su banca; la votacion en curso con cuantos votos hay y quienes faltan; y lo que fue pasando, con su hora. De la votacion dice la mayoria, cuantos votos hacen falta (`necesarios`) y si `alcanza`. De lo reservado, solo que lo hubo.</source>
+        <translation>The body&apos;s sitting: whether it is not open, open, in recess, closed to the public or adjourned; who is in their seat; the current vote with how many votes are in and who is missing; and what has happened, with its time. For the vote it gives the majority, how many votes are needed (`necesarios`) and whether it is enough (`alcanza`). Of what was closed, only that it happened.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Lo que ordena la presidencia, y SOLO cuando lo ordeno: `abrir` (pide quorum; con `motivo` abre en minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas y pausa la transcripcion; `minutos` pone la hora de vuelta; repetido, la cambia), `reservar` (ademas frena las grabaciones: hacelo en el acto aunque falte el `motivo`, que se agrega con `motivo_reserva`), `reanudar` (vuelve a salir al aire; el punto que empezo en reserva sigue reservado), `levantar` (tambien desde el cuarto intermedio: queda la placa de cierre hasta `sacar_placa`), `reabrir` (se levanto por error), `ensayo` (antes de abrir: la pagina no cuenta nada), `nota` (`texto`, con `punto` y `orador` si van: queda en el acta con su hora), `nueva` (con `con_pendientes`, el orden del dia queda con lo que no se trato). Con la sesion levantada, `publicar` deja lo decidido en la pagina para buscarlo despues y `retirar` lo saca. `presente` y `ausente` marcan a `integrante` (su id, de sesion_ver) en su banca.</source>
+        <translation>What the chair orders, and ONLY once ordered: `abrir` (needs a quorum; with `motivo` it opens without one and that goes in the minutes), `cuarto_intermedio` (covers and mutes every output and pauses the transcript; `minutos` sets the return time; repeated, it changes it), `reservar` (it also stops the recordings: do it at once even if the `motivo` is missing, it is added with `motivo_reserva`), `reanudar` (goes back on air; the item that started in closed session stays closed), `levantar` (also from the recess: the closing card stays until `sacar_placa`), `reabrir` (it was adjourned by mistake), `ensayo` (before opening: the page tells nothing), `nota` (`texto`, with `punto` and `orador` if they apply: it stays in the minutes with its time), `nueva` (with `con_pendientes`, the agenda keeps what was not discussed). With the sitting adjourned, `publicar` leaves what was decided on the page to look up later and `retirar` takes it off. `presente` and `ausente` mark `integrante` (their id, from sesion_ver) in their seat.</translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>La votacion de los integrantes, la que vale: `abrir` ({asunto, punto, mayoria, metodo: nominal, mano o secreta}, cuando la presidencia la puso a votacion; una mocion va SIN `punto`, aunque haya uno en tratamiento), `votar` ({integrante, voto}), `contar` ({afirmativos, negativos, abstenciones, no_participan}, a mano o secreta), `proclamar` (carga el resultado oficial; no deja si falta un voto o la cuenta no da los presentes; con `desempate` si empato, y con `motivo` si se perdio el quorum) y `anular` (con `motivo`). Los votos los dice la sala: nunca se suponen.</source>
+        <translation>The members&apos; vote, the one that counts: `abrir` ({asunto, punto, mayoria, metodo: nominal, mano or secreta}, once the chair has put it to the vote; a motion goes WITHOUT `punto`, even if an item is under debate), `votar` ({integrante, voto}), `contar` ({afirmativos, negativos, abstenciones, no_participan}, by hand or secret), `proclamar` (enters the official result; refused if a vote is missing or the count does not match those present; with `desempate` if tied, and with `motivo` if the quorum was lost) and `anular` (with `motivo`). The room says the votes: they are never assumed.</translation>
     </message>
     <message>
         <location filename="../src/app/mcp/McpInformesTools.cpp" line="+35"/>
@@ -97841,7 +98683,7 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Photo loaded.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpRecintoTools.cpp" line="-76"/>
+        <location filename="../src/app/mcp/McpRecintoTools.cpp" line="-80"/>
         <source>La grilla del recinto</source>
         <translation>The chamber grid</translation>
     </message>
@@ -97849,11 +98691,6 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <location line="+3"/>
         <source>Las bancas como se ven desde la cabina: {filas, columnas, bancas: [{banca, fila, columna, x?, y?, integrante: {id, nombre, bloque, preset_ptz, validado}}], presidencia?: {banca, integrante}, sin_lugar: [bancas del cuerpo que no están en la grilla]}. Fila 0 = la de adelante; columna 0 = la izquierda desde la cabina. x, y: la banca se ubicó a mano en el hemiciclo (en anchos de banca desde el centro de la presidencia, y negativa hacia arriba).</source>
         <translation>The seats as seen from the control room: {filas, columnas, bancas: [{banca, fila, columna, x?, y?, integrante: {id, nombre, bloque, preset_ptz, validado}}], presidencia?: {banca, integrante}, sin_lugar: [seats of the body that are not on the grid]}. Row 0 = the front one; column 0 = the leftmost as seen from the control room. x, y: the seat was placed by hand in the hemicycle (in seat widths from the center of the chair, y negative upwards).</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>Cambia la grilla: `filas` y `columnas`; `auto: true` acomoda todas las bancas del cuerpo en orden (de adelante para atrás, de izquierda a derecha); `mover: {banca, fila, columna}` una sola (fila -1 la saca); `bancas: [{banca, fila, columna}]` reemplaza la lista entera. Si algo no cierra (fuera de la grilla, dos en un lugar), no cambia nada y dice por qué. `distribucion`: cómo se dibuja (grilla, hemiciclo —cada fila un arco alrededor de la presidencia— o lista). `presidencia: banca` la pone en la mesa de la presidencia, fuera de la grilla (&quot;&quot; la saca). En el hemiciclo, `posicion: {banca, x, y}` la ubica a mano (en anchos de banca desde el centro de la presidencia, y negativa hacia arriba; x null la vuelve a su arco) y `posiciones_auto: true` las vuelve todas a su arco.</source>
-        <translation>Changes the grid: `filas` and `columnas`; `auto: true` arranges all the body&apos;s seats in order (front to back, left to right); `mover: {banca, fila, columna}` just one (fila -1 removes it); `bancas: [{banca, fila, columna}]` replaces the whole list. If something doesn&apos;t fit (off the grid, two in one spot), nothing changes and it says why. `distribucion`: how it is drawn (grilla, hemiciclo —each row an arc around the chair— or lista). `presidencia: banca` puts it at the chair&apos;s table, off the grid (&quot;&quot; removes it). In the hemicycle, `posicion: {banca, x, y}` places it by hand (in seat widths from the center of the chair, y negative upwards; x null sends it back to its arc) and `posiciones_auto: true` sends them all back to their arcs.</translation>
     </message>
     <message>
         <location filename="../src/app/mcp/McpGrabacionTools.cpp" line="-359"/>
@@ -97956,7 +98793,7 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Changes one or more settings by key, applies and saves them. &apos;gateway&apos; scope ones restart the conference (guests reconnect by themselves); &apos;motor&apos; ones (the canvas, the output, the frame rate, the format and the color: video.width, video.height, video.outputWidth, video.outputHeight, video.fps, video.formato, video.color, video.rango) RESTART THE ENGINE; &apos;restart&apos; ones, on the next launch.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpRecintoTools.cpp" line="-3"/>
+        <location filename="../src/app/mcp/McpRecintoTools.cpp" line="+12"/>
         <source>Armar la grilla del recinto</source>
         <translation>Set up the chamber grid</translation>
     </message>
@@ -98016,7 +98853,7 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Looks at the output&apos;s program (`salida`).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpTransmisionTools.cpp" line="-430"/>
+        <location filename="../src/app/mcp/McpTransmisionTools.cpp" line="-537"/>
         <source>Aprobar el cargo que escribió un invitado</source>
         <translation>Approve the title a guest wrote</translation>
     </message>
@@ -98056,12 +98893,7 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Load the agenda</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Carga los puntos de la sesion desde `texto`: una linea por punto («1. Expte. 123/24 – Titulo», «2) Titulo») o CSV («n;expediente;titulo;autor;comision;mayoria;resumen», de titulo en adelante son opcionales). Reemplaza los que habia (el uso de la palabra sigue). Con `limpiar`: true empieza una sesion nueva (borra puntos y tiempos).</source>
-        <translation>Loads the agenda items from `texto`: one line per item (&quot;1. File 123/24 – Title&quot;, &quot;2) Title&quot;) or CSV (&quot;n;expediente;titulo;autor;comision;mayoria;resumen&quot;, everything after the title is optional). It replaces the previous ones (speaking times stay). With `limpiar`: true it starts a new sitting (clears items and times).</translation>
-    </message>
-    <message>
-        <location line="+21"/>
+        <location line="+33"/>
         <source>Orden del día</source>
         <translation>Agenda</translation>
     </message>
@@ -98076,7 +98908,12 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Deletes a member of the Body (`id`, from cuerpo_listar): their name, title and seat are no longer in the Body.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpRecintoTools.cpp" line="+41"/>
+        <location filename="../src/app/mcp/McpRecintoTools.cpp" line="+3"/>
+        <source>Acomoda las bancas como en la sala: vale para la ventana, el tablero de la votacion y la pagina. `forma` las pone todas en una sala estandar: hemiciclo, herradura (en U), enfrentadas (dos bloques que se miran), filas (mirando a la presidencia) o mesa (todos alrededor); despues se retocan con `posicion`. O cambia la grilla: `filas` y `columnas`; `auto: true` acomoda todas las bancas del cuerpo en orden (de adelante para atrás, de izquierda a derecha); `mover: {banca, fila, columna}` una sola (fila -1 la saca); `bancas: [{banca, fila, columna}]` reemplaza la lista entera. Si algo no cierra (fuera de la grilla, dos en un lugar), no cambia nada y dice por qué. `distribucion`: cómo se dibuja (grilla, hemiciclo —cada fila un arco alrededor de la presidencia— o lista). `presidencia: banca` la pone en la mesa de la presidencia, fuera de la grilla (&quot;&quot; la saca). En el hemiciclo y en cualquier `forma`, `posicion: {banca, x, y}` la ubica a mano (en anchos de banca desde el centro de la presidencia, y negativa hacia arriba; x null la vuelve a su arco) y `posiciones_auto: true` las vuelve todas a su arco.</source>
+        <translation>Arranges the seats as in the room: it applies to the window, the voting board and the page. `forma` puts them all in a standard room: hemiciclo (semicircle), herradura (horseshoe), enfrentadas (two facing blocks), filas (rows facing the chair) or mesa (everyone around a table); then adjust them with `posicion`. Or change the grid: `filas` and `columnas`; `auto: true` arranges all the body&apos;s seats in order (front to back, left to right); `mover: {banca, fila, columna}` moves one (fila -1 takes it out); `bancas: [{banca, fila, columna}]` replaces the whole list. If something does not fit (outside the grid, two in one place), nothing changes and it says why. `distribucion`: how it is drawn (grilla, hemiciclo —each row an arc around the chair— or lista). `presidencia: banca` puts it at the chair&apos;s desk, outside the grid (&quot;&quot; takes it out). In the semicircle and in any `forma`, `posicion: {banca, x, y}` places it by hand (in seat widths from the center of the chair, negative y is up; x null returns it to its arc) and `posiciones_auto: true` returns them all to their arc.</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>Apuntar la cámara a una banca</source>
         <translation>Point the camera at a seat</translation>
     </message>
@@ -122334,7 +123171,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+2428"/>
+        <location line="+2434"/>
         <source>La puerta</source>
         <translation>The door</translation>
     </message>
@@ -123727,7 +124564,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-2980"/>
+        <location line="-2986"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -125686,6 +126523,16 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+2"/>
+        <source>Empate %1 a %2. Desempató la presidencia: aprobado.</source>
+        <translation>Tie, %1 to %2. The chair broke it: passed.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Empate %1 a %2. Desempató la presidencia: rechazado.</source>
+        <translation>Tie, %1 to %2. The chair broke it: rejected.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Hacían falta más votos a favor que en contra.</source>
         <translation>It needed more votes in favor than against.</translation>
     </message>
@@ -125823,6 +126670,11 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+2"/>
         <source>Voto</source>
         <translation>Vote</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>desempató la presidencia</source>
+        <translation>the chair broke the tie</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -126250,7 +127102,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Where we are</translation>
     </message>
     <message>
-        <location line="-510"/>
+        <location line="-516"/>
         <source>En juego</source>
         <translation>In play</translation>
     </message>
@@ -126465,7 +127317,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Results update by themselves.</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+156"/>
         <source>Tamaño de la letra</source>
         <translation>Text size</translation>
     </message>
@@ -126510,12 +127362,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The service</translation>
     </message>
     <message>
-        <location line="-496"/>
+        <location line="-502"/>
         <source>Avisos</source>
         <translation>Notices</translation>
     </message>
     <message>
-        <location line="+498"/>
+        <location line="+504"/>
         <source>Horarios</source>
         <translation>Schedule</translation>
     </message>
@@ -126525,7 +127377,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch again</translation>
     </message>
     <message>
-        <location line="-602"/>
+        <location line="-608"/>
         <source>Dónde es</source>
         <translation>Where it is</translation>
     </message>
@@ -126535,7 +127387,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The video</translation>
     </message>
     <message>
-        <location line="+354"/>
+        <location line="+360"/>
         <source>El orden de la celebración</source>
         <translation>The order of the service</translation>
     </message>
@@ -126550,12 +127402,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>How to give</translation>
     </message>
     <message>
-        <location line="-442"/>
+        <location line="-448"/>
         <source>Para volver a ver</source>
         <translation>Watch again</translation>
     </message>
     <message>
-        <location line="+444"/>
+        <location line="+450"/>
         <source>Esta página se actualiza sola. No hace falta volver a cargarla.</source>
         <translation>This page updates by itself. There is no need to reload it.</translation>
     </message>
@@ -126620,12 +127472,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch the video from “%1”</translation>
     </message>
     <message>
-        <location line="-526"/>
+        <location line="-532"/>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
     <message>
-        <location line="+528"/>
+        <location line="+534"/>
         <source>Tareas</source>
         <translation>Homework</translation>
     </message>
@@ -126650,7 +127502,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Previous classes</translation>
     </message>
     <message>
-        <location line="-646"/>
+        <location line="-652"/>
         <source>Para tener en cuenta</source>
         <translation>Keep in mind</translation>
     </message>
@@ -126685,17 +127537,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch the match: %1</translation>
     </message>
     <message>
-        <location line="+246"/>
+        <location line="+252"/>
         <source>Documentos de la clase</source>
         <translation>Class documents</translation>
     </message>
     <message>
-        <location line="-1878"/>
+        <location line="-1884"/>
         <source>Tratado</source>
         <translation>Done</translation>
     </message>
     <message>
-        <location line="+1888"/>
+        <location line="+1894"/>
         <source>En total, %1.</source>
         <translation>%1 in total.</translation>
     </message>
@@ -126800,12 +127652,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>You&apos;re presenting: %1.</translation>
     </message>
     <message>
-        <location line="-628"/>
+        <location line="-634"/>
         <source>Qué se decidió</source>
         <translation>What was decided</translation>
     </message>
     <message>
-        <location line="+630"/>
+        <location line="+636"/>
         <source>Quién hace qué</source>
         <translation>Who does what</translation>
     </message>
@@ -126865,22 +127717,22 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>This page is for invited people only. Please ask before forwarding it.</translation>
     </message>
     <message>
-        <location line="-638"/>
+        <location line="-644"/>
         <source>Verla en cada plataforma</source>
         <translation>Watch it on each platform</translation>
     </message>
     <message>
-        <location line="+552"/>
+        <location line="+558"/>
         <source>Las preguntas se muestran sin el nombre de quien las hizo.</source>
         <translation>Questions are shown without the name of the person who asked.</translation>
     </message>
     <message>
-        <location line="-480"/>
+        <location line="-486"/>
         <source>Hacer una pregunta</source>
         <translation>Ask a question</translation>
     </message>
     <message>
-        <location line="+482"/>
+        <location line="+488"/>
         <source>Próximas clases</source>
         <translation>Upcoming classes</translation>
     </message>
@@ -126890,7 +127742,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-2222"/>
+        <location line="-2228"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
