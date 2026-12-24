@@ -67,7 +67,8 @@ Popup {
         delegate: QtObject { required property string name; required property bool muted }
     }
     function esperar() {
-        const micros = calla.checked ? Array.from(Studio.inputs.audioInputs).map(e => e.name) : []
+        // «Lo que suena en…» (el juego, la música de la computadora) también es una entrada, pero no un micrófono.
+        const micros = calla.checked ? Array.from(Studio.inputs.audioInputs).filter(e => !String(e.tecnico || "").startsWith("loopback:")).map(e => e.name) : []
         const cerrados = []
         for (let i = 0; i < canales.count; ++i) {
             const c = canales.objectAt(i)
