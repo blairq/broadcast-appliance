@@ -23127,7 +23127,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 401
+        "linea": 402
       },
       "roles": [
         "asistente",
@@ -23172,7 +23172,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 374
+        "linea": 375
       },
       "roles": [
         "asistente",
@@ -23208,7 +23208,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 438
+        "linea": 439
       },
       "roles": [
         "asistente",
@@ -23306,7 +23306,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 623
+        "linea": 624
       },
       "roles": [
         "asistente",
@@ -23644,7 +23644,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 501
+        "linea": 502
       },
       "roles": [
         "asistente",
@@ -23717,7 +23717,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 544
+        "linea": 545
       },
       "roles": [
         "asistente",
@@ -23745,7 +23745,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 526
+        "linea": 527
       },
       "roles": [
         "asistente",
@@ -23875,7 +23875,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 363
+        "linea": 364
       },
       "roles": [
         "asistente",
@@ -24010,7 +24010,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 467
+        "linea": 468
       },
       "roles": [
         "asistente",
@@ -24038,7 +24038,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 456
+        "linea": 457
       },
       "roles": [
         "asistente",
@@ -24099,7 +24099,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 595
+        "linea": 596
       },
       "roles": [
         "asistente",
@@ -24131,7 +24131,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 583
+        "linea": 584
       },
       "roles": [
         "asistente",
@@ -34371,7 +34371,7 @@
       "nombre": "cc_activar",
       "titulo": "Prender los subtitulos ocultos",
       "categoria": "traduccion",
-      "descripcion": "`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: youtube_http (la API de subtitulos de YouTube: `url` de ingesta del evento; es el unico que hoy le llega a quien mira), 608 (de fabrica: dentro del video; TODAVIA NO SALE, solo queda escrito aca) o ambos. En la respuesta, `llega` dice si alguien los va a ver: si es false, no prometas subtitulos en el vivo.",
+      "descripcion": "`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: 608 (de fabrica: dentro del video, a todos los destinos; se demoran con el retardo y quedan en la grabacion; solo alfabeto latino, ni ruso ni chino), youtube_http (la API de subtitulos de YouTube: `url` de ingesta del evento) o ambos. Un solo idioma a la vez. A los vivos de YouTube ya asignados que todavia no salen se les pide solo que los muestren: prendelos antes de transmitir. En la respuesta, `llega` dice si alguien los puede ver.",
       "esquema": {
         "type": "object",
         "required": [
@@ -34431,7 +34431,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 219
+        "linea": 220
       },
       "roles": [
         "asistente"
@@ -34490,7 +34490,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 233
+        "linea": 234
       },
       "roles": [
         "asistente"
@@ -35121,7 +35121,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 248
+        "linea": 249
       },
       "roles": [
         "asistente"
@@ -35166,7 +35166,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 265
+        "linea": 266
       },
       "roles": [
         "asistente"
@@ -35199,7 +35199,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 316
+        "linea": 317
       },
       "roles": [
         "asistente"
@@ -35232,7 +35232,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 300
+        "linea": 301
       },
       "roles": [
         "asistente"
@@ -35921,7 +35921,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 333
+        "linea": 334
       },
       "roles": [
         "asistente"

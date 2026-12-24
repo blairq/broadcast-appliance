@@ -3,6 +3,7 @@
 #include "arranque/ArchivoConfig.hpp"
 
 #include "agent/FlujosTexto.hpp"
+#include "Subtitulos608.hpp"
 
 #include <QDateTime>
 #include <QNetworkAccessManager>
@@ -43,7 +44,8 @@ void SubtitulosCC::guardar() const {
 QVariantMap SubtitulosCC::estado() const {
     QStringList u(ultimas_.begin(), ultimas_.end());
     return {{"activo", activo_}, {"flujo", flujo_},           {"metodo", metodo_},
-            {"url_youtube", !url_.isEmpty()}, {"llega", metodo_ != "608" && !url_.isEmpty()}, {"enviadas", enviadas_}, {"ultimas", u}};
+            {"url_youtube", !url_.isEmpty()}, {"llega", (metodo_ != "youtube_http" && !noEntra_) || (metodo_ != "608" && !url_.isEmpty())},
+            {"transmisiones", transmisiones_}, {"enviadas", enviadas_}, {"ultimas", u}};
 }
 
 void SubtitulosCC::activar(const QVariantMap& cfg) {
@@ -53,6 +55,8 @@ void SubtitulosCC::activar(const QVariantMap& cfg) {
     const QString url = cfg.value("url", url_).toString();
     if ((metodo == "youtube_http" || metodo == "ambos") && !url.startsWith("http"))
         return avisarError(tr("falta la URL de subtítulos del evento (YouTube Studio > el vivo > Subtítulos > «HTTP POST»)"));
+    noEntra_ = false;
+    transmisiones_ = 0;
     flujo_ = cfg.value("flujo", flujo_).toString();
     if (flujo_.isEmpty()) return avisarError(tr("falta `flujo`: la salida de texto (texto_flujos)"));
     metodo_ = metodo;
@@ -77,7 +81,10 @@ void SubtitulosCC::mandar(const QString& texto) {
     // ~15 caracteres por segundo se leen cómodos; entre 2 y 7 s en pantalla.
     const double seg = std::clamp(texto.size() / 15.0, 2.0, 7.0);
     if (metodo_ == "608" || metodo_ == "ambos") {
-        if (enviar608_) enviar608_(texto, seg);
+        const bool antes = noEntra_;
+        noEntra_ = !motor::cabe608(texto.toStdString());
+        if (noEntra_ && !antes) avisarError(tr("Los subtítulos dentro del video no tienen ese alfabeto (ni ruso ni chino): elegí otro idioma, o la dirección de subtítulos de YouTube."));
+        if (enviar608_ && !noEntra_) transmisiones_ = enviar608_(texto, seg);
     }
     if ((metodo_ == "youtube_http" || metodo_ == "ambos") && !url_.isEmpty()) {
         // La API de subtítulos de YouTube: la marca de tiempo y el texto, con número de secuencia.
@@ -102,8 +109,8 @@ void SubtitulosCC::mandar(const QString& texto) {
 void SubtitulosCC::probar(const QString& texto) {
     if (metodo_ != "youtube_http" && enviar608_ && metodo_ != "ambos") {
         // 608: si no hay ninguna salida transmitiendo, se avisa.
-        if (enviar608_(texto, 3.0) == 0)
-            return avisarError(tr("Los subtítulos dentro del video (608) todavía no salen. Usá la dirección de subtítulos de YouTube."));
+        transmisiones_ = enviar608_(texto, 3.0);
+        if (transmisiones_ == 0) return avisarError(tr("Todavía no se está transmitiendo: los subtítulos van dentro del video del vivo."));
         ++enviadas_;
         ultimas_.push_back(texto);
         emit cambio();
