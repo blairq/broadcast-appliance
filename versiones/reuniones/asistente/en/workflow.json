@@ -357,8 +357,8 @@
             "remoto"
           ],
           "pantalla": "Meeting",
-          "que": "On each topic, ask the remote people first: they are the ones who cannot interrupt. When someone raises their hand, finish the sentence and give them the floor: they appear in the order they asked. Anyone who cannot talk writes in the chat.",
-          "toca": "Remote people tap the hand on their screen and “asks to speak” appears. When they finish, “Done speaking”. For anyone who wrote, “Reply”.",
+          "que": "On each topic, ask the remote people first: they are the ones who cannot interrupt. When someone raises their hand, finish the sentence and give them the floor: they appear in the order they asked. Anyone who cannot talk writes in the chat. Whoever has the floor fills the “Who is speaking” scene, with their camera and their screen; choose that scene to show it.",
+          "toca": "Remote people tap the hand on their screen and “asks to speak” appears. When it does, “Give it”. Clicking their face under “Remote” gives it too. When they finish, “Done speaking”. For anyone who wrote, “Reply”.",
           "resultado": "Remote people have as much say as the table.",
           "comprueba": "By the end of each topic at least one remote person has spoken."
         },
