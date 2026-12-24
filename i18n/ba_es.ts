@@ -672,7 +672,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/ui/PadronViewModel.cpp" line="+241"/>
+        <location filename="../src/app/ui/PadronViewModel.cpp" line="+243"/>
         <source>%n persona llegó (escanearon su invitación).</source>
         <translation>
             <numerusform>%n persona llegó (escaneó su invitación).</numerusform>
@@ -680,7 +680,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+19"/>
+        <location line="+28"/>
         <source>%n persona se inscribió desde la página.</source>
         <translation>
             <numerusform>%n persona se inscribió desde la página.</numerusform>
@@ -2605,7 +2605,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1162"/>
+        <location line="+1168"/>
         <source>%n minuto, más o menos</source>
         <translation>
             <numerusform>%n minuto, más o menos</numerusform>
@@ -2624,7 +2624,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/guest</name>
     <message numerus="yes">
-        <location line="-1056"/>
+        <location line="-1062"/>
         <source>Hay %n persona antes que vos.</source>
         <translation>
             <numerusform>Hay %n persona antes que vos.</numerusform>
@@ -2643,7 +2643,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/publico</name>
     <message numerus="yes">
-        <location line="+630"/>
+        <location line="+636"/>
         <source>%n voto</source>
         <translation>
             <numerusform>%n voto</numerusform>
