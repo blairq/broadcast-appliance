@@ -109,6 +109,7 @@ Bloque {
     Flickable {
         visible: !raiz.detalle && !raiz.chateando && raiz.adentro > 0
         Layout.fillWidth: true; Layout.fillHeight: true
+        opacity: height < 40 ? 0 : 1 // sin lugar, mejor nada que el borde de una cara
         clip: true
         contentHeight: caras.height
         boundsBehavior: Flickable.StopAtBounds

@@ -46,7 +46,9 @@ Item {
                                                     qsTr("La celebración está tapada: se destapa con «Volver a mostrar»."))
         else Studio.salidas.placaDelOficioUi(false)
     }
-    function destapar() { if (!saleAlgo && tapado) oficio.hacer("tapar", { si: false, sinDeshacer: true }) }
+    /// Lo que se tapó para terminar vuelve solo cuando ya no sale nada. Una parte privada, no: si se cortó
+    /// la transmisión en el medio, al volver tiene que seguir tapada.
+    function destapar() { if (!saleAlgo && tapado && vista.alTerminar === true) oficio.hacer("tapar", { si: false, sinDeshacer: true }) }
 
     // --- Lo que «deshacer» no toca ------------------------------------------------------------------
     // Volver una estrofa no destapa a las casas: mostrar de nuevo lo decide una persona.

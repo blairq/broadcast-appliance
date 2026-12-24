@@ -33,6 +33,8 @@ Bloque {
     readonly property string escenaMural: { const f = Array.from(Studio.rotulador.fuentes || []).find(x => x.grafico === "mural-egresados"); return f ? f.escena || "" : "" }
     property string escenaAntes: ""
     function ponerLejos() { escenaAntes = Studio.currentScene; Studio.escenas.takeScene(lejos) }
+    readonly property int telefonos: fila.corriendo ? fila.valores.mirando || 0 : 0
+    PluginPropio { id: fila; plugin: "fila-egresados" }
     property string error: ""
     function hacer(accion, datos) { error = Studio.oficio.hacer(accion, datos || {}) }
     dato: v.total > 0 ? qsTr("%1 de %2").arg(v.van || 0).arg(v.total) : ""
@@ -137,6 +139,7 @@ Bloque {
                            color: Theme.sobre(Theme.live); font { family: Theme.font; pixelSize: 14 } }
                 }
             }
+            SinDato { }
             RowLayout {
                 visible: raiz.v.esperando === true && raiz.seVeDeLejos
                 Layout.fillWidth: true
@@ -195,6 +198,13 @@ Bloque {
                 color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
             }
             Alguien { visible: !!raiz.sigue; p: raiz.sigue; arriba: raiz.v.van > 0 || raiz.actual ? qsTr("Sigue") : qsTr("Empieza por") }
+            // La fila muestra nombres de chicos: si la miran más de los que tendrían, el enlace se pasó.
+            Text {
+                visible: raiz.telefonos > 0
+                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                text: qsTr("La fila está abierta en %n teléfono.", "", raiz.telefonos) + (raiz.telefonos > 1 ? " " + qsTr("Si alguno no es de ustedes, cambiá el enlace en «Pantallas».") : "")
+                color: raiz.telefonos > 1 ? Theme.text : Theme.textDim; font { family: Theme.font; pixelSize: 14; weight: raiz.telefonos > 1 ? Font.DemiBold : Font.Normal }
+            }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 visible: !raiz.sigue

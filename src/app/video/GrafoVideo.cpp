@@ -261,7 +261,7 @@ json GrafoVideo::parametrosDe(const std::string& tipo) {
         l.push_back(param("detector", "opcion", ba::i18n::traducir("grafo", "Quién encuentra las caras: auto (Apple Vision en la Mac si no hace falta reconocer; si no, YuNet), vision o yunet."), {{"opciones", {"auto", "vision", "yunet"}}}));
         l.push_back(param("confianza", "numero", ba::i18n::traducir("grafo", "Descarta las detecciones dudosas."), {{"min", 0.1}, {"max", 1}}));
         l.push_back(param("marcar", "si_no", ba::i18n::traducir("grafo", "Dibujar el overlay sobre cada cara.")));
-        l.push_back(param("estilo", "opcion", ba::i18n::traducir("grafo", "Cómo se marca: recuadro, esquinas, relleno (translúcido), tapar (color sólido) o pixelar; tapar y pixelar sirven para no mostrar una cara."), {{"opciones", {"recuadro", "esquinas", "relleno", "tapar", "pixelar"}}}));
+        l.push_back(param("estilo", "opcion", ba::i18n::traducir("grafo", "Cómo se marca: recuadro, esquinas, relleno (translúcido), tapar (color sólido) o pixelar. Tapar y pixelar no demoran la imagen, así que una cara puede verse un instante: para lo que se transmite, usá «Ocultar rostros»."), {{"opciones", {"recuadro", "esquinas", "relleno", "tapar", "pixelar"}}}));
         l.push_back(param("color", "color", ba::i18n::traducir("grafo", "Color de la marca y del texto (ARGB, 0xFFFFC83C de fábrica).")));
         l.push_back(param("grosor", "entero", ba::i18n::traducir("grafo", "Grosor del borde en píxeles del video."), {{"min", 1}, {"max", 40}}));
         l.push_back(param("texto", "texto", ba::i18n::traducir("grafo", "Plantilla del texto sobre cada cara: {nombre} {cargo} {id} {confianza} {n} (ver la ayuda del texto).")));
@@ -416,8 +416,8 @@ json GrafoVideo::catalogo() {
          "entrada"},
         {"rostros",
          ba::i18n::traducir("grafo", "Encuentra, sigue y reconoce caras (elemento barostros): mira la toma entera de la cámara, sin demorar "
-         "la imagen. Con «marcar», un overlay sobre cada cara (recuadro, esquinas, relleno, tapar o pixelar) con "
-         "un texto ({nombre}, {cargo}, {id}, {confianza}). Publica las caras en cada cuadro (metas de región de "
+         "la imagen. Con «marcar», un overlay sobre cada cara (recuadro, esquinas, relleno, tapar o pixelar; para no mostrar caras en lo "
+         "que se transmite, mejor «Ocultar rostros», que espera a mirar antes de mostrar) con un texto ({nombre}, {cargo}, {id}, {confianza}). Publica las caras en cada cuadro (metas de región de "
          "GStreamer) y en eventos «ba/rostros» para el resto de la cadena; Personas y el seguimiento del PTZ la "
          "usan."),
          "entrada"},

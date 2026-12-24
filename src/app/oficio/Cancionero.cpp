@@ -248,8 +248,12 @@ json sanos(const json& d) {
                 entera(m, "graba"))
                 s["marcas"].push_back(m);
     if (d.contains("serie") && d["serie"].is_number_integer()) s["serie"] = d["serie"];
-    for (const char* k : {"silencio", "tapado"})
+    for (const char* k : {"silencio", "tapado", "alTerminar"})
         s[k] = si(d, k);
+    if (d.contains("tapados") && d["tapados"].is_array())
+        for (const json& t : d["tapados"])
+            if (t.is_object() && entera(t, "graba") && entera(t, "de") && entera(t, "a"))
+                s["tapados"].push_back(t);
     if (d.contains("hora")) s["hora"] = texto(d, "hora"); // la pone la vista, no se guarda
     if (const std::string q = texto(d, "proyector"); q == "cartel" || q == "negro") s["proyector"] = q;
     for (const char* k : {"limpioMs", "grabaMs"})
@@ -522,6 +526,7 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
     }
     if (accion == "tapar") {
         d["tapado"] = si(a, "si", true);
+        d["alTerminar"] = si(d, "tapado") && si(a, "alTerminar");
         return {};
     }
     if (accion == "silencio") {
@@ -541,8 +546,8 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
         d["limpioMs"] = 0;
         // Los minutos siguen siendo de una grabación que existe: solo otra celebración los suelta.
         if (accion == "reiniciar") return {};
-        d["tapado"] = false;
-        d["marcas"] = d["tramos"] = json::array();
+        d["tapado"] = d["alTerminar"] = false;
+        d["marcas"] = d["tramos"] = d["tapados"] = json::array();
         d["sala"]["transmision"] = true;
         for (json& it : orden)
             if (texto(it, "tipo") == "lectura") it["deAntes"] = true;
@@ -756,6 +761,8 @@ json vacio() {
             {"visible", false},
             {"silencio", false},
             {"tapado", false},
+            {"alTerminar", false},
+            {"tapados", json::array()},
             {"proyector", "letra"},
             {"limpioMs", 0},
             {"grabaMs", 0},
@@ -798,6 +805,17 @@ void anotarTramo(json& d, std::int64_t graba, const std::string& archivo) {
     for (const json& t : d["tramos"])
         if (t["graba"] == graba) return;
     d["tramos"].push_back({{"archivo", archivo}, {"graba", graba}});
+}
+
+void anotarTapado(json& d, bool antes, std::int64_t graba, std::int64_t seg) {
+    if (graba <= 0 || seg < 0) return;
+    json& tapados = d["tapados"];
+    json* abierto = !tapados.empty() && tapados.back()["graba"] == graba && tapados.back()["a"] == -1
+                        ? &tapados.back()
+                        : nullptr;
+    if (si(d, "tapado") && abierto == nullptr)
+        tapados.push_back({{"graba", graba}, {"de", antes ? std::int64_t{0} : seg}, {"a", -1}});
+    if (!si(d, "tapado") && abierto != nullptr) (*abierto)["a"] = seg;
 }
 
 void anotarMinuto(json& d, const json& antes, std::int64_t graba, std::int64_t seg) {
@@ -995,7 +1013,8 @@ json cantoDeArchivo(const std::string& nombre, const std::string& contenido) {
     return c;
 }
 
-std::string traer(json& datos, const json& archivos, const std::string& carpeta, bool guardar) {
+std::string traer(json& datos, const json& archivos, const std::string& carpeta, bool guardar,
+                  bool soloSala) {
     json d = sanos(datos);
     json r = {{"carpeta", carpeta},       {"entran", json::array()},
               {"estaban", json::array()}, {"sinEstribillo", json::array()},
@@ -1004,7 +1023,8 @@ std::string traer(json& datos, const json& archivos, const std::string& carpeta,
     for (const json& c : d["biblioteca"])
         titulos.push_back(minusculas(texto(c, "titulo")));
     for (const json& a : archivos) {
-        const json c = cantoDeArchivo(texto(a, "nombre"), texto(a, "texto"));
+        json c = cantoDeArchivo(texto(a, "nombre"), texto(a, "texto"));
+        c["soloSala"] = soloSala;
         const std::string titulo = recortar(texto(c, "titulo")), clave = minusculas(titulo);
         if (texto(c, "letra").empty() || largo(texto(c, "letra")) > static_cast<int>(kTextoMaximo)) {
             r["vacios"].push_back(titulo);
@@ -1094,6 +1114,14 @@ std::string archivoDe(const json& tramos, std::int64_t graba) {
     return {};
 }
 
+/// Algo de ese pedazo se grabó tapado: en el video se va a ver la placa.
+bool estuvoTapado(const json& tapados, std::int64_t graba, std::int64_t desde, std::int64_t hasta) {
+    return std::any_of(tapados.begin(), tapados.end(), [&](const json& t) {
+        const std::int64_t de = t["de"], a = t["a"];
+        return t["graba"] == graba && (a < 0 || a > desde) && (hasta == 0 || de < hasta);
+    });
+}
+
 json vista(const json& datos) {
     json v = sanos(datos);
     const Lugar l = lugar(v);
@@ -1139,7 +1167,8 @@ json vista(const json& datos) {
                           {"graba", m["graba"]},
                           {"desde", empieza},
                           {"hasta", termina},
-                          {"archivo", archivoDe(v["tramos"], m["graba"])}});
+                          {"archivo", archivoDe(v["tramos"], m["graba"])},
+                          {"tapado", estuvoTapado(v["tapados"], m["graba"], empieza, termina)}});
     }
     // Lo que marcó una persona, los momentos y las lecturas; los cantos, al final.
     const auto peso = [](const json& c) { return si(c, "mano") ? 0 : texto(c, "tipo") == "canto" ? 2 : 1; };
@@ -1258,7 +1287,7 @@ json publico(const json& datos) {
     json orden = json::array();
     for (const json& it : d["orden"]) {
         json partes = json::array();
-        if (si(it, "publicarLetra"))
+        if (si(it, "publicarLetra") && !si(it, "soloSala"))
             for (const json& p : it["partes"])
                 partes.push_back(texto(p, "texto"));
         const int c = lugarDe(d["biblioteca"], texto(it, "canto"));
@@ -1333,8 +1362,9 @@ json accionesDelOficio() {
          "para un proyecto recién copiado de otra celebración: al principio, sin los minutos de la otra "
          "grabación y con sus lecturas marcadas para revisar"},
         {"proyector", "que: letra | cartel | negro. Lo que muestra el proyector mientras no hay letra"},
-        {"traer", "carpeta con un archivo de texto o de OpenLyrics por canto: deja en privado.traer cuántos "
-                  "entrarían; con guardar: true los guarda"},
+        {"traer",
+         "carpeta con un archivo de texto o de OpenLyrics por canto: deja en privado.traer cuántos "
+         "entrarían; con guardar: true los guarda, y con soloSala: true su letra queda solo en la sala"},
         {"sala",
          "cómo se ve la letra en el proyector de la sala (gráfico letra-sala) y el orden de hoy "
          "(orden-celebracion): tema: programa | oscuro | claro | propio; fondo, letra, acento (#rrggbb); "
@@ -1385,6 +1415,7 @@ std::string aplicarConReloj(json& d, const std::string& accion, const json& a, c
     // Lo pide la ventana sola al empezar a grabar, y si la grabación se corta y vuelve.
     if (accion == "tramo") {
         letras::anotarTramo(d, m.grabaDesdeMs, m.grabaArchivo);
+        letras::anotarTapado(d, true, m.grabaDesdeMs, seg);
         return {};
     }
     if (accion == "traer") {
@@ -1393,7 +1424,7 @@ std::string aplicarConReloj(json& d, const std::string& accion, const json& a, c
             d["traer"] = nullptr;
             return {};
         }
-        return letras::traer(d, archivosDe(carpeta), carpeta, logico(a, "guardar"));
+        return letras::traer(d, archivosDe(carpeta), carpeta, logico(a, "guardar"), logico(a, "soloSala"));
     }
     const json antes = d;
     const std::int64_t hace = m.ahoraMs - d.value("limpioMs", std::int64_t{0});
@@ -1406,6 +1437,7 @@ std::string aplicarConReloj(json& d, const std::string& accion, const json& a, c
     if (m.grabaDesdeMs > 0) {
         letras::anotarTramo(d, m.grabaDesdeMs, m.grabaArchivo);
         letras::anotarMinuto(d, antes, m.grabaDesdeMs, seg);
+        letras::anotarTapado(d, logico(antes, "tapado"), m.grabaDesdeMs, seg);
     }
     // Lo que se canta de verdad, no lo que se prueba antes.
     if (m.grabaDesdeMs > 0 || m.transmiteDesdeMs > 0) letras::anotarCantado(d, m.dia);

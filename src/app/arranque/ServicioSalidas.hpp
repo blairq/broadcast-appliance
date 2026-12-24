@@ -15,8 +15,10 @@
 #pragma once
 
 #include <filesystem>
+#include <map>
 #include <mutex>
 #include <string>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
@@ -43,6 +45,9 @@ class ServicioSalidas {
     /// Antes de arrancar el motor: «Ocultar rostros» de cada salida. Va primero para que ni un
     /// emisor que siguió transmitiendo reciba un cuadro limpio.
     void cuidarGuardadas();
+    /// Las caras de Personas (id → sus vectores), para las que «Ocultar rostros» deja ver. Las pone
+    /// Personas al abrir y cada vez que cambian: a quien se borra se lo vuelve a tapar.
+    void conocerCaras(std::map<std::string, std::vector<std::vector<float>>> caras);
     /// Al arrancar: las salidas guardadas que el motor todavía no tiene, con su mezcla.
     void crearSalidasGuardadas();
     /// Anota en Config/salidas.json el fader y el mute que tiene ahora `fuente` en la salida
@@ -58,7 +63,12 @@ class ServicioSalidas {
    private:
     static std::filesystem::path archivoSalidas();
 
+    /// Lo elegido, con los vectores de las personas marcadas (al archivo de las salidas no van).
+    nlohmann::json conCaras(const nlohmann::json& cuidado) const;
+
     AppRuntime& rt_;
+    mutable std::mutex carasMu_; ///< las pone la interfaz
+    std::map<std::string, std::vector<std::vector<float>>> caras_;
     mutable std::mutex salidasMu_;
     nlohmann::json salidasPublicadas_ = nlohmann::json::array();
 };

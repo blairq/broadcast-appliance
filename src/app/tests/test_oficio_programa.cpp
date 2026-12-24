@@ -3,6 +3,41 @@
 
 #include <array>
 
+/// Las caras salen tapadas en el vivo y a la vista en la grabación: se revisa todo momento que tenga un rato
+/// de esos adentro, y eso lo aprueba una persona.
+static void probarCaras() {
+    Sesion s("programa");
+    const auto momento = [&s] { return json(s.v()["privado"]["momentos"].back()); };
+    s.m.grabaDesdeMs = s.m.ahoraMs, s.m.grabaArchivo = "/videos/ba-1-00000.mkv";
+    CHECK(s("temas", {{"texto", "$ Auriculares Norte\nCharla"}}) && s("caras", {{"tapadas", true}}), "tapadas desde el principio");
+    s.m.ahoraMs += 600'000;
+    CHECK(s("siguiente"), "la mención empieza con las caras tapadas");
+    s.m.ahoraMs += 80'000;
+    CHECK(s("caras", {{"tapadas", false}}) && s("caras", {{"tapadas", false}}), "se dejan de tapar; decirlo dos veces no cambia nada");
+    s.m.ahoraMs += 10'000;
+    CHECK(s("siguiente") && momento()["mencion"] == true && momento()["cuidado"] == true, "la mención que empezó tapada se revisa");
+    CHECK(s("marcar") && momento()["cuidado"] == true && momento()["caras"] == true && !momento().contains("iniMs"), "marcado diez segundos después, también");
+    s.m.ahoraMs += 60'000;
+    CHECK(s("marcar") && momento()["cuidado"] == false, "y un minuto después, no");
+    const json k = momento();
+    const auto desde = k["desdeSeg"].get<std::int64_t>();
+    CHECK(s("momento", {{"id", k["id"]}, {"desdeSeg", desde - 50}, {"dura", 83}}) && momento()["cuidado"] == true, "correrle el principio hasta ahí lo pide");
+
+    s.m.deAfuera = true;
+    CHECK(!s("momento", {{"id", k["id"]}, {"revisado", true}}) && !momento().value("revisado", false) && !s("caras", {{"tapadas", true}}),
+          "ni el asistente ni un teléfono lo dan por mirado");
+    s.m.deAfuera = false;
+    CHECK(s("momento", {{"id", k["id"]}, {"revisado", true}}) && momento()["revisado"] == true, "una persona, sí");
+    CHECK(s("momento", {{"id", k["id"]}, {"titulo", "Otro"}, {"dura", 70}}) && momento()["revisado"] == true, "acortarlo no agrega nada sin mirar");
+    CHECK(s("momento", {{"id", k["id"]}, {"dura", 120}}) && momento()["revisado"] == false, "alargarlo lo vuelve a pedir");
+    CHECK(s("momento", {{"id", k["id"]}, {"revisado", true}}) && s("momento", {{"id", k["id"]}, {"desdeSeg", desde - 60}}) && momento()["revisado"] == false,
+          "y empezarlo antes, también");
+
+    CHECK(s("caras", {{"tapadas", true}}) && s("nuevo") && s("marcar") && momento()["cuidado"] == true, "otra noche, con las caras todavía tapadas");
+    CHECK(s("caras", {{"tapadas", false}}) && s("nuevo"), "y otra, sin tapar");
+    CHECK(s("marcar") && momento()["cuidado"] == false, "no arrastra lo de la anterior");
+}
+
 int main() {
     Sesion s("programa");
     CHECK(s("temas", {{"texto", "Saludos\nJuego\nPreguntas"}}) && s("marcar"), "antes de salir");
@@ -163,6 +198,7 @@ int main() {
     CHECK(s("caras", {{"tapadas", true}}) && s("marcar") && s.v()["privado"]["momentos"].back()["cuidado"] == true && s("caras", {{"tapadas", false}}), "con las caras tapadas");
     s.m.ahoraMs += 60'000;
     CHECK(s("marcar") && s.v()["privado"]["momentos"].back()["cuidado"] == false, "y sin tapar, no hace falta");
+    probarCaras();
 
     // La cuenta regresiva: por minutos o hasta una hora, y sigue sola con el reloj.
     CHECK(s.v()["privado"]["cuenta"] == -1 && s.rotulo("cuenta").is_null() && s("cuenta", {{"minutos", 5}}) && s.v()["privado"]["cuenta"] == 300 &&

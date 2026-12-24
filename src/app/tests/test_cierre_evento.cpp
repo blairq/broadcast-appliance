@@ -18,6 +18,8 @@
 
 #include "evento/CierreEvento.hpp"
 
+#include "json/Json.hpp"
+
 namespace fs = std::filesystem;
 using ba::evento::CierreEvento;
 using json = nlohmann::json;
@@ -84,6 +86,24 @@ int main() {
     CHECK(leer(raiz / "ev" / "asamblea" / "sesion-remota.json").find("0123456789abcdef") == std::string::npos,
           "sin el token");
     CHECK(!fs::exists(raiz / "ev" / "asamblea" / "escenas.json"), "lo demás no");
+    // Lo reservado no va a la carpeta del evento, que se guarda y se entrega.
+    {
+        const json p = CierreEvento::sinReservado("orden-del-dia.json", ba::jsonDeTexto(R"({"puntos": [
+            {"n": 1, "titulo": "Publico", "estado": "votado", "resultado": "Aprobado"},
+            {"n": 2, "titulo": "Legajo", "reservado": true, "resultado": "SECRETO", "inicio_ms": 5},
+            {"n": 3, "titulo": "SECRETO", "oculto": true, "reservado": true},
+            {"n": 4, "titulo": "Otro", "resultado": "SECRETO", "resultado_reservado": true}]})"));
+        CHECK(p.dump().find("SECRETO") == std::string::npos && p["puntos"].size() == 4 && p["puntos"][0]["resultado"] == "Aprobado",
+              "del orden del día, lo público entero y de lo reservado nada");
+        const json v = CierreEvento::sinReservado("votaciones-oficiales.json", ba::jsonDeTexto(R"({"votaciones": [
+            {"asunto": "A la vista", "afirmativos": 3}, {"asunto": "SECRETO", "reservada": true, "nominal": [{"nombre": "SECRETO"}]}]})"));
+        CHECK(v.dump().find("SECRETO") == std::string::npos && v["votaciones"].size() == 2 && v["votaciones"][0]["afirmativos"] == 3, "de las votaciones, que la hubo");
+        const json r2 = CierreEvento::sinReservado("sesion-cuerpo.json", ba::jsonDeTexto(R"({"votacion": null, "registro": [
+            {"que": "abre"}, {"que": "nota", "detalle": "a la vista"}, {"que": "reservada", "detalle": "motivo"},
+            {"que": "votacion_abre", "detalle": "SECRETO"}, {"que": "aprobado", "detalle": "SECRETO"}, {"que": "nota", "detalle": "SECRETO"},
+            {"que": "publica"}, {"que": "nota", "detalle": "de nuevo a la vista"}]})"));
+        CHECK(r2.dump().find("SECRETO") == std::string::npos && r2["registro"].size() == 6, "ni lo que se anotó con la sala cerrada");
+    }
 
     // 4. Sellos.
     escribir(raiz / "ev" / "bitacora.jsonl", "{\"t\":1}\n");

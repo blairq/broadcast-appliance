@@ -111,7 +111,7 @@
           ],
           "pantalla": "Music",
           "que": "See which songs have an owner and whether the community has a licence to sing them, show them and stream them: those are three different permissions. A recording played in the background has an owner too.",
-          "toca": "\"Edit\" on the song and \"Permission to sing and stream it\". \"Show the lyrics on the page\", only with permission. \"The lyrics show only in the room, not on the stream\", if they may not be streamed. The author and the licence show on the projector from \"The room\". \"What was sung\" gives the list by date for the report.",
+          "toca": "\"Edit\" on the song and \"Permission to sing and stream it\". \"Show the lyrics on the page\", only with permission. \"The lyrics show only in the room, not on the stream or the page\", if they may not be streamed; when bringing many, \"Keep all their lyrics in the room only\". The author and the licence show on the projector from \"The room\". \"What was sung\" gives the list by date for the report.",
           "resultado": "You know beforehand which song could make the platform mute or cut the video.",
           "comprueba": "There is no \"No permission written down\" notice, or you decided together what to do with that song."
         },

@@ -159,25 +159,28 @@ Guiada {
         const pdf = Studio.pdfEscena && Studio.pdfEscena.fuentes.length > 0 ? Studio.pdfEscena.fuentes[0] : null
         if (pdf && pdf.pagina + d >= 1 && pdf.pagina + d <= pdf.paginas) Studio.pdfEscena.paso(pdf.nombre, d)
     }
+    function teclaDelPasador(e) {
+        const d = [Qt.Key_Space, Qt.Key_Right, Qt.Key_Down].includes(e.key) ? 1 : [Qt.Key_Left, Qt.Key_Up].includes(e.key) ? -1 : 0
+        if (d === 0 || !enTrabajo) return
+        e.accepted = true
+        if (!e.isAutoRepeat) pasarLamina(d)
+    }
     function tomarTeclas() {
         const f = activeFocusItem
         if (!enTrabajo || f === teclado) return
-        if (f && (f.cursorPosition !== undefined || f.activeFocusOnTab || f.checkable !== undefined || f.currentIndex !== undefined)) return
+        if (f && f.visible && (f.cursorPosition !== undefined || f.activeFocusOnTab || f.checkable !== undefined || f.currentIndex !== undefined)) return
         for (let p = f; p; p = p.parent) if (p === teclado.capa) return // una pregunta abierta
         teclado.forceActiveFocus()
     }
+    /// Después de usar un campo o un desplegable: las teclas vuelven a pasar láminas.
+    function volverAlPasador() { if (enTrabajo) teclado.forceActiveFocus() }
     onActiveFocusItemChanged: Qt.callLater(tomarTeclas)
     onEnTrabajoChanged: Qt.callLater(tomarTeclas)
     Item {
         id: teclado
         readonly property bool checkable: false
         readonly property Item capa: Overlay.overlay
-        Keys.onPressed: (e) => {
-            const d = [Qt.Key_Space, Qt.Key_Right, Qt.Key_Down].includes(e.key) ? 1 : [Qt.Key_Left, Qt.Key_Up].includes(e.key) ? -1 : 0
-            if (d === 0 || !ventana.enTrabajo) return
-            e.accepted = true
-            if (!e.isAutoRepeat) ventana.pasarLamina(d)
-        }
+        Keys.onPressed: (e) => ventana.teclaDelPasador(e)
     }
     // Estas dos no escriben nada: andan también con el cursor en un campo.
     Shortcut { sequence: "PgDown"; autoRepeat: false; enabled: ventana.enTrabajo; onActivated: ventana.pasarLamina(1) }

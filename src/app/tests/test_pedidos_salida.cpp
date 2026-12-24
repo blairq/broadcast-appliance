@@ -52,6 +52,44 @@ static void reglas() {
         CHECK(r.faltaParaSalir().empty(), "volver a lo que salía antes del corte no pregunta");
     }
     CHECK(!r.faltaParaSalir().empty(), "y después vuelve a preguntar");
+
+    // La señal limpia a un servidor es transmitir: se niega con lo mismo que la transmisión.
+    CHECK(r.noTransmite(false) == "Falta confirmar" && r.noLimpia(true, false, false) == "Falta confirmar",
+          "la señal limpia a un destino pide lo mismo que transmitir");
+    CHECK(r.noLimpia(true, true, false).empty(), "con algo ya saliendo, tampoco vuelve a preguntar");
+    CHECK(r.noLimpia(false, false, false).empty() && r.noGraba(false).empty(), "lo que falta para transmitir no frena grabar");
+
+    // La condición para grabar es aparte.
+    r.exigirParaSalir({});
+    r.exigirParaGrabar("Falta avisar");
+    CHECK(r.noGraba(false) == "Falta avisar" && r.noGrabaAparte(false) == "Falta avisar" && r.noLimpia(false, false, false) == "Falta avisar",
+          "lo que falta para grabar frena el programa, cada cámara aparte y la señal limpia a disco");
+    CHECK(r.noTransmite(false).empty() && r.noLimpia(true, false, false).empty(), "y no frena transmitir");
+    CHECK(r.noGraba(true).empty() && r.noGrabaAparte(true).empty(), "con algo ya grabándose no vuelve a preguntar");
+    {
+        const ReglasAire::Retoma retoma(r);
+        CHECK(r.noGraba(false).empty(), "la grabación que se retoma tras el corte no pregunta");
+    }
+    r.exigirParaGrabar({});
+
+    // Con una placa que calla no empieza nada que salga sin ella.
+    r.tomarPlaca("principal", {"sesion", "Cuarto intermedio", true, false});
+    CHECK(r.noLimpia(true, true, true) == "Cuarto intermedio" && r.noLimpia(false, true, true) == "Cuarto intermedio" &&
+              r.noGrabaAparte(true) == "Cuarto intermedio",
+          "con la placa que calla, ni señal limpia ni una cámara aparte, con el mismo cartel");
+    CHECK(r.noGraba(false).empty(), "la grabación del programa lleva la placa: en el cuarto intermedio se puede");
+    r.tomarPlaca("principal", {"sesion", "Reservada", true, true});
+    {
+        const ReglasAire::Retoma retoma(r);
+        CHECK(r.noGraba(true) == "Reservada", "reservada no se graba nada, tampoco lo que se retoma");
+    }
+    r.soltarGuardado("oficio");
+    CHECK(!r.noGraba(false).empty(), "otro no la suelta");
+    r.soltarGuardado("sesion");
+    CHECK(r.noGraba(false).empty() && r.noGrabaAparte(false).empty() && !r.placaTomada("principal", "").empty(),
+          "al volver, se graba de nuevo con la placa todavía puesta y con dueño");
+    r.tomarPlaca("principal", {"oficio", "Tapado", false, false});
+    CHECK(r.noLimpia(true, false, false).empty() && r.noGrabaAparte(false).empty(), "una placa que deja oír no frena nada");
 }
 
 int main() {
@@ -63,7 +101,7 @@ int main() {
         CHECK(t.transmiteAlgo(), "la principal pedida ya cuenta, aunque el motor no haya dicho");
         t.resultado("principal", false, o, false);
         t.pedir("principal", true);
-        CHECK(!t.transmiteAlgo(), "si no arrancó, no; y grabar no es transmitir");
+        CHECK(!t.transmiteAlgo() && t.grabaAlgo(), "si no arrancó, no; y grabar no es transmitir");
         t.ponerDestino("principal", "youtube-1");
         CHECK(t.transmiteAlgo(), "un destino adicional también cuenta");
         t.sacarDestino("todos");

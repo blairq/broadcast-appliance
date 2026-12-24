@@ -89,7 +89,8 @@ void OrdenDelDia::guardar() const {
 
 void OrdenDelDia::publicar() {
     guardar();
-    bus_.publicar("sesion/punto", actual());
+    // Lo leen la bitácora, los plugins, la botonera y los celulares: de lo reservado, nada.
+    bus_.publicar("sesion/punto", actualPublico());
     emit cambio();
 }
 
@@ -269,8 +270,9 @@ json OrdenDelDia::actual() const {
 }
 
 json OrdenDelDia::actualPublico() const {
-    const json a = actual();
-    return a.value("reservado", false) ? json::object() : a;
+    for (json& p : publicos(false))
+        if (p.value("estado", std::string()) == "en_tratamiento") return p;
+    return json::object();
 }
 
 void OrdenDelDia::dejar(json& p, std::int64_t ahora) {
