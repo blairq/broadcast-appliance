@@ -118,11 +118,13 @@
      "hecha": false
     }
    ],
+   "entrada": "#room=sala1&pin=482913",
+   "notas": [{ "id": "n1", "texto": "La próxima es en la oficina de Rosario" }],
+   "anteriores": [{ "titulo": "Lunes de operaciones", "dia": "@hoy-7", "decisiones": ["Se cambia de depósito en marzo"], "abiertos": ["Quién atiende los sábados"] }],
    "abiertos": [
     {
      "id": "o1",
-     "texto": "Si se toma a alguien para el depósito"
-    }
+     "texto": "Si se toma a alguien para el depósito", "quien": "Martín" }
    ]
   }
  }

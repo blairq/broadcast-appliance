@@ -74,7 +74,7 @@
       "titulo": "Voto de cada uno",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "JSON: [{nombre, grupo, banca, voto}], con voto en afirmativo, negativo, abstencion, no_participa o vacío. Sin esto salen los totales."
+      "ayuda": "JSON: [{nombre, grupo, banca, voto, x, y}], con voto en afirmativo, negativo, abstencion, no_participa o vacío; x, y: dónde está la banca en la sala. Sin esto salen los totales."
     },
     {
       "clave": "opciones",
@@ -102,7 +102,7 @@
       "titulo": "Forma",
       "tipo": "opcion",
       "porDefecto": "auto",
-      "ayuda": "auto: hemiciclo si se sabe el voto de cada uno, y totales si no. franja: abajo, con la sala a la vista.",
+      "ayuda": "auto: la sala como está (o en hemiciclo) si se sabe el voto de cada uno, y totales si no. franja: abajo, con la sala a la vista.",
       "opciones": [
         "auto",
         "hemiciclo",
@@ -142,6 +142,13 @@
       "titulo": "Tema de la ventana",
       "tipo": "texto",
       "porDefecto": "recinto",
+      "ayuda": "Lo pone el programa."
+    },
+    {
+      "clave": "coloresVersion",
+      "titulo": "Colores de la ventana",
+      "tipo": "texto",
+      "porDefecto": "",
       "ayuda": "Lo pone el programa."
     },
     {

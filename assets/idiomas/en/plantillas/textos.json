@@ -569,7 +569,7 @@
  "Un minuto: 60000. 0 = se queda hasta que la saquen.": "One minute: 60000. 0 = stays until someone removes it.",
  "Un minuto": "One minute",
  "Sacá al aire la placa de minuto de silencio con el homenaje que te diga, y que se vaya sola al minuto. Antes preguntame a quién.": "Put the minute of silence card on air with the tribute I tell you, and have it leave by itself after a minute. Ask me who it is for first.",
- "Mural de egresados": "Graduates' wall",
+ "Mural de egresados": "Graduate mural",
  "Los nombres de quienes ya recibieron su diploma, a pantalla completa. Se llena solo con la lista del acto.": "The names of everyone who has received their diploma, full screen. It fills itself in from the ceremony's list.",
  "Actos": "Ceremonies",
  "Arriba de los nombres. Vacío, el del curso elegido.": "Above the names. Empty uses the title of the chosen class.",
@@ -691,14 +691,15 @@
  "Abstenciones": "Abstentions",
  "No votan": "Not voting",
  "Voto de cada uno": "Each person's vote",
- "JSON: [{nombre, grupo, banca, voto}], con voto en afirmativo, negativo, abstencion, no_participa o vacío. Sin esto salen los totales.": "JSON: [{nombre, grupo, banca, voto}], with voto as afirmativo, negativo, abstencion, no_participa or empty. Without this, only totals are shown.",
+ "Colores de la ventana": "Window colors",
+ "JSON: [{nombre, grupo, banca, voto, x, y}], con voto en afirmativo, negativo, abstencion, no_participa o vacío; x, y: dónde está la banca en la sala. Sin esto salen los totales.": "JSON: [{nombre, grupo, banca, voto, x, y}], with voto as afirmativo, negativo, abstencion, no_participa or empty; x, y: where the seat is in the room. Without this, only totals are shown.",
  "Opciones": "Options",
  "JSON: [{opcion, votos, peso}], de 2 a 8. Si viene, manda sobre a favor y en contra; con peso, el peso decide la barra.": "JSON: [{opcion, votos, peso}], from 2 to 8. If present, it overrides in favor and against; with peso, the weight sets the bar.",
  "Cuántos votaron": "How many voted",
  "Vacío: los de la lista.": "Empty: those on the list.",
  "Cuántos pueden votar": "How many can vote",
  "Forma": "Layout",
- "auto: hemiciclo si se sabe el voto de cada uno, y totales si no. franja: abajo, con la sala a la vista.": "auto: hemicycle if each person's vote is known, otherwise totals. franja: at the bottom, with the room in view.",
+ "auto: la sala como está (o en hemiciclo) si se sabe el voto de cada uno, y totales si no. franja: abajo, con la sala a la vista.": "auto: the room as it is (or a hemicycle) if each person's vote is known, otherwise totals. franja: at the bottom, with the room in view.",
  "Mostrar cómo va": "Show the running count",
  "Con «no», hasta proclamar solo se ve cuántos votaron: un voto mal cargado no sale al aire.": "With “no”, only how many have voted is shown until the result is declared: a mistyped vote does not go on air.",
  "version: el mismo de la ventana.": "version: the same as the window.",
@@ -778,6 +779,20 @@
  "Sacalo al aire y que se vaya solo a los 6 segundos.": "Show it on air and have it leave by itself after 6 seconds.",
  "Corregir el cargo": "Fix the role",
  "El cargo que tiene puesto está mal o quedó largo: acortalo a menos de 40 caracteres sin que pierda sentido, y volvé a sacarlo al aire.": "The current role is wrong or too long: shorten it to under 40 characters without losing its meaning, and show it again.",
+<<<<<<< HEAD
+=======
+ "Bienvenida. Quien conduce, a la derecha: «Autoridades», «Mostrar»": "Welcome. The host's name is on the right: “Officials”, “Show”",
+ "Todos los nombres, de a una hoja": "Every name, one page at a time",
+ "Con música. Las hojas pasan solas": "With music. The pages turn by themselves",
+ "Discursos. El nombre, a la derecha: «Autoridades», «Mostrar»": "Speeches. The name is on the right: “Officials”, “Show”",
+ "Acto": "Ceremony",
+ "Colación de grado": "Graduation ceremony",
+ "Empezamos en un momento": "We'll begin in a moment",
+ "nombrados: se van sumando. todos: los que faltan, apagados hasta que termina la entrega.": "nombrados: they are added one by one. todos: the rest are dimmed until the diplomas are over.",
+ "0 = las que hagan falta. Si no entran todos, pasa solo de hoja en hoja.": "0 = as many as needed. If they don't all fit, it turns the pages by itself.",
+ "Terminó la entrega": "The diplomas are over",
+ "Lo escribe la lista del acto: si = todos encendidos.": "Written by the ceremony's list: si = all lit up.",
+>>>>>>> origin/claude/project-thread-ef9bw1
  "Crédito": "Credit",
  "Título, autor y licencia, chico, abajo de la primera estrofa.": "Title, author and licence, small, below the first verse.",
  "Imagen de descanso": "Resting picture",
@@ -794,4 +809,8 @@
  "La pone el programa.": "Set by the program.",
  "Para el coro": "For the choir",
  "Una estrofa para cantar, centrada abajo, sobre la cámara. Se llena sola con los cantos de hoy.": "One verse to sing, centred at the bottom, over the camera. It fills in by itself with today's songs."
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/claude/project-thread-ef9bw1

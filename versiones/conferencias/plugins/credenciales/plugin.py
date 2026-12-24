@@ -14,10 +14,10 @@ plugin = ba.Plugin()
 _trabajando = threading.Lock()
 TEXTOS = {
     "es": {"titulo": "Certificado de asistencia", "texto": "asistió a", "textoDistancia": "asistió a distancia a", "textoOrador": "participó con una charla en",
-           "todos": "Todos los certificados", "carpeta": "Certificados", "archivo": "Credenciales", "de_a": "{} a {}",
+           "todos": "Todos los certificados", "carpeta": "Certificados", "archivo": "Credenciales", "de_a": "{} a {}", "y": "y",
            "papeles": {"orador": "Ponente", "panelista": "Panelista", "prensa": "Prensa", "staff": "Organización", "publico": ""}},
     "en": {"titulo": "Certificate of attendance", "texto": "attended", "textoDistancia": "attended online", "textoOrador": "gave a talk at",
-           "todos": "All certificates", "carpeta": "Certificates", "archivo": "Badges", "de_a": "{} to {}",
+           "todos": "All certificates", "carpeta": "Certificates", "archivo": "Badges", "de_a": "{} to {}", "y": "and",
            "papeles": {"orador": "Speaker", "panelista": "Panellist", "prensa": "Press", "staff": "Staff", "publico": ""}},
 }
 MESES = {"es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(),
@@ -26,6 +26,7 @@ CAMPOS = {"pedido": {"type": "number", "description": "lo repite en `trabajo`, p
           "idioma": {"type": "string", "enum": ["es", "en"], "description": "de los textos de fábrica"},
           "evento": {"type": "string", "description": "sin esto, el que está cargado en la agenda"},
           "logo": {"type": "string", "description": "un archivo PNG o JPG de esta computadora"},
+          "apoyo": {"type": "boolean", "description": "con los logos de los auspiciantes abajo; sin esto, lo elegido en la agenda"},
           "color": {"type": "string", "description": "como #243170"}, "hoja": {"type": "string", "enum": ["a4", "carta"]},
           "textos": {"type": "object", "description": "para cambiar titulo, texto, textoDistancia y textoOrador (lo que va entre el nombre y el evento) o papeles"}}
 
@@ -77,15 +78,39 @@ def elegidos(cual: str, quienes, gente: list, agenda: dict) -> list:
     return list(salen.values())
 
 
+def dias_de(agenda: dict) -> list:
+    return sorted({str(c.get("dia") or "") for c in agenda.get("charlas") or []} - {""})
+
+
+def largo(dia: str, idioma: str) -> str:
+    a, m, d = (int(x) for x in dia.split("-"))
+    return f"{d} de {MESES['es'][m - 1]} de {a}" if idioma == "es" else f"{d} {MESES['en'][m - 1]} {a}"
+
+
 def fecha_de(agenda: dict, idioma: str) -> str:
-    dias = sorted({str(c.get("dia") or "") for c in agenda.get("charlas") or []} - {""})
+    dias = dias_de(agenda)
     if not dias:
         return ""
+    return largo(dias[0], idioma) if len(dias) == 1 else TEXTOS[idioma]["de_a"].format(largo(dias[0], idioma), largo(dias[-1], idioma))
 
-    def largo(dia):
-        a, m, d = (int(x) for x in dia.split("-"))
-        return f"{d} de {MESES['es'][m - 1]} de {a}" if idioma == "es" else f"{d} {MESES['en'][m - 1]} {a}"
-    return largo(dias[0]) if len(dias) == 1 else TEXTOS[idioma]["de_a"].format(largo(dias[0]), largo(dias[-1]))
+
+def con_sus_dias(gente: list, dias: list, escrito, y: str) -> list:
+    """A quien entró solo algunos días del programa, su certificado le dice esos. Lo anota la puerta."""
+    salen = []
+    for p in gente:
+        vino = [d for d in dias if d in ((p.get("datos") or {}).get("entradas") or {})]
+        if vino and len(vino) < len(dias) and p.get("papel") not in ("orador", "panelista") and p.get("canal") != "online":
+            partes = [escrito(d) for d in vino]
+            p = {**p, "fecha": f" {y} ".join([", ".join(partes[:-1]), partes[-1]] if partes[1:] else partes)}
+        salen.append(p)
+    return salen
+
+
+def logos_de_apoyo(agenda: dict) -> list:
+    """Los que ya se cargaron para la página, que están en su carpeta. Los que ya no están se saltean."""
+    carpeta = str((agenda.get("pantalla") or {}).get("carpetaLogos") or "")
+    rutas = [Path(carpeta) / str(a["logo"]) for a in agenda.get("auspiciantes") or [] if a.get("logo")] if carpeta else []
+    return [str(r) for r in rutas if r.is_file()][:6]
 
 
 def armar(cual: str, args: dict, contar) -> dict:
@@ -111,17 +136,20 @@ def armar(cual: str, args: dict, contar) -> dict:
     carpeta.mkdir(parents=True, exist_ok=True)
     pedido = str(args.get("logo") or dichos.get("logo") or "")
     logo = pedido if pedido and Path(pedido).is_file() else ""
+    apoyo = logos_de_apoyo(agenda) if args.get("apoyo", dichos.get("apoyo")) else []
     color, hoja = args.get("color"), dato("hoja") or "a4"
     sale = {"hechos": len(gente), "total": len(gente), "fuera": fuera, "sinLogo": bool(pedido) and not logo}
     if cual == "credenciales":
         ids = args.get("quienes") if isinstance(args.get("quienes"), list) else None
         # Las de unos pocos no pisan el archivo con las de todos.
         nombre = textos["archivo"] if not ids or "todos" in ids else f"{textos['archivo']}, {gente[0]['nombre']}" if len(gente) == 1 else f"{textos['archivo']} (+{len(gente)})"
-        r = papeles.credenciales(carpeta / (papeles.nombre_de_archivo(nombre) + ".pdf"), gente, evento, textos["papeles"], color, logo, dato("medida") or "mediana", hoja)
+        r = papeles.credenciales(carpeta / (papeles.nombre_de_archivo(nombre) + ".pdf"), gente, evento, textos["papeles"], color, logo, dato("medida") or "mediana", hoja, apoyo)
         sale.update(chicos=len(r["chicos"]), hechas=[p["id"] for p in gente])
     else:
         carpeta = carpeta / papeles.nombre_de_archivo(textos["carpeta"])
-        datos = {**textos, "evento": evento, "color": color, "logo": logo, **{k: dato(k) for k in ("firma", "cargo", "detalle")}, "fecha": dato("fecha") or fecha_de(agenda, idioma)}
+        datos = {**textos, "evento": evento, "color": color, "logo": logo, **{k: dato(k) for k in ("firma", "cargo", "detalle")}, "fecha": dato("fecha") or fecha_de(agenda, idioma), "apoyo": apoyo}
+        escritos = args.get("dias") or {}
+        gente = con_sus_dias(gente, dias_de(agenda), lambda d: escritos.get(d) or largo(d, idioma), textos["y"])
         papeles.certificados(carpeta, gente, datos, textos["todos"], lambda n: contar(n, len(gente)), hoja)
     return {**sale, "carpeta": str(carpeta)}
 

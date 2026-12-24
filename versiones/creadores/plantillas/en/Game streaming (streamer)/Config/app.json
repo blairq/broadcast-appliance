@@ -48,7 +48,7 @@
      "muted": false
     },
     {
-     "id": "ba_gst_medio",
+     "id": "ba_grafico",
      "name": "Countdown",
      "rect": [
       0.35,
@@ -57,9 +57,12 @@
       0.2
      ],
      "settings": {
-      "local_file": "Media/cuenta-5-minutos.mp4",
-      "looping": false,
-      "clear_on_media_end": true
+      "grafico": "cuenta",
+      "ancho": 576,
+      "alto": 216,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
      },
      "visible": true,
      "volume": 1.0,
@@ -183,6 +186,27 @@
      "visible": true,
      "volume": 1.0,
      "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Sponsored",
+     "rect": [
+      0.73,
+      0.035,
+      0.25,
+      0.1019
+     ],
+     "settings": {
+      "grafico": "auspicia",
+      "ancho": 480,
+      "alto": 110,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
     }
    ]
   },
@@ -279,6 +303,27 @@
       "grafico": "votacion",
       "ancho": 518,
       "alto": 320,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Sponsored",
+     "rect": [
+      0.73,
+      0.035,
+      0.25,
+      0.1019
+     ],
+     "settings": {
+      "grafico": "auspicia",
+      "ancho": 480,
+      "alto": 110,
       "alAbrir": false,
       "bucle": false,
       "valores": {}
@@ -408,6 +453,27 @@
       "grafico": "votacion",
       "ancho": 518,
       "alto": 320,
+      "alAbrir": false,
+      "bucle": false,
+      "valores": {}
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Sponsored",
+     "rect": [
+      0.73,
+      0.035,
+      0.25,
+      0.1019
+     ],
+     "settings": {
+      "grafico": "auspicia",
+      "ancho": 480,
+      "alto": 110,
       "alAbrir": false,
       "bucle": false,
       "valores": {}

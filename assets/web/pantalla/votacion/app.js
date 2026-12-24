@@ -31,9 +31,9 @@
     // `resultado` viene SOLO cuando el gateway considera que corresponde. Sin
     // él se muestran las opciones sin números: la gente tiene que saber qué
     // está votando aunque todavía no pueda ver cómo va.
-    const res = v.resultado || null;
+    const res = v.repartoReservado ? null : v.resultado || null;
     // Por coeficiente decide el peso: la barra va con él.
-    const cuanto = (o) => (o.peso !== undefined ? o.peso : o.votos);
+    const cuanto = (o) => (o.peso !== undefined ? o.peso : o.votos || 0);
     const total = res ? res.reduce((a, o) => a + cuanto(o), 0) || 1 : 1;
 
     const cont = $("opciones");
@@ -48,7 +48,7 @@
       n.textContent = texto;
       const c = document.createElement("span");
       c.className = "n";
-      c.textContent = !res ? "" : res[i].votos + (res[i].peso !== undefined ? " · " + res[i].peso.toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }) + " %" : "");
+      c.textContent = !res ? "" : res[i].votos + (res[i].peso !== undefined ? " · " + (res[i].peso * 100 / (v.podianPeso || 100)).toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 }) + " %" : "");
       fila.append(n, c);
       const riel = document.createElement("div");
       riel.className = "riel";
@@ -60,10 +60,12 @@
       cont.appendChild(o);
     });
 
-    if (v.pesoReservado) {
+    if (v.pesoReservado || v.repartoReservado) {
       const nota = document.createElement("p");
       nota.className = "reservado";
-      nota.textContent = t("Se decide por coeficiente. No se muestra cuánto sumó cada opción porque, con tan pocos votos, se sabría quién votó.");
+      nota.textContent = v.repartoReservado
+        ? t("Con tan pocos votos secretos no se muestra cuántos tuvo cada opción: se sabría quién votó qué.")
+        : t("Se decide por coeficiente. Como el voto es secreto, no se muestra cuánto sumó cada opción: con eso se sabría quién votó qué.");
       cont.appendChild(nota);
     }
 

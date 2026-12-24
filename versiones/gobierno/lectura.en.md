@@ -8,17 +8,20 @@ how each member voted. {{corto}} keeps the chamber, the agenda and the broadcast
 
 - **See the chamber at a glance.** Every seat with its member, who is present and who is speaking, with the quorum
   worked out for you.
+- **Draw your own room.** Semicircle, horseshoe, facing benches, rows or table; then drag each seat to its place. The same
+  room shows at the desk, on the vote board and on the page.
 - **Work through the agenda.** The item being discussed appears in the on-screen titles and in the report.
 - **Keep the speakers' list.** Give the floor to the next person with one click.
-- **Vote seat by seat.** Roll call, show of hands or secret, with the majority each item needs. It will not let you
-  announce with a vote missing, and it warns you about a tie.
+- **Vote seat by seat.** Roll call, show of hands or secret, with the majority each item needs. It tells you
+  whether it is enough before announcing, will not go on with a vote missing, and records who broke a tie.
 - **Take a break without surprises.** During a recess a card shows the return time and the sound is cut. In a closed
   sitting, recording and transcription stop as well.
-- **Caption the sitting.** With one button, what is said shows as text on the stream.
+- **Keep what was said in writing.** With one button, what is said goes to a text file. With YouTube's captions address,
+  it also shows on the stream.
 - **Include members who are not in the room.** They join from their browser with a link.
 - **Let anyone find what was decided.** The page searches by street, topic or file, in this sitting and in the earlier
   ones you published. It shows how each seat voted and opens the video at that moment.
-- **Finish with the documents ready.** The report in PDF and the recording on your computer. You can stream the
+- **Finish with the documents ready.** The minutes in PDF, with attendance, times and how each one voted, and the recording on your computer. You can stream the
   sitting to YouTube.
 - **Ask for what you need in plain words.** "Load the agenda for the sitting", "What majority does this item
   need?". The built-in assistant answers and does it.
