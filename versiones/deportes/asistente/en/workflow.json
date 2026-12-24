@@ -426,7 +426,7 @@
             "organizador"
           ],
           "pantalla": "Teams",
-          "que": "If nothing has been played yet, remove it: the matches are built again. If the tournament has started, mark it as withdrawn: what it had left goes to the opponents and what was played stays. The delegate decides, and it can be taken back.",
+          "que": "If nothing has been played yet, remove it: the matches are built again. If the tournament has started, mark it as withdrawn: what it had left goes to the opponents and what was played stays. If the groups were not finished, the next team in its group goes through to the bracket. The delegate decides, and it can be taken back.",
           "toca": "\"Prepare\", \"Teams\", \"Numbers\" on that team, and \"Remove from the tournament\" or \"Withdrew\".",
           "resultado": "Nobody waits for a match that will not be played.",
           "comprueba": "In \"Results\" those matches say \"withdrew\", and the opponent moved on in the bracket or gained the points.",
