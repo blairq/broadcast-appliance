@@ -298,9 +298,21 @@ void OficioViewModel::aplicarRotulos() {
             if (soloAlAire && !f.value("escenaAlAire").toBool()) continue;
             esta = true;
             const qulonglong id = f.value("id").toULongLong();
-            const json ahora = ocultar ? json(vaciar ? "vacio" : "oculto") : r.value("valores", json::object());
-            if (!ocultar) suyas.insert(id);
+            json ahora = ocultar ? json(vaciar ? "vacio" : "oculto") : r.value("valores", json::object());
             const auto it = puestos_.find(id);
+            // «deEjemplo»: solo en lugar de un «‹…›» de la plantilla (o de lo que ya puso acá); lo que escribió la persona queda.
+            if (!ocultar && r.contains("deEjemplo")) {
+                const QVariantMap vistos = f.value("valores").toMap();
+                for (const auto& [clave, valor] : r["deEjemplo"].items()) {
+                    if (ahora.contains(clave)) continue;
+                    const QString visto = vistos.value(QString::fromStdString(clave)).toString();
+                    const bool suyo = it != puestos_.end() && it->second.is_object() && it->second.contains(clave) &&
+                                      visto == valorDeCampo(it->second[clave]).toString();
+                    if (suyo || visto.contains(QStringLiteral("‹"))) ahora[clave] = valor;
+                }
+                if (ahora.empty() && it == puestos_.end()) continue; // nada para cambiarle
+            }
+            if (!ocultar) suyas.insert(id);
             if (it != puestos_.end() && it->second == ahora) continue;
             // Sin datos: lo que le había puesto (o lo que trajo de antes) no vuelve la próxima vez.
             if (vaciar)

@@ -1727,7 +1727,7 @@ json vista(const json& datos, const Momento& m) {
               {"toca", escenaProgramada(d, m)}}}};
 }
 
-/// Los gráficos «menu» y «turno» de las escenas, para quien muestra una escena y no la página de la tele.
+/// Los gráficos «menu», «avisos» y «turno» de las escenas, para quien muestra una escena y no la página de la tele.
 json rotulos(const json& v) {
     json out = json::array();
     const json& ahora = v["privado"]["ahora"];
@@ -1739,8 +1739,25 @@ json rotulos(const json& v) {
             if (n++ == 8) break; // los que entran en el gráfico
             r += (r.empty() ? "" : "\n") + texto(i, "nombre") + " | " + (logico(i, "agotado") ? traducirEvento("oficio", "Agotado") : texto(i, "precio"));
         }
-        out.push_back(json{{"grafico", "menu"}, {"valores", json{{"titulo", l["titulo"]}, {"renglones", r}}}});
+        // El horario, solo en lugar del «‹Horario›» de la plantilla: lo que haya escrito la persona queda.
+        const json h = l.value("horario", json());
+        const std::string desde = h.is_object() ? texto(h, "desde") : "", hasta = h.is_object() ? texto(h, "hasta") : "";
+        out.push_back(json{{"grafico", "menu"},
+                           {"valores", json{{"titulo", l["titulo"]}, {"renglones", r}}},
+                           {"deEjemplo", json{{"bajada", desde.empty() || hasta.empty() ? "" : desde + " – " + hasta}}}});
         break;
+    }
+    // Los de la sala de espera. Con algo ya cargado, los renglones y el horario de ejemplo no quedan a la vista.
+    if (!v["listas"].empty() || !v["avisos"].empty() || v["turno"].is_object()) {
+        std::string r;
+        int n = 0;
+        for (const json& a : v["avisos"]) {
+            if (n++ == 8) break;
+            r += (r.empty() ? "" : "\n") + texto(a, "texto");
+        }
+        out.push_back(json{{"grafico", "avisos"},
+                           {"valores", r.empty() ? json::object() : json{{"renglones", r}}},
+                           {"deEjemplo", json{{"renglones", ""}, {"bajada", ""}}}});
     }
     if (v["turno"].is_object())
         out.push_back(json{{"grafico", "turno"}, {"valores", json{{"titulo", v["turno"]["numero"]}, {"bajada", v["turno"]["puesto"]}}}});
