@@ -1847,7 +1847,7 @@ void StudioViewModel::publicarSegundo() {
     emision_->muestrearSalud(*bus_);
     // (El loudness, del canal de niveles: ya no va en la foto del motor.)
     bus_->publicar("audio/loudness", rt_.niveles().loudnessDe(ApiMotor::kSalidaPorOmision));
-    if (asamblea_) bus_->publicar("oradores/al_aire", asamblea_->bancas().oradorParaZocalo());
+    if (asamblea_) bus_->publicar("oradores/al_aire", asamblea_->oradorPublico());
 }
 
 QObject* StudioViewModel::botoneraQml() const { return control_->botoneraQml(); }

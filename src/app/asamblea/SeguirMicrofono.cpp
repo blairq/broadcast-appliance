@@ -142,7 +142,7 @@ std::string SeguirMicrofono::aceptar() {
         descartada_ = propuesta_.value("fuente", std::string());
     }
     propuesta_ = nullptr;
-    bus_.publicar("oradores/propuesta", nullptr);
+    publicarPropuesta();
     emit cambio();
     return {};
 }
@@ -152,7 +152,7 @@ void SeguirMicrofono::descartar() {
     descartada_ = propuesta_.value("fuente", std::string());
     if (fuente_ == "conferencia") descartadas_.insert(propuesta_.value("banca", std::string()));
     propuesta_ = nullptr;
-    bus_.publicar("oradores/propuesta", nullptr);
+    publicarPropuesta();
     emit cambio();
 }
 
@@ -170,10 +170,14 @@ std::string SeguirMicrofono::seguirA(const std::string& banca) {
     return {};
 }
 
+void SeguirMicrofono::publicarPropuesta() {
+    bus_.publicar("oradores/propuesta", freno_ && !freno_().empty() ? json(nullptr) : propuesta_);
+}
+
 void SeguirMicrofono::proponer(json p) {
     if (p == propuesta_) return;
     propuesta_ = std::move(p);
-    bus_.publicar("oradores/propuesta", propuesta_);
+    publicarPropuesta();
     emit cambio();
 }
 
@@ -270,7 +274,7 @@ void SeguirMicrofono::mirar() {
                 if (descartada_ == fuente) descartada_.clear();
                 if (propuesta_.is_object() && propuesta_.value("fuente", std::string()) == fuente) {
                     propuesta_ = nullptr;
-                    bus_.publicar("oradores/propuesta", nullptr);
+                    publicarPropuesta();
                 }
             }
         }
@@ -287,7 +291,7 @@ void SeguirMicrofono::mirar() {
                       {"bloque", i.value("bloque", std::string())},
                       {"fuente", mejor},
                       {"desde_ms", ahora}};
-        bus_.publicar("oradores/propuesta", propuesta_);
+        publicarPropuesta();
         cambio_ = true;
         if (modo_ == "automatico") aceptar();
     }

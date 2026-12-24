@@ -31,8 +31,13 @@ Votaciones::Votaciones(SesionRemota& sesion, ConferenciaDcn& dcn, Quorum& quorum
 void Votaciones::publicarEstado() {
     const json v = sesion_.votacion();
     const std::string est = v.value("estado", std::string("sin"));
+    // El tema de una votación en reserva no se dice, tampoco cuando la sesión vuelve a ser pública y
+    // los celulares todavía la tienen como la última.
+    std::string tema = v.value("tema", std::string());
+    if (quorum_.enReserva()) temaReservado_ = tema;
+    if (tema == temaReservado_) tema.clear();
     // Publicar lo mismo no avisa a nadie: la sesión cambia por muchas cosas.
-    bus_.publicar("votacion/estado", {{"estado", est}, {"numero", v.value("numero", 0)}, {"tema", v.value("tema", std::string())}});
+    bus_.publicar("votacion/estado", {{"estado", est}, {"numero", v.value("numero", 0)}, {"tema", tema}});
     bus_.publicar("votacion/abierta", est == "abierta" || est == "pausada");
     bus_.publicar("votacion/cerrada", est == "cerrada");
 }
@@ -117,7 +122,8 @@ Votaciones::json Votaciones::celularesAQuorum(const std::string& asunto) {
 
 Votaciones::json Votaciones::cargarOficial(const json& resultado) {
     const json r = quorum_.cargarOficial(resultado);
-    if (!r.contains("error")) bus_.publicar("sesion/votacion", r, true);
+    // La reservada no se publica: el bus lo leen la bitácora, los plugins y el asistente.
+    if (!r.contains("error") && !r.value("reservada", false)) bus_.publicar("sesion/votacion", r, true);
     return r;
 }
 
