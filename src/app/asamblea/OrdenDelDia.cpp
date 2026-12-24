@@ -304,9 +304,11 @@ json OrdenDelDia::publicos(bool terminada) const {
                 p["resultado"] = "";
             }
         } else if (p.value("resultado_reservado", false)) {
+            // Cómo quedó se decidió en reserva: la página no dice nada, tampoco «sin votación».
             p["resultado"] = "";
+            p["estado"] = "sin_decir";
         }
-        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "fin_ms", "veces", "al_levantar"}) p.erase(k);
+        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "fin_ms", "veces", "al_levantar", "votado_en_reserva", "revelado"}) p.erase(k);
         l.push_back(std::move(p));
     }
     return l;
@@ -357,6 +359,8 @@ std::string OrdenDelDia::revelar(int n) {
         if (p.value("n", 0) != n) continue;
         if (reserva_) return ba::i18n::traducir("asamblea", "La sesión es reservada: esto se dice cuando vuelva a ser pública.");
         for (const char* k : {"reservado", "resultado_reservado", "oculto", "publico_antes"}) p.erase(k);
+        // Lo votado en reserva pasa a decirse también cuando se vuelvan a leer las votaciones.
+        p["revelado"] = true;
         publicar();
         return {};
     }
@@ -497,24 +501,33 @@ std::string OrdenDelDia::editar(int n, const json& datos) {
     return {};
 }
 
-void OrdenDelDia::resultados(const std::map<int, std::string>& porPunto) {
+void OrdenDelDia::resultados(const std::map<int, std::string>& porPunto, const std::map<int, std::string>& enReserva) {
     bool cambio = false;
     for (auto& p : puntos_) {
-        const auto r = porPunto.find(p.value("n", 0));
-        const std::string antes = p.value("resultado", std::string());
-        if (r != porPunto.end() && (antes != r->second || !p.value("por_votacion", false))) {
+        const json antes = p;
+        const int n = p.value("n", 0);
+        const auto r = porPunto.find(n);
+        const auto k = enReserva.find(n);
+        if (r != porPunto.end()) {
             p["resultado"] = r->second;
             p["por_votacion"] = true;
-            p.erase("resultado_reservado");
+            for (const char* x : {"resultado_reservado", "votado_en_reserva"}) p.erase(x);
             p.erase("oculto"); // se votó en público: el tema ya se dijo
             if (p.value("estado", std::string()) == "tratado") p["estado"] = "votado";
-            cambio = true;
-        } else if (r == porPunto.end() && p.value("por_votacion", false)) {
-            p["resultado"] = "";
+        } else if (k != enReserva.end()) {
+            // Votado en reserva: la mesa lo ve; afuera no se dice nada hasta que la Secretaría lo diga (`revelar`).
+            p["resultado"] = k->second;
+            p["votado_en_reserva"] = true;
             p.erase("por_votacion");
+            if (p.value("revelado", false)) p.erase("resultado_reservado");
+            else p["resultado_reservado"] = true;
+            if (p.value("estado", std::string()) == "tratado") p["estado"] = "votado";
+        } else if (p.value("por_votacion", false) || p.value("votado_en_reserva", false)) {
+            p["resultado"] = "";
+            for (const char* x : {"por_votacion", "votado_en_reserva", "resultado_reservado"}) p.erase(x);
             if (p.value("estado", std::string()) == "votado") p["estado"] = "tratado";
-            cambio = true;
         }
+        cambio = cambio || p != antes;
     }
     if (cambio) publicar();
 }
@@ -660,7 +673,7 @@ void OrdenDelDia::volverAlComienzo() {
         p["estado"] = "pendiente";
         p["inicio_ms"] = p["fin_ms"] = 0;
         p["resultado"] = "";
-        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "veces", "al_levantar"}) p.erase(k);
+        for (const char* k : {"publico_ms", "reservado", "resultado_reservado", "por_votacion", "veces", "al_levantar", "votado_en_reserva", "revelado"}) p.erase(k);
     }
     reserva_ = false;
     tramos_ = json::array();

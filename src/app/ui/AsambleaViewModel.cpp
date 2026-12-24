@@ -1097,14 +1097,14 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
     connect(cuerpo_.get(), &asamblea::CuerpoViewModel::cambio, sesion_.get(), &asamblea::Sesion::refrescar);
     // Cada votación oficial deja su resultado en el punto que se votó.
     const auto resultados = [this]() {
-        std::map<int, std::string> r;
-        for (const auto& o : quorum_->publicos()) {
+        std::map<int, std::string> r, enReserva;
+        for (const auto& o : quorum_->oficiales()) {
             const int n = o.value("punto", 0);
-            if (n <= 0) continue;
-            // Va al acta y a la página: en el idioma del evento.
-            r[n] = asamblea::Quorum::enPalabras(o);
+            if (n <= 0 || o.contains("anulada")) continue;
+            // Va al acta y a la página: en el idioma del evento. Lo votado en reserva, solo a la mesa.
+            (o.value("reservada", false) ? enReserva : r)[n] = asamblea::Quorum::enPalabras(o);
         }
-        ordenDia_->resultados(r);
+        ordenDia_->resultados(r, enReserva);
         // Se corrigió algo de una sesión ya publicada (una votación anulada): la página también.
         if (sesion_->situacion() == "levantada" && decisiones_ && decisionesPublicadas()) guardarDecisiones();
     };

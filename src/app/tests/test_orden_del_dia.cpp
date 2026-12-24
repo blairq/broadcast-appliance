@@ -251,6 +251,33 @@ int main(int argc, char** argv) {
               "tratado en público: la página y el acta lo nombran");
     }
     {
+        // Un punto agregado y votado en reserva: la mesa ve cómo quedó; afuera nada, hasta decirlo, y entonces lo verdadero.
+        QTemporaryDir d4;
+        control::BusEventos bus4;
+        asamblea::OrdenDelDia o(d4.path().toStdString(), bus4);
+        o.cargar("1. Actas", &n);
+        o.reservar(true);
+        o.editar(0, {{"titulo", "Sumario"}});
+        o.punto(2, "en_tratamiento", "");
+        o.resultados({}, {{2, "Aprobado: 7 a favor, 2 en contra"}});
+        o.reservar(false);
+        o.punto(1, "en_tratamiento", ""); // se pasa a otro: el 2 queda atrás
+        const json p2 = o.puntos()[1];
+        CHECK(p2["estado"] == "votado" && p2["resultado"] == "Aprobado: 7 a favor, 2 en contra" && p2["resultado_reservado"] == true,
+              "la mesa ve que se votó en reserva y cómo quedó, no «sin votación»");
+        o.resultados({}, {{2, "Aprobado: 7 a favor, 2 en contra"}});
+        const std::string pub = o.publicos(true).dump();
+        CHECK(pub.find("7 a favor") == std::string::npos && pub.find("tratado") == std::string::npos && o.anexoActa({}).find("7 a favor") == std::string::npos,
+              "la página y el acta no dicen nada: ni el resultado ni «sin votación»");
+        CHECK(o.revelar(2).empty(), "la Secretaría lo dice");
+        o.resultados({}, {{2, "Aprobado: 7 a favor, 2 en contra"}}); // las votaciones se vuelven a leer
+        CHECK(o.publicos(true).dump().find("Aprobado: 7 a favor, 2 en contra") != std::string::npos &&
+                  o.anexoActa({}).find("Aprobado: 7 a favor, 2 en contra") != std::string::npos,
+              "dicho, la página y el acta tienen el resultado verdadero, también al volver a leer las votaciones");
+        o.resultados({}, {});
+        CHECK(o.puntos()[1]["resultado"] == "" && o.puntos()[1]["estado"] == "tratado", "si se anula la votación, se le saca el resultado");
+    }
+    {
         QTemporaryDir d3;
         control::BusEventos bus3;
         asamblea::OrdenDelDia o(d3.path().toStdString(), bus3);
