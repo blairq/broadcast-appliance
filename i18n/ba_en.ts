@@ -4579,7 +4579,7 @@
 <context>
     <name>AsambleaSala</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/AsambleaSala.qml" line="+83"/>
+        <location filename="../src/app/qml/interfaces/trabajo/AsambleaSala.qml" line="+84"/>
         <source>Terminó a las %1</source>
         <translation>Ended at %1</translation>
     </message>
@@ -4694,7 +4694,22 @@
         <translation>Who counted? It goes in the minutes.</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+45"/>
+        <source>Los porcentajes son del coeficiente de todos los miembros, deban o no.</source>
+        <translation>Percentages are of the coefficient of all members, whether they owe or not.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Los porcentajes son del coeficiente de los miembros que pueden votar.</source>
+        <translation>Percentages are of the coefficient of the members who can vote.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Los porcentajes son del coeficiente de los presentes o representados.</source>
+        <translation>Percentages are of the coefficient of those present or represented.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Fue secreta y votaron muy pocos: no se muestra cuántos votos tuvo cada opción, porque se sabría quién votó qué.</source>
         <translation>It was secret and very few voted: how many votes each option got is not shown, because people would know who voted what.</translation>
     </message>
@@ -4709,17 +4724,32 @@
         <translation>If your bylaws let the chair decide it:</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+40"/>
         <source>En lo que se ve sale el resultado, sin decir quién votó qué.</source>
         <translation>What&apos;s on screen shows the result, without saying who voted what.</translation>
     </message>
     <message>
-        <location line="-89"/>
+        <location line="+1"/>
+        <source>En lo que se ve salen los candidatos y quién salió elegido, sin decir quién votó qué. Se ve en la transmisión.</source>
+        <translation>What&apos;s on screen shows the candidates and who was elected, without saying who voted what. It is seen on the broadcast.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>En lo que se ve sale que la elección se hizo, sin nombres. Los nombres están en el resumen para los miembros.</source>
+        <translation>What&apos;s on screen shows that the election took place, without names. The names are in the summary for members.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Mostrar al aire los candidatos y quién salió elegido</source>
+        <translation>Show the candidates and who was elected on air</translation>
+    </message>
+    <message>
+        <location line="-112"/>
         <source>Anotar</source>
         <translation>Record it</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+54"/>
         <source>Votaron %1 de %2. Se cerró a las %3 y ya está en el acta.</source>
         <translation>%1 of %2 voted. It closed at %3 and is already in the minutes.</translation>
     </message>
@@ -4812,7 +4842,7 @@
         <translation>Show the board</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>En lo que se ve sale cuántos votaron, no qué votaron.</source>
         <translation>Viewers see how many have voted, not what they voted.</translation>
     </message>
@@ -75912,7 +75942,7 @@ Data (from %2): %3</translation>
         <translation>the room screen</translation>
     </message>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4113"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4119"/>
         <source>«%1» tiene que ser una de estas: %2.</source>
         <translation>&quot;%1&quot; has to be one of these: %2.</translation>
     </message>
@@ -119201,7 +119231,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>oficio</name>
     <message>
-        <location filename="../src/app/oficio/Acreditacion.cpp" line="+605"/>
+        <location filename="../src/app/oficio/Acreditacion.cpp" line="+631"/>
         <source>En la línea %1 el coeficiente «%2» no es un número. No cargué nada.</source>
         <translation>On line %1 the coefficient &quot;%2&quot; is not a number. Nothing was loaded.</translation>
     </message>
@@ -119253,23 +119283,23 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+2"/>
-        <location line="+154"/>
+        <location line="+152"/>
         <source>Esa mayoría no existe.</source>
         <translation>There is no such majority.</translation>
     </message>
     <message>
-        <location line="-146"/>
+        <location line="-144"/>
         <source>El porcentaje tiene que ser un número.</source>
         <translation>The percentage has to be a number.</translation>
     </message>
     <message>
         <location line="+23"/>
-        <location line="+375"/>
+        <location line="+373"/>
         <source>La asamblea ya está constituida.</source>
         <translation>The assembly is already in session.</translation>
     </message>
     <message>
-        <location line="-370"/>
+        <location line="-368"/>
         <source>Todavía no hay quórum: están %1 de %2 (%3 %).</source>
         <translation>There is no quorum yet: %1 of %2 are here (%3%).</translation>
     </message>
@@ -119279,7 +119309,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>If it starts anyway, confirm it: it goes into the minutes.</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+61"/>
         <source>En blanco</source>
         <translation>Blank</translation>
     </message>
@@ -119389,12 +119419,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+19"/>
         <location line="+88"/>
-        <location line="+87"/>
+        <location line="+91"/>
         <source>La asamblea ya terminó.</source>
         <translation>The assembly has ended.</translation>
     </message>
     <message>
-        <location line="-142"/>
+        <location line="-146"/>
         <source>Elegí a la persona que figura primero en la lista.</source>
         <translation>Choose the person who comes first on the list.</translation>
     </message>
@@ -119415,14 +119445,14 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+1"/>
-        <location line="+89"/>
+        <location line="+93"/>
         <location line="+59"/>
-        <location line="+463"/>
+        <location line="+473"/>
         <source>Se está votando: cerrá la votación primero.</source>
         <translation>A vote is open: close it first.</translation>
     </message>
     <message>
-        <location line="-603"/>
+        <location line="-617"/>
         <source>La asamblea no está terminada.</source>
         <translation>The assembly hasn&apos;t ended.</translation>
     </message>
@@ -119447,12 +119477,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The rehearsal already has votes: it is best to end it with &quot;Clear the rehearsal arrivals&quot; and start clean. If it really was the assembly, confirm it: the minutes will say what was voted and what changed while it was a rehearsal.</translation>
     </message>
     <message>
-        <location line="+77"/>
+        <location line="+81"/>
         <source>No hay ninguna votación para volver a anotar.</source>
         <translation>There is no vote to record again.</translation>
     </message>
     <message>
-        <location line="+145"/>
+        <location line="+146"/>
         <source>Se está votando y puede que ya haya votado: su llegada no se borra. Cerrá la votación; si votó quien no era, anulala con un motivo y voten de nuevo. Si se fue, marcá «Se fue».</source>
         <translation>A vote is open and they may already have voted: their arrival is not erased. Close the vote; if the wrong person voted, cancel it with a reason and vote again. If they left, mark &quot;Left&quot;.</translation>
     </message>
@@ -119463,11 +119493,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+4"/>
+        <location line="+367"/>
         <source>Elección hecha: el nombre está en el resumen para los miembros</source>
         <translation>Election done: the name is in the summary for members</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="-342"/>
         <source>Hay nombres repetidos en la lista: falta decir si son la misma persona. Mientras tanto, cuentan por separado.</source>
         <translation>There are repeated names on the list: say whether they are the same person. Meanwhile, they count separately.</translation>
     </message>
@@ -119532,7 +119563,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>void the vote on &quot;%1&quot;. Reason: %2</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
+        <source>mostrar al aire, en el tablero, los candidatos y quién salió elegido</source>
+        <translation>show on air, on the board, the candidates and who was elected</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>sumar %1 a la lista de miembros y cambiar el coeficiente de %2</source>
         <translation>add %1 to the member list and change the coefficient of %2</translation>
     </message>
@@ -119592,24 +119628,39 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The assistant asks to %1.</translation>
     </message>
     <message>
-        <location line="+124"/>
+        <location line="+132"/>
         <location line="+2"/>
         <source>Lo votado no se deshace: se anula con un motivo.</source>
         <translation>A vote can&apos;t be undone: it is voided with a reason.</translation>
     </message>
     <message>
-        <location line="-789"/>
+        <location line="-803"/>
         <location line="+20"/>
         <source>Ese asunto no está empatado.</source>
         <translation>That item is not tied.</translation>
     </message>
     <message>
-        <location line="-764"/>
+        <location line="-788"/>
         <source>%1 representa a %2 y el máximo es %3: sobran %4. Sacale poderes en «La puerta» antes de empezar o votar.</source>
         <translation>%1 represents %2 and the maximum is %3: %4 too many. Remove proxies in &quot;The door&quot; before starting or voting.</translation>
     </message>
     <message>
-        <location line="+208"/>
+        <location line="+143"/>
+        <source>del coeficiente de todos los miembros, deban o no</source>
+        <translation>of the coefficient of all members, whether they owe or not</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>del coeficiente de los miembros que pueden votar</source>
+        <translation>of the coefficient of the members who can vote</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>del coeficiente de los presentes o representados</source>
+        <translation>of the coefficient of those present or represented</translation>
+    </message>
+    <message>
+        <location line="+89"/>
         <source>La asamblea ya terminó. Si falta algo, tocá «La terminé por error» y seguí.</source>
         <translation>The assembly has ended. If something is missing, tap &quot;I ended it by mistake&quot; and go on.</translation>
     </message>
@@ -119619,7 +119670,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>A vote is open: the list doesn&apos;t change until the vote closes.</translation>
     </message>
     <message>
-        <location line="+736"/>
+        <location line="+738"/>
         <source>Escribí por qué se anula: va al acta.</source>
         <translation>Write why it is void: it goes in the minutes.</translation>
     </message>
@@ -119654,7 +119705,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>An assembly isn&apos;t emptied: it is repeated in a new one, and this one stays as it is.</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+69"/>
         <source>Ya se contó con su llegada. Marcá que se fue.</source>
         <translation>Their arrival has already been counted. Mark that they left.</translation>
     </message>
@@ -119670,18 +119721,18 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+66"/>
-        <location line="+149"/>
+        <location line="+150"/>
         <source>Aprobado</source>
         <translation>Passed</translation>
     </message>
     <message>
-        <location line="-148"/>
-        <location line="+149"/>
+        <location line="-149"/>
+        <location line="+150"/>
         <source>Rechazado</source>
         <translation>Rejected</translation>
     </message>
     <message>
-        <location line="-148"/>
+        <location line="-149"/>
         <source>Empate</source>
         <translation>Tie</translation>
     </message>
@@ -119741,7 +119792,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>note that the recording was announced in the room</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>reemplazar la lista de miembros</source>
         <translation>replace the member list</translation>
     </message>
@@ -119776,7 +119827,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>A phone at the door asks to %1.</translation>
     </message>
     <message>
-        <location line="+114"/>
+        <location line="+122"/>
         <source>Con gente ya marcada, «Deshacer» se toca en la ventana.</source>
         <translation>Once people have been marked, &quot;Undo&quot; is tapped in the window.</translation>
     </message>
@@ -119827,7 +119878,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Nobody voted.</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+14"/>
+        <source>Porcentajes %1</source>
+        <translation>Percentages %1</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Los nombres no salen al aire: están en el resumen para los miembros.</source>
+        <translation>Names don&apos;t go on air: they are in the summary for members.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Fue secreta y votaron muy pocos: no se dice cuántos votos tuvo cada opción.</source>
         <translation>It was secret and very few voted: how many votes each option got is not shown.</translation>
     </message>
@@ -119862,12 +119923,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>NO QUORUM</translation>
     </message>
     <message>
-        <location line="-301"/>
+        <location line="-323"/>
         <source>Se perdió el quórum: fijate si pueden seguir votando.</source>
         <translation>The quorum was lost: check whether you can go on voting.</translation>
     </message>
     <message>
-        <location line="-1118"/>
+        <location line="-1121"/>
         <source>Ese asunto ya se votó y no se cambia. Si algo estuvo mal, anulá la votación con un motivo y voten de nuevo.</source>
         <translation>That item was already voted and doesn&apos;t change. If something was wrong, void the vote with a reason and vote again.</translation>
     </message>
@@ -119877,19 +119938,19 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The assembly has started: the list can&apos;t be replaced. Correct each person in &quot;The door&quot;; it stays in the minutes.</translation>
     </message>
     <message>
-        <location line="+296"/>
-        <location line="+990"/>
+        <location line="+294"/>
+        <location line="+1004"/>
         <source>A favor</source>
         <translation>In favor</translation>
     </message>
     <message>
-        <location line="-990"/>
-        <location line="+990"/>
+        <location line="-1004"/>
+        <location line="+1004"/>
         <source>En contra</source>
         <translation>Against</translation>
     </message>
     <message>
-        <location line="-990"/>
+        <location line="-1004"/>
         <source>Abstención</source>
         <translation>Abstain</translation>
     </message>
@@ -120998,7 +121059,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>sold out</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Acreditacion.cpp" line="+605"/>
+        <location filename="../src/app/oficio/Acreditacion.cpp" line="+611"/>
         <location filename="../src/app/oficio/Cartelera.cpp" line="+2"/>
         <source>quitar «%1»</source>
         <translation>remove “%1”</translation>
@@ -122540,7 +122601,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>one vote per person</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Hacían falta %1 votos, sobre %2 presentes o representados.</source>
         <translation>%1 votes were needed, out of %2 present or represented.</translation>
     </message>
@@ -122565,12 +122626,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The coefficient was measured over %1, that of the members who can vote.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-10"/>
         <source>El coeficiente se midió sobre %1, el de los presentes o representados.</source>
         <translation>The coefficient was measured over %1, that of those present or represented.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+12"/>
         <source>Lo que se votó: «%1».</source>
         <translation>What was voted: &quot;%1&quot;.</translation>
     </message>
@@ -129461,7 +129522,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/board</name>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4108"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4114"/>
         <source>Este enlace no trae la clave del tablero. Escaneá el QR desde la consola del operador.</source>
         <translation>This link doesn&apos;t include the board key. Scan the QR from the operator console.</translation>
     </message>
@@ -130204,12 +130265,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Open the page from the app&apos;s QR (Services → Control) to pair it.</translation>
     </message>
     <message>
-        <location line="+3122"/>
+        <location line="+3128"/>
         <source>se cortó la conexión</source>
         <translation>connection lost</translation>
     </message>
     <message>
-        <location line="-3128"/>
+        <location line="-3134"/>
         <source>Conectado</source>
         <translation>Connected</translation>
     </message>
@@ -131214,7 +131275,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+2502"/>
+        <location line="+2508"/>
         <source>La puerta</source>
         <translation>The door</translation>
     </message>
@@ -132952,7 +133013,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-3194"/>
+        <location line="-3200"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -134228,6 +134289,21 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+2"/>
         <source>Abstenciones</source>
         <translation>Abstentions</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Los porcentajes son del coeficiente de todos los miembros, deban o no.</source>
+        <translation>Percentages are of the coefficient of all members, whether they owe or not.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Los porcentajes son del coeficiente de los miembros que pueden votar.</source>
+        <translation>Percentages are of the coefficient of the members who can vote.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Los porcentajes son del coeficiente de los presentes o representados.</source>
+        <translation>Percentages are of the coefficient of those present or represented.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -135570,7 +135646,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Today</translation>
     </message>
     <message>
-        <location line="-276"/>
+        <location line="-282"/>
         <source>Falta</source>
         <translation>Starts in</translation>
     </message>
@@ -135600,7 +135676,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>It was decided by coefficient. As it is secret, how much each option added up to is not shown: people would know who voted what.</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+30"/>
         <source>Tu voto entró en la cuenta de «%1».</source>
         <translation>Your vote was counted in &quot;%1&quot;.</translation>
     </message>
@@ -135860,12 +135936,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch again</translation>
     </message>
     <message>
-        <location line="-616"/>
+        <location line="-622"/>
         <source>Dónde es</source>
         <translation>Where it is</translation>
     </message>
     <message>
-        <location line="+260"/>
+        <location line="+266"/>
         <source>El video</source>
         <translation>The video</translation>
     </message>
@@ -135985,12 +136061,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Previous classes</translation>
     </message>
     <message>
-        <location line="-666"/>
+        <location line="-672"/>
         <source>Para tener en cuenta</source>
         <translation>Keep in mind</translation>
     </message>
     <message>
-        <location line="+336"/>
+        <location line="+342"/>
         <source>(en contra)</source>
         <translation>(own goal)</translation>
     </message>
@@ -136025,12 +136101,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Class documents</translation>
     </message>
     <message>
-        <location line="-1944"/>
+        <location line="-1950"/>
         <source>Tratado</source>
         <translation>Done</translation>
     </message>
     <message>
-        <location line="+1954"/>
+        <location line="+1960"/>
         <source>En total, %1.</source>
         <translation>%1 in total.</translation>
     </message>
@@ -136225,7 +136301,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-2288"/>
+        <location line="-2294"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
