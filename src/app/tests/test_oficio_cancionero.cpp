@@ -3,6 +3,7 @@
 #include "oficio/Cancionero.hpp"
 #include "oficio/Oficio.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <string>
 
@@ -132,8 +133,8 @@ int main() {
           "un momento quieto empieza el silencio");
     CHECK(!va("mostrar", {{"item", d["orden"][3]["id"]}}) && enPantalla().empty(),
           "en silencio no se muestra nada");
-    va("siguiente");
-    CHECK(d["silencio"] == false && enPantalla().empty(), "el primer toque solo termina el silencio");
+    CHECK(!va("siguiente") && d["silencio"] == true, "en silencio, «siguiente» no hace nada ni lo termina");
+    va("silencio", {{"si", false}});
     va("siguiente");
     CHECK(enPantalla() == "S1", "el que sigue muestra la letra");
     CHECK(!va("quitar", {{"id", d["orden"][3]["id"]}}), "lo que se está viendo no se quita del orden");
@@ -231,6 +232,97 @@ int main() {
     CHECK(enSala("letra-sala")["lugar"] == "centro" && enSala("letra-sala")["fondo"] == "#5a1537",
           "una opción rota no arrastra a las otras");
 
+    // --- Los colores que se leen, el tamaño y el crédito ---
+    pone("sala", {{"fondo", "#55674f"}, {"letra", "#fbfbf4"}, {"acento", "#b98a35"}, {"tamano", 100}});
+    CHECK(enSala("letra-sala")["acento"] == "#fbfbf4" && enSala("orden-celebracion")["acento"] == "#fbfbf4",
+          "un título que no se leería sobre ese fondo va en el color de la letra");
+    CHECK(enSala("orden-celebracion")["tamano"] == 100, "el orden de hoy crece con el tamaño elegido");
+    pone("silencio", {{"si", false}});
+    pone("sala", {{"credito", true},
+                  {"licencia", "CCLI 123"},
+                  {"cartel", "Apaguen los celulares"},
+                  {"transmision", true}});
+    pone("ponerCanto", {{"id", otro["orden"][0]["canto"]}, {"autor", "Ana"}});
+    pone("mostrar", {{"item", otro["orden"][0]["id"]}});
+    CHECK(enSala("letra-sala")["credito"] == "Nuevo · Ana · CCLI 123",
+          "el autor y la licencia, en la primera estrofa");
+    pone("quitarLetra", {});
+    CHECK(pone("proyector", {{"que", "cartel"}}).empty() &&
+              enSala("letra-sala")["texto"] == "Apaguen los celulares" &&
+              pone("proyector", {{"que", "negro"}}).empty() && enSala("letra-sala")["negro"] == "si",
+          "un cartel, o el proyector en negro");
+    pone("mostrar", {{"item", otro["orden"][0]["id"]}});
+    CHECK(enSala("letra-sala")["negro"] == "no" && enSala("letra-sala")["texto"] == "n",
+          "al cantar vuelve la letra");
+
+    // --- Un canto que no se puede transmitir, entre dos que sí ---
+    json tres = o.vacio();
+    const auto en3 = [&](const char* accion, const json& a = json::object()) {
+        return o.aplicar(tres, accion, a, {});
+    };
+    for (const char* t : {"A", "B", "C"})
+        en3("ponerCanto",
+            {{"titulo", t}, {"letra", t}, {"soloSala", std::string(t) == "B"}, {"agregar", true}});
+    std::string casas, sala3;
+    for (int i = 0; i < 3; ++i) {
+        en3("mostrar", {{"item", tres["orden"][i]["id"]}});
+        const json r3 = o.rotulos(o.vista(tres, {}));
+        casas +=
+            r3[0].contains("ocultar") ? std::string("-") : r3[0]["valores"]["estrofa"].get<std::string>();
+        sala3 += r3[2]["valores"]["texto"].get<std::string>();
+        if (i == 1)
+            CHECK(o.vista(tres, {})["privado"]["enCasa"] == "soloSala",
+                  "y dice por qué no se ve en las casas");
+    }
+    CHECK(casas == "A-C" && sala3 == "ABC", "un canto solo para la sala no sale en la transmisión");
+    en3("sala", {{"transmision", false}});
+    CHECK(o.vista(tres, {})["privado"]["enCasa"] == "apagada",
+          "avisa que la letra está apagada para las casas");
+    en3("agregar", {{"tipo", "lectura"}, {"titulo", "L"}});
+    en3("estrenar");
+    CHECK(tres["sala"]["transmision"] == true &&
+              o.vista(tres, {})["privado"]["avisos"]["deAntes"] == json::array({"L"}),
+          "al repetir, la letra vuelve a salir y las lecturas quedan para revisar");
+    CHECK(en3("confirmar").empty() && o.vista(tres, {})["privado"]["avisos"]["deAntes"].empty(),
+          "hasta que alguien las confirma");
+
+    // --- Lo que se publica es lo que se ve ---
+    json casa = o.vacio();
+    const auto enCasa = [&](const char* accion, const json& a = json::object()) {
+        return o.aplicar(casa, accion, a, {});
+    };
+    const auto parte = [&]() { return o.vista(casa, {})["actual"]["parte"]; };
+    enCasa("ponerCanto",
+           {{"titulo", "X"}, {"letra", "uno\n\ndos"}, {"publicarLetra", true}, {"agregar", true}});
+    enCasa("siguiente");
+    CHECK(parte() == 0, "la página sigue la estrofa");
+    enCasa("quitarLetra");
+    CHECK(parte().is_null(), "sin letra en pantalla no la muestra");
+    enCasa("anterior"), enCasa("silencio");
+    CHECK(parte().is_null(), "en silencio tampoco");
+    enCasa("silencio", {{"si", false}});
+    enCasa("agregar", {{"tipo", "momento"}, {"titulo", "Bautismo"}, {"noSale", true}});
+    enCasa("mostrar", {{"item", casa["orden"][1]["id"]}});
+    CHECK(casa["tapado"] == true, "una parte que no se transmite se tapa al llegar");
+    enCasa("mostrar", {{"item", casa["orden"][0]["id"]}});
+    CHECK(casa["tapado"] == true && parte().is_null(), "y sigue tapada hasta que alguien la destape");
+    CHECK(enCasa("tapar", {{"si", false}}).empty() && parte() == 0, "que es a propósito");
+
+    // --- Un toque de más ---
+    json dos = o.vacio();
+    ba::app::oficio::Momento t;
+    t.ahoraMs = 1000000;
+    const auto toca = [&](std::int64_t ms) {
+        t.ahoraMs += ms;
+        return o.aplicar(dos, "siguiente", {}, t);
+    };
+    for (const char* x : {"Uno", "Dos"})
+        o.aplicar(dos, "ponerCanto", {{"titulo", x}, {"letra", x}, {"agregar", true}}, t);
+    toca(0), toca(5000);
+    CHECK(!toca(300).empty() && dos["visible"] == false,
+          "dos toques al final de un canto dejan la pantalla limpia");
+    CHECK(toca(3000).empty() && dos["visible"] == true, "y el siguiente, con calma, empieza el otro");
+
     // --- El minuto de cada parte en la grabación ---
     json boda = o.vacio();
     ba::app::oficio::Momento m;
@@ -238,27 +330,107 @@ int main() {
     const auto hace = [&](const char* accion, const json& a = json::object()) {
         return o.aplicar(boda, accion, a, m);
     };
-    const auto cortes = [&]() { return o.vista(boda, {})["privado"]["cortes"]; };
-    for (const char* t : {"Entrada", "Votos", "Firma"})
-        hace("agregar", {{"tipo", "momento"}, {"titulo", t}});
+    const auto cortes = [&]() { return o.vista(boda, m)["privado"]["cortes"]; };
+    for (const char* x : {"Entrada", "Votos", "Firma"})
+        hace("agregar", {{"tipo", "momento"}, {"titulo", x}});
     hace("siguiente");
-    CHECK(cortes().empty(), "sin grabar no se anota nada");
-    m.grabaDesdeMs = 1000000, m.grabaArchivo = "/g/boda.mkv", m.ahoraMs += 60000;
-    hace("siguiente");
+    CHECK(cortes().empty() && !hace("marcar").empty(), "sin grabar no se anota nada");
+    m.grabaDesdeMs = 1000000, m.grabaArchivo = "/g/1.mkv", m.ahoraMs += 1000, hace("tramo");
+    m.ahoraMs += 59000, hace("siguiente");
     m.ahoraMs += 2000, hace("silencio");
-    m.ahoraMs += 88000, hace("siguiente");
-    hace("siguiente");
-    const json c = cortes();
+    m.ahoraMs += 88000, hace("silencio", {{"si", false}}), hace("siguiente");
+    json c = cortes();
     CHECK(c.size() == 3 && c[0]["titulo"] == "Entrada" && c[0]["desde"] == 0 && c[0]["hasta"] == 60,
           "lo que ya pasaba al empezar a grabar va desde el principio");
     CHECK(c[1]["titulo"] == "Votos" && c[1]["desde"] == 60 && c[1]["hasta"] == 150 && c[2]["hasta"] == 0,
           "cada parte va hasta la que sigue, y la última hasta el final");
-    CHECK(!o.vista(boda, {}).contains("cortes") &&
-              o.vista(boda, {}).dump().find("boda.mkv") != std::string::npos &&
-              publico(boda).dump().find("boda.mkv") == std::string::npos,
-          "la grabación no sale en la página");
+    // Los archivos de quince minutos: el momento del minuto 32 está en el tercero.
+    m.ahoraMs = 1000000 + 900000, m.grabaArchivo = "/g/2.mkv", hace("tramo");
+    m.ahoraMs = 1000000 + 1800000, m.grabaArchivo = "/g/3.mkv", hace("tramo");
+    m.ahoraMs = 1000000 + 1920000;
+    CHECK(hace("marcar", {{"titulo", "Anillos"}}).empty() &&
+              o.vista(boda, m)["privado"]["marcando"] == "Anillos",
+          "se marca un momento que no estaba en el orden");
+    m.ahoraMs += 300000, hace("marcar");
+    c = cortes();
+    CHECK(c[0]["titulo"] == "Anillos" && c[0]["desde"] == 1920 && c[0]["hasta"] == 2220 &&
+              c[0]["pedazos"].size() == 1 &&
+              c[0]["pedazos"][0] == json({{"archivo", "/g/3.mkv"}, {"desde", 120}, {"hasta", 420}}),
+          "va primero, y el minuto se cuenta adentro de su archivo");
+    CHECK(hace("ajustar", {{"id", c[0]["id"]}, {"desde", 1700}, {"hasta", 1900}}).empty() &&
+              cortes()[0]["pedazos"] ==
+                  json::array({{{"archivo", "/g/2.mkv"}, {"desde", 800}, {"hasta", 0}},
+                               {{"archivo", "/g/3.mkv"}, {"desde", 0}, {"hasta", 100}}}),
+          "corregido a mano; si cruza de un archivo a otro, dice los dos");
+    CHECK(!hace("ajustar", {{"id", c[0]["id"]}, {"hasta", 10}}).empty(), "el final no puede ir antes");
+    hace("tramo", {{"antes", "/g/3.mkv"}, {"archivo", "/g/3.mp4"}});
+    CHECK(cortes()[0]["pedazos"][1]["archivo"] == "/g/3.mp4",
+          "si la grabación cambia de formato, la encuentra");
+    CHECK(publico(boda).dump().find("/g/") == std::string::npos, "la grabación no sale en la página");
+    m.grabaDesdeMs = 0;
     hace("reiniciar");
+    CHECK(cortes().size() == 4, "volver al principio no pierde lo marcado de una grabación hecha");
+    CHECK(hace("marcar", {{"titulo", "Beso"}, {"desde", 100}, {"hasta", 130}}).empty() &&
+              cortes().size() == 5,
+          "y se puede sumar otro pedazo después");
+    hace("estrenar");
     CHECK(cortes().empty(), "una celebración repetida no trae los minutos de la anterior");
+
+    // --- Traer cantos, la hoja del día y el informe ---
+    json b = vacio();
+    aplicar(b, "ponerCanto", {{"titulo", "Ya está"}, {"letra", "x"}});
+    const json archivos = json::array(
+        {{{"nombre", "Canción del alba"}, {"texto", "Uno\n\nEstribillo:\nSí\n\nDos"}},
+         {{"nombre", "YA ESTÁ"}, {"texto", "otra"}},
+         {{"nombre", "ya está"}, {"texto", "otra"}},
+         {{"nombre", "Vacío"}, {"texto", " \n"}},
+         {{"nombre", "viejo"},
+          {"texto", "Ma\xF1"
+                    "ana"}},
+         {{"nombre", "s1"},
+          {"texto",
+           "<song><properties><titles><title>Santo &amp; bueno</title></titles><authors><author>Luz</author>"
+           "</authors></properties><lyrics><verse name=\"v1\"><lines>Uno<br/>Dos</lines></verse>"
+           "<verse name=\"c\"><lines>Coro uno</lines></verse></lyrics></song>"}}});
+    CHECK(traer(b, archivos, "/x", false).empty() && b["biblioteca"].size() == 1 &&
+              b["traer"]["entran"].size() == 3,
+          "primero dice cuántos entrarían");
+    CHECK(b["traer"]["vacios"] == json::array({"Vacío"}) && !b["traer"]["estaban"].empty(),
+          "cuáles no, y cuáles ya estaban");
+    traer(b, archivos, "/x", true);
+    const auto canto = [&b](const std::string& titulo) {
+        for (const json& x : b["biblioteca"])
+            if (x["titulo"] == titulo) return x;
+        return json::object();
+    };
+    CHECK(canto("Santo & bueno")["autor"] == "Luz" &&
+              canto("Santo & bueno")["letra"] == "Uno\nDos\n\nEstribillo:\nCoro uno",
+          "uno de OpenLyrics, con su estribillo");
+    CHECK(canto("viejo")["letra"] == "Mañana", "uno viejo de Windows, con sus tildes");
+    aplicar(b, "agregar", {{"canto", canto("Santo & bueno")["id"]}});
+    aplicar(
+        b, "agregar",
+        {{"tipo", "lectura"}, {"titulo", "Lectura <1>"}, {"quien", "Íñigo"}, {"texto", "En aquel tiempo."}});
+    aplicar(b, "ponerCanto",
+            {{"clase", "texto"},
+             {"titulo", "Oración de siempre"},
+             {"cita", "C 1"},
+             {"letra", "Te pedimos."},
+             {"agregar", true}});
+    CHECK(b["orden"][2]["tipo"] == "lectura" && b["orden"][2]["cita"] == "C 1",
+          "un texto guardado entra como lectura");
+    const std::string hoja = hojaDelDia(b, "Hoy", false);
+    CHECK(hoja.find("Lectura &lt;1>") != std::string::npos && hoja.find("Íñigo") != std::string::npos &&
+              hoja.find("En aquel tiempo.") != std::string::npos &&
+              hoja.find("Coro uno") == std::string::npos,
+          "la hoja lleva quién lee y su texto, sin las letras");
+    CHECK(hojaDelDia(b, "Hoy", true).find("Coro uno") != std::string::npos, "que salen si se piden");
+    aplicar(b, "siguiente", {});
+    anotarCantado(b, "2026-12-20"), anotarCantado(b, "2026-12-20"), anotarCantado(b, "2026-12-27");
+    const std::string uso = loQueSeCanto(b);
+    CHECK(uso.find("\"2026-12-20\";\"Santo & bueno\";\"Luz\"") != std::string::npos &&
+              std::count(uso.begin(), uso.end(), '\n') == 3,
+          "qué se cantó cada día, una vez por día");
 
     v.erase("privado");
     CHECK(v.size() == 2 && v.dump().find("\"n\"") == std::string::npos, "sin lo privado, la letra no sale");

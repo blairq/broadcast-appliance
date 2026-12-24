@@ -20,6 +20,9 @@ Item {
     property string lugar: "centro"
     property string tipografia: "sans"
     property string mayusculas: "no"
+    property string credito: ""
+    property string imagen: ""
+    property string negro: "no"
 
     // Los pone el renderizador cuando cambia al aire (docs/funciones/GRAFICOS.md, «Cambiar al aire»).
     property var anteriores: null
@@ -36,11 +39,24 @@ Item {
         NumberAnimation on opacity { running: !raiz.sinEntrada; from: 0; to: 1; duration: 400; easing.type: Easing.InOutQuad }
     }
 
+    // Mientras no hay letra: el escudo, una foto del lugar. Con la letra no compite.
+    Image {
+        anchors.fill: parent
+        visible: raiz.texto === "" && raiz.imagen !== ""
+        source: raiz.imagen === "" ? "" : "file://" + (raiz.imagen.startsWith("/") ? "" : "/") + encodeURI(raiz.imagen.replace(/\\/g, "/")).replace(/#/g, "%23").replace(/\?/g, "%3F")
+        fillMode: Image.PreserveAspectFit
+        sourceSize: Qt.size(1920, 1080)
+    }
+
+    /// El título, lo que viene y el crédito crecen con la letra: también se leen desde el fondo.
+    readonly property int chica: Math.round(Math.max(40, tamano * 0.52))
+
     component Lamina: Item {
         id: lamina
         property string texto
         property string titulo
         property string sigue
+        property string credito
         readonly property bool izquierda: raiz.alineacion === "izquierda"
         anchors.fill: parent
 
@@ -53,14 +69,14 @@ Item {
             elide: Text.ElideRight
             text: lamina.titulo
             color: raiz.acento
-            font { family: "Rubik"; pixelSize: 40; weight: Font.Medium }
+            font { family: "Rubik"; pixelSize: raiz.chica; weight: Font.Medium }
             renderType: Text.QtRendering
         }
         Text {
             x: 110
-            y: arriba.visible ? 150 : 90
+            y: arriba.visible ? 100 + raiz.chica * 1.3 : 90
             width: parent.width - 220
-            height: parent.height - y - (abajo.visible ? 170 : 90)
+            height: parent.height - y - (abajo.visible || pie.visible ? 100 + raiz.chica * 1.5 : 90)
             horizontalAlignment: arriba.horizontalAlignment
             verticalAlignment: raiz.lugar === "abajo" ? Text.AlignBottom : Text.AlignVCenter
             wrapMode: Text.WordWrap
@@ -75,15 +91,29 @@ Item {
         }
         Text {
             id: abajo
-            visible: text !== "" && lamina.texto !== ""
-            x: 110; y: parent.height - 120
+            visible: text !== "" && lamina.texto !== "" && !pie.visible
+            x: 110; y: parent.height - 70 - height
             width: parent.width - 220
             horizontalAlignment: arriba.horizontalAlignment
             elide: Text.ElideRight
             text: lamina.sigue
             color: raiz.letra
-            opacity: 0.6
-            font { family: "Rubik"; pixelSize: 40 }
+            opacity: 0.75
+            font { family: "Rubik"; pixelSize: raiz.chica }
+            renderType: Text.QtRendering
+        }
+        // En la primera estrofa va el crédito y no lo que sigue: los dos no entran.
+        Text {
+            id: pie
+            visible: text !== "" && lamina.texto !== ""
+            x: 110; y: parent.height - 70 - height
+            width: parent.width - 220
+            horizontalAlignment: arriba.horizontalAlignment
+            elide: Text.ElideRight
+            text: lamina.credito
+            color: raiz.letra
+            opacity: 0.75
+            font { family: "Rubik"; pixelSize: Math.round(raiz.chica * 0.75) }
             renderType: Text.QtRendering
         }
     }
@@ -93,6 +123,7 @@ Item {
         texto: raiz.otroTexto ? String(raiz.anteriores.texto || "") : ""
         titulo: raiz.otroTexto ? String(raiz.anteriores.titulo || "") : ""
         sigue: raiz.otroTexto ? String(raiz.anteriores.sigue || "") : ""
+        credito: raiz.otroTexto ? String(raiz.anteriores.credito || "") : ""
         visible: raiz.otroTexto
         opacity: 0
         NumberAnimation on opacity { running: raiz.otroTexto; from: 1; to: 0; duration: 140; easing.type: Easing.InQuad }
@@ -101,6 +132,7 @@ Item {
         texto: raiz.texto
         titulo: raiz.titulo
         sigue: raiz.sigue
+        credito: raiz.credito
         readonly property bool entra: raiz.otroTexto || !raiz.cambia
         opacity: entra ? 0 : 1
         SequentialAnimation on opacity {
@@ -109,4 +141,7 @@ Item {
             NumberAnimation { from: 0; to: 1; duration: 250; easing.type: Easing.OutQuad }
         }
     }
+
+    // Encima de todo: en negro no se ve ni el fondo.
+    Rectangle { anchors.fill: parent; color: "#000000"; visible: raiz.negro === "si" }
 }

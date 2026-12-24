@@ -15,6 +15,8 @@ Item {
     property color letra: "#ffffff"
     property color acento: "#d9ad4f"
     property string tipografia: "sans"
+    property int tamano: 84
+    property string negro: "no"
 
     property var anteriores: null
     property bool sinEntrada: false
@@ -24,8 +26,10 @@ Item {
         const limpio = marca ? r.slice(2) : r, corte = limpio.indexOf("|")
         return { marca: marca, titulo: (corte < 0 ? limpio : limpio.slice(0, corte)).trim(), detalle: corte < 0 ? "" : limpio.slice(corte + 1).trim() }
     })
-    // Entran ocho. Si hay más, se ve de uno antes del de ahora en adelante.
-    readonly property int caben: 8
+    /// Crece con el tamaño elegido para la letra; más grande, entran menos.
+    readonly property real esc: Math.max(0.8, Math.min(1.5, tamano / 84))
+    // Entran ocho del tamaño de fábrica. Si hay más, se ve de uno antes del de ahora en adelante.
+    readonly property int caben: Math.max(3, Math.floor((1080 - 100 - 126 * esc - 60) / (92 * esc)))
     readonly property int ahora: todos.findIndex(r => r.marca === "ahora")
     readonly property int desde: Math.max(0, Math.min(todos.length - caben, (ahora < 0 ? todos.filter(r => r.marca === "paso").length : ahora) - 1))
     readonly property var visibles: todos.slice(desde, desde + caben)
@@ -35,17 +39,18 @@ Item {
 
     Text {
         id: cabeza
+        visible: raiz.todos.length > 0
         x: 130; y: 84
         width: parent.width - 260
         elide: Text.ElideRight
         text: raiz.titulo
         color: raiz.letra
-        font { family: raiz.familia; pixelSize: 76; weight: raiz.tipografia === "serif" ? Font.Normal : Font.DemiBold }
+        font { family: raiz.familia; pixelSize: 76 * raiz.esc; weight: raiz.tipografia === "serif" ? Font.Normal : Font.DemiBold }
         renderType: Text.QtRendering
     }
 
     Column {
-        x: 130; y: 226
+        x: 130; y: 100 + 126 * raiz.esc
         width: parent.width - 260
         Repeater {
             model: raiz.visibles
@@ -53,7 +58,7 @@ Item {
                 id: fila
                 required property var modelData
                 readonly property bool es: modelData.marca === "ahora"
-                width: parent.width; height: 92
+                width: parent.width; height: 92 * raiz.esc
                 opacity: modelData.marca === "paso" ? 0.5 : 1
                 Rectangle { visible: fila.es; anchors { fill: parent; leftMargin: -30; rightMargin: -30; topMargin: 4; bottomMargin: 4 } radius: 12; color: raiz.acento; opacity: 0.18 }
                 Text {
@@ -61,7 +66,7 @@ Item {
                     elide: Text.ElideRight
                     text: fila.modelData.titulo
                     color: raiz.letra
-                    font { family: raiz.familia; pixelSize: 48; weight: fila.es ? Font.DemiBold : Font.Normal }
+                    font { family: raiz.familia; pixelSize: 48 * raiz.esc; weight: fila.es ? Font.DemiBold : Font.Normal }
                     renderType: Text.QtRendering
                 }
                 Text {
@@ -71,12 +76,14 @@ Item {
                     elide: Text.ElideRight
                     text: fila.modelData.detalle
                     color: raiz.letra
-                    font { family: raiz.familia; pixelSize: 38 }
+                    font { family: raiz.familia; pixelSize: 38 * raiz.esc }
                     renderType: Text.QtRendering
                 }
             }
         }
     }
+
+    Rectangle { anchors.fill: parent; color: "#000000"; visible: raiz.negro === "si" }
 
     // Solo la primera vez: después cambia en su lugar, sin volver a entrar.
     opacity: sinEntrada ? 1 : 0
