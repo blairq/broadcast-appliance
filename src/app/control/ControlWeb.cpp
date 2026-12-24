@@ -273,7 +273,20 @@ bool ControlWeb::puede(const json& aparato, const mcp::Tool& tool, const json& a
     if (!acciones.is_array()) return acciones == true;
     if (args.is_null()) return !acciones.empty();
     const std::string pedida = textoDe(args, "accion");
-    return std::any_of(acciones.begin(), acciones.end(), [&](const json& x) { return x == pedida; });
+    if (!std::any_of(acciones.begin(), acciones.end(), [&](const json& x) { return x == pedida; })) return false;
+    // Y, si la página lo dice, solo esos campos de esa acción (la puerta marca la llegada y la deuda,
+    // no cambia el nombre ni el coeficiente de nadie). `id` siempre pasa: dice a quién.
+    const json campos = aparato.value("campos", json::object());
+    if (!campos.is_object() || !campos.contains(tool.name) || !campos[tool.name].is_object() || !campos[tool.name].contains(pedida))
+        return true;
+    const json& deja = campos[tool.name][pedida];
+    const json datos = args.value("datos", json::object());
+    if (!deja.is_array() || !datos.is_object()) return true;
+    for (const auto& [k, v] : datos.items()) {
+        (void)v;
+        if (k != "id" && std::find(deja.begin(), deja.end(), json(k)) == deja.end()) return false;
+    }
+    return true;
 }
 
 json ControlWeb::soloEso(const json& j, const std::vector<std::string>& rutas) {
@@ -319,7 +332,9 @@ json ControlWeb::permisosDePagina(const fs::path& archivo) {
     std::string lee; // en el idioma de la persona; si no está, el primero que haya
     for (const std::string& i : {ba::i18n::idiomaDelOperador(), std::string("en"), std::string("es")})
         if (lee.empty()) lee = textoDe(dice, i.c_str());
-    return {{"solo", solo}, {"recibe", recibe}, {"dice", lee},
+    json campos = p.value("campos", json::object()); // {herramienta: {accion: [campos]}}: lo que puede tocar
+    if (!campos.is_object()) return {{"error", traducir("control-web", "Esta página no dice bien qué puede hacer el teléfono: no se empareja.")}};
+    return {{"solo", solo}, {"recibe", recibe}, {"dice", lee}, {"campos", campos},
             {"vence", textoDe(p, "vence")}};
 }
 
@@ -449,6 +464,8 @@ json ControlWeb::resolverSolicitud(const std::string& sol, bool aprobar, const j
         datos_["aparatos"].back()["recibe"] = pagina.value("recibe", json::object());
         datos_["aparatos"].back()["vence"] = textoDe(pagina, "vence");
         if (pagina.contains("acota") && pagina["acota"].is_object()) datos_["aparatos"].back()["acota"] = pagina["acota"];
+        if (pagina.contains("campos") && pagina["campos"].is_object() && !pagina["campos"].empty())
+            datos_["aparatos"].back()["campos"] = pagina["campos"];
     }
     guardar();
     auditar(id, llenar(traducir("control-web", "emparejado desde %1 con el perfil %2"), {s.ip, perfilTexto(p)}));
