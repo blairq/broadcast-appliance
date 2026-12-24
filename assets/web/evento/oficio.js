@@ -89,9 +89,13 @@
       return uno - (enHuso(uno) - como);
     } catch (err) { return 0; }
   }
-  /// El botón que baja una cita para el calendario del celular. `c`: {titulo, dia, hora, minutos, lugar, detalle}.
+  /// El botón que baja una cita para el calendario del celular. `c`: {titulo, dia, hora, minutos, lugar, detalle,
+  /// enlace (http o https: se toca desde la cita), huso (el de esa hora, si no es el del evento)}.
   function alCalendario(e, c, texto) {
-    const ini = instante(c.dia, c.hora, e.huso);
+    const ini = instante(c.dia, c.hora, c.huso || e.huso);
+    const enlace = /^https?:\/\/\S+$/i.test(c.enlace || "") ? c.enlace : "";
+    // Muchos calendarios no muestran URL: el enlace va también en el detalle.
+    const detalle = [c.detalle, enlace].filter(Boolean).join("\n");
     if (!ini && !diaDe(c.dia)) return null;
     const z = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
     const esc = (s) => String(s || "").replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
@@ -102,7 +106,7 @@
       "DTSTAMP:" + z(Date.now()),
       ini ? "DTSTART:" + z(ini) : "DTSTART;VALUE=DATE:" + solo,
       ini ? "DTEND:" + z(ini + (c.minutos || 60) * 60000) : "DTEND;VALUE=DATE:" + siguiente,
-      "SUMMARY:" + esc(c.titulo), c.lugar ? "LOCATION:" + esc(c.lugar) : "", c.detalle ? "DESCRIPTION:" + esc(c.detalle) : "",
+      "SUMMARY:" + esc(c.titulo), c.lugar ? "LOCATION:" + esc(c.lugar) : "", detalle ? "DESCRIPTION:" + esc(detalle) : "", enlace ? "URL:" + enlace : "",
       "END:VEVENT", "END:VCALENDAR"].filter(Boolean);
     return h("button.enlace-boton", { type: "button", "aria-label": llenar(t("Agendar %1"), c.titulo || ""), al: { click: () => {
       const u = URL.createObjectURL(new Blob([lineas.join("\r\n") + "\r\n"], { type: "text/calendar" }));

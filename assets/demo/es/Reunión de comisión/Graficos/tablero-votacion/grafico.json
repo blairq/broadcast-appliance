@@ -1,5 +1,6 @@
 {
   "nombre": "Tablero de la votación",
+  "versiones": ["gobierno", "asambleas"],
   "categoria": "Asamblea",
   "descripcion": "Qué se vota, cómo votó cada uno y cómo salió: hemiciclo, lista con nombres, barras o una franja abajo. Se llena solo con la sesión o la urna. Mientras se vota muestra quiénes ya votaron, no qué votaron. Sigue el tema de la ventana o uno propio.",
   "ancho": 1920,

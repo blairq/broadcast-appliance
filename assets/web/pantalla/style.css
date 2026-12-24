@@ -39,6 +39,7 @@ html, body {
   max-width: 100%;
   overflow-wrap: break-word;
 }
+.texto.numero { font-size: clamp(64px, 26vh, 360px); font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
 .pie {
   font-size: clamp(16px, 3vh, 44px);
   color: var(--tenue);

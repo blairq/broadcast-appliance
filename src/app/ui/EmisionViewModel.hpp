@@ -107,6 +107,9 @@ class EmisionViewModel : public QObject {
     Q_INVOKABLE void grabarIgual();
     Q_INVOKABLE void startStreaming(const QString& server, const QString& key);
     Q_INVOKABLE void stopStreaming();
+    /// Lo que hay que confirmar antes de transmitir ("" = nada). Vale para lo que salga, se pida
+    /// desde la ventana, «Salidas» o el asistente. Lo pone Marco con `transmision.falta` del oficio.
+    Q_INVOKABLE void exigirParaSalirUi(const QString& falta);
     /// Pasa la transmisión a otro destino estando al aire (lo confirmó el operador).
     Q_INVOKABLE void cambiarDestinoStream(const QString& server, const QString& key);
     // Destinos adicionales (respaldo, otras plataformas): comparten los codificadores.
