@@ -40,7 +40,13 @@ Guiada {
     onCargadoChanged: Qt.callLater(acompanar)
     property var antes: null
     onMomentoChanged: Qt.callLater(acompanar)
-    Component.onCompleted: { acompanar(); prenderRepeticion() }
+    Component.onCompleted: {
+        // El tema de fábrica también queda elegido: el marcador y las placas se pintan con este dato, y sin él
+        // salían de otro color que la ventana.
+        if (!Studio.uiValor("equipo.tema")) elegirTema(temas[0].id)
+        acompanar()
+        prenderRepeticion()
+    }
     // La repetición solo sirve si ya venía guardando cuando fue la jugada: con un torneo cargado se prende sola,
     // una vez por vez que se abre. Quien la apaga, la deja apagada.
     readonly property bool conPartidos: torneo.partidos.length > 0
