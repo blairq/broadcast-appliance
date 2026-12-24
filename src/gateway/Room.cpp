@@ -451,6 +451,12 @@ int Room::request(const std::string& id, const std::string& what) {
         Participant* p = findLocked(id);
         if (p == nullptr) return kNotFound;
         out.guest.emplace_back(id, json{{"type", "request"}, {"what", what}});
+        if ((what == "mute-cam" || what == "unmute-cam") && p->sinCamara != (what == "mute-cam")) {
+            // No se confía en que la página obedezca: desde ya, su cámara no llega a ningún lado.
+            p->sinCamara = what == "mute-cam";
+            out.routes.emplace_back(p->id, routeFor(*p));
+            out.roomChanged = true;
+        }
         if (what == "lower-hand" && p->hand) {
             p->hand = false;
             out.roomChanged = true;
@@ -815,9 +821,14 @@ MediaRoute Room::routeFor(const Participant& p) {
     if (p.state == State::Admitted) {
         MediaRoute r = p.slot > 0 ? MediaRoute::program(p.slot, p.talk) : MediaRoute::backstage(p.backstageSlot, p.talk);
         r.salida = p.salida;
+        r.sinCamara = p.sinCamara;
         return r;
     }
-    if (p.state == State::Waiting && p.lobbySlot > 0) return MediaRoute::lobby(p.lobbySlot, p.talk, p.atiende);
+    if (p.state == State::Waiting && p.lobbySlot > 0) {
+        MediaRoute r = MediaRoute::lobby(p.lobbySlot, p.talk, p.atiende);
+        r.sinCamara = p.sinCamara;
+        return r;
+    }
     return {};
 }
 
@@ -890,6 +901,7 @@ json Room::toJson(const Participant& p) {
                 {"mediaUp", p.mediaUp},
                 {"mic", p.mic},
                 {"cam", p.cam},
+                {"sinCamara", p.sinCamara},
                 {"screen", p.screen},
                 {"hand", p.hand},
                 {"prueba", p.prueba},

@@ -728,6 +728,22 @@ static void testPalabraSinOradores() {
           "cada uno donde estaba");
 }
 
+/// «Sale solo su voz»: pedirle apagar la cámara no depende de que su navegador obedezca; su
+/// ruta queda sin cámara (MediaPump descarta su video) hasta que se le pida prenderla.
+static void testSinCamara() {
+    Room::Cfg cfg;
+    cfg.maxGuests = 2;
+    cfg.lobby = false;
+    Room room(cfg);
+    Recorder rec;
+    rec.attach(room);
+    const auto ana = room.connect("Ana", "", 0);
+    CHECK(!room.routeOf(ana.id).sinCamara, "de entrada, con cámara");
+    CHECK(room.request(ana.id, "mute-cam") == Room::kOk && room.routeOf(ana.id).sinCamara, "apagada desde la sala");
+    CHECK(rec.last(ana.id, "request").value("what", "") == "mute-cam", "y a la página se le pide igual");
+    CHECK(room.request(ana.id, "unmute-cam") == Room::kOk && !room.routeOf(ana.id).sinCamara, "prendida otra vez");
+}
+
 /// El nombre que elige quien pide entrar no lleva etiquetas: termina en avisos de la ventana.
 static void testNombreSinEtiquetas() {
     CHECK(Room::cleanName("<img src=\"http://127.0.0.1:35895/a\">") == "img src=\"http://127.0.0.1:35895/a\"", "sin < ni >");
@@ -740,6 +756,7 @@ int main() {
     std::printf("== test_room ==\n");
     testNombreSinEtiquetas();
     testPalabraSinOradores();
+    testSinCamara();
     testLobby();
     testAutoAdmit();
     testEntradaEscalonada();

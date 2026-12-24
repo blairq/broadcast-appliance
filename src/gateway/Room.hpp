@@ -93,6 +93,8 @@ class Room {
         int slot = 0;          ///< 1..maxGuests cuando esta admitido
         /// Sin modo oradores: dónde estaba antes de que le dieran la palabra (vuelve ahí al terminar).
         int slotAntes = 0;
+        /// El operador le pidió apagar la cámara: el gateway descarta su video (MediaRoute::sinCamara).
+        bool sinCamara = false;
         /// Sin modo oradores: le dejó su lugar al que tiene la palabra; vuelve a `devolverA` al terminar.
         int devolverA = 0;
         int lobbySlot = 0;     ///< 1..lobbySlots mientras espera (su camara la ve el operador)

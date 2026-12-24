@@ -296,8 +296,16 @@ std::string SignalingServer::pinDeHoy() {
     std::string datos;
     if (!ba::security::CredentialStore::bundle().read(kPinDelDia, datos)) return {};
     const json j = json::parse(datos, nullptr, false);
-    if (!j.is_object() || j.value("fecha", "") != hoyLocal()) return {};
-    const std::string pin = j.value("pin", "");
+    if (!j.is_object() || !j["fecha"].is_string() || j.value("fecha", "") != hoyLocal()) return {};
+    return pinGuardado();
+}
+
+std::string SignalingServer::pinGuardado() {
+    std::string datos;
+    if (!ba::security::CredentialStore::bundle().read(kPinDelDia, datos)) return {};
+    const json j = json::parse(datos, nullptr, false);
+    if (!j.is_object() || !j.contains("pin") || !j["pin"].is_string()) return {};
+    const std::string pin = j["pin"].get<std::string>();
     return pin.size() >= 4 && pin.size() <= 32 ? pin : std::string();
 }
 
