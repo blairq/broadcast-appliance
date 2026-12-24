@@ -17,9 +17,20 @@
 #include "control/BusEventos.hpp"
 #include "asamblea/VotacionUnificada.hpp"
 #include "persist/ColaEscritura.hpp"
+#include "plugins/Plugins.hpp"
 
 using namespace ba::app;
 using json = nlohmann::json;
+
+// La central de verdad se maneja con un plugin, y eso es de ba-app: acá no hay ninguno.
+namespace ba::app::plugins {
+json Plugins::estado(const std::string&) const { return json::object(); }
+json Plugins::aprobar(const std::string&, const std::string&) { return json::object(); }
+bool Plugins::aprobadoVigente(const std::string&) const { return false; }
+std::string Plugins::desdeEjemplo(const std::string&, const std::string&) { return "-"; }
+void Plugins::activar(const std::string&, bool, std::function<void(json)>) {}
+void Plugins::pedir(const std::string&, const std::string&, const json&, std::function<void(json)>, int) {}
+} // namespace ba::app::plugins
 
 namespace {
 int g_fallas = 0;
