@@ -689,6 +689,17 @@
     </message>
 </context>
 <context>
+    <name>FilaTelefono</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/FilaTelefono.qml" line="+60"/>
+        <source>%n teléfono mirando</source>
+        <translation>
+            <numerusform>%n teléfono mirando</numerusform>
+            <numerusform>%n teléfonos mirando</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>GraficosPage</name>
     <message numerus="yes">
         <location filename="../src/app/qml/pages/GraficosPage.qml" line="+473"/>
@@ -846,7 +857,7 @@
 <context>
     <name>ListaNombres</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ListaNombres.qml" line="+225"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ListaNombres.qml" line="+237"/>
         <source>Cambia el orden en que suben sus %n persona.</source>
         <translation>
             <numerusform>Cambia el orden en que suben sus %n persona.</numerusform>
@@ -862,7 +873,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+121"/>
+        <location line="+149"/>
         <source>¿Sacar a %n persona de la lista?</source>
         <translation>
             <numerusform>¿Sacar a %n persona de la lista?</numerusform>
@@ -886,7 +897,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+74"/>
+        <location line="+106"/>
         <source>Se pierde el minuto de %n persona. Sin eso no se le puede separar el video ni las fotos, y la página deja de llevar a su momento.</source>
         <translation>
             <numerusform>Se pierde el minuto de %n persona. Sin eso no se le puede separar el video ni las fotos, y la página deja de llevar a su momento.</numerusform>
@@ -905,7 +916,7 @@
 <context>
     <name>LlamarNombres</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/LlamarNombres.qml" line="+277"/>
+        <location filename="../src/app/qml/interfaces/trabajo/LlamarNombres.qml" line="+290"/>
         <source>Falta %n minuto de entrega, más o menos.</source>
         <translation>
             <numerusform>Falta %n minuto de entrega, más o menos.</numerusform>
