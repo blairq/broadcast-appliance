@@ -1,6 +1,8 @@
 // Los subtítulos de la sala, para quien necesita leer lo que se dice. Un botón: el micrófono elegido pasa a
-// texto en esta computadora y el cuadro «Subtítulos» queda abajo, en todas las escenas.
+// texto en esta computadora y el cuadro «Subtítulos» queda abajo, en todas las escenas. Si se pide, lo dicho queda
+// también en un archivo, avisando antes.
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import BA
 import "../../controls"
@@ -26,9 +28,39 @@ Bloque {
 
     EnCadaEscena { id: cuadro; tipo: "ba_subtitulos" }
 
+    /// Lo que se dijo queda escrito en la carpeta de la reunión. Los de la sala lo tienen que saber, como con la grabación.
+    readonly property var sala: ApplicationWindow.window ? ApplicationWindow.window.laSala : null
+    readonly property bool guardar: !!sala && sala.guardaTexto
+    function nodoDe(fuente) {
+        const au = Studio.audio
+        if (!au || typeof au.selectSource !== "function") return null
+        au.selectSource(fuente)
+        return Array.from((au.graph || {}).nodos || []).find(n => n.tipo === "texto") || null
+    }
+    function guardarTexto() {
+        const nodo = nodoDe(fuente)
+        const error = nodo ? Studio.audio.setTextoOpciones(nodo.id, { salidas: { archivo: guardar } }) : guardar ? qsTr("No se pudo guardar lo que se dice.") : ""
+        if (error) { sala.guardaTexto = false; Studio.notify(error, "error") }
+    }
+    // Si quedó guardando desde antes, se ve prendido.
+    Component.onCompleted: {
+        const nodo = prendida ? nodoDe(prendida.fuente) : null
+        if (nodo && sala) sala.guardaTexto = !!(nodo.salidas && nodo.salidas.archivo)
+    }
+    function cambiarGuardar(si) {
+        if (!si) { sala.guardaTexto = false; if (prendida) guardarTexto(); return }
+        ApplicationWindow.window.confirm({
+            title: qsTr("¿Ya les avisaste que queda escrito lo que se dice?"),
+            text: qsTr("Se guarda en la carpeta de la reunión, en esta computadora. Sirve para buscar después qué se dijo."),
+            accept: qsTr("Sí, guardarlo"), reject: qsTr("Todavía no"),
+            action: function() { raiz.sala.guardaTexto = true; if (raiz.prendida) raiz.guardarTexto() }
+        })
+    }
+
     function prender() {
         const error = voz.setTexto(fuente, "continuo")
         if (error) { Studio.notify(error, "error"); return }
+        guardarTexto()
         const f = Array.from(voz.fuentesTexto).find(x => x.fuente === fuente && x.modo === "continuo")
         cuadro.poner(qsTr("Subtítulos"), { flujo: f ? f.flujo : fuente, caracteres: 42, lineas: 2 }, Qt.rect(0.1, 0.8, 0.8, 0.16))
     }
@@ -59,6 +91,14 @@ Bloque {
         text: raiz.ultima ? qsTr("Lo último: «%1»").arg(raiz.ultima.texto) : qsTr("Decí una frase para probar.")
         textFormat: Text.PlainText
         color: Theme.text; font { family: Theme.font; pixelSize: 15 }
+    }
+    RowLayout {
+        visible: raiz.bajado && !!raiz.voz && raiz.voz.disponible
+        Layout.fillWidth: true
+        spacing: 10
+        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: raiz.guardar ? qsTr("Queda escrito en la carpeta de la reunión") : qsTr("Guardar también lo que se dice"); color: Theme.text; font { family: Theme.font; pixelSize: 14 } }
+        Toggle { checked: raiz.guardar; onToggled: (si) => raiz.cambiarGuardar(si)
+                 Accessible.role: Accessible.CheckBox; Accessible.checked: checked; Accessible.name: qsTr("Guardar también lo que se dice") }
     }
     GlassButton {
         visible: !!raiz.voz && raiz.voz.disponible
