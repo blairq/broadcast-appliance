@@ -353,6 +353,40 @@ int main(int argc, char** argv) {
     step(250);
     eng.clear();
     fired.clear();
+    // Quieto a propósito (la pausa de OurShow, el café de OurSummit, la espera): grabando y con la
+    // imagen quieta un minuto, no avisa; al soltarlo, se cuenta desde ahí.
+    {
+        ba::app::agent::QuietoAProposito quieto;
+        eng.create(json{{"type", "program_frozen"}, {"params", {{"forSec", 30}}}});
+        w.status = {};
+        w.status.recording = true;
+        double crudo = 0; // lo que mide el motor: no sabe de pausas
+        const auto segundos = [&](int n) {
+            for (int i = 0; i < n; ++i) {
+                crudo += 1;
+                w.prog = quieto.aplicar(json{{"valido", true}, {"luma", 90.0}, {"quieto_s", crudo},
+                                             {"salidas", {{{"id", "principal"}, {"por_omision", true}, {"valido", true}, {"luma", 90.0}, {"quieto_s", crudo}, {"sale", true}}}}},
+                                        w.now + 1000);
+                step(1000);
+            }
+        };
+        quieto.poner("pausa", true, w.now);
+        quieto.poner("espera", true, w.now);
+        segundos(60);
+        CHECK(fired.empty() && quieto.activo(), "en pausa, un minuto quieto: sin alarma");
+        quieto.poner("pausa", false, w.now);
+        segundos(40);
+        CHECK(fired.empty(), "la pausa terminó, pero la espera de otro sigue");
+        quieto.poner("espera", false, w.now);
+        segundos(29);
+        CHECK(fired.empty(), "recién soltado: lo quieto se cuenta desde ahí");
+        segundos(3);
+        CHECK(fired.size() == 1 && fired[0]["type"] == "program_frozen", "30 s después sigue igual: eso sí avisa");
+        eng.clear();
+        fired.clear();
+        w.prog = {{"valido", true}, {"luma", 120.0}, {"quieto_s", 0.0}};
+        w.status = {};
+    }
     // Cada salida por su lado: la «tv» en negro y saliendo avisa (con su nombre); la por
     // omisión anda bien y la «sala», en negro pero sin salir, no.
     eng.create(json{{"type", "program_black"}, {"params", {{"forSec", 3}, {"umbral", 16}}}});

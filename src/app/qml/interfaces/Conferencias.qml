@@ -62,6 +62,7 @@ Guiada {
     }
     property string antesDeLaPausa: ""
     function salirDeLaPausa() {
+        Studio.alarmas.quietoAProposito("pausa", false)
         if (Studio.salidas.placa.placa) Studio.salidas.placaUi(false, "", "", 600)
         if (antesDeLaPausa !== "" && Studio.currentScene === escenaPrograma) Studio.escenas.takeScene(antesDeLaPausa)
         antesDeLaPausa = ""
@@ -111,6 +112,7 @@ Guiada {
             return
         }
         silenciar(true)
+        Studio.alarmas.quietoAProposito("pausa", true) // la escena del programa o la placa, quietas a propósito
         if (escenaPrograma !== "") {
             if (Studio.currentScene !== escenaPrograma) { antesDeLaPausa = Studio.currentScene; Studio.escenas.takeScene(escenaPrograma) }
         } else {

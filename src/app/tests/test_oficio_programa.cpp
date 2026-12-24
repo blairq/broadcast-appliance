@@ -42,6 +42,14 @@ static void probarCaras() {
 /// Lo que encontró la revisión adversarial: cada caso, como se encontró.
 static void probarRevision() {
     const std::int64_t S = 1000;
+    // Tapado a los 20 s de empezar a grabar: el tramo arranca en 0:00 por el margen hacia atrás, no por un error.
+    {
+        Sesion s("programa");
+        s.m.grabaDesdeMs = s.m.ahoraMs - 20 * S, s.m.grabaArchivo = "/v/ba-1-00000.mkv";
+        CHECK(s("tapo") && s.v()["privado"]["tapados"][0]["desdeSeg"] == 0 && s.v()["privado"]["tapados"][0]["hastaSeg"] == 21, "tapado a los 20 s: de 0:00 a 0:21");
+        s.m.grabaDesdeMs = s.m.ahoraMs - 600 * S;
+        CHECK(s("tapo") && s.v()["privado"]["tapados"][1]["desdeSeg"] == 565 && s.v()["privado"]["tapados"][1]["hastaSeg"] == 601, "a los 10 min: 35 s antes");
+    }
     const auto msj = [](const char* de, const char* quien, const char* que, std::int64_t ms, const char* rol = "", const char* cuenta = "") {
         return json{{"source", de}, {"author", quien}, {"text", que}, {"ms", ms}, {"role", rol}, {"cuenta", cuenta}};
     };

@@ -34,6 +34,8 @@ Popup {
     readonly property string escenaEspera: Array.from(Studio.escenas.nombres).includes(datos.escenaEspera) ? datos.escenaEspera : ""
     /// Mientras se espera con esa escena: adónde volver y qué micrófonos cerró esta ventana.
     property var esperando: null
+    // La escena de espera puede ser una imagen quieta con música: no es que se congeló el programa.
+    onEsperandoChanged: Studio.alarmas.quietoAProposito("espera", esperando !== null)
     /// Los segundos que se demora la señal a propósito (OurShow los deja elegir).
     readonly property int retardo: Number(Studio.settings.draft["stream.retardoS"]) || 0
     /// Los que la persona destildó o tildó a mano (por id); los demás, según `sugerido`.
