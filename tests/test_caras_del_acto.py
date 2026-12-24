@@ -16,7 +16,7 @@ QtObject {
     property QtObject salidas: QtObject {
         property var filasLista: [{ id: "principal", cuidado: {}, transmitiendo: false }]
         property var pedidos: []
-        function cuidar(id, c) { pedidos.push(c.modo); filasLista = filasLista.map(s => Object.assign({}, s, { cuidado: c })) } // uno para todas
+        function cuidar(id, c) { pedidos.push(c.modo || c.quienes); filasLista = filasLista.map(s => Object.assign({}, s, { cuidado: Object.assign({}, s.cuidado, c) })) } // uno para todas
         function vivo(si) { filasLista = filasLista.map(s => Object.assign({}, s, { transmitiendo: si })) }
     }
 }
@@ -48,6 +48,9 @@ QtObject {
         entrega(true, true, false); r.dosPasa = pedidos()
         entrega(true, false, false); r.dosBajo = pedidos()
         entrega(false, false, false); r.yaNoLoPide = pedidos()
+        s.cuidar("principal", { modo: "listo", quienes: "chicos" }); pedidos()
+        entrega(false, true, false); r.chicosSinPedirlo = pedidos()
+        entrega(true, true, false); r.chicos = pedidos(); r.quienes = s.filasLista.map(x => x.cuidado.quienes + " " + x.cuidado.modo)
         console.log("R" + JSON.stringify(r)); Qt.exit(0)
     }
 }
@@ -77,3 +80,5 @@ def test_tapa_y_destapa_solo_lo_suyo(tmp_path):
     assert v["otraSinTransmitir"] == [], "prenderlo en la que no transmite cortaría la que sí"
     assert "tapar" in v["dosPasa"] and v["dosBajo"] and set(v["dosBajo"]) == {"listo"}, "con dos salidas también tapa y destapa"
     assert v["yaNoLoPide"] == [], "apagar el detector en vivo tampoco"
+    assert v["chicosSinPedirlo"] == [], "si la escuela no lo eligió, no se toca nada"
+    assert v["chicos"][0] == "todos" and set(v["quienes"]) == {"todos tapar"}, "por la edad puede escaparse quien no tiene permiso"

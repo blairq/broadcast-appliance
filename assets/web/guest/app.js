@@ -1026,7 +1026,7 @@
     .then((r) => r.json())
     .then((d) => {
       if (!d || !d.ok) return;
-      if (d.pedirDatos === false) $("datos").classList.add("hidden");
+      if (d.pedirDatos === false || !BAQuien.pideDatos(d.version)) $("datos").classList.add("hidden");
       if (d.version) BAi18n.ajustar((texto, idioma) => BAQuien.conQuien(texto, d.version, idioma));
     })
     .catch(() => {});

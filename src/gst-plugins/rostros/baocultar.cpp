@@ -15,11 +15,16 @@
 // un cuadro —no cargó, se cayó, se trabó, la máquina no da abasto— ese cuadro sale tapado ENTERO.
 // El hilo de la imagen no espera nunca al detector.
 //
+// A QUIÉN: de fábrica, a todos. `quienes=chicos` deja ver a los adultos y `caras` (vectores de SFace) a
+// quienes se marcaron; siempre con varias vistas seguidas sin dudas (core/rostros/SeVe.hpp). Esos modelos
+// se abren recién cuando hacen falta, y si no abren se tapa a todos. Averiguar quién es va en otro hilo: tarda
+// más que encontrar las caras, y si se atrasa quedan tapadas esas, no el cuadro entero.
+//
 // `tapar=false` deja pasar todo, pero sigue mirando: al ponerlo en true, lo que todavía no salió ya
 // está mirado y sale tapado desde el primer cuadro.
 //
 // Cada segundo, y cuando cambia, un mensaje de elemento «ba-ocultar» al bus con el `json` de
-// `estado`: {estado: «apagado» | «tapando» | «entero», caras, ms, motivo, enteros, cuadros}.
+// `estado`: {estado: «apagado» | «tapando» | «entero», caras, a_la_vista, ms, motivo, aviso, enteros, cuadros}.
 // ============================================================================
 #include <gst/gst.h>
 #include <gst/video/video.h>
@@ -35,10 +40,12 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "rostros/Ocultar.hpp"
 #include "rostros/Rostros.hpp"
+#include "rostros/SeVe.hpp"
 #include "vision.hpp"
 
 namespace {
@@ -50,6 +57,24 @@ std::string gModelos; ///< al lado del plugin (la pone ba_registrar_ocultar)
 
 /// El lado más largo de lo que mira el detector (su entrada es de 640).
 constexpr int kLado = 640;
+/// Lo que puede tardar por vez en averiguar quién puede verse, y lo que descansa como mucho antes de otra.
+constexpr int kDudarMs = 100, kDescansoMs = 150;
+/// Con más que esto por vez no hay certezas a tiempo: se tapa a todos, y se avisa.
+constexpr double kTardeMs = 300;
+
+/// Una cara vista, con sus cinco puntos (en fracciones del cuadro) si los hay.
+struct Vio : ba::rostros::Vista {
+    double puntos[10] = {};
+    bool conPuntos = false;
+};
+
+/// Un cuadro con sus caras, para averiguar quién puede verse.
+struct Pregunta {
+    GstBuffer* cuadro = nullptr;
+    GstVideoInfo info{};
+    std::int64_t hora = -1;
+    std::vector<Vio> caras;
+};
 
 struct Estado {
     std::mutex mu;
@@ -64,6 +89,11 @@ struct Estado {
     bool esperar = false;
     std::string detector = "auto"; ///< auto | vision | yunet
     std::string modelos, libres, tapadas;
+    std::string quienes = "todos"; ///< todos | chicos
+    std::string caras;             ///< [[128 números], …]: las que se dejan ver
+    int eleccion = 1;              ///< cambia con a quién se tapa: lo averiguado con otra no vale
+    std::string aviso;             ///< lo que se eligió no se puede hacer (falta un modelo): se tapa a todos
+    int aLaVista = 0;
     Ocultador::Ajustes ajustes;
     int simularFallaMs = 0; ///< para las pruebas: el detector se queda trabado esto
     // Lo que se sabe (bajo mu).
@@ -80,7 +110,10 @@ struct Estado {
     std::uint64_t cuadros = 0, enteros = 0;
     std::string dicho; ///< el último estado contado
     std::int64_t dichoUs = 0;
-    std::thread hilo;
+    Pregunta pregunta; ///< la que espera al hilo que averigua (cuadro == nullptr: ninguna)
+    double msQuien = 0;
+    std::condition_variable hayPregunta;
+    std::thread hilo, hiloQuien;
 };
 
 } // namespace
@@ -111,6 +144,8 @@ enum {
     PROP_TAPADAS,
     PROP_DETECTOR,
     PROP_MODELOS,
+    PROP_QUIENES,
+    PROP_CARAS,
     PROP_ESPERAR,
     PROP_FALLA,
     PROP_ESTADO
@@ -157,27 +192,78 @@ void aBgra(const GstVideoFrame& f, int x0, int y0, int pw, int ph, int w, int h,
 struct Detector {
     std::unique_ptr<ba::rostros::Motor> motor;
     bool probado = false;
-    std::vector<std::uint8_t> chico;
+    std::vector<std::uint8_t> chico, recorte;
+    ba::rostros::SeVe seVe;
+
+    void abrir(const std::string& modelos) {
+        if (probado) return;
+        probado = true;
+        motor = std::make_unique<ba::rostros::Motor>();
+        if (!motor->abrir(modelos, true)) GST_WARNING("ocultar: %s", motor->error().c_str());
+    }
+
+    /// De cada cara, la duda de que pueda verse. Con el tiempo contado: a las que no llegan les toca la próxima.
+    void dudar(const GstVideoFrame& f, const std::vector<std::size_t>& orden, std::vector<Vio>& caras) {
+        const auto t0 = std::chrono::steady_clock::now();
+        const int W = GST_VIDEO_FRAME_WIDTH(&f), H = GST_VIDEO_FRAME_HEIGHT(&f);
+        for (const std::size_t i : orden) {
+            Vio& v = caras[i];
+            if (std::chrono::steady_clock::now() - t0 > std::chrono::milliseconds(kDudarMs)) return;
+            v.duda = 1;
+            if (!v.conPuntos) continue;
+            // Del cuadro de verdad, no del achicado: la cara y su alrededor.
+            const int x0 = std::clamp(static_cast<int>((v.caja.x - v.caja.ancho * 0.5) * W), 0, W - 2) & ~1;
+            const int y0 = std::clamp(static_cast<int>((v.caja.y - v.caja.alto * 0.5) * H), 0, H - 2) & ~1;
+            const int pw = std::min(W - x0, static_cast<int>(v.caja.ancho * 2 * W)) & ~1, ph = std::min(H - y0, static_cast<int>(v.caja.alto * 2 * H)) & ~1;
+            if (pw < 32 || ph < 32) continue;
+            const double e = std::min(1.0, 400.0 / std::max(pw, ph));
+            const int w = static_cast<int>(pw * e), h = static_cast<int>(ph * e);
+            aBgra(f, x0, y0, pw, ph, w, h, recorte);
+            const auto x = [&](double q) { return (q * W - x0) * w / pw; };
+            const auto y = [&](double q) { return (q * H - y0) * h / ph; };
+            ba::rostros::Cara c;
+            c.x = static_cast<int>(x(v.caja.x)), c.y = static_cast<int>(y(v.caja.y));
+            c.ancho = static_cast<int>(v.caja.ancho * W * w / pw), c.alto = static_cast<int>(v.caja.alto * H * h / ph);
+            // En el borde del cuadro está cortada, aunque el recorte la muestre entera.
+            if (v.caja.x <= 0 || v.caja.y <= 0 || v.caja.x + v.caja.ancho >= 1 || v.caja.y + v.caja.alto >= 1) continue;
+            c.confianza = static_cast<float>(v.confianza);
+            for (int k = 0; k < 5; ++k) c.puntos[k * 2] = static_cast<float>(x(v.puntos[k * 2])), c.puntos[k * 2 + 1] = static_cast<float>(y(v.puntos[k * 2 + 1]));
+            v.duda = seVe.duda(*motor, recorte.data(), w, h, c, v.caja.alto * H);
+        }
+    }
 
     /// Las caras de una parte del cuadro, en fracciones del cuadro. false: no se pudo mirar.
     bool parte(const GstVideoFrame& f, int x0, int y0, int pw, int ph, bool conVision, double conf,
-               std::vector<ba::rostros::Vista>& out, std::string& error) {
+               std::vector<Vio>& out, std::string& error) {
         const int W = GST_VIDEO_FRAME_WIDTH(&f), H = GST_VIDEO_FRAME_HEIGHT(&f);
         const double e = std::min(1.0, static_cast<double>(kLado) / std::max(pw, ph));
         const int w = std::max(16, static_cast<int>(pw * e)), h = std::max(16, static_cast<int>(ph * e));
         aBgra(f, x0, y0, pw, ph, w, h, chico);
-        const auto sumar = [&](double x, double y, double an, double al, double c) {
+        const auto sumar = [&](double x, double y, double an, double al, double c, const float* puntos) {
             const CajaF n{(x0 + x * pw) / W, (y0 + y * ph) / H, an * pw / W, al * ph / H};
+            const auto poner = [&](Vio& v) {
+                if (puntos == nullptr) return;
+                v.conPuntos = true;
+                for (int k = 0; k < 5; ++k) {
+                    v.puntos[k * 2] = (x0 + static_cast<double>(puntos[k * 2]) / w * pw) / W;
+                    v.puntos[k * 2 + 1] = (y0 + static_cast<double>(puntos[k * 2 + 1]) / h * ph) / H;
+                }
+            };
             for (auto& v : out) { // la misma, vista en otra parte: queda la más grande. En la duda son dos
                 const double cw = std::min(v.caja.x + v.caja.ancho, n.x + n.ancho) - std::max(v.caja.x, n.x);
                 const double ch = std::min(v.caja.y + v.caja.alto, n.y + n.alto) - std::max(v.caja.y, n.y);
                 if (cw > 0 && ch > 0 && cw * ch > 0.5 * std::max(v.caja.ancho * v.caja.alto, n.ancho * n.alto)) {
                     if (n.ancho * n.alto > v.caja.ancho * v.caja.alto) v.caja = n;
+                    if (!v.conPuntos || c > v.confianza) poner(v);
                     v.confianza = std::max(v.confianza, c);
                     return;
                 }
             }
-            out.push_back({n, c});
+            Vio nueva;
+            nueva.caja = n;
+            nueva.confianza = c;
+            poner(nueva);
+            out.push_back(nueva);
         };
         if (conVision) {
             std::vector<ba::rostros::CajaVision> v;
@@ -185,7 +271,7 @@ struct Detector {
                 error = "Vision no pudo mirar el cuadro";
                 return false;
             }
-            for (const auto& c : v) sumar(c.x, c.y, c.ancho, c.alto, c.confianza);
+            for (const auto& c : v) sumar(c.x, c.y, c.ancho, c.alto, c.confianza, nullptr);
             return true;
         }
         const auto caras = motor->detectar(chico.data(), w, h, static_cast<float>(conf));
@@ -195,14 +281,78 @@ struct Detector {
         }
         for (const auto& c : caras)
             sumar(static_cast<double>(c.x) / w, static_cast<double>(c.y) / h, static_cast<double>(c.ancho) / w,
-                  static_cast<double>(c.alto) / h, c.confianza);
+                  static_cast<double>(c.alto) / h, c.confianza, c.puntos);
         return true;
     }
 };
 
-void bucle(BaOcultar* self) {
+/// [[128 números], …]. Lo que no se entiende se saltea.
+std::vector<std::vector<float>> leerVectores(const std::string& texto) {
+    std::vector<std::vector<float>> out;
+    const nlohmann::json j = nlohmann::json::parse(texto, nullptr, false);
+    if (j.is_array())
+        for (const auto& v : j)
+            if (v.is_array() && !v.empty() && std::all_of(v.begin(), v.end(), [](const auto& x) { return x.is_number(); })) out.push_back(v.get<std::vector<float>>());
+    return out;
+}
+
+/// Averigua quién puede verse en un cuadro ya mirado, y lo anota. `l` entra y sale tomado.
+void averiguar(Estado* st, Detector& det, int& conCual, Pregunta p, std::unique_lock<std::mutex>& l) {
+    const GstVideoInfo info = p.info;
+    const std::string modelos = st->modelos.empty() ? gModelos : st->modelos;
+    const double conf = std::min(st->ajustes.confianza, st->ajustes.confianzaSeguir);
+    const bool cambio = conCual != st->eleccion;
+    if (cambio) det.seVe.poner(st->quienes == "chicos", leerVectores(st->caras));
+    conCual = st->eleccion;
+    std::vector<std::size_t> orden = st->oc.orden(p.hora, {p.caras.begin(), p.caras.end()});
+    l.unlock();
+    const auto t0 = std::chrono::steady_clock::now();
+    det.abrir(modelos);
+    if (cambio) det.seVe.abrir(*det.motor, modelos);
+    GstVideoFrame f;
+    std::vector<CajaF> cajas;
+    for (const Vio& v : p.caras) cajas.push_back(v.caja);
+    if (det.motor->abierto() && gst_video_frame_map(&f, &info, p.cuadro, GST_MAP_READ)) {
+        // Vision no da los puntos con los que se mira quién es: se le suman los de YuNet.
+        std::string sinEso;
+        if (std::any_of(p.caras.begin(), p.caras.end(), [](const Vio& v) { return !v.conPuntos; }))
+            det.parte(f, 0, 0, GST_VIDEO_INFO_WIDTH(&info), GST_VIDEO_INFO_HEIGHT(&info), false, conf, p.caras, sinEso);
+        det.dudar(f, orden, p.caras);
+        gst_video_frame_unmap(&f);
+    }
+    gst_buffer_unref(p.cuadro);
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    p.caras.resize(cajas.size()); // con las cajas de antes: es como se las encuentra
+    for (std::size_t i = 0; i < cajas.size(); ++i) p.caras[i].caja = cajas[i];
+    l.lock();
+    if (!cambio) st->msQuien = st->msQuien <= 0 ? ms : st->msQuien * 0.8 + ms * 0.2; // la primera carga los modelos
+    st->aviso = !det.motor->abierto() ? det.motor->error() : det.seVe.error();
+    if (st->aviso.empty() && st->msQuien > kTardeMs) st->aviso = "la computadora no llega a reconocer a tiempo";
+    if (conCual == st->eleccion) st->oc.averiguado(p.hora, {p.caras.begin(), p.caras.end()});
+}
+
+void bucleQuien(BaOcultar* self) {
     Estado* st = self->st;
     Detector det;
+    int conCual = 0;
+    std::unique_lock<std::mutex> l(st->mu);
+    while (true) {
+        st->hayPregunta.wait(l, [&] { return st->fin || st->pregunta.cuadro != nullptr; });
+        if (st->fin) return;
+        const auto t0 = std::chrono::steady_clock::now();
+        averiguar(st, det, conCual, std::exchange(st->pregunta, {}), l);
+        // Nunca más de medio núcleo.
+        const auto descanso = std::min<std::chrono::steady_clock::duration>(std::chrono::steady_clock::now() - t0, std::chrono::milliseconds(kDescansoMs));
+        st->hayPregunta.wait_for(l, descanso, [&] { return st->fin; });
+    }
+}
+
+bool aTodos(const Estado* st) { return st->quienes != "chicos" && st->caras.size() < 5; } // «[]» es nadie
+
+void bucle(BaOcultar* self) {
+    Estado* st = self->st;
+    Detector det, quien;
+    int conCual = 0;
     std::unique_lock<std::mutex> l(st->mu);
     while (true) {
         st->hayTrabajo.wait(l, [&] { return st->fin || st->mirar != nullptr; });
@@ -218,14 +368,10 @@ void bucle(BaOcultar* self) {
 
         const auto t0 = std::chrono::steady_clock::now();
         std::string error;
-        std::vector<ba::rostros::Vista> caras;
+        std::vector<Vio> caras;
         bool bien = false;
         const bool conVision = cual != "yunet" && ba::rostros::hayVision();
-        if (!conVision && !det.probado) {
-            det.probado = true;
-            det.motor = std::make_unique<ba::rostros::Motor>();
-            if (!det.motor->abrir(modelos, true)) GST_WARNING_OBJECT(self, "ocultar: %s", det.motor->error().c_str());
-        }
+        if (!conVision) det.abrir(modelos);
         if (falla > 0) std::this_thread::sleep_for(std::chrono::milliseconds(falla));
         GstVideoFrame f;
         if (!conVision && !det.motor->abierto())
@@ -241,14 +387,27 @@ void bucle(BaOcultar* self) {
                 bien = det.parte(f, (k % 2) * (W - pw), (k / 2) * (H - ph), pw, ph, conVision, conf, caras, error);
             gst_video_frame_unmap(&f);
         }
-        gst_buffer_unref(b);
         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 
         l.lock();
         st->mirando = -1;
         st->ms = st->ms <= 0 ? ms : st->ms * 0.8 + ms * 0.2;
         st->error = error;
-        if (bien) st->oc.visto(hora, caras);
+        const bool todos = aTodos(st);
+        if (todos) st->aviso.clear(), st->msQuien = 0;
+        else
+            for (Vio& v : caras) v.duda = ba::rostros::kSinMirar;
+        if (bien) st->oc.visto(hora, {caras.begin(), caras.end()});
+        if (bien && !todos && !caras.empty()) {
+            Pregunta p{gst_buffer_ref(b), info, hora, std::move(caras)};
+            if (st->esperar) averiguar(st, quien, conCual, std::move(p), l); // un archivo: se averiguan todas
+            else {
+                if (st->pregunta.cuadro != nullptr) gst_buffer_unref(st->pregunta.cuadro); // vale más la nueva
+                st->pregunta = std::move(p);
+                st->hayPregunta.notify_one();
+            }
+        }
+        gst_buffer_unref(b);
         st->hayMirada.notify_all();
     }
 }
@@ -305,6 +464,8 @@ void pintar(GstVideoFrame& f, const std::vector<CajaF>& cajas, bool pixelar, gui
 std::string estadoJson(const Estado* st, const std::string& cual) {
     return nlohmann::json{{"estado", cual},
                           {"caras", st->oc.cantidad()},
+                          {"a_la_vista", st->aLaVista},
+                          {"aviso", st->aviso},
                           {"ms", std::round(st->ms * 10) / 10},
                           {"motivo", cual == "entero" ? (st->error.empty() ? "el detector no da abasto" : st->error) : ""},
                           {"cuadros", st->cuadros},
@@ -325,6 +486,7 @@ GstFlowReturn sacar(BaOcultar* self, std::unique_lock<std::mutex>& l) {
     if (st->tapar) {
         d = st->oc.decidir(hora);
         cual = d.entero ? "entero" : "tapando";
+        st->aLaVista = d.aLaVista;
     }
     ++st->cuadros;
     st->enteros += d.entero ? 1 : 0;
@@ -365,6 +527,8 @@ void soltarCola(Estado* st) { // bajo mu
     st->cola.clear();
     if (st->mirar != nullptr) gst_buffer_unref(st->mirar);
     st->mirar = nullptr;
+    if (st->pregunta.cuadro != nullptr) gst_buffer_unref(st->pregunta.cuadro);
+    st->pregunta = {};
     st->proxima = 0;
     st->oc.olvidar();
 }
@@ -481,6 +645,15 @@ static void ba_ocultar_set_property(GObject* o, guint id, const GValue* v, GPara
             st->tapadas = texto();
             zonas();
             break;
+        case PROP_QUIENES:
+        case PROP_CARAS: {
+            std::string& cual = id == PROP_QUIENES ? st->quienes : st->caras;
+            if (texto() == cual) break;
+            cual = texto();
+            ++st->eleccion;
+            st->oc.dudarDeTodas(); // lo que se sabía era con la elección de antes
+            break;
+        }
         case PROP_DETECTOR: st->detector = texto(); break;
         case PROP_MODELOS: st->modelos = texto(); break;
         case PROP_ESPERAR: st->esperar = g_value_get_boolean(v); break;
@@ -504,6 +677,8 @@ static void ba_ocultar_get_property(GObject* o, guint id, GValue* v, GParamSpec*
         case PROP_MARGEN: g_value_set_double(v, st->ajustes.margen); break;
         case PROP_LIBRES: g_value_set_string(v, st->libres.c_str()); break;
         case PROP_TAPADAS: g_value_set_string(v, st->tapadas.c_str()); break;
+        case PROP_QUIENES: g_value_set_string(v, st->quienes.c_str()); break;
+        case PROP_CARAS: g_value_set_string(v, st->caras.c_str()); break;
         case PROP_DETECTOR: g_value_set_string(v, st->detector.c_str()); break;
         case PROP_MODELOS: g_value_set_string(v, st->modelos.c_str()); break;
         case PROP_ESPERAR: g_value_set_boolean(v, st->esperar); break;
@@ -521,16 +696,19 @@ static GstStateChangeReturn ba_ocultar_change_state(GstElement* e, GstStateChang
         st->fin = false;
         st->entrada = -1;
         st->hilo = std::thread(bucle, self);
+        st->hiloQuien = std::thread(bucleQuien, self);
     }
     if (t == GST_STATE_CHANGE_PAUSED_TO_READY) {
         std::lock_guard<std::mutex> l(st->mu);
         st->fin = true;
         st->hayTrabajo.notify_all();
+        st->hayPregunta.notify_all();
         st->hayMirada.notify_all();
     }
     const GstStateChangeReturn r = GST_ELEMENT_CLASS(ba_ocultar_parent_class)->change_state(e, t);
     if (t == GST_STATE_CHANGE_PAUSED_TO_READY) {
         if (st->hilo.joinable()) st->hilo.join();
+        if (st->hiloQuien.joinable()) st->hiloQuien.join();
         std::lock_guard<std::mutex> l(st->mu);
         soltarCola(st);
         st->hayInfo = false;
@@ -566,8 +744,10 @@ static void ba_ocultar_class_init(BaOcultarClass* k) {
     prop(PROP_MARGEN, g_param_spec_double("margen", "Margen", "Cuánto se agranda cada lado, en caras", 0, 2, 0.35, rw));
     prop(PROP_LIBRES, g_param_spec_string("libres", "Zonas que se ven", "x,y,ancho,alto;… en fracciones: ahí no se tapa", "", rw));
     prop(PROP_TAPADAS, g_param_spec_string("tapadas", "Zonas que se tapan igual", "Lo que está encima de una zona que se ve", "", rw));
+    prop(PROP_QUIENES, g_param_spec_string("quienes", "A quiénes", "todos | chicos (los adultos se ven: se equivoca seguido)", "todos", rw));
+    prop(PROP_CARAS, g_param_spec_string("caras", "Caras que se ven", "[[128 números], …] (los vectores de SFace de Personas)", "", rw));
     prop(PROP_DETECTOR, g_param_spec_string("detector", "Detector", "auto | vision (Mac) | yunet", "auto", rw));
-    prop(PROP_MODELOS, g_param_spec_string("modelos", "Modelos", "La carpeta de yunet.onnx (vacío: la del programa)", "", rw));
+    prop(PROP_MODELOS, g_param_spec_string("modelos", "Modelos", "La carpeta de yunet.onnx, sface.onnx y edad.onnx (vacío: la del programa)", "", rw));
     prop(PROP_ESPERAR, g_param_spec_boolean("esperar", "Esperar", "Espera al detector (para un archivo; en vivo, no)", FALSE, rw));
     prop(PROP_FALLA, g_param_spec_int("simular-falla-ms", "Simular una falla", "Para las pruebas: cada mirada tarda esto de más", 0, 60000, 0, rw));
     prop(PROP_ESTADO, g_param_spec_string("estado", "Estado", "JSON", "", static_cast<GParamFlags>(G_PARAM_READABLE | G_PARAM_STATIC_STRINGS)));

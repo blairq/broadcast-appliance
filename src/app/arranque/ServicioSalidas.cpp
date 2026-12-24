@@ -32,7 +32,29 @@ audio::ObjetivoLoudness ServicioSalidas::objetivoLoudness() {
 
 void ServicioSalidas::cuidarGuardadas() {
     for (const auto& s : salidas::leer(config::leerObjeto(archivoSalidas())).salidas)
-        if (!s.cuidado.empty()) rt_.motorPropio().cuidarCaras(s.id, s.cuidado);
+        if (!s.cuidado.empty()) rt_.motorPropio().cuidarCaras(s.id, conCaras(s.cuidado));
+}
+
+nlohmann::json ServicioSalidas::conCaras(const nlohmann::json& cuidado) const {
+    nlohmann::json c = cuidado;
+    if (!cuidado.is_object() || !cuidado.contains("personas")) return c;
+    nlohmann::json v = nlohmann::json::array();
+    std::lock_guard<std::mutex> l(carasMu_);
+    for (const auto& id : cuidado["personas"])
+        if (const auto it = id.is_string() ? caras_.find(id.get<std::string>()) : caras_.end(); it != caras_.end())
+            for (const auto& x : it->second) v.push_back(x);
+    c["caras"] = std::move(v);
+    return c;
+}
+
+void ServicioSalidas::conocerCaras(std::map<std::string, std::vector<std::vector<float>>> caras) {
+    {
+        std::lock_guard<std::mutex> l(carasMu_);
+        if (caras == caras_) return;
+        caras_ = std::move(caras);
+    }
+    for (const auto& s : salidas::leer(config::leerObjeto(archivoSalidas())).salidas)
+        if (s.cuidado.contains("personas")) rt_.motorPropio().cuidarCaras(s.id, conCaras(s.cuidado));
 }
 
 void ServicioSalidas::crearSalidasGuardadas() {
@@ -93,7 +115,7 @@ nlohmann::json ServicioSalidas::salidas() const {
 std::string ServicioSalidas::crearSalida(const std::string& id, const std::string& nombre, const std::string& color) {
     salidas::Lista l = salidas::leer(config::leerObjeto(archivoSalidas()));
     if (std::string e = salidas::agregar(l, {id, nombre, color, 0, {}, {}, {}, nlohmann::json::object()}); !e.empty()) return e;
-    rt_.motorPropio().cuidarCaras(id, l.buscar(id)->cuidado); // antes de que exista: nace tapada
+    rt_.motorPropio().cuidarCaras(id, conCaras(l.buscar(id)->cuidado)); // antes de que exista: nace tapada
     // Que la máquina dé abasto lo dice sistema_recursos: el tope es el límite que puso el operador.
     if (!rt_.motorPropio().crearSalida(id, l.buscar(id)->nombre)) return rt_.motorPropio().lastError();
     if (!config::guardar(archivoSalidas(), salidas::aJson(l)))
@@ -112,7 +134,7 @@ std::string ServicioSalidas::editarSalida(const std::string& id, const nlohmann:
     if (std::string e = salidas::editar(l, id, cambios); !e.empty()) return e;
     config::guardar(archivoSalidas(), salidas::aJson(l));
     if (cambios.contains("cuidado"))
-        for (const auto& s : l.salidas) rt_.motorPropio().cuidarCaras(s.id, s.cuidado);
+        for (const auto& s : l.salidas) rt_.motorPropio().cuidarCaras(s.id, conCaras(s.cuidado));
     publicarSalidas(rt_.motorPropio().status());
     rt_.avisar(Cambio::Salidas);
     return {};

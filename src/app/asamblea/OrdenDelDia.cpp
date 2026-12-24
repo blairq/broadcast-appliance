@@ -89,7 +89,8 @@ void OrdenDelDia::guardar() const {
 
 void OrdenDelDia::publicar() {
     guardar();
-    bus_.publicar("sesion/punto", actual());
+    // Lo leen la bitácora, los plugins, la botonera y los celulares: de lo reservado, nada.
+    bus_.publicar("sesion/punto", actualPublico());
     emit cambio();
 }
 
@@ -241,7 +242,16 @@ json OrdenDelDia::sinReservados() const {
         if (p.value("oculto", false)) {
             p = {{"n", p.value("n", 0)}, {"titulo", ba::i18n::traducir("asamblea", "(tema agregado en sesión reservada)")}, {"estado", "reservado"}};
         } else if (p.value("reservado", false) && !p.value("por_votacion", false)) {
+            // Los ratos que se trató a la vista de todos quedan: ya se vieron en vivo y llevan su video.
+            json vistos = json::array();
+            for (const auto& v : p.value("veces", json::array()))
+                if (!v.value("reservado", false) && v.value("hasta", 0LL) > 0) vistos.push_back(v);
             for (const char* k : {"inicio_ms", "fin_ms", "publico_ms", "veces", "resultado"}) p.erase(k);
+            if (!vistos.empty()) {
+                p["inicio_ms"] = vistos.front()["desde"];
+                p["fin_ms"] = vistos.back()["hasta"];
+                p["veces"] = std::move(vistos);
+            }
             p["estado"] = "reservado";
         } else if (p.value("resultado_reservado", false)) {
             p["resultado"] = "";
@@ -269,8 +279,9 @@ json OrdenDelDia::actual() const {
 }
 
 json OrdenDelDia::actualPublico() const {
-    const json a = actual();
-    return a.value("reservado", false) ? json::object() : a;
+    for (json& p : publicos(false))
+        if (p.value("estado", std::string()) == "en_tratamiento") return p;
+    return json::object();
 }
 
 void OrdenDelDia::dejar(json& p, std::int64_t ahora) {

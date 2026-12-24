@@ -32,15 +32,23 @@ bool soloOrden(const json& a, const json& b, bool ids) {
     return a.size() == b.size() && std::all_of(a.begin(), a.end(), [&](const json& x) { return tiene(b, x, ids); });
 }
 
-std::optional<json> lista(json actual, const json& antes, const json& despues) {
+std::optional<json> lista(json actual, const json& antes, const json& despues, bool igual) {
     const bool ids = porIds(actual) && porIds(antes) && porIds(despues);
+    // Sin id no se sabe cuál es cuál si después cambió: por el lugar si son los mismos; si no, como estaba.
+    if (igual && !ids) {
+        if (std::optional<json> r = lista(actual, antes, despues, false)) return r;
+        if (actual.size() != antes.size() || actual.size() != despues.size()) return antes;
+        for (std::size_t i = 0; i < antes.size(); ++i) actual[i] = *sinEsePaso(actual[i], antes[i], despues[i], true);
+        return actual;
+    }
     // Se cambió el orden: solo si nadie sumó, sacó ni movió después.
     if (soloOrden(antes, despues, ids)) {
         bool mismoOrden = true;
         for (std::size_t i = 0; mismoOrden && i < antes.size(); ++i)
             mismoOrden = ids ? idDe(antes[i]) == idDe(despues[i]) : antes[i] == despues[i];
-        if (!mismoOrden) {
-            if (!soloOrden(actual, despues, ids)) return std::nullopt;
+        const bool losMismos = soloOrden(actual, despues, ids);
+        if (!mismoOrden && !losMismos && !igual) return std::nullopt;
+        if (!mismoOrden && losMismos) {
             json r = json::array();
             for (const json& x : antes) {
                 const auto a = busca(actual, x, ids);
@@ -53,21 +61,30 @@ std::optional<json> lista(json actual, const json& antes, const json& despues) {
     for (const json& x : despues) {
         if (tiene(antes, x, ids)) continue;
         const auto it = busca(actual, x, ids); // lo sumó ese paso
-        if (it == actual.end()) return std::nullopt;
+        if (it == actual.end()) {
+            if (igual) continue;
+            return std::nullopt;
+        }
         // Lo que se le cambió después también se iría sin avisar.
-        if (*it != x) return std::nullopt;
+        if (*it != x && !igual) return std::nullopt;
         actual.erase(it);
     }
     for (std::size_t i = 0; i < antes.size(); ++i) {
         const json& x = antes[i];
         const auto d = std::find_if(despues.begin(), despues.end(), [&](const json& y) { return ids ? idDe(y) == idDe(x) : y == x; });
         if (d == despues.end()) { // lo sacó ese paso
-            if (ids && tiene(actual, x, ids)) return std::nullopt;
+            if (ids && tiene(actual, x, ids)) {
+                if (igual) continue;
+                return std::nullopt;
+            }
             actual.insert(lugarDe(actual, antes, i, ids), json(x));
         } else if (ids && *d != x) {
             const auto it = busca(actual, x, ids);
-            if (it == actual.end()) return std::nullopt;
-            std::optional<json> uno = sinEsePaso(*it, x, *d);
+            if (it == actual.end()) {
+                if (igual) continue;
+                return std::nullopt;
+            }
+            std::optional<json> uno = sinEsePaso(*it, x, *d, igual);
             if (!uno) return std::nullopt;
             *it = std::move(*uno);
         }
@@ -84,21 +101,24 @@ std::string nombreDe(const json& x) {
 }
 } // namespace
 
-std::optional<json> sinEsePaso(const json& actual, const json& antes, const json& despues) {
+std::optional<json> sinEsePaso(const json& actual, const json& antes, const json& despues, bool deTodosModos) {
     if (antes == despues) return actual;
     if (actual == despues) return antes;
-    if (actual.is_array() && antes.is_array() && despues.is_array()) return lista(actual, antes, despues);
-    if (!actual.is_object() || !antes.is_object() || !despues.is_object()) return std::nullopt;
+    if (actual.is_array() && antes.is_array() && despues.is_array()) return lista(actual, antes, despues, deTodosModos);
+    const std::optional<json> choca = deTodosModos ? std::optional<json>(antes) : std::nullopt;
+    if (!actual.is_object() || !antes.is_object() || !despues.is_object()) return choca;
     json r = actual;
     for (const auto& [k, x] : antes.items()) {
         const auto d = despues.find(k);
         const auto a = r.find(k);
-        if (d == despues.end()) {
-            if (a != r.end()) return std::nullopt;
+        if (d != despues.end() && *d == x) continue;
+        if ((d == despues.end()) != (a == r.end())) { // lo puso o lo sacó otro después
+            if (!deTodosModos) return std::nullopt;
             r[k] = x;
-        } else if (*d != x) {
-            if (a == r.end()) return std::nullopt;
-            std::optional<json> uno = sinEsePaso(*a, x, *d);
+        } else if (d == despues.end()) {
+            r[k] = x;
+        } else {
+            std::optional<json> uno = sinEsePaso(*a, x, *d, deTodosModos);
             if (!uno) return std::nullopt;
             *a = std::move(*uno);
         }
@@ -106,8 +126,8 @@ std::optional<json> sinEsePaso(const json& actual, const json& antes, const json
     for (const auto& [k, x] : despues.items()) {
         if (antes.contains(k)) continue;
         const auto a = r.find(k);
-        if (a == r.end() || *a != x) return std::nullopt;
-        r.erase(a);
+        if (!deTodosModos && (a == r.end() || *a != x)) return std::nullopt;
+        if (a != r.end()) r.erase(a);
     }
     return r;
 }

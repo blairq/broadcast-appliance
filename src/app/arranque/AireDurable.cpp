@@ -78,6 +78,7 @@ std::vector<std::string> AireDurable::cerrarGrabacionesPorEnergia() {
 
 void AireDurable::retomarGrabacionesPorEnergia() {
     emergenciaEnergia_ = false;
+    const salidas::ReglasAire::Retoma retoma(rt_.reglasAire());
     for (const std::string& id : rt_.emision_->pedidos().tomarCerradasPorEnergia()) rt_.startRecording(id == salidas::kPorOmision ? std::string() : id);
     writeOnAirState();
 }
@@ -172,6 +173,7 @@ void AireDurable::avisarPersistencia(const std::string& texto) {
 void AireDurable::retomarGrabaciones() {
     if (!grabacionesPorRetomar_) return;
     grabacionesPorRetomar_ = false;
+    const salidas::ReglasAire::Retoma retoma(rt_.reglasAire());
     for (const auto& [id, s] : aireAnterior_.salidas) {
         if (!s.grabando || !rt_.motorPropio().existeSalida(id)) continue;
         if (rt_.emision_->pedidos().de(id).grabaPedida()) continue;
@@ -209,8 +211,8 @@ void AireDurable::restaurarAire() {
     placaRestaurada_ = restaurarPlacas(aire);
     // Lo que pide la línea de comandos (--record, --stream-server) es parte de volver como
     // estaba: se pide acá, y lo que dice el documento no lo vuelve a pedir (pedidos_).
-    if (rt_.cfg_.record) rt_.startRecording();
     const salidas::ReglasAire::Retoma retoma(rt_.reglasAire());
+    if (rt_.cfg_.record) rt_.startRecording();
     if (rt_.cfg_.stream) rt_.startStreaming();
     // VOLVER COMO ESTABA lo que salía: un cierre ordenado deja el documento en «nada al
     // aire» (stop()). Si dice que se transmitía o grababa, la corrida anterior terminó

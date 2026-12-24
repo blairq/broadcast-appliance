@@ -32,13 +32,17 @@
 //     los vúmetros: sin vista aparte ni copias.
 //
 // EL OVERLAY (`marcar`): `estilo` recuadro | esquinas | relleno | tapar |
-// pixelar (los dos últimos, para no mostrar una cara), `color`, `grosor` y un
+// pixelar, `color`, `grosor` y un
 // TEXTO con plantilla (`texto`: {nombre} {cargo} {id} {confianza} {n}) arriba
 // o abajo de la cara. El nombre y el cargo los pone la app cuando reconoce a
 // alguien (canal de control «ba/control», campo `rostros_etiquetas`: JSON
 // [{id, nombre, cargo}], o la propiedad `etiquetas`). En GL lo dibuja
 // gloverlaycompositor; en memoria de sistema se mezcla en el cuadro; en D3D12
 // todavía no hay quién lo dibuje (sigue publicando todo lo demás).
+//
+// `tapar` y `pixelar` deciden con lo mismo que «Ocultar rostros» (core/rostros/Ocultar.hpp): con margen,
+// siguiendo a la que se perdió, y el cuadro ENTERO si el detector no mira. Pero esta tarjeta no demora la
+// imagen, así que lo que se ve recién se tapa a la mirada siguiente: para lo que se transmite va baocultar.
 //
 // DETECTORES: en la Mac, el de Apple (Vision, en el Neural Engine) si no hace
 // falta reconocer; si no, YuNet (ONNX Runtime). Reconocer es SFace sobre las
@@ -67,6 +71,7 @@
 #include <pango/pangocairo.h>
 #endif
 
+#include "rostros/Ocultar.hpp"
 #include "rostros/Rostros.hpp"
 #include "vision.hpp"
 
@@ -120,6 +125,8 @@ struct Estado {
     double ventanaX = 0.5, ventanaY = 0.5, ventanaZoom = 1.0;
     // Lo último que se vio (bajo mu).
     std::vector<Pista> pistas;
+    ba::rostros::Ocultador ocultador; ///< con `tapar` y `pixelar`
+    std::int64_t compuestoUs = 0;     ///< cuándo se armaron las marcas
     int proximoId = 1;
     GstClockTime ptsAnalisis = GST_CLOCK_TIME_NONE;
     std::int64_t vistoUs = 0;          ///< cuándo se analizó (reloj monotónico)
@@ -218,22 +225,22 @@ void pintar(std::vector<std::uint8_t>& px, int iw, int i, int j, guint argb, std
 }
 
 /// La marca de una cara según el estilo (bajo mu: lee el cuadro analizado para pixelar).
-GstVideoOverlayRectangle* marca(const Estado* st, const CajaN& c) {
+GstVideoOverlayRectangle* marca(const Estado* st, const CajaN& c, bool entero = false) {
     const int W = st->anchoVideo, H = st->altoVideo;
     const int x = std::clamp(static_cast<int>(std::lround(c.x * W)), 0, W - 1);
     const int y = std::clamp(static_cast<int>(std::lround(c.y * H)), 0, H - 1);
     const int w = std::clamp(static_cast<int>(std::lround(c.ancho * W)), 4, W - x);
     const int h = std::clamp(static_cast<int>(std::lround(c.alto * H)), 4, H - y);
     const std::uint8_t alfa = static_cast<std::uint8_t>((st->color >> 24) & 0xFF);
-    if (st->estilo == "tapar") {
+    if (st->estilo == "tapar" || entero) {
         std::vector<std::uint8_t> px(4 * 4 * 4);
         for (int j = 0; j < 4; ++j)
-            for (int i = 0; i < 4; ++i) pintar(px, 4, i, j, st->color, 255);
+            for (int i = 0; i < 4; ++i) pintar(px, 4, i, j, entero ? 0xFF20242C : st->color, 255);
         return rectangulo(px, 4, 4, x, y, w, h);
     }
     if (st->estilo == "pixelar" && !st->analisis.empty()) {
-        // Bloques de ~1/10 de la cara, con el color medio del cuadro analizado.
-        const int cols = 10, filas = std::clamp(static_cast<int>(std::lround(10.0 * h / w)), 4, 20);
+        // Seis bloques a lo ancho de una caja que ya es el doble de la cara: con más se la reconoce igual.
+        const int cols = 6, filas = std::clamp(static_cast<int>(std::lround(6.0 * h / w)), 3, 12);
         std::vector<std::uint8_t> px(static_cast<size_t>(cols) * filas * 4);
         for (int j = 0; j < filas; ++j)
             for (int i = 0; i < cols; ++i) {
@@ -348,13 +355,17 @@ GstVideoOverlayRectangle* cartel(const Estado* st, const std::string& texto, int
 }
 #endif
 
+/// ¿Esta tarjeta tapa? (bajo mu)
+bool tapa(const Estado* st) { return st->activo && st->marcar && (st->estilo == "tapar" || st->estilo == "pixelar"); }
+
 /// Rehace las marcas con lo de ahora (bajo mu).
 void rehacerComposicion(Estado* st) {
     if (st->comp != nullptr) {
         gst_video_overlay_composition_unref(st->comp);
         st->comp = nullptr;
     }
-    if (!st->marcar || st->pistas.empty() || st->anchoVideo <= 0 || st->altoVideo <= 0) return;
+    st->compuestoUs = ahoraUs();
+    if (!st->marcar || (st->pistas.empty() && !tapa(st)) || st->anchoVideo <= 0 || st->altoVideo <= 0) return;
     const auto sumar = [st](GstVideoOverlayRectangle* r) {
         if (r == nullptr) return;
         if (st->comp == nullptr)
@@ -363,8 +374,14 @@ void rehacerComposicion(Estado* st) {
             gst_video_overlay_composition_add_rectangle(st->comp, r);
         gst_video_overlay_rectangle_unref(r);
     };
+    const bool tapando = tapa(st);
+    if (tapando) {
+        const auto d = st->ocultador.decidirYa(st->compuestoUs * 1000);
+        if (d.entero) return sumar(marca(st, {0, 0, 1, 1}, true));
+        for (const auto& c : d.cajas) sumar(marca(st, {c.x, c.y, c.ancho, c.alto}));
+    }
     for (const Pista& p : st->pistas) {
-        sumar(marca(st, p.caja));
+        if (!tapando) sumar(marca(st, p.caja));
 #if defined(BA_ROSTROS_TEXTO)
         const std::string t = textoDe(st, p);
         if (!t.empty())
@@ -450,7 +467,7 @@ GstFlowReturn alMuestra(GstAppSink* sink, gpointer d) {
     Estado* st = priv(self)->st;
     GstSample* s = gst_app_sink_pull_sample(sink);
     if (s == nullptr) return GST_FLOW_OK;
-    bool activo, reconocer;
+    bool activo, reconocer, tapando;
     double conf;
     std::string detector, modelos;
     {
@@ -458,6 +475,7 @@ GstFlowReturn alMuestra(GstAppSink* sink, gpointer d) {
         activo = st->activo;
         reconocer = st->reconocer;
         conf = st->confianza;
+        tapando = tapa(st);
         detector = st->detector;
         modelos = st->modelos.empty() ? gCarpetaModelos : st->modelos;
     }
@@ -482,12 +500,14 @@ GstFlowReturn alMuestra(GstAppSink* sink, gpointer d) {
 
     const auto t0 = std::chrono::steady_clock::now();
     std::vector<Pista> nuevas;
+    std::vector<ba::rostros::Vista> vistas; // para tapar también cuentan las dudosas
     std::string error;
     const bool conVision = !reconocer && detector != "yunet" && ba::rostros::hayVision();
     if (conVision) {
         std::vector<ba::rostros::CajaVision> v;
         if (ba::rostros::detectarConVision(bgra.data(), W, H, v)) {
             for (const auto& c : v) {
+                vistas.push_back({{c.x, c.y, c.ancho, c.alto}, c.confianza});
                 if (c.confianza < conf) continue;
                 Pista p;
                 p.caja = {c.x, c.y, c.ancho, c.alto};
@@ -504,7 +524,9 @@ GstFlowReturn alMuestra(GstAppSink* sink, gpointer d) {
             if (!st->motor->abrir(modelos)) GST_WARNING_OBJECT(self, "rostros: %s", st->motor->error().c_str());
         }
         if (st->motor && st->motor->abierto()) {
-            for (const ba::rostros::Cara& c : st->motor->detectar(bgra.data(), W, H, static_cast<float>(conf))) {
+            for (const ba::rostros::Cara& c : st->motor->detectar(bgra.data(), W, H, static_cast<float>(tapando ? std::min(conf, 0.3) : conf))) {
+                vistas.push_back({{static_cast<double>(c.x) / W, static_cast<double>(c.y) / H, static_cast<double>(c.ancho) / W, static_cast<double>(c.alto) / H}, c.confianza});
+                if (c.confianza < conf) continue;
                 Pista p;
                 p.caja = {static_cast<double>(c.x) / W, static_cast<double>(c.y) / H, static_cast<double>(c.ancho) / W,
                           static_cast<double>(c.alto) / H};
@@ -517,7 +539,7 @@ GstFlowReturn alMuestra(GstAppSink* sink, gpointer d) {
                 if (reconocer) p.vector = st->motor->describir(bgra.data(), W, H, c);
                 nuevas.push_back(std::move(p));
             }
-            error = st->motor->error();
+            error = st->motor->falloAlDetectar() ? st->motor->error() : std::string();
         } else {
             error = st->motor ? st->motor->error() : "no se pudieron cargar los modelos de rostros";
         }
@@ -530,6 +552,7 @@ GstFlowReturn alMuestra(GstAppSink* sink, gpointer d) {
         st->pistas = std::move(nuevas);
         st->ptsAnalisis = pts;
         st->vistoUs = ahoraUs();
+        if (tapando && error.empty()) st->ocultador.visto(st->vistoUs * 1000, vistas);
         st->analisis = std::move(bgra);
         st->anchoA = W;
         st->altoA = H;
@@ -625,6 +648,7 @@ GstPadProbeReturn alEntrar(GstPad*, GstPadProbeInfo* info, gpointer d) {
     GstVideoOverlayComposition* comp = nullptr;
     {
         std::lock_guard<std::mutex> l(st->mu);
+        if (tapa(st) && ahoraUs() - st->compuestoUs > 100'000) rehacerComposicion(st);
         if (st->marcar && st->comp != nullptr) comp = gst_video_overlay_composition_ref(st->comp);
     }
     if (comp == nullptr) return GST_PAD_PROBE_OK;
@@ -674,6 +698,7 @@ GstPadProbeReturn alSalir(GstPad*, GstPadProbeInfo* info, gpointer d) {
                                 e != st->etiquetas.end() ? e->second.cargo : std::string()});
             }
         edadMs = st->vistoUs > 0 ? (ahoraUs() - st->vistoUs) / 1000 : 0;
+        if (BA_ROSTROS_GET_CLASS(self)->memoria == Memoria::Sistema && tapa(st) && ahoraUs() - st->compuestoUs > 100'000) rehacerComposicion(st);
         if (BA_ROSTROS_GET_CLASS(self)->memoria == Memoria::Sistema && st->marcar && st->comp != nullptr && st->hayInfo) {
             comp = gst_video_overlay_composition_ref(st->comp);
             vi = st->infoVideo;
@@ -844,7 +869,6 @@ void ponerPropiedad(GObject* o, guint id, const GValue* v, GParamSpec* ps) {
             case PROP_ACTIVO: st->activo = g_value_get_boolean(v); break;
             case PROP_FPS:
                 st->fps = std::clamp(g_value_get_double(v), 0.5, 30.0);
-                fps = static_cast<int>(std::lround(std::max(1.0, st->fps)));
                 break;
             case PROP_RECONOCER: st->reconocer = g_value_get_boolean(v); break;
             case PROP_CONFIANZA: st->confianza = std::clamp(g_value_get_double(v), 0.1, 1.0); break;
@@ -865,6 +889,8 @@ void ponerPropiedad(GObject* o, guint id, const GValue* v, GParamSpec* ps) {
             default: G_OBJECT_WARN_INVALID_PROPERTY_ID(o, id, ps); break;
         }
         if (id >= PROP_MARCAR && id <= PROP_TEXTO_TAMANO) rehacerComposicion(st);
+        // Tapando se mira seguido, aunque la tarjeta pida menos.
+        if (id == PROP_FPS || id == PROP_MARCAR || id == PROP_ESTILO || id == PROP_ACTIVO) fps = static_cast<int>(std::lround(std::max(tapa(st) ? 8.0 : 1.0, st->fps)));
     }
     if (fps > 0 && p->tasa != nullptr) g_object_set(p->tasa, "max-rate", fps, nullptr);
     if (ancho > 0 && p->tam != nullptr) {

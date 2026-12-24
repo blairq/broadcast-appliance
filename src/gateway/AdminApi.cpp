@@ -797,6 +797,18 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
         return;
     }
 
+    // Los códigos del padrón, para no contarlos como intentos fallidos (ver Intentos.hpp).
+    if (path == "/api/v1/acreditaciones/conocidos" && method == "POST") {
+        const json req = json::parse(body, nullptr, false);
+        std::set<std::string> codigos;
+        if (req.is_object() && req.contains("codigos") && req["codigos"].is_array())
+            for (const json& c : req["codigos"])
+                if (c.is_string()) codigos.insert(c.get<std::string>());
+        conocerCodigos(std::move(codigos));
+        sendJson(fd, 200, json{{"ok", true}});
+        return;
+    }
+
     // Y el de los que se inscribieron desde la página del evento.
     if (path == "/api/v1/inscripciones" && method == "GET") {
         sendJson(fd, 200, json{{"ok", true}, {"inscripciones", tomarInscripciones()}});

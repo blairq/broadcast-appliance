@@ -409,9 +409,14 @@ void quien_no_tiene_permiso() {
 
     json s = tres(); // de quien no contestó
     CHECK(vista(s)["sinDato"] == 3 && quien(s, "Ana Paz")["cuidar"] == false, "se dice de cuántos no se sabe");
+    CHECK(vista(s)["sinDatoPorElegir"] == true, "y se avisa mientras nadie eligió cómo contarlos");
+    json e = tres();
+    hacer(e, "opciones", {{"sinDato", "si"}});
+    CHECK(vista(e)["sinDatoPorElegir"] == false, "elegir que autorizaron también es elegir");
     hacer(s, "opciones", {{"sinDato", "no"}, {"publicar", "completo"}});
     CHECK(quien(s, "Ana Paz")["cuidar"] == true && afuera(s).dump().find("Ana") == std::string::npos,
           "la escuela puede elegir que sin dato sea que no");
+    CHECK(vista(s)["sinDatoPorElegir"] == false, "y ya no se pregunta");
     CHECK(archivo(s, "sin_permiso").find("6.º A;1;Ana Paz;Sin dato") != std::string::npos, "la lista para el fotógrafo");
 }
 

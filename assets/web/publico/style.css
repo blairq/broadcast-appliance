@@ -77,6 +77,7 @@ body {
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
      color: var(--tenue); margin: 22px 0 8px; }
 
+.llegada { margin: 0 0 14px; padding: 10px 14px; border-left: 3px solid var(--acento); font-size: 14px; line-height: 1.4; }
 .tarjeta {
   background: var(--panel);
   border: 1px solid var(--borde);

@@ -39,7 +39,7 @@ Guiada {
         }
         if (grabarAlEmpezar && !Studio.aire.recording) {
             Studio.emision.toggleRecording()
-            toast(qsTr("La clase se está grabando en esta computadora"), "ok")
+            if (!win.faltaParaGrabar) toast(qsTr("La clase se está grabando en esta computadora"), "ok")
         }
         if (conGuion) corridaVm.go()
     }
@@ -188,7 +188,12 @@ Guiada {
         const son = alumnos.filter(p => p.nombre === alias[nombre] || (clave !== "" && mismoNombre(p.nombre) === clave))
         return son.length === 1 ? son[0] : null
     }
-    function noSeMuestra(nombre) { const a = alumnoDe(nombre); return a !== null && soloVoz.includes(a.nombre) }
+    /// Entró con un nombre que no está en la lista («iPhone de Ana») y nadie dijo quién es: mientras se transmite o se
+    /// graba no se lo muestra, porque puede ser uno de los que no se muestran.
+    function esperaNombre(nombre) {
+        return (Studio.aire.transmitiendo || Studio.aire.recording) && alumnos.length > 0 && alias[nombre] !== "" && alumnoDe(nombre) === null
+    }
+    function noSeMuestra(nombre) { const a = alumnoDe(nombre); return a !== null ? soloVoz.includes(a.nombre) : esperaNombre(nombre) }
     function presenteDesdeCasa(nombre) {
         if (asistenciaVieja || alias[nombre] === "") return
         const padronVm = Studio.evento.padronVm, a = alumnoDe(nombre)
@@ -210,7 +215,7 @@ Guiada {
     /// Dar la palabra. Al que no se puede mostrar, recién cuando su cámara está apagada: sale solo la voz.
     function darLaPalabra(uid, nombre, conCamara) {
         if (noSeMuestra(nombre)) {
-            if (conCamara) { apagarCamara(uid); toast(qsTr("%1 no se muestra. Le pedimos que apague la cámara: tocá de nuevo cuando esté apagada.").arg(nombre), "warn"); return }
+            if (conCamara) { apagarCamara(uid); toast(esperaNombre(nombre) ? qsTr("%1 no está en la lista. Decí quién es en «Asistencia», o tocá de nuevo cuando apague la cámara: sale solo la voz.").arg(nombre) : qsTr("%1 no se muestra. Le pedimos que apague la cámara: tocá de nuevo cuando esté apagada.").arg(nombre), "warn"); return }
             toast(qsTr("Sale solo la voz de %1").arg(nombre), "ok")
         }
         Studio.conference.speakerOnAir(uid, true)
@@ -294,11 +299,14 @@ Guiada {
     }
     // Si el video quedó con las caras tapadas se anota mientras se graba: después la salida puede haber cambiado.
     readonly property var cuidado: (filaPrincipal || {}).cuidado || ({})
-    readonly property bool grabaTapado: cuidado.modo === "tapar" && cuidado.grabacion === true
+    readonly property bool grabaTapado: cuidado.modo === "tapar" && cuidado.grabacion === true && (cuidado.quienes || "todos") === "todos"
+                                        && Array.from(cuidado.ver || []).length === 0 && Array.from(cuidado.personas || []).length === 0
     readonly property bool grabando: Studio.aire.recording === true
     onGrabandoChanged: if (grabando && oficio) oficio.hacer("video_tapado", { si: grabaTapado, empieza: true, sinDeshacer: true })
     onGrabaTapadoChanged: if (grabando && !grabaTapado && oficio) oficio.hacer("video_tapado", { si: false, sinDeshacer: true })
     readonly property bool conPermiso: (clase.privado || {}).permiso === true
+    /// Quien autorizó que salga en vivo ya sabe que se graba.
+    readonly property bool seGraba: conPermiso || (clase.privado || {}).permisoGrabar === true
 
     // Hay menores: el video es para quien tenga el enlace, nunca para cualquiera sin avisar.
     transmision: ({
@@ -306,7 +314,8 @@ Guiada {
         avisoPublico: qsTr("Cualquiera va a poder ver a tus alumnos, y también encontrar el video buscando."),
         titulo: qsTr("Clase de hoy"), espera: qsTr("La clase ya empieza"), conEspera: true, grabar: true, caras: true,
         calla: true, // la placa de espera tampoco deja oír el aula
-        falta: conPermiso ? "" : qsTr("Falta confirmar en «Si transmitís» que las familias autorizaron que la clase salga en vivo.")
+        falta: conPermiso ? "" : qsTr("Falta confirmar en «Si transmitís» que las familias autorizaron que la clase salga en vivo."),
+        faltaGrabar: seGraba ? "" : qsTr("Falta confirmar en «Si transmitís» que las familias saben que la clase se graba.")
     })
     inicio: ({
         arte: "Maestros", ancha: false, letra: "Baloo2-Bold", texto: "Nunito",
@@ -372,10 +381,10 @@ Guiada {
               { que: "trabajo:ClaseCamara", titulo: qsTr("La cámara y el proyector"), ancho: 2, alto: 2 } ],
             { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 2 } ] },
         { titulo: qsTr("Si transmitís"),
-          ayuda: qsTr("Solo si la clase sale por YouTube. Mirá cómo se ve afuera y elegí si se tapan las caras de los chicos."),
+          ayuda: qsTr("Si la clase se graba o sale por YouTube. Confirmá los permisos, mirá cómo se ve afuera y elegí si se tapan las caras de los chicos."),
           piezas: [
             { que: "trabajo:Rostros", titulo: qsTr("Ocultar rostros"), ancho: 2 },
-            { que: "trabajo:ClasePermiso", titulo: qsTr("Antes de transmitir"), ancho: 1 } ] },
+            { que: "trabajo:ClasePermiso", titulo: qsTr("Los permisos"), ancho: 1 } ] },
         { titulo: qsTr("Asistencia"),
           ayuda: qsTr("Los que entran desde su casa con su nombre se marcan solos. A los del aula, con un toque."),
           piezas: [
