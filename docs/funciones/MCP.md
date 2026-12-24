@@ -131,7 +131,7 @@ Las de **aire** (con la transmisión o la grabación andando, si las pide algo a
 | `linea_reenganchar` | siempre | vuelve a poner al aire la escena del paso |
 | `linea_repetir` | siempre | vuelve a entrar el paso al aire |
 | `linea_soltar` | siempre | suelta el HOLD tras un corte: lo que se pasó de hora entra solo |
-| `ocultar_rostros` | siempre | cambia qué caras se ven en lo que se transmite |
+| `ocultar_rostros` | al cambiar | cambia qué caras se ven en lo que se transmite |
 | `participant_kick` | siempre | saca a un invitado de la conferencia |
 | `participant_talk` | siempre | abre o cierra el micrófono de un invitado |
 | `preview_al_aire` | siempre | pasa el preview al aire |
@@ -261,7 +261,7 @@ escena al aire» cuando no se les dice `scene` (pasales `scene`). Las de audio
 que ya usaban `salida` para otra cosa (`audio_patch`, `audio_output_set`,
 `video_cable`) no cambian.
 
-`ocultar_rostros` tapa las caras en lo que se transmite por una salida
+`ocultar_rostros` tapa las caras en lo que se transmite, por todas las salidas a la vez
 ([OCULTAR-ROSTROS](OCULTAR-ROSTROS.md)).
 
 ## Conectar las cuentas (YouTube, Twitch, Facebook)

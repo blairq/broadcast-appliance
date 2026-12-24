@@ -257,6 +257,9 @@ void YouTubeViewModel::uploadRecording(const QString& path, const QString& title
 void YouTubeViewModel::uploadRecording(const QString& path, const QJsonObject& meta,
                                        YouTubeClient::Done done) {
     if (!upload_.isEmpty()) return done(false, {}, tr("Ya hay una subida en curso."));
+    // Lo privado no lo ve nadie más.
+    if (meta.value("privacy").toString("private") != "private")
+        if (const QString porQue = grabaciones_.porQueNoSubir(path); !porQue.isEmpty()) return done(false, {}, porQue);
     upload_ = QVariantMap{{"path", path},
                           {"title", meta.value("title").toString(QFileInfo(path).completeBaseName())},
                           {"sent", 0},

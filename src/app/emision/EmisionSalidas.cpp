@@ -565,7 +565,7 @@ void EmisionSalidas::cuidar(const std::string& salida) {
     } else {
         m_.motor_->cuidar(s->id, json());
     }
-    enSalidas("cuidar", [this, e = s->emision, pide, grab = c.value("grabacion", false)]() {
+    enSalidas("cuidar", [this, e = s->emision, pide, grab = c.value("grabacion", false), limpia = s->limpio.orden]() {
         e->cuidar = pide;
         e->cuidarGrabacion = grab;
         if (!pide || !m_.motor_) return std::string();
@@ -573,11 +573,20 @@ void EmisionSalidas::cuidar(const std::string& salida) {
         const auto anotar = [&](const std::string& x) {
             if (error.empty()) error = x;
         };
-        // La señal limpia que salía a la red, afuera.
-        if (e->emisor && e->pedidoEmisor && e->pedidoEmisor->limpio && e->pedidoEmisor->limpio->transmision) anotar(m_.emisor_->limpioAl(*e, nullptr));
+        // La señal limpia que salía a la red, afuera; y se dice, que del otro lado se quedan sin imagen.
+        bool cortada = false;
+        if (e->emisor && e->pedidoEmisor && e->pedidoEmisor->limpio && e->pedidoEmisor->limpio->transmision) {
+            anotar(m_.emisor_->limpioAl(*e, nullptr));
+            cortada = true;
+        }
         if (e->clean && e->clean->tx) {
             e->clean->tx->parar();
             e->clean.reset();
+            cortada = true;
+        }
+        if (cortada) {
+            contarAlDueno({MensajeSalida::Tipo::NoLimpia, e->id, {}, limpia});
+            anotar(ba::i18n::traducir("emision", "se cortó la señal limpia que salía a la red: va sin tapar las caras, y «Ocultar rostros» está prendido"));
         }
         if (e->emisor) return error; // su canal ya cambió solo (EmisorAparte::publicarCanal)
         // Lo que sale del programa limpio: primero se corta todo, después vuelve tapado.

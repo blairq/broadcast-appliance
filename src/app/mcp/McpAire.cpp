@@ -6,6 +6,7 @@
 
 #include "i18n/I18nTexto.hpp"
 
+#include <algorithm>
 #include <fstream>
 
 namespace ba::app::mcp {
@@ -44,6 +45,7 @@ bool cumple(AireSi cuando, const json& a) {
         case AireSi::AlActivar: return a.value("activar", false); // sacarla no es de aire
         case AireSi::ChatEnFlujo: return a.value("modo", std::string("destacado")) == "flujo";
         case AireSi::BancaDirecto: return a.value("modo", std::string("armar")) == "directo";
+        case AireSi::AlCambiar: return std::any_of(a.items().begin(), a.items().end(), [](const auto& x) { return x.key() != "salida"; });
         case AireSi::CamaraForzada: return a.value("forzar", false);
     }
     return true;
@@ -61,6 +63,7 @@ const char* McpAire::nombre(AireSi cuando) {
         case AireSi::AlActivar: return "al_activar";
         case AireSi::ChatEnFlujo: return "chat_en_flujo";
         case AireSi::BancaDirecto: return "banca_directo";
+        case AireSi::AlCambiar: return "al_cambiar";
         case AireSi::CamaraForzada: return "camara_forzada";
     }
     return "siempre";

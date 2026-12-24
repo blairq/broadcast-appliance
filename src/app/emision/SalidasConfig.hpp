@@ -62,7 +62,8 @@ struct Salida {
     std::map<std::string, Mando> mezcla;
     /// El volumen general (VCA, lineal) de los grupos de su mezcla que no están en 1.
     std::map<std::string, double> grupos;
-    /// Ocultar rostros en lo que se transmite por ella (cuidadoDeJson); {} = apagado.
+    /// Ocultar rostros en lo que se transmite (cuidadoDeJson); {} = apagado. Es el mismo en
+    /// todas: con una sola salida sin tapar, las caras se ven igual (leer, agregar y editar).
     nlohmann::json cuidado = nlohmann::json::object();
 };
 
@@ -93,6 +94,9 @@ std::string editar(Lista& l, const std::string& id, const nlohmann::json& cambio
 ///   detalle    1 | 2 (2: también busca caras lejanas; cuesta unas cuatro veces más)
 /// Lo que falte o esté mal en `cambios` queda como en `antes`; `error` dice qué está mal.
 nlohmann::json cuidadoDeJson(const nlohmann::json& antes, const nlohmann::json& cambios, std::string* error = nullptr);
+/// Con estas salidas ([{cuidado}…]), ¿lo que se graba muestra las caras que se tapan afuera?
+/// Entonces no se publica: subirlo sería mostrarlas.
+bool grabacionDestapada(const std::vector<nlohmann::json>& cuidados);
 /// Anota el fader y el mute de `fuente` en la mezcla de la salida `id`. false si no está
 /// (o es la por omisión) o si ya estaba así (no hay nada que guardar).
 bool ponerMando(Lista& l, const std::string& id, const std::string& fuente, const Mando& m);

@@ -94,13 +94,6 @@ class EmisionSalidas {
     /// Cambió qué fuentes nunca llevan gente: a las salidas que ocultan rostros.
     void cuidarSinCaras();
 
-    // --- Ocultar rostros --------------------------------------------------------------------
-    /// Lleva al motor y al hilo de salidas lo que tiene pedido la salida (BroadcastEngine::
-    /// cuidados_). Una transmisión que ya sale del programa limpio se corta y vuelve tapada.
-    void cuidar(const std::string& salida);
-    /// Cambió qué fuentes nunca llevan gente: a las salidas que ocultan rostros.
-    void cuidarSinCaras();
-
     // --- Grabación -------------------------------------------------------------------------
     bool startRecording(const RecordConfig& rec, const EncoderConfig& enc, const std::string& salida, AlResultado alTerminar);
     void stopRecording(const std::string& salida);
