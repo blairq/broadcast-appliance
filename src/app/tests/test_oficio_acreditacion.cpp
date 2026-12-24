@@ -142,10 +142,10 @@ void secretaPorCoeficiente() { // «en contra, 1,37 %» dice quién fue: los coe
         s("asunto", {{"titulo", "Obra " + std::to_string(asunto)}, {"secreta", true}});
         json v = cerrada(50 + asunto, si, no, 0, 12, 12, s.v()["privado"]["asuntos"][static_cast<std::size_t>(asunto)]["regla"]);
         v["secreta"] = true, v["ponderada"] = true, v["presentesPeso"] = 99.93, v["podianPeso"] = 99.93;
-        // La urna no manda cuánto sumó cada una: dice qué se alcanzó.
+        // La urna no manda cuánto sumó cada una: dice qué se decidió.
         for (json& o : v["resultado"]) o.erase("peso");
         v["pesoReservado"] = true, v["votaronPeso"] = pesoSi + pesoNo;
-        v["alcanza"] = {{"votos", {{"simple", si > no}}}, {"peso", {{"simple", pesoSi > pesoNo}}}};
+        v["decision"] = {{"mayoria", "simple"}, {"veredicto", pesoSi > pesoNo ? "aprobado" : "rechazado"}};
         CHECK(s("votacion", {{"votacion", firmada(v)}}), "va al acta");
     };
     votar(0, 7, 5, 62.72, 37.21);
@@ -164,7 +164,7 @@ void pocosVotosSecretos() { // con un solo voto, el reparto y «Votó: Ana» dic
     json v = cerrada(50, 0, 0, 0, 2, 3, s.v()["privado"]["asuntos"][0]["regla"]);
     v["secreta"] = true, v["votaron"] = 1, v["repartoReservado"] = true;
     v["resultado"] = {{{"opcion", "Lista A"}}, {{"opcion", "Lista B"}}, {{"opcion", "En blanco"}}};
-    v["alcanza"] = {{"votos", {{"primeros", {"Lista B"}}}}};
+    v["decision"] = {{"primeros", {"Lista B"}}};
     CHECK(s("votacion", {{"votacion", firmada(v)}}) && s.v()["privado"]["asuntos"][0]["elegido"] == "Lista B", "sale quien sale");
     CHECK(s.v()["asuntos"][0]["repartoReservado"] == true && acta(s).find("Con tan pocos votos secretos") != std::string::npos, "sin decir cuántos");
 }
@@ -210,6 +210,28 @@ void deshacerNoPasaLoVotado() {
     CHECK(!mesa.hacer("deshacer", {}, m).empty(), "pero no desde un teléfono");
 }
 
+void terminadaNoCambia() {
+    Sesion s("acreditacion");
+    s("cargar", {{"texto", "Ana\nBeto\nCaro"}}), s("llego", {{"id", "m1"}}), s("llego", {{"id", "m2"}});
+    s("asunto", {{"titulo", "Obra"}}), s("asunto", {{"titulo", "Pintura"}}), s("constituir"), s("tratar", {{"id", "a1"}});
+    s("mesa", {{"preside", "Olga"}});
+    CHECK(s("cerrar") && s.d["asuntos"][0]["estado"] == "pendiente", "lo que estaba en «Ahora» queda sin tratar");
+    const json d = s.d;
+    for (const auto& [accion, datos] : std::vector<std::pair<const char*, json>>{
+             {"asunto", {{"id", "a1"}, {"si", 1}, {"no", 0}}}, {"asunto", {{"id", "a1"}, {"resultado", "Aprobado por unanimidad"}}}, {"asunto", {{"titulo", "Otro"}}},
+             {"a_mano", {{"id", "a1"}, {"conteo", {{{"votos", 2}}}}}}, {"poder", {{"id", "m3"}, {"a", "m1"}}}, {"corregir", {{"id", "m1"}, {"nombre", "Otra"}}},
+             {"agregar", {{"nombre", "Zoe"}}}, {"quitar", {{"id", "a2"}}}, {"mover", {{"id", "a2"}, {"lugares", -1}}}, {"reglas", {{"voto", "unidad"}}}})
+        CHECK(!s(accion, datos) && s.d == d, "terminada: hay que seguirla primero");
+    json v = cerrada(50, 2, 0, 0, 2, 3, json{{"asunto", "a1"}});
+    v["desdeMs"] = s.m.ahoraMs + 5000, v["hastaMs"] = s.m.ahoraMs + 9000;
+    CHECK(!s("votacion", {{"votacion", firmada(v)}}), "ni entra una votación abierta después");
+    CHECK(acta(s).find("Con la asamblea terminada") == std::string::npos, "nada para decir");
+    CHECK(s("mesa", {{"secretaria", "Nélida"}}) && s("mesa", {{"observaciones", "Sin novedad."}}) && s.d["correcciones"].size() == 1, "el acta se completa, y se dice una vez");
+    CHECK(s("mesa", {{"preside", "Otro"}}) && s("asunto", {{"id", "a1"}, {"notas", "Habló Beto."}}), "cambiar un dato, también");
+    CHECK(acta(s).find("«Olga» pasó a decir «Otro»") != std::string::npos && acta(s).find("se completó lo que se dijo en «Obra»") != std::string::npos, "y queda en el acta");
+    CHECK(s("reabrir") && s("poder", {{"id", "m3"}, {"a", "m1"}}), "siguiéndola, se puede");
+}
+
 void deAfuera() { // el asistente y los teléfonos
     Sesion s("acreditacion");
     s("cargar", {{"texto", "Ana\nBeto\nCaro"}});
@@ -218,10 +240,27 @@ void deAfuera() { // el asistente y los teléfonos
     CHECK(s("llego", {{"id", "m1"}}) && s("llego", {{"id", "m2"}}), "la puerta marca");
     const std::string v = s.o->paraAfuera(s.v()).dump();
     CHECK(v.find("BBBB33") != std::string::npos && v.find("AAAA22") == std::string::npos && v.find("CCCC44") == std::string::npos, "se ve el código de quien se atiende, y ninguno más");
-    s("asunto", {{"titulo", "Obra"}}), s("constituir");
+    s("llego", {{"id", "m1"}}), s("se_fue", {{"id", "m1"}}), s("llego", {{"id", "m1"}});
+    CHECK(s.o->paraAfuera(s.v()).dump().find("AAAA22") == std::string::npos, "marcando de nuevo no se vuelve a ver: no se juntan los de todos");
+    s("asunto", {{"titulo", "Obra"}});
+    // Antes de empezar, con gente marcada, tampoco se borra ni se empieza solo.
+    const json gente = s.d["miembros"], estatuto = s.d["estatuto"];
+    s.m.porTelefono = true;
+    for (const auto& [accion, datos] : std::map<std::string, json>{{"todos_afuera", json::object()}, {"cargar", {{"texto", "Zoe"}}}, {"reglas", {{"voto", "unidad"}}},
+                                                                  {"quitar", {{"id", "m2"}}}, {"constituir", json::object()}, {"ensayo", {{"si", true}}}}) {
+        CHECK(s(accion.c_str(), datos) && s.v()["privado"]["pedido"]["accion"] == accion, "queda pedido");
+        CHECK(s.d["miembros"] == gente && s.d["estatuto"] == estatuto && s.d["constituida"].is_null() && s.d["ensayo"] == false, "y nada cambia");
+    }
+    CHECK(s.v()["privado"]["pedido"]["texto"].get<std::string>().find("teléfono") != std::string::npos, "se dice quién lo pide");
+    s.m.deAfuera = false, s.m.porTelefono = false;
+    s("pedido", {{"si", false}}), s("constituir");
+    s.m.deAfuera = true;
     CHECK(!s("votacion", {{"votacion", cerrada(50, 2, 0, 0, 2, 3, json::object())}}), "una votación no se carga desde afuera");
     CHECK(!s("todos_afuera") && !s("reglas", {{"voto", "unidad"}}), "ni se borra ni se cambian reglas");
     CHECK(s("cerrar") && s.v()["cerrada"] == false && s.v()["privado"]["pedido"]["accion"] == "cerrar", "terminar queda pedido");
+    s("asunto", {{"id", "a1"}, {"si", 1}, {"no", 1}});
+    CHECK(s.v()["privado"]["pedido"]["texto"].get<std::string>().find("A favor 1, En contra 1, Abstención 0") != std::string::npos, "la cuenta que se pide se lee");
+    s("cerrar");
     CHECK(!s("pedido", {{"si", true}}), "y no se lo confirma solo");
     s.m.deAfuera = false;
     CHECK(s("pedido", {{"si", true}}) && s.v()["cerrada"] == true && s.v()["privado"]["pedido"].is_null(), "lo confirma una persona");
@@ -459,6 +498,7 @@ int main() {
     loVotadoNoSeToca();
     deshacerNoPasaLoVotado();
     deAfuera();
+    terminadaNoCambia();
     elBotonGrande();
     aMano();
     segundaVuelta();

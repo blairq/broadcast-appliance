@@ -57,6 +57,7 @@ struct Momento {
     unsigned azar = 0;                 ///< para sortear
     /// La acción viene del asistente o de un teléfono, y no de la ventana: hay cosas que decide una persona.
     bool deAfuera = false;
+    bool porTelefono = false; ///< y es un teléfono emparejado, no el asistente
     /// La medianoche de un día «YYYY-MM-DD» en el huso del evento, en ms de época. Puede faltar.
     std::function<std::int64_t(const std::string& dia)> medianoche;
     std::string tema;       ///< el tema elegido para la interfaz de esta versión, o ""

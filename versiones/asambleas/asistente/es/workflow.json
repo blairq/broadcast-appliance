@@ -313,7 +313,7 @@
             "operador"
           ],
           "pantalla": "Salir en vivo",
-          "que": "Cuando quien preside abre la asamblea, avisar en voz alta que se transmite y se graba, abrir los micrófonos y sacar la placa. Si alguien no quiere aparecer, tapar las caras antes de salir. La grabación y la sala de video siguen mostrándolas: decirlo.",
+          "que": "Cuando quien preside abre la asamblea, avisar en voz alta que se transmite y se graba, abrir los micrófonos y sacar la placa. La primera vez que se toca «Grabar», el programa pregunta si ya se avisó: la hora queda en el acta. Si alguien no quiere aparecer, tapar las caras antes de salir. La grabación y la sala de video siguen mostrándolas: decirlo.",
           "toca": "«Salir en vivo» y «Empezar de verdad».",
           "resultado": "Los miembros que miran de lejos ven y oyen, y queda grabado.",
           "comprueba": "El botón de arriba cuenta el tiempo en rojo y dice que graba. En el teléfono, con auriculares, se ve y se oye."
