@@ -4,7 +4,7 @@
 <context>
     <name>AccesoRemoto</name>
     <message numerus="yes">
-        <location filename="../src/app/net/AccesoRemoto.cpp" line="+767"/>
+        <location filename="../src/app/net/AccesoRemoto.cpp" line="+783"/>
         <source>Pedí cortar %n túnel de la cuenta (el de este equipo vuelve a conectarse solo si está prendido).</source>
         <translation>
             <numerusform>Pedí cortar %n túnel de la cuenta (el de este equipo vuelve a conectarse solo si está prendido).</numerusform>
@@ -500,7 +500,7 @@
 <context>
     <name>EnlacesViewModel</name>
     <message numerus="yes">
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+217"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+226"/>
         <source>%n aparato conectado</source>
         <translation>
             <numerusform>%n aparato conectado</numerusform>
@@ -2027,7 +2027,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/mcp/McpPantallaTools.cpp" line="+595"/>
+        <location filename="../src/app/mcp/McpPantallaTools.cpp" line="+596"/>
         <source>Mandado a %n superficie. Ya cambio: superficie_listar lo confirma.</source>
         <translation>
             <numerusform>Mandado a %n superficie. Ya cambió: superficie_listar lo confirma.</numerusform>
@@ -2377,7 +2377,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1140"/>
+        <location line="+1144"/>
         <source>%n minuto, más o menos</source>
         <translation>
             <numerusform>%n minuto, más o menos</numerusform>
@@ -2396,7 +2396,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/guest</name>
     <message numerus="yes">
-        <location line="-1040"/>
+        <location line="-1044"/>
         <source>Hay %n persona antes que vos.</source>
         <translation>
             <numerusform>Hay %n persona antes que vos.</numerusform>
@@ -2415,7 +2415,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/publico</name>
     <message numerus="yes">
-        <location line="+620"/>
+        <location line="+624"/>
         <source>%n voto</source>
         <translation>
             <numerusform>%n voto</numerusform>

@@ -1,7 +1,10 @@
 {
-  "nombre": "Letra en la sala",
-  "categoria": "Celebraciones",
-  "descripcion": "Lo que se canta o se lee, a pantalla completa, para el proyector o la tele de la sala. Se llena solo con los cantos y las lecturas de hoy.",
+  "nombre": "Room lyrics",
+  "versiones": [
+    "iglesias"
+  ],
+  "categoria": "Services",
+  "descripcion": "What is being sung or read, full screen, for the projector or TV in the room. It fills itself in with today's songs and readings.",
   "ancho": 1920,
   "alto": 1080,
   "duracionMs": 600,
@@ -11,89 +14,89 @@
   "parametros": [
     {
       "clave": "texto",
-      "titulo": "Letra",
+      "titulo": "Lyrics",
       "tipo": "texto",
-      "porDefecto": "Primer verso\nSegundo verso",
-      "ayuda": "Un renglón por verso. Vacío deja el fondo quieto."
+      "porDefecto": "First verse\nSecond verse",
+      "ayuda": "One line per verse. Empty leaves the background still."
     },
     {
       "clave": "titulo",
-      "titulo": "Título",
+      "titulo": "Title",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "El canto, o quién lee y qué. Puede ir vacío."
+      "ayuda": "The song, or who is reading and what. Can be empty."
     },
     {
       "clave": "sigue",
-      "titulo": "Lo que sigue",
+      "titulo": "What's next",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "El primer renglón de lo que viene, chico, abajo."
+      "ayuda": "The first line of what comes next, small, at the bottom."
     },
     {
       "clave": "fondo",
-      "titulo": "Fondo",
+      "titulo": "Background",
       "tipo": "color",
       "porDefecto": "#000000",
-      "ayuda": "Oscuro se lee mejor en una sala con las luces prendidas."
+      "ayuda": "Dark reads better in a room with the lights on."
     },
     {
       "clave": "letra",
-      "titulo": "Color de la letra",
+      "titulo": "Text color",
       "tipo": "color",
       "porDefecto": "#ffffff",
-      "ayuda": "Que contraste con el fondo: se lee desde la última fila."
+      "ayuda": "It must contrast with the background: people read it from the back row."
     },
     {
       "clave": "acento",
-      "titulo": "Color de acento",
+      "titulo": "Accent color",
       "tipo": "color",
       "porDefecto": "#d9ad4f",
-      "ayuda": "El del título y de lo que está pasando ahora."
+      "ayuda": "For the title and for what is happening now."
     },
     {
       "clave": "tamano",
-      "titulo": "Tamaño de la letra",
+      "titulo": "Text size",
       "tipo": "numero",
       "porDefecto": 84,
       "minimo": 40,
       "maximo": 160,
-      "ayuda": "Si un renglón no entra, se achica solo."
+      "ayuda": "If a line does not fit, it shrinks by itself."
     },
     {
       "clave": "alineacion",
-      "titulo": "Alineación",
+      "titulo": "Alignment",
       "tipo": "texto",
       "porDefecto": "centro",
-      "ayuda": "centro o izquierda."
+      "ayuda": "centro (center) or izquierda (left)."
     },
     {
       "clave": "lugar",
-      "titulo": "Lugar",
+      "titulo": "Position",
       "tipo": "texto",
       "porDefecto": "centro",
-      "ayuda": "centro o abajo, si adelante hay algo que tapa."
+      "ayuda": "centro (center) or abajo (bottom), if something in front covers it."
     },
     {
       "clave": "tipografia",
-      "titulo": "Tipo de letra",
+      "titulo": "Typeface",
       "tipo": "texto",
       "porDefecto": "sans",
-      "ayuda": "sans o serif."
+      "ayuda": "sans or serif."
     },
     {
       "clave": "mayusculas",
-      "titulo": "Todo en mayúsculas",
+      "titulo": "All caps",
       "tipo": "texto",
       "porDefecto": "no",
-      "ayuda": "si o no."
+      "ayuda": "si (yes) or no."
     }
   ],
   "acciones": [
     {
       "icono": "◐",
-      "titulo": "Que se lea desde el fondo",
-      "prompt": "La letra del proyector no se lee desde la última fila: agrandala y poné los colores con más contraste, con la herramienta oficio, acción sala."
+      "titulo": "Readable from the back",
+      "prompt": "The projector text cannot be read from the back row: make it larger and give the colors more contrast, with the oficio tool, action sala."
     }
   ]
 }

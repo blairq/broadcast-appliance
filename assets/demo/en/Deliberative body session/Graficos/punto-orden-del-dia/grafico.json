@@ -1,39 +1,39 @@
 {
-  "nombre": "Punto del orden del día",
-  "categoria": "Asamblea",
-  "descripcion": "«Punto N» y el título del asunto que se trata, en una banda abajo.",
+  "nombre": "Agenda item",
+  "categoria": "Assembly",
+  "descripcion": "“Item N” and the title of the matter being discussed, in a band at the bottom.",
   "ancho": 1600,
   "alto": 220,
   "parametros": [
     {
       "clave": "n",
-      "titulo": "Número",
+      "titulo": "Number",
       "tipo": "texto",
       "porDefecto": "1",
-      "ayuda": "El número del punto."
+      "ayuda": "The item number."
     },
     {
       "clave": "titulo",
-      "titulo": "Título",
+      "titulo": "Title",
       "tipo": "texto",
-      "porDefecto": "Asunto en tratamiento",
-      "ayuda": "Hasta dos renglones; si es más largo, resumilo."
+      "porDefecto": "Matter under discussion",
+      "ayuda": "Up to two lines; if it is longer, summarize it."
     },
     {
       "clave": "acento",
-      "titulo": "Color de acento",
+      "titulo": "Accent color",
       "tipo": "color",
       "porDefecto": "#1f6fb2",
-      "ayuda": "El color del cuerpo o del bloque."
+      "ayuda": "The color of the body or the party."
     },
     {
       "clave": "salidaEn",
-      "titulo": "Cuándo se va",
+      "titulo": "When it leaves",
       "tipo": "ms",
       "porDefecto": 8000,
       "minimo": 0,
       "maximo": 60000,
-      "ayuda": "Una referencia de punto se lee y se va: 6 a 10 segundos."
+      "ayuda": "An item reference is read and leaves: 6 to 10 seconds."
     }
   ],
   "declarativo": {
@@ -91,8 +91,8 @@
   "acciones": [
     {
       "icono": "≣",
-      "titulo": "El punto actual",
-      "prompt": "Llená esta placa con el punto del orden del día que se está tratando ({punto.n} y {punto.titulo}) y sacala al aire 8 segundos."
+      "titulo": "The current item",
+      "prompt": "Fill in this card with the agenda item being discussed ({punto.n} and {punto.titulo}) and put it on air for 8 seconds."
     }
   ],
   "seVa": "al-avanzar"
