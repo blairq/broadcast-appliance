@@ -200,6 +200,13 @@ Bloque {
         GlassButton { visible: !!raiz.sala && raiz.sala.cita !== ""; text: qsTr("Guardar para el calendario")
                       onClicked: { const r = Studio.oficio.guardarArchivo("cita"); if (r) Studio.notify(qsTr("Guardada en %1. Adjuntala al correo y queda en el calendario de cada uno.").arg(r), "ok") } }
         GlassButton { visible: raiz.problema !== ""; text: qsTr("Probar de nuevo"); onClicked: raiz.sala.pedir() }
+        // El PIN no cambia solo: el que ya tiene la invitación sigue entrando. Cambiarlo es a propósito, y se dice qué pasa.
+        GlassButton { objectName: "invitar:otroPin"; visible: raiz.enlace !== "" && !!raiz.sala; text: qsTr("Cambiar el PIN")
+                      onClicked: ApplicationWindow.window.confirm({
+                          title: qsTr("¿Cambiar el PIN?"),
+                          text: qsTr("Las invitaciones que ya mandaste dejan de servir: el que toque el enlace viejo no entra. Después mandá la nueva a todos."),
+                          accept: qsTr("Cambiar el PIN"), reject: qsTr("Cancelar"),
+                          action: function() { Studio.conference.newPin(""); raiz.sala.pedir() } }) }
     }
     Text {
         visible: raiz.correos.length > 0 && raiz.sinCorreo.length > 0

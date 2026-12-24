@@ -64,7 +64,7 @@ def correr(tmp_path, pantalla, codigo, datos):
         pytest.skip("sin PySide6")
     texto = (RAIZ / "tools/dev/interfaz/Studio.qml").read_text(encoding="utf-8")
     texto = texto.replace("property QtObject escenas: QtObject {", "property QtObject escenas: QtObject {\n        function usar(v, si, que) {}", 1)
-    texto = texto.replace("function speakerOnAir(uid, si) {", "function kick(uid) { studio.anotar(\"despedir:\" + uid) }\n        function speakerOnAir(uid, si) {", 1)
+    texto = texto.replace("function speakerOnAir(uid, si) {", "function kick(uid) { studio.anotar(\"despedir:\" + uid) }\n        function newPin(p) { studio.anotar(\"pin nuevo\") }\n        function speakerOnAir(uid, si) {", 1)
     fin = texto.rstrip().rfind("}")
     studio = tmp_path / "Studio.qml"
     studio.write_text(texto[:fin] + FUENTES % json.dumps(ESCENAS, ensure_ascii=False) + "}\n", encoding="utf-8")
@@ -136,3 +136,13 @@ def test_la_lista_de_outlook(tmp_path):
         return JSON.stringify(pieza("leerLista").leerLista('"Pérez, Ana" <ana@x.com>, Luis <luis@x.com>; "Gómez, Eva" eva@x.com'))""", {})
     assert r == [{"nombre": "Pérez, Ana", "correo": "ana@x.com"}, {"nombre": "Luis", "correo": "luis@x.com"},
                  {"nombre": "Gómez, Eva", "correo": "eva@x.com"}]
+
+
+def test_cambiar_el_pin_es_a_proposito(tmp_path):
+    r = correr(tmp_path, "2", """
+        Studio.hecho = []
+        boton("invitar:otroPin").clicked()
+        const d = Array.from(data).concat(Array.from(contentItem.data)).find(x => x && x.acceptText !== undefined && x.opened)
+        return JSON.stringify({ pregunta: d ? d.title + " " + d.text : "", hecho: Array.from(Studio.hecho) })""", {})
+    assert "dejan de servir" in r["pregunta"], "avisa que las invitaciones mandadas dejan de servir"
+    assert "pin nuevo" not in r["hecho"], "no lo cambia sin aceptar"
