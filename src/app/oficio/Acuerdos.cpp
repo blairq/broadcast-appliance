@@ -379,6 +379,9 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         return {};
     }
     if (accion == "nueva") { // cierra esta y empieza otra: se guarda y sigue lo pendiente
+        // Cerrar corta la grabación: eso lo decide la persona, en «La minuta», no el asistente ni un teléfono.
+        if (m.deAfuera && m.grabaDesdeMs > 0)
+            return traducir("oficio", "Se está grabando: la próxima la prepara la persona, en «La minuta», así decide cortar.");
         json quedan = json::array(), temas = json::array();
         const auto sumarTema = [&temas](const json& x, const std::string& titulo) {
             temas.push_back({{"id", idNuevo(temas, "m")},

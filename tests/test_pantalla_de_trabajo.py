@@ -69,3 +69,39 @@ def test_dejar_de_grabar_pregunta(tmp_path):
         return JSON.stringify({ igual: JSON.stringify(Studio.hecho) === antes, pregunta: d ? d.title : "" })""",
                   {"aire.recording": True})
     assert dijo["igual"] and "grabar" in dijo["pregunta"]
+
+
+QUITAR_Y_DESHACER = """
+    const buscar = (o, f) => { if (f(o)) return o
+                               for (const h of Array.from(o.children || [])) { const r = buscar(h, f); if (r) return r }
+                               return null }
+    const momento = (id) => ({ id: id, titulo: "Momento " + id, ms: Date.now(), desdeSeg: 10, dura: 30, vivoSeg: 5,
+                               archivo: "/g/ba-1-00000.mkv", escena: "Juego", publico: false })
+    const juego = { tipo: "votacion", estado: "abierto", titulo: "¿Qué jugamos?", total: 2,
+                    opciones: [{ titulo: "Uno", votos: 2, parte: 100 }, { titulo: "Otro", votos: 0, parte: 0 }] }
+    Studio.oficio.vista = { juego: juego, privado: { juego: juego, momentos: [momento("k1"), momento("k2")], pasos: [] } }
+    // Como el programa: la vista cambia adentro de hacer(), antes de que vuelva el botón.
+    Studio.oficio.alHacer = (accion, d) => {
+        const p = Studio.oficio.vista.privado
+        if (accion === "quitar")
+            Studio.oficio.vista = { juego: juego, privado: { juego: juego, momentos: p.momentos.filter(m => m.id !== d.id), pasos: [{ id: 7, accion: "quitar", que: "" }] } }
+        return ""
+    }
+    const marcados = buscar(contentItem, o => o.sePuedeVer !== undefined)
+    if (!marcados) return JSON.stringify({ sinMarcados: true }) // sin QtMultimedia, «Momentos» no carga
+    buscar(marcados, o => o.forceLayout !== undefined && o.count !== undefined).forceLayout() // la lista arma las filas después
+    buscar(marcados, o => o.text === "✕").clicked()
+    const deshacer = buscar(marcados, o => o.text === "Deshacer: volver a ponerlo")
+    const seVe = !!deshacer && deshacer.visible
+    if (seVe) deshacer.clicked()
+    return JSON.stringify({ seVe: seVe, hecho: Array.from(Studio.hecho).filter(x => /^oficio:(quitar|deshacer)/.test(x)) })
+"""
+
+
+def test_quitar_un_momento_se_puede_deshacer(tmp_path):
+    """El ✕ está en la fila del momento: si lo que sigue a quitarlo corre en la fila, la fila ya no existe."""
+    r = correr(tmp_path, "Creadores", QUITAR_Y_DESHACER)
+    if r.get("sinMarcados"):
+        pytest.skip("sin QtMultimedia")
+    assert r["seVe"], r
+    assert r["hecho"] == ['oficio:quitar:{"id":"k1"}', 'oficio:deshacer:{"paso":7}']

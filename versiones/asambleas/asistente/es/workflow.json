@@ -270,8 +270,8 @@
             "socio"
           ],
           "pantalla": "Trabajo",
-          "que": "Buscar por apellido o unidad, marcar que llegó, recibir los poderes que trae y darle su código. Quien avisó desde su teléfono que llegó no cuenta hasta que alguien lo mira y lo confirma. Si se marcó a otro, «No era esta persona» lo deshace. Quien no figura espera a que la secretaría decida.",
-          "toca": "Escribir en el buscador y tocar «Llegó». «Está acá» para quien avisó solo. «⋯» para un poder o una deuda.",
+          "que": "Buscar por apellido o unidad, marcar que llegó, recibir los poderes que trae y darle su código. Si se marcó a otro, «No era esta persona» lo deshace. Quien no figura espera a que la secretaría decida.",
+          "toca": "Escribir en el buscador y tocar «Llegó». «⋯» para un poder o una deuda.",
           "resultado": "El quórum sube solo, y cada uno sabe con qué código vota.",
           "comprueba": "Arriba aparece el código en grande, y por quiénes vota. A la izquierda, cuántos están y cuántos faltan."
         },

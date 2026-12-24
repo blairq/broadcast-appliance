@@ -342,6 +342,28 @@ int main() {
         CHECK(ar.size() >= 3, "varios tramos de 1 s");
         for (const auto& a : ar) CHECK(mirar(a).ok, "cada tramo se abre");
     }
+    {
+        // La repetición: se tapa algo y lo de antes no se repite más; lo de después, sí. Los tramos
+        // reusan nombres (max-files): los nuevos no pueden quedar descartados por los viejos.
+        Repeticion rep(motor.reloj(), dir + "/repeticion", 4, 2000);
+        CHECK(rep.iniciar(f).empty(), "la repetición arranca");
+        auto andar = [&](int n) {
+            for (int i = 0; i < n; ++i) {
+                esperar(200);
+                rep.tic();
+            }
+        };
+        const std::string clip = dir + "/clip.mkv";
+        andar(45); // 9 s: más que los 4 tramos de 2 s, los nombres ya dieron la vuelta
+        CHECK(rep.guardar(clip).empty() && mirar(clip).ok, "se repite");
+        rep.descartar();
+        CHECK(!rep.guardar(clip).empty(), "recién tapado, no hay nada que repetir");
+        andar(50); // 10 s
+        CHECK(rep.guardar(clip).empty(), "con tramos nuevos, vuelve a repetir");
+        const Info i = mirar(clip);
+        std::printf("repetición después de tapar: %.2f s\n", i.seg);
+        CHECK(i.ok && i.seg > 2.0 && i.seg < 6.0, "los últimos segundos, sin tramos de más");
+    }
     // La transmisión por SRT a esta misma máquina (video y audio, con respaldo y con el
     // codificador compartido) la prueba test_salidas_fallas.
     // RTMP a un puerto cerrado: queda reconectando (con espera creciente) y no muestra la clave.

@@ -2,6 +2,8 @@
 #include "ui/OficioViewModel.hpp"
 
 #include "arranque/ArchivoConfig.hpp"
+#include "diag/Registro.hpp"
+#include "i18n/I18nTexto.hpp"
 #include "ui/RotuladorViewModel.hpp"
 
 #include <QDir>
@@ -35,6 +37,9 @@ QString valorDeCampo(const json& v) {
 std::filesystem::path archivoDelEvento(const std::filesystem::path& raiz) {
     return raiz / "Config" / "oficio.json";
 }
+std::filesystem::path archivoCopia(const std::filesystem::path& raiz) {
+    return raiz / "Config" / "oficio.copia.json";
+}
 std::filesystem::path archivoDelEquipo(const std::filesystem::path& raiz) {
     return raiz / "Config" / "oficio-equipo.json";
 }
@@ -66,8 +71,10 @@ OficioViewModel::OficioViewModel(Partes partes, QObject* parent) : QObject(paren
         connect(p_.rotulador, &RotuladorViewModel::cambio, this, &OficioViewModel::revisarGraficos);
     reloj_.setInterval(1000);
     connect(&reloj_, &QTimer::timeout, this, &OficioViewModel::calcular);
-    delEvento_ = config::leerObjeto(archivoDelEvento(p_.datos));
+    bool habia = false;
+    delEvento_ = config::leerObjeto(archivoDelEvento(p_.datos), habia);
     delEquipo_ = config::leerObjeto(archivoDelEquipo(p_.equipo));
+    revisarDatos(habia);
     tipo_ = p_.tipo;
     if (tipo_.empty()) tipo_ = oficio::texto(delEvento_, "elegido");
     if (tipo_.empty()) tipo_ = "torneo";
@@ -75,6 +82,45 @@ OficioViewModel::OficioViewModel(Partes partes, QObject* parent) : QObject(paren
 }
 
 OficioViewModel::~OficioViewModel() = default;
+
+// Un proyecto ya usado se reconoce por la copia que deja cada guardado, o por los pasos de este
+// evento en la instalación. Sin eso es nuevo: no se avisa nada.
+void OficioViewModel::revisarDatos(bool habia) {
+    const bool roto = habia && delEvento_.empty();
+    const bool usado = hayCopia() ||
+                       oficio::texto(config::leerObjeto(archivoDePasos(p_.equipo)), "evento") == idDelEvento(p_.datos);
+    if (!(roto || (!habia && usado))) return;
+    datosPerdidos_ = roto ? tr("Los datos de este proyecto (Config/oficio.json) están dañados: no se pudieron leer.")
+                          : tr("No encontramos los datos de este proyecto (Config/oficio.json): se ve como si fuera nuevo.");
+    ba::diag::registro().linea(ba::diag::Nivel::Aviso, "oficio", 0,
+                               ba::i18n::llenar(ba::i18n::traducir("oficio", "faltan los datos del proyecto %1: %2, %3"),
+                                                {idDelEvento(p_.datos), std::string(roto ? "dañado" : "falta"),
+                                                 std::string(hayCopia() ? "con copia" : "sin copia")}));
+}
+
+bool OficioViewModel::hayCopia() const {
+    return !config::leerObjeto(archivoCopia(p_.datos)).empty();
+}
+
+bool OficioViewModel::recuperarDatos() {
+    const json c = config::leerObjeto(archivoCopia(p_.datos));
+    if (c.empty()) return false;
+    delEvento_ = c;
+    delEvento_.erase("esquema");
+    if (p_.tipo.empty() && !oficio::texto(delEvento_, "elegido").empty()) tipo_ = oficio::texto(delEvento_, "elegido");
+    config::guardar(archivoDelEvento(p_.datos), delEvento_);
+    datosPerdidos_.clear();
+    emit datosPerdidosCambio();
+    cargar();
+    emit cambio();
+    emit cambioPublico();
+    return true;
+}
+
+void OficioViewModel::seguirSinDatos() {
+    datosPerdidos_.clear();
+    emit datosPerdidosCambio();
+}
 
 QStringList OficioViewModel::disponibles() const {
     if (!p_.tipo.empty()) return {QString::fromStdString(p_.tipo)};
@@ -121,6 +167,8 @@ void OficioViewModel::guardar() {
     delEvento_[tipo_] = std::move(d);
     if (p_.tipo.empty()) delEvento_["elegido"] = tipo_;
     config::guardar(archivoDelEvento(p_.datos), delEvento_);
+    // La copia de al lado: si el archivo se pierde o se rompe, de acá se recupera (ver revisarDatos).
+    config::guardar(archivoCopia(p_.datos), delEvento_);
     json pasos = mesa_->paraGuardar();
     pasos["evento"] = idDelEvento(p_.datos);
     config::guardar(archivoDePasos(p_.equipo), pasos);

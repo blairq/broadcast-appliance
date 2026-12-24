@@ -270,8 +270,8 @@
             "socio"
           ],
           "pantalla": "Work",
-          "que": "Search by surname or unit, mark the arrival, take the proxies they bring and give them their code. Someone who said on their phone that they arrived doesn't count until somebody looks at them and confirms it. If you marked the wrong one, \"It wasn't this person\" undoes it. Whoever isn't listed waits for the secretary to decide.",
-          "toca": "Type in the search box and tap \"Arrived\". \"They are here\" for someone who announced themselves. \"⋯\" for a proxy or a debt.",
+          "que": "Search by surname or unit, mark the arrival, take the proxies they bring and give them their code. If you marked the wrong one, \"It wasn't this person\" undoes it. Whoever isn't listed waits for the secretary to decide.",
+          "toca": "Type in the search box and tap \"Arrived\". \"⋯\" for a proxy or a debt.",
           "resultado": "The quorum goes up by itself, and each person knows the code they vote with.",
           "comprueba": "The code shows in large type at the top, with who they vote for. On the left, how many are here and how many are needed."
         },

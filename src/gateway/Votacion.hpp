@@ -276,6 +276,7 @@ class Votacion {
     bool sinRepartoSinLock() const;
     nlohmann::json recuentoVisibleSinLock() const;
     /// Lo que se decidió con la regla de esta votación: {mayoria, veredicto}, o en una elección {primeros}.
+    bool baseDelCuerpoSinLock() const; ///< la mayoría del asunto se cuenta sobre todo el cuerpo
     nlohmann::json decisionSinLock() const;
     nlohmann::json estadoSinLock(bool archivando = false) const;
 };

@@ -1303,12 +1303,13 @@ Rectangle {
         modal: true
         title: qsTr("PIN nuevo")
         standardButtons: Dialog.Ok | Dialog.Cancel
-        onOpened: pinField.text = ""
-        onAccepted: conf.newPin(pinField.text)
+        onOpened: { pinField.text = ""; sacarTodos.checked = false }
+        onAccepted: conf.newPin(pinField.text, sacarTodos.checked)
         ColumnLayout {
             spacing: 8
-            Text { text: qsTr("Dejalo vacío para generar uno al azar.\nEl PIN anterior deja de servir para entrar."); color: Theme.textDim; font.pixelSize: 12 }
+            Text { text: qsTr("Dejalo vacío para generar uno al azar.\nEl PIN anterior y los ingresos que se pidieron con él dejan de servir."); color: Theme.textDim; font.pixelSize: 12 }
             TextField { id: pinField; Layout.preferredWidth: 260; placeholderText: qsTr("4 a 32 caracteres (opcional)"); maximumLength: 32 }
+            CheckBox { id: sacarTodos; text: qsTr("Desconectar también a los que ya están adentro") }
         }
     }
 }

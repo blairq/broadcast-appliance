@@ -1315,7 +1315,9 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
             quien += ba::i18n::llenar(ba::i18n::traducir("mcp", " (sesión %1)"), {ctx.session.substr(0, 8)});
         // Los argumentos van en la linea: «audio_set FALLO» sin decir de que
         // canal ni a que valor no sirve para entender nada despues.
-        const std::string resumenArgs = Traza::resumir(args, 220);
+        // Sin lo que escribió la persona (una decisión «solo para nosotros», un mensaje): este registro
+        // viaja con la carpeta del evento. Con todo, en la traza (mcp.log), que no sale de la máquina.
+        const std::string resumenArgs = Traza::resumirSinTextos(args, 220);
         try {
             tool->run(args, [this, tool, finish, called, session, untrustedOut, name, modifica, arranque, quien,
                              resumenArgs, orden](ToolResult r) {

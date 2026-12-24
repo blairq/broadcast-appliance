@@ -412,7 +412,8 @@ void enLaEscena() { // cada gráfico con las claves de su ficha (assets/graficos
     CHECK(valores("quorum") == con, "el que llega tarde no hace entrar el gráfico de nuevo");
     s("tratar", {{"id", "a2"}});
     CHECK(valores("punto-orden-del-dia")["n"] == "2" && valores("punto-orden-del-dia")["titulo"] == "Arreglo del techo", "el asunto que se trata");
-    CHECK(valores("tablero-votacion").is_null(), "sin ninguna votación, el tablero no sale");
+    CHECK(valores("tablero-votacion")["asunto"] == "Arreglo del techo" && valores("tablero-votacion")["resultado"] == "Todavía no se votó.",
+          "sin ninguna votación, el tablero dice que no se votó: la escena no queda vacía");
     s("votando", {{"asunto", "a2"}, {"votaron", 2}, {"presentes", 3}});
     const json va = valores("tablero-votacion");
     CHECK(va["asunto"] == "Arreglo del techo" && va["votaron"] == 2 && va["habilitados"] == 3 && va["resultado"] == "" && va["opciones"] == "" && va["sobre"] == "" && va["textos"]["voto"] == "%1 voto", "abierta: cuántos van, no qué");
@@ -426,6 +427,27 @@ void enLaEscena() { // cada gráfico con las claves de su ficha (assets/graficos
     s.m.ahoraMs += 60000;
     CHECK(s("a_mano", {{"id", "a1"}, {"conteo", {{{"votos", 1}, {"peso", 40}}, {{"votos", 2}, {"peso", 60}}}}}), "a mano alzada");
     CHECK(valores("tablero-votacion")["asunto"] == "Balance" && valores("tablero-votacion")["opciones"][1]["votos"] == 2, "también sale el que se contó a mano");
+    s("asunto", {{"titulo", "Pintura"}});
+    s.m.ahoraMs += 60000;
+    CHECK(s("votacion", {{"votacion", cerrada(80, 0, 0, 0, 3, 3, s.v()["privado"]["asuntos"][2]["regla"])}}), "nadie votó");
+    const json nadie = valores("tablero-votacion");
+    CHECK(nadie["asunto"] == "Pintura" && nadie["resultado"] == "Nadie votó." && nadie["votaron"] == 0 && nadie["habilitados"] == 3,
+          "el tablero sigue con la pregunta y dice que nadie votó, en vez de irse");
+    s.m.ahoraMs += 60000;
+    CHECK(s("a_mano", {{"id", "a3"}, {"conteo", {{{"votos", 3}, {"peso", 100}}, {{"votos", 0}, {"peso", 0}}}}}) && valores("tablero-votacion")["resultado"] == "Aprobado", "repetida, el resultado");
+    CHECK(valores("tablero-votacion")["reservado"] == "", "con el reparto a la vista, sin la nota");
+    // Secreta y muy pocos votos: el reparto no se dice. Antes salían tres barras en cero al aire.
+    s("asunto", {{"titulo", "Cuotas"}, {"secreta", true}});
+    s.m.ahoraMs += 60000;
+    json sec = cerrada(9000, 2, 1, 0, 3, 3, s.v()["privado"]["asuntos"][3]["regla"]);
+    sec.erase("huella"), sec.erase("quienes"), sec["secreta"] = true, sec["repartoReservado"] = true;
+    for (json& o : sec["resultado"]) o.erase("votos");
+    sec["decision"] = {{"veredicto", "aprobado"}};
+    CHECK(s("votacion", {{"votacion", firmada(sec)}}), "secreta con pocos votos");
+    const json res = valores("tablero-votacion");
+    CHECK(res["asunto"] == "Cuotas" && res["resultado"] == "Aprobado" && res["opciones"] == "" && res["afirmativos"] == "" &&
+              res["reservado"].get<std::string>().find("muy pocos") != std::string::npos,
+          "sin barras: el resultado y que el reparto no se dice");
 }
 
 void actaYPrivacidad() {
@@ -554,6 +576,51 @@ void adversarial() {
         CHECK(s("cadena", {{"intacta", true}, {"completa", true}, {"n", 2}, {"huella", "h2"}, {"primera", "h1"}}), "y después sigue intacta");
         CHECK(acta(s).find("faltan votaciones guardadas") != std::string::npos && acta(s).find("número 3") != std::string::npos, "el acta lo sigue diciendo");
         CHECK(s.v()["privado"]["avisos"].dump().find("ya no está en la urna") != std::string::npos, "y la ventana");
+    }
+    { // por coeficiente: la ventana, la página, el tablero y el acta dan el porcentaje sobre la misma base
+        Sesion s("acreditacion");
+        s("cargar", {{"texto", "1A;Ana;20,84\n1B;Beto;11,36\n2A;Caro;32,5\n2B;Dora;35,3"}});
+        for (const char* i : {"m1", "m2", "m3"}) s("llego", {{"id", i}});
+        s("reglas", {{"voto", "coeficiente"}});
+        s("asunto", {{"titulo", "Balance del año"}, {"mayoria", "simple"}}), s("constituir");
+        json v = cerrada(50, 1, 2, 0, 3, 4, s.v()["privado"]["asuntos"][0]["regla"]);
+        v["ponderada"] = true, v["presentesPeso"] = 64.7, v["podianPeso"] = 100;
+        v["resultado"][0]["peso"] = 20.84, v["resultado"][1]["peso"] = 43.86, v["resultado"][2]["peso"] = 0;
+        v.erase("huella");
+        CHECK(s("votacion", {{"votacion", firmada(v)}}), "votada por coeficiente");
+        const json pc = s.v()["asuntos"][0]["votos"]["porcentajes"];
+        CHECK(pc["si"] == 32.21 && pc["sobre"] == "presentes", "la página: 32,21 % de los presentes, no 20,84 % de todos");
+        CHECK(s.v()["privado"]["asuntos"][0]["basePeso"]["peso"] == 64.7, "la ventana, la misma base");
+        json tab;
+        for (const json& r : s.o->rotulos(s.v()))
+            if (r.value("grafico", std::string()) == "tablero-votacion") tab = r["valores"];
+        CHECK(tab["sobre"] == 64.7 && tab["mayoria"].get<std::string>().find("de los presentes") != std::string::npos, "el tablero, la misma, y lo dice");
+        const std::string t = acta(s);
+        CHECK(t.find("20,84 (32,21 %)") != std::string::npos && t.find("se midió sobre 64,7, el de los presentes") != std::string::npos, "y el acta");
+        json viejo = s.d; // guardado antes, sobre todos los que podían
+        viejo["asuntos"][0]["votos"]["porcentajes"] = {{"si", 20.84}, {"no", 43.86}, {"abstenciones", 0}};
+        CHECK(s.o->vista(viejo, s.m)["asuntos"][0]["votos"]["porcentajes"]["si"] == 32.21, "lo guardado antes también se muestra sobre la base");
+    }
+    { // una elección: el tablero al aire no dice nombres, salvo que la ventana lo elija (como la página)
+        Sesion s("acreditacion");
+        s("cargar", {{"texto", "Zulma\nYamila\nXimena"}});
+        for (const char* i : {"m1", "m2", "m3"}) s("llego", {{"id", i}});
+        s("constituir"), s("asunto", {{"titulo", "Consejo"}, {"tipo", "eleccion"}, {"opciones", {"Lista Azul", "Lista Roja"}}});
+        CHECK(s("a_mano", {{"id", "a1"}, {"conteo", {{{"votos", 2}}, {{"votos", 1}}, {{"votos", 0}}}}}) && s.v()["privado"]["asuntos"][0]["elegido"] == "Lista Azul", "elegida");
+        const auto tablero = [&s]() {
+            for (const json& r : s.o->rotulos(s.v()))
+                if (r.value("grafico", std::string()) == "tablero-votacion") return r["valores"];
+            return json();
+        };
+        CHECK(tablero().dump().find("Lista") == std::string::npos && tablero()["reservado"] != "" && tablero()["opciones"] == "",
+              "por defecto, ni el elegido ni los candidatos al aire");
+        CHECK(s.v()["privado"]["asuntos"][0]["resultado"].get<std::string>().find("Lista Azul") != std::string::npos, "en la sala, sí");
+        s.m.deAfuera = true;
+        CHECK(s("nombres_al_aire", {{"si", true}}) && s.d["pedido"].is_object() && !logico(s.d, "nombresAlAire"), "desde afuera lo confirma una persona");
+        s.m.deAfuera = false;
+        CHECK(s("nombres_al_aire", {{"si", true}}) && tablero()["resultado"].get<std::string>().find("Lista Azul") != std::string::npos &&
+                  tablero()["opciones"].dump().find("Lista Roja") != std::string::npos && tablero()["reservado"] == "",
+              "elegido en la ventana, salen");
     }
     { // 7: «no era esta persona» con la urna abierta no borra una llegada que pudo votar
         Sesion s("acreditacion");

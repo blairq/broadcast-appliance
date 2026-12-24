@@ -199,6 +199,8 @@ int main(int argc, char** argv) {
         h.quorum = [&] { return q2.estado(); };
         h.cargarOficial = [&](const json& r) { return q2.cargarOficial(r); };
         h.ahora = [&] { return reloj += 1000; };
+        std::string temaCel = "-";
+        h.celulares = [&](const std::string& t) { temaCel = t; };
         h.archivar = [&](std::int64_t abrio) { archivo = abrio, registroArchivado = t->estado()["registro"].dump(); };
         Sesion s2(d2.path().toStdString(), h);
         t = &s2;
@@ -262,6 +264,16 @@ int main(int argc, char** argv) {
 
         // Los menores: reservar con una votación en curso tapa igual; el «|» no rompe la tabla; la medianoche lleva fecha.
         s2.reabrir();
+        // Nominal abierta, en público, y se pasa a reservada: se tapa, sale de los celulares y el resultado no se publica.
+        const std::size_t publicasAntes = q2.publicos().size();
+        s2.votacionAbrir({{"asunto", "Sanción a Pérez"}});
+        CHECK(temaCel == "Sanción a Pérez", "la nominal va a los celulares");
+        CHECK(s2.reservar().empty() && s2.reservada() && temaCel.empty(), "con la nominal abierta se pasa a reservada: los celulares la dejan de ver");
+        for (int i = 1; i <= 5; ++i) s2.votar("c" + std::to_string(i), "afirmativo");
+        CHECK(s2.proclamar().empty() && q2.oficiales().back()["reservada"] == true && q2.publicos().size() == publicasAntes,
+              "su resultado es reservado: la página no lo recibe");
+        CHECK(s2.estadoSinReservados().dump().find("afirmativo") == std::string::npos || s2.estadoSinReservados()["votacion"].is_null(), "ni el asistente");
+        s2.reanudar();
         s2.votacionAbrir({{"asunto", "Sumario"}, {"metodo", "mano"}});
         CHECK(s2.reservar().empty() && s2.reservada(), "con una votación en curso se pasa a reservada igual: primero se tapa");
         s2.contar({{"afirmativos", 5}});

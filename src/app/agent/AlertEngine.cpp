@@ -702,8 +702,12 @@ void AlertEngine::evaluate(json& rule, State& st, std::int64_t now) {
             st.since["n0"] = s.totalFrames;
             return;
         }
-        const double frames = static_cast<double>(s.totalFrames - st.since["n0"]);
-        const double dropped = static_cast<double>(s.droppedFrames - st.since["d0"]);
+        // `totalFrames` son los que SALIERON (motor/Salidas los cuenta después de la cola): los
+        // perdidos van aparte, y el porcentaje es sobre la suma. Al reconectar la cuenta puede
+        // empezar de nuevo: esa resta no dice nada.
+        const double sent = std::max(0.0, static_cast<double>(s.totalFrames - st.since["n0"]));
+        const double dropped = std::max(0.0, static_cast<double>(s.droppedFrames - st.since["d0"]));
+        const double frames = sent + dropped;
         const double pct = frames > 30 ? 100.0 * dropped / frames : 0.0;
         if (pct >= p.value("droppedPct", 2.0) && cooled("drops")) {
             mark("drops");

@@ -41,7 +41,7 @@ def _poner(grafico, votos, forma="auto", **mas):
     avisos.clear()
     raiz = vista.rootObject()
     datos = dict(sinEntrada=True, avance=1.0, forma=forma, asunto="Bicisenda", votos=json.dumps(votos), afirmativos="1",
-                 negativos="1", abstenciones="1", noParticipan="1", resultado="", aprobado="", coloresVersion="")
+                 negativos="1", abstenciones="1", noParticipan="1", resultado="", aprobado="", coloresVersion="", reservado="", opciones="")
     for k, v in (datos | mas).items():
         raiz.setProperty(k, v)
     vista.show()
@@ -83,3 +83,14 @@ def test_mientras_se_vota_no_se_sabe_que(grafico):
 
 def test_colores_rotos_no_lo_tiran(grafico):
     assert _poner(grafico, _votos(True), coloresVersion="{no es json")
+
+
+def test_reparto_reservado_sin_barras_en_cero(grafico):
+    """Una secreta con muy pocos votos no dice el reparto: no salen «A favor 0», «En contra 0» al aire."""
+    nota = "Fue secreta y votaron muy pocos: no se dice cuántos votos tuvo cada opción."
+    for f in ("totales", "franja"):
+        texto = _poner(grafico, [], f, resultado="Resultó elegido: Lista Azul", afirmativos="", negativos="", abstenciones="",
+                       noParticipan="0", reservado=nota)
+        assert "Resultó elegido: Lista Azul" in texto
+        assert "A favor" not in texto and "En contra" not in texto and "0" not in texto, (f, texto)
+    assert nota in _poner(grafico, [], "totales", resultado="Aprobado", reservado=nota)

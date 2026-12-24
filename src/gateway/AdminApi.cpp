@@ -1335,7 +1335,12 @@ void SignalingServer::handleAdmin(long long fd, const std::string& method, const
             sendErr(fd, 500, "entropy");
             return;
         }
-        sendJson(fd, 200, json{{"ok", true}, {"pin", now}, {"cambio", true}});
+        // {"sacar_a_todos": true}: también afuera los que ya están (entró alguien que no debía).
+        int sacados = 0;
+        if (req.value("sacar_a_todos", false))
+            for (const json& p : room_.snapshot().value("participants", json::array()))
+                if (const std::string id = p.value("id", ""); !id.empty() && room_.kick(id) == Room::kOk) ++sacados;
+        sendJson(fd, 200, json{{"ok", true}, {"pin", now}, {"cambio", true}, {"sacados", sacados}});
         return;
     }
     if (path == "/api/v1/chat" && method == "POST") {

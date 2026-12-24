@@ -45,6 +45,10 @@ class OficioViewModel : public QObject {
     Q_PROPERTY(bool puedeDeshacer READ puedeDeshacer NOTIFY cambio)
     /// Lo que le falta para verse («la escena al aire no tiene el gráfico letra»), o "".
     Q_PROPERTY(QString aviso READ aviso NOTIFY avisoCambio)
+    /// Un proyecto ya usado al que le falta su Config/oficio.json, o lo tiene roto: qué pasó, o "".
+    /// Uno nuevo no avisa. `hayCopia`: está la copia que se guarda al lado (oficio.copia.json).
+    Q_PROPERTY(QString datosPerdidos READ datosPerdidos NOTIFY datosPerdidosCambio)
+    Q_PROPERTY(bool hayCopia READ hayCopia NOTIFY datosPerdidosCambio)
 
    public:
     /// Lo de afuera que necesita, como funciones: se prueba sin motor ni sala.
@@ -72,6 +76,12 @@ class OficioViewModel : public QObject {
     QVariantMap vista() const;
     bool puedeDeshacer() const { return mesa_ && mesa_->puedeDeshacer(momento()); }
     QString aviso() const { return aviso_; }
+    QString datosPerdidos() const { return datosPerdidos_; }
+    bool hayCopia() const;
+    /// Vuelve a la copia (la de la última vez que se guardó bien). false si no hay.
+    Q_INVOKABLE bool recuperarDatos();
+    /// Sigue sin los datos (empieza de cero): deja de avisar.
+    Q_INVOKABLE void seguirSinDatos();
 
     Q_INVOKABLE void elegir(const QString& tipo);
     /// Hace una acción. "" o el error, para mostrar.
@@ -110,6 +120,7 @@ class OficioViewModel : public QObject {
     /// Cambió el documento (una acción o deshacer): `accion` es cuál.
     void cambioDatos(const QString& accion);
     void avisoCambio();
+    void datosPerdidosCambio();
 
    private:
     void cargar();
@@ -133,6 +144,8 @@ class OficioViewModel : public QObject {
     oficio::PedidoDeEscena escena_;
     bool arranco_ = false; ///< al abrir, el teleprompter y la escena quedan como están
     QString aviso_;
+    QString datosPerdidos_;
+    void revisarDatos(bool habia);
     QTimer reloj_, graficos_;
 };
 

@@ -114,6 +114,8 @@ int main(int argc, char** argv) {
             "acreditacion": {"estatuto": {"voto": "coeficiente"}, "mesa": {"entidad": "Los Tilos", "fecha": "2025-10-24"},
                 "constituida": {"hora": "19:00"}, "miembros": [{"id": "1", "nombre": "Ana", "codigo": "K7QM3T", "presente": true, "debe": true}],
                 "asuntos": [{"id": "a1", "titulo": "¿Se aprueba el balance?", "estado": "votado"}]}})");
+        // La copia que deja cada guardado lleva a la misma gente.
+        fs::copy_file(a / "Config" / "oficio.json", a / "Config" / "oficio.copia.json", fs::copy_options::overwrite_existing);
         escribir(ev / "Medios" / "lamina.png", "x");
         for (const char* n : {"preguntas.json", "votacion.json", "publico.json", "algo-nuevo.json"}) escribir(ev / n, "{}");
         escribir(ev / "Web" / "sitio.json", R"({"titulo": "Mi clase", "vivos": {"youtube": "https://youtu.be/x"}})");
@@ -125,6 +127,7 @@ int main(int argc, char** argv) {
             const fs::path c = datos / "Configuraciones" / "Copia con gente";
             const auto g = dejar(c / "Eventos" / dos / "padron.json")["gente"][0], m = dejar(c / "Config" / "oficio.json")["acreditacion"]["miembros"][0];
             CHECK(g["nombre"] == "Ana" && g["codigo"] == "" && m["nombre"] == "Ana" && m["codigo"] == "", "la gente sí, sus códigos no");
+            CHECK(dejar(c / "Config" / "oficio.copia.json")["acreditacion"]["miembros"][0]["codigo"] == "", "tampoco en la copia de al lado");
             CHECK(dejar(ev / "padron.json")["gente"][0]["codigo"] == "K7QM3T", "y el original sigue igual");
         }
         CHECK(cf.nuevoEvento("Tercero B", "repetir:Principal").empty() && cf.nuevoEvento("Tercero C", "repetir-lista:Principal").empty(),
@@ -142,6 +145,7 @@ int main(int argc, char** argv) {
             for (const char* f : {"preguntas.json", "votacion.json", "publico.json", "algo-nuevo.json"})
                 CHECK(!fs::exists(e2 / f), "nada de lo que pasó");
             CHECK(!fs::exists(c2 / "Recordings") && !fs::exists(c2 / "Config" / "orden-del-dia.json"), "ni grabaciones ni sesión");
+            CHECK(!fs::exists(c2 / "Config" / "oficio.copia.json"), "ni la copia con quiénes estaban");
             CHECK(!leer(e2 / "Web" / "sitio.json").contains("vivos"), "ni el enlace del vivo viejo");
             const auto of = leer(c2 / "Config" / "oficio.json");
             CHECK(!of.contains("torneo") && of["clase"]["titulo"] == "Fracciones", "el plan, y nada de lo que no sabe empezar de nuevo");

@@ -181,6 +181,9 @@ nlohmann::json CierreEvento::recortarRegistros(const fs::path& logs, std::int64_
                                                const fs::path& destino) {
     json out = json::object();
     for (const auto& [nombre, archivos] : logsPorNombre(logs)) {
+        // La traza del asistente (mcp.log) lleva lo que la persona le pidió, con sus palabras: es para
+        // revisar esta máquina, no viaja con la carpeta del evento, que se comparte.
+        if (nombre.rfind("mcp", 0) == 0) continue;
         std::vector<std::string> lineas;
         for (const fs::path& a : archivos) {
             std::ifstream f(a, std::ios::binary);

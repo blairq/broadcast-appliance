@@ -411,7 +411,8 @@ Rectangle {
                                 GlassButton {
                                     compact: true; text: qsTr("Borrar"); icon: "✕"
                                     onClicked: {
-                                        if (page.pl.borrarUi(tarjeta.modelData.id)) { Studio.notify(qsTr("Se movió a Plugins/.papelera"), "info"); page.abierto = "" }
+                                        const hoja = page // la tarjeta se va con el plugin y el id deja de resolver
+                                        if (hoja.pl.borrarUi(tarjeta.modelData.id)) { Studio.notify(qsTr("Se movió a Plugins/.papelera"), "info"); hoja.abierto = "" }
                                     }
                                 }
                             }

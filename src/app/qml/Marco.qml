@@ -52,6 +52,9 @@ ApplicationWindow {
     minimumHeight: 700
     title: Qt.application.name
     color: Theme.bg
+    // El fondo también como elemento: la foto de la ventana que toma el asistente (FotoVentana.hpp)
+    // sale del contenido, y el color de la ventana no es parte de él.
+    background: Rectangle { color: Theme.bg }
     font.family: Theme.font
 
     // Los controles de Qt, en oscuro. Los colores salen de Theme porque esta
@@ -191,6 +194,28 @@ ApplicationWindow {
                 action: function() { Studio.emision.cambiarDestinoStream(nuevoServer, nuevoKey) }
             })
         }
+    }
+    // Un proyecto ya usado sin sus datos (Config/oficio.json falta o está roto): se dice, y se
+    // ofrece la copia de la última vez que se guardó. Uno nuevo no avisa (OficioViewModel).
+    function avisarDatosPerdidos() {
+        const o = Studio.oficio
+        if (!o || !o.datosPerdidos) return
+        confirm(o.hayCopia
+            ? { title: qsTr("No encontramos los datos de este proyecto"),
+                text: o.datosPerdidos + "\n" + qsTr("Está la copia de la última vez que se guardó. ¿Recuperarla?"),
+                accept: qsTr("Recuperar la copia"), reject: qsTr("Empezar de cero"), peligro: false,
+                action: () => { if (!o.recuperarDatos()) toasts.show(qsTr("No se pudo leer la copia."), "error") },
+                cancelar: () => o.seguirSinDatos() }
+            : { title: qsTr("No encontramos los datos de este proyecto"),
+                text: o.datosPerdidos + "\n" + qsTr("No hay una copia para recuperar. Si tenés un respaldo de la carpeta del proyecto, cerrá el programa y copiá de ahí Config/oficio.json."),
+                accept: qsTr("Entendido"), reject: qsTr("Cerrar"), peligro: false,
+                action: () => o.seguirSinDatos(), cancelar: () => o.seguirSinDatos() })
+    }
+    Timer { interval: 800; running: true; onTriggered: win.avisarDatosPerdidos() }
+    Connections {
+        target: Studio.oficio
+        ignoreUnknownSignals: true
+        function onDatosPerdidosCambio() { win.avisarDatosPerdidos() }
     }
     Connections {
         target: Studio

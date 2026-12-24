@@ -397,7 +397,7 @@ json Sesion::votacionResuelta() const {
         if (!sinDecidir.empty()) {
             std::string quienes;
             for (const auto& d : sinDecidir) quienes += (quienes.empty() ? "" : ", ") + d.value("nombre", std::string());
-            motivo = llenar(traducir("asamblea", "Votó y se desconectó: %1. Elegí si su voto cuenta o si queda ausente."), {quienes});
+            motivo = llenar(traducir("asamblea", "Votó y se desconectó: %1. ¿Cuenta su voto o queda ausente?"), {quienes});
         } else if (!faltan.empty()) {
             motivo = llenar(traducir("asamblea", "Faltan %1 votos."), {std::to_string(faltan.size())});
         }

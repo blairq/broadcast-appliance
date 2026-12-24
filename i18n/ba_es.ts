@@ -453,7 +453,7 @@
 <context>
     <name>ClaseTemas</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ClaseTemas.qml" line="+124"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ClaseTemas.qml" line="+132"/>
         <source>Son %n minuto en total.</source>
         <translation>
             <numerusform>Es %n minuto en total.</numerusform>
@@ -1045,7 +1045,7 @@
 <context>
     <name>Marco</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/Marco.qml" line="+180"/>
+        <location filename="../src/app/qml/Marco.qml" line="+183"/>
         <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
         <translation>
             <numerusform>Alcanza para ~%n minuto de grabación a este bitrate. ¿Grabar igual?</numerusform>
@@ -1619,7 +1619,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+429"/>
+        <location line="+430"/>
         <source>%n equipo HID</source>
         <translation>
             <numerusform>%n equipo HID</numerusform>
@@ -1749,7 +1749,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>QrPage</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/pages/QrPage.qml" line="+37"/>
+        <location filename="../src/app/qml/pages/QrPage.qml" line="+42"/>
         <source>%n guardado</source>
         <translation>
             <numerusform>%n guardado</numerusform>
@@ -2560,7 +2560,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/mcp/McpImageTools.cpp" line="+451"/>
+        <location filename="../src/app/mcp/McpImageTools.cpp" line="+452"/>
         <source>%n escena; al aire: %1</source>
         <translation>
             <numerusform>%n escena; al aire: %1</numerusform>
@@ -2701,7 +2701,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1184"/>
+        <location line="+1192"/>
         <source>%n minuto, más o menos</source>
         <translation>
             <numerusform>%n minuto, más o menos</numerusform>
@@ -2720,7 +2720,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/guest</name>
     <message numerus="yes">
-        <location line="-1080"/>
+        <location line="-1088"/>
         <source>Hay %n persona antes que vos.</source>
         <translation>
             <numerusform>Hay %n persona antes que vos.</numerusform>
@@ -2739,7 +2739,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/publico</name>
     <message numerus="yes">
-        <location line="+652"/>
+        <location line="+656"/>
         <source>%n voto</source>
         <translation>
             <numerusform>%n voto</numerusform>
