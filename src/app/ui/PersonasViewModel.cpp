@@ -25,6 +25,7 @@
 
 #include "arranque/RuntimeAire.hpp"
 #include "diag/Registro.hpp"
+#include "emision/VentanillaMotor.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "ui/FrameService.hpp"
 #include "ui/StudioViewModel.hpp"
@@ -34,6 +35,7 @@
 #include "rostros/Personas.hpp"
 #include "rostros/QuienEs.hpp"
 #include "rostros/Rostros.hpp"
+#include "rostros/SeVe.hpp"
 #include "sala/Atencion.hpp"
 #include "ui/CalidadCara.hpp"
 #include "ui/ConferenceViewModel.hpp"
@@ -280,6 +282,15 @@ PersonasViewModel::PersonasViewModel(AppRuntime& rt, StudioViewModel& vm, QObjec
         return u;
     });
     connect(&d_->tarjetas, &TarjetasRostros::error, this, [this](const QString& e) { emit notify(e, "error"); });
+    // Las que «Ocultar rostros» deja ver: con cada cambio, para que a quien se borra se lo tape.
+    const auto conocer = [this] {
+        std::map<std::string, std::vector<std::vector<float>>> caras;
+        for (const auto& p : d_->libreta.todas())
+            if (!p.caras.empty()) caras[p.id] = ba::rostros::lasSuyas(p.caras);
+        d_->vm.ventanilla().pedir("ocultar_rostros", [&rt = d_->rt, caras = std::move(caras)]() { rt.conocerCaras(caras); });
+    };
+    connect(this, &PersonasViewModel::cambio, this, conocer);
+    conocer();
 }
 PersonasViewModel::~PersonasViewModel() = default;
 
