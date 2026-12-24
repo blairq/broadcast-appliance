@@ -3,6 +3,7 @@
 #include "control/ControlWeb.hpp"
 #include "security/Comparar.hpp"
 #include "arranque/ArchivoConfig.hpp"
+#include "persist/Escritor.hpp"
 
 #include "ajustes/Ajustes.hpp"
 #include "diag/Registro.hpp"
@@ -275,9 +276,10 @@ bool ControlWeb::puede(const json& aparato, const mcp::Tool& tool, const json& a
 }
 
 json ControlWeb::permisosDePagina(const fs::path& archivo) {
-    std::error_code ec;
-    if (!fs::exists(archivo, ec)) return nullptr;
-    const json p = config::leerObjeto(archivo);
+    std::string texto;
+    if (!ba::persist::leerArchivo(archivo, texto)) return nullptr;
+    json p = json::parse(texto, nullptr, false);
+    if (!p.is_object()) p = json::object(); // roto: no se empareja (nunca con más permisos)
     const json solo = p.value("solo", json());
     bool bien = solo.is_object() && !solo.empty();
     for (const auto& [h, acciones] : solo.items())

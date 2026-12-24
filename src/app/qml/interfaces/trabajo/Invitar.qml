@@ -9,7 +9,6 @@ import "../../controls"
 Bloque {
     id: raiz
     DatosReunion { id: datos }
-    readonly property var conf: Studio.conference
     readonly property var guionVm: Studio.evento.guionVm
     readonly property var padronVm: Studio.evento.padronVm
     readonly property bool hayReunion: guionVm.abierto !== ""
@@ -18,24 +17,11 @@ Bloque {
     readonly property var invitados: Array.from(padronVm.padron).filter(a => !String(a.nombre).startsWith("‹"))
     readonly property var correos: invitados.map(a => datos.correoDe(a.nombre)).filter(c => c !== "")
 
-    // --- El enlace para entrar: el de afuera si hay acceso por internet; si no, el de esta red. Con el PIN adentro.
-    readonly property bool internet: datos.internet
-    readonly property string donde: internet ? "remote" : "local"
-    property string enlace: ""
-    property string problema: ""
-    property bool conectando: false
-    function pedirEnlace() { enlace = ""; problema = ""; conf.requestQr(donde, true) }
-    onDondeChanged: { conectando = false; pedirEnlace() }
-    Component.onCompleted: { pedirEnlace(); datos.asegurarPagina() }
-    Connections {
-        target: raiz.conf
-        function onQrReady(t, url, modules, message) {
-            // Otra pantalla puede pedir el mismo enlace sin el PIN: ese no sirve para invitar.
-            if (t !== raiz.donde || (url !== "" && url.indexOf("pin=") < 0)) return
-            raiz.enlace = url; raiz.problema = url === "" ? message : ""
-        }
-        function onSalaChanged() { if (raiz.enlace === "") raiz.pedirEnlace() }
-    }
+    // --- El enlace para entrar, con el PIN adentro.
+    EnlaceDeInvitacion { id: invitacion }
+    readonly property string enlace: invitacion.enlace
+    readonly property string problema: invitacion.problema
+    Component.onCompleted: datos.asegurarPagina()
     readonly property string pagina: datos.pagina
 
     readonly property string cuando: [guion.fecha ? datos.fecha(guion.fecha).toLocaleDateString(Qt.locale(), Locale.LongFormat) : "", guion.inicio || ""].filter(x => x !== "").join(", ")
@@ -160,28 +146,8 @@ Bloque {
 
     // --- El mensaje ----------------------------------------------------------------------------------
     Rotulo { Layout.topMargin: 8; text: qsTr("La invitación") }
-    // Un enlace que no sirve afuera se dice antes de mandarlo, no cuando el cliente no puede entrar.
-    Rectangle {
-        visible: !raiz.internet
-        Layout.fillWidth: true
-        implicitHeight: avisoFila.implicitHeight + 20
-        radius: Theme.redondeo(12)
-        color: Theme.panel; border { width: 1; color: Theme.warn }
-        RowLayout {
-            id: avisoFila
-            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 14; rightMargin: 10 }
-            spacing: 12
-            Text {
-                Layout.fillWidth: true; wrapMode: Text.WordWrap
-                text: qsTr("Por ahora este enlace anda solo para los que están en tu misma red.")
-                color: Theme.text; font { family: Theme.font; pixelSize: 14 }
-            }
-            GlassButton { visible: !!Studio.enlaces; text: raiz.conectando ? qsTr("Conectando…") : qsTr("Que entren desde afuera"); enabled: !raiz.conectando
-                          onClicked: { raiz.conectando = true; esperaRed.restart(); Studio.enlaces.activar("tunel", true) } }
-        }
-    }
-    // Si no conectó, se puede volver a intentar (el motivo lo avisa el programa).
-    Timer { id: esperaRed; interval: 30000; onTriggered: raiz.conectando = false }
+    // Un enlace que no sirve afuera, o que mañana es otro, se dice antes de mandarlo.
+    AvisoEnlace {}
     Flow {
         Layout.fillWidth: true
         spacing: 8
@@ -191,7 +157,7 @@ Bloque {
                       onClicked: datos.escribirCorreo(raiz.correos, [raiz.nombre, raiz.cuando].filter(x => x !== "").join(" – "), raiz.mensaje) }
         GlassButton { text: qsTr("Copiar solo el enlace"); enabled: raiz.enlace !== ""
                       onClicked: { Studio.copiar(raiz.enlace); Studio.notify(qsTr("Enlace copiado"), "ok") } }
-        GlassButton { visible: raiz.problema !== ""; text: qsTr("Probar de nuevo"); onClicked: raiz.pedirEnlace() }
+        GlassButton { visible: raiz.problema !== ""; text: qsTr("Probar de nuevo"); onClicked: invitacion.pedir() }
     }
     Rectangle {
         Layout.fillWidth: true

@@ -52,7 +52,7 @@ QtObject {
     readonly property bool internet: !!Studio.enlaces && Studio.enlaces.hayTunel
     readonly property string pagina: {
         const w = Studio.enlaces ? Array.from(Studio.enlaces.servicios).find(s => s.id === "web") : null
-        const u = w ? String(w[internet ? "remoto" : "local"] || "") : ""
+        const u = w ? String(w[internet ? "conClaveRemoto" : "conClaveLocal"] || w[internet ? "remoto" : "local"] || "") : ""
         return u.indexOf("#k=") > 0 ? u : ""
     }
     /// Una reunión nueva todavía no tiene su página: se arma sola, sin pisar la que haya.

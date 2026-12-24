@@ -158,7 +158,7 @@
       }
     }
     if (n >= 0) out = out.replace(/%L?n/g, String(n));
-    return out;
+    return estado.ajuste ? estado.ajuste(out, estado.idioma) : out;
   }
 
   // Llena %1, %2… en el orden en que los ponga la traducción.
@@ -185,8 +185,16 @@
     return iniciar({});
   }
 
+  // Un cambio de la página sobre cada texto ya traducido (guest/quien.js): (texto, idioma) → texto.
+  // No toca lo que la página ya cambió por su cuenta (un cartel de «Reconectando…»).
+  function ajustar(fn) {
+    const quietos = [...document.querySelectorAll("[data-i18n]")].filter((el) => el.textContent === t(el.getAttribute("data-i18n")));
+    estado.ajuste = fn;
+    quietos.forEach((el) => { el.textContent = t(el.getAttribute("data-i18n")); });
+  }
+
   window.BAi18n = {
-    iniciar, t, llenar, aplicar, elegir, pseudo, formaPlural,
+    iniciar, ajustar, t, llenar, aplicar, elegir, pseudo, formaPlural,
     get idioma() { return estado.idioma; },
     get perfil() { return estado.perfil; },
     // Los que se pueden elegir en una página (sin el pseudo-idioma).

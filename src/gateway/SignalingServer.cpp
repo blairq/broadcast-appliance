@@ -15,6 +15,7 @@
 #include "i18n/I18nIdioma.hpp"
 #include "i18n/I18nPerfiles.hpp"
 #include "platform/Paths.hpp"
+#include "programa/Programa.hpp"
 #include "SignalingServer.hpp"
 #include "RetornoCompartido.hpp"
 #include "Canal.hpp"
@@ -1344,7 +1345,7 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         // y lo otro es si el asistente esta atendiendo, para no pedirle al
         // invitado datos que le va a preguntar el asistente por chat.
         http::sendResponse(fd, 200, "application/json",
-                           json{{"ok", true}, {"room", cfg_.room}, {"pedirDatos", !room_.intake()}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+                           json{{"ok", true}, {"room", cfg_.room}, {"pedirDatos", !room_.intake()}, {"version", ba::programa::id()}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
         return;
     }
     // --- Teleprompter -------------------------------------------------------

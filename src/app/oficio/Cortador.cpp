@@ -3,6 +3,7 @@
 
 #include "emision/Tramos.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "persist/Escritor.hpp"
 
 #include <QDir>
 #include <QFile>
@@ -13,6 +14,7 @@
 #include <QSaveFile>
 
 #include <algorithm>
+#include <filesystem>
 
 namespace ba::app::oficio {
 namespace {
@@ -64,8 +66,8 @@ Entrada entradaPara(const QString& ffmpeg, const QStringList& tramos, qint64 des
 }
 
 QJsonObject leerMemoria(const QString& ruta) {
-    QFile f(ruta);
-    return f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object() : QJsonObject();
+    std::string texto;
+    return ba::persist::leerArchivo(std::filesystem::path(ruta.toStdU16String()), texto) ? QJsonDocument::fromJson(QByteArray::fromStdString(texto)).object() : QJsonObject();
 }
 /// La misma grabación, sea cual sea el tramo y el formato en que esté ahora.
 QString claveDe(const QString& archivo) { return decir(tramos::base(QDir::fromNativeSeparators(archivo).toStdString())); }

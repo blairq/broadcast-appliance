@@ -216,11 +216,17 @@ QtObject {
         }
         property bool online: true
         property string guestUrl: "https://sala.ejemplo/abc"
+        signal salaChanged()
+        signal qrReady(string target, string url, var modules, string message)
+        function requestQr(donde, conPin) { qrReady(donde, guestUrl + "#room=sala" + (conPin ? "&pin=1234" : ""), [], "") }
         function usar(v, si, que) {}
     }
+    property QtObject documentos: QtObject { property var lista: [] }
     property QtObject enlaces: QtObject {
         property var servicios: [{ id: "web", remoto: "https://ejemplo.a.pinggy.link/#k=abc123", local: "http://192.168.0.10:8080/evento/" }]
         property bool hayTunel: true
+        property bool provisorio: false
+        property string avisoTunel: "Este enlace cambia cada vez que se reconecta. Para mandarlo antes o imprimirlo, elegí una dirección fija."
         function activar(id, si) { studio.anotar("enlaces:" + id); return "" }
     }
     property var sinSenal: []

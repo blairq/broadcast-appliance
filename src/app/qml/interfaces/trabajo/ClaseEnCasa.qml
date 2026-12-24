@@ -10,6 +10,7 @@ Bloque {
     readonly property var conf: Studio.conference
     readonly property int adentro: conf.inside.count
     dato: adentro > 0 ? String(adentro) : ""
+    EnlaceDeInvitacion { id: invitacion }
 
     component Aviso: Rectangle {
         id: aviso
@@ -61,8 +62,8 @@ Bloque {
     Vacio {
         visible: raiz.adentro === 0
         texto: qsTr("Todavía no entró nadie. Pasales el enlace: entran desde el navegador, sin instalar nada.")
-        accion: raiz.conf.guestUrl !== "" ? qsTr("Copiar el enlace") : ""
-        onPedido: { Studio.copiar(raiz.conf.guestUrl); Studio.notify(qsTr("Enlace copiado: pegalo en el grupo del curso"), "ok") }
+        accion: invitacion.enlace !== "" ? qsTr("Copiar el enlace") : ""
+        onPedido: invitacion.copiar(qsTr("Enlace copiado: pegalo en el grupo del curso"))
     }
     Item { visible: raiz.adentro === 0; Layout.fillHeight: true }
     Flickable {

@@ -31,11 +31,12 @@ Bloque {
             color: datos.pagina !== "" ? Theme.text : Theme.textDim; font { family: Theme.font; pixelSize: 14 }
         }
     }
+    AvisoEnlace { visible: datos.pagina !== "" && (!internet || provisorio) }
     Text {
-        visible: datos.pagina !== "" && !datos.internet
+        visible: datos.pagina !== ""
         Layout.fillWidth: true; wrapMode: Text.WordWrap
-        text: qsTr("Anda solo en tu red. Para que se abra desde afuera, activá la entrada en «Invitar».")
-        color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+        text: qsTr("Se ve mientras este programa está abierto. Para que quede después, guardala en una carpeta y subila a tu sitio.")
+        color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
     }
     Flow {
         Layout.fillWidth: true

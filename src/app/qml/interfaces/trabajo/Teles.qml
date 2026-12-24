@@ -53,7 +53,7 @@ BloqueCartelera {
                 id: filaEspera
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 16 }
                 spacing: 10
-                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Hay una tele esperando (%1). ¿Cuál es?").arg(espera.modelData.ip); color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 16; weight: Font.Bold } }
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Hay una tele esperando (%1). ¿Cuál es?").arg(espera.modelData.numero || espera.modelData.ip); color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 16; weight: Font.Bold } }
                 Repeater {
                     model: raiz.teles.filter(t => !raiz.vivas || !raiz.vivas[t.nombre])
                     delegate: GlassButton {

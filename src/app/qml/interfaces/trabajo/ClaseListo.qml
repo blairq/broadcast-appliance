@@ -8,7 +8,7 @@ import "../../controls"
 
 Bloque {
     id: raiz
-    readonly property var conf: Studio.conference
+    EnlaceDeInvitacion { id: invitacion }
     readonly property var acceso: Studio.accesoRemoto
     readonly property bool deAfuera: !!acceso && acceso.conexion.estado === "listo"
     readonly property var gente: Array.from(Studio.evento.padronVm.padron).filter(p => !/^[‹<]/.test(p.nombre))
@@ -26,11 +26,11 @@ Bloque {
           como: qsTr("Hablá como si dieras clase. Si no cambia, fijate que el micrófono esté enchufado y sin silenciar en «Sonido».") },
         { bien: Studio.sinSenal.length === 0, que: qsTr("La cámara tiene imagen"),
           como: qsTr("Sin imagen: %1. Desenchufala y volvé a enchufarla.").arg(Studio.sinSenal.join(", ")) },
-        { bien: conf.guestUrl !== "" && deAfuera, que: qsTr("Pueden entrar desde su casa"),
-          como: conf.guestUrl !== "" ? qsTr("El enlace anda solo adentro de la escuela. Conectalo en «Alumnos a distancia».")
+        { bien: invitacion.enlace !== "" && deAfuera, que: qsTr("Pueden entrar desde su casa"),
+          como: invitacion.enlace !== "" ? qsTr("El enlace anda solo adentro de la escuela. Conectalo en «Alumnos a distancia».")
                                      : qsTr("Todavía no hay enlace. Esperá un momento o revisá internet."),
-          boton: conf.guestUrl !== "" && deAfuera ? qsTr("Copiar el enlace") : "",
-          hace: () => { Studio.copiar(raiz.conf.guestUrl); Studio.notify(qsTr("Enlace copiado: pegalo en el grupo del curso"), "ok") } },
+          boton: invitacion.enlace !== "" && deAfuera ? qsTr("Copiar el enlace") : "",
+          hace: () => invitacion.copiar(qsTr("Enlace copiado: pegalo en el grupo del curso")) },
         { bien: gente.length > 0, que: gente.length > 0 ? qsTr("La lista tiene %n alumno", "", gente.length) : qsTr("La lista del curso"),
           como: qsTr("Está vacía. Pegala en «Asistencia» y no la escribís nunca más.") },
         { bien: Studio.documentos.lista.length > 0,
@@ -83,6 +83,8 @@ Bloque {
             }
         }
     }
+    // La dirección cambia al reconectar: se dice acá, antes de mandarla al grupo.
+    AvisoEnlace { visible: provisorio }
     RowLayout {
         Layout.fillWidth: true
         spacing: 10
