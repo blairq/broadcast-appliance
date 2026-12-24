@@ -169,8 +169,8 @@ Tiene README en inglés (`README.md`) y en español (`README.es.md`). El marco c
 bajada y el cuerpo. El nombre no se escribe: `{{nombre}}` y `{{corto}}` salen de `version.json`.
 
 Las capturas son del programa andando, no dibujos: `versiones/<id>/docs/screenshots/<idioma>/`, con `splash`
-(la pantalla de carga), `start` (el inicio), `work` (trabajando) y `themes` (otro tema), en `.jpg`. La que falta
-en inglés sale en español. En el README, `{{trabajo}}` y `{{temas}}` dicen dónde van; el inicio va siempre arriba.
+(la pantalla de carga), `start` (el inicio), `work` (trabajando), `themes` (otro tema) y `page` (la
+página del público, abajo de `work`), en `.jpg`. La que falta en inglés sale en español. En el README, `{{trabajo}}` y `{{temas}}` dicen dónde van; el inicio va siempre arriba.
 
 La pantalla de carga de cada versión sale sola: la imagen es `src/app/qml/interfaces/inicio/<Oficio>/carga.jpg`
 (640 × 840), y los colores, las letras y el lema, los de `<Oficio>.qml` (`lema`, o si no `bajada`). Para mirarla
