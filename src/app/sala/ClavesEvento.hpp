@@ -13,6 +13,9 @@
 //     cambiar de evento: otro evento, otras claves (los QR de ayer no abren lo de hoy);
 //   - las del evento en curso quedan además en el almacén (ba::ipc::kClavesEnCurso): una
 //     sala que arranca ya las tiene, sin esperar a que A reconecte;
+//   - van atadas a un sello que se guarda en la carpeta (.ba-claves): un evento borrado y
+//     creado de nuevo en la misma ruta no hereda las del anterior;
+//   - `renovar` cambia la de la página (u otras) a mano, y la vieja deja de abrir;
 //   - al cerrar el evento se le dice a la sala «sin evento» ({sinEvento}): claves nuevas
 //     y olvida la urna, las preguntas y la página del público del anterior.
 //
@@ -26,6 +29,8 @@
 #include <filesystem>
 #include <functional>
 #include <memory>
+#include <string>
+#include <vector>
 
 #include <nlohmann/json.hpp>
 
@@ -44,10 +49,19 @@ class ClavesEvento : public QObject {
     /// Se abrió otro evento (o ninguno): se buscan (o crean) sus claves y van a la sala.
     void eventoCambio();
 
+    /// Claves nuevas para esas superficies (de fábrica, la página del evento): un enlace que se le
+    /// dio a alguien para UNA reunión deja de servir. Los enlaces y los QR viejos dejan de abrir;
+    /// hay que mandar los nuevos. Las demás siguen. Devuelve "" o por qué no.
+    std::string renovar(const std::vector<std::string>& cuales = {"publico"});
+
     /// El nombre en el almacén para la carpeta de un evento (sin la ruta en claro).
     static std::string nombreEnAlmacen(const std::filesystem::path& carpeta);
     /// Las de esa carpeta: las guardadas o, si no hay, nuevas (y se guardan). Bloquea (disco).
     static nlohmann::json leerOCrear(const std::filesystem::path& carpeta);
+
+   signals:
+    /// Se renovaron: los enlaces y los QR que se muestran tienen que rehacerse.
+    void renovadas();
 
    private:
     void mandar();
