@@ -52,13 +52,15 @@ BloqueCartelera {
     Flow {
         id: herramientas
         Layout.fillWidth: true
+        Layout.preferredWidth: 400 // que el ancho de la pieza no salga del buscador
         spacing: 8
         visible: raiz.listas.length > 0
         TextField {
             id: busca
-            /// Lo que dejan los botones; en una ventana chica, un renglón para él.
-            readonly property real queda: herramientas.width - Array.from(herramientas.children).reduce((n, x) => x === busca ? n : n + x.implicitWidth + 8, 0)
-            width: queda >= 130 ? queda : herramientas.width
+            /// Lo que dejan los botones; en una ventana chica, un renglón para él. Con el ancho de la pieza y no
+            /// el del Flow: escondido (sin listas), el Flow mide lo que sus hijos, y los dos se corrían sin parar.
+            readonly property real queda: raiz.width - Array.from(herramientas.children).reduce((n, x) => x === busca || !x.visible ? n : n + x.implicitWidth + 8, 0)
+            width: queda >= 130 ? queda : raiz.width
             height: 40
             leftPadding: 14
             placeholderText: qsTr("Buscar un producto")
