@@ -50,6 +50,8 @@
   // --- Al lado del video ----------------------------------------------------------------------
   function ahora(e, d) {
     if (!enVivo(e)) return null;
+    // La misma cuenta regresiva de la escena de espera: el vivo ya está abierto y el programa todavía no empezó.
+    if (d.cuentaMs > BAEvento.ahora()) return h("p.cuanto", h("span", t("Empezamos en")), reloj(d.cuentaMs, t("Ya casi")));
     const l = d.temas || [], i = l.findIndex((x) => x.estado === "actual"), sigue = l.slice(i + 1).find((x) => x.estado === "pendiente");
     if (i < 0 && !sigue) return null;
     return [
@@ -61,8 +63,10 @@
   function juego(e, d) {
     const j = d.juego;
     if (!enVivo(e) || !j || !j.titulo) return null;
-    const abierto = j.estado === "abierto", falta = abierto && j.hastaMs > BAEvento.ahora();
-    const cierra = falta && h("p.queda", t("Cierra en") + " ", reloj(j.hastaMs, "0:00"));
+    // Cierra en la sala: a quien mira el video le queda menos (BAEvento.atraso).
+    const hasta = j.hastaMs - (BAEvento.atraso ? BAEvento.atraso() : 0);
+    const abierto = j.estado === "abierto", falta = abierto && hasta > BAEvento.ahora();
+    const cierra = falta && h("p.queda", t("Cierra en") + " ", reloj(hasta, "0:00"));
     if (j.tipo === "sorteo") return [
       h("p.ceja", t("Sorteo")), h("p.meta-titulo", limpio(j.titulo)),
       j.ganador ? [h("p.tema-ahora", limpio(j.ganador)), h("p.nota", [PLATAFORMA[j.fuente], llenar(t("Ganó entre %1 anotados"), j.total)].filter(Boolean).join(" · "))]

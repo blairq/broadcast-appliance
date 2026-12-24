@@ -58,24 +58,28 @@ def _de_a_uno(tarea: str, idioma: str, hacer) -> dict:
     return {"empezo": True}
 
 
-@plugin.control("armar", "Arma la carpeta de respaldo con sus huellas y la constancia para firmar.",
+@plugin.control("armar", "Arma la carpeta de respaldo con sus huellas y la constancia para firmar. Si ya había una, arma otra al lado: "
+                         "la constancia firmada sigue valiendo para la suya.",
                 {"carpeta": "/ruta/respaldo-2026-10-03", "de": "/ruta", "dia": "2026-10-03", "copiar_grabaciones": False,
-                 "idioma": "es"})
+                 "con_grabaciones": True, "incluir": list(respaldo.PAPELES), "color": "#2f6b35", "logo": "", "idioma": "es"})
 def armar(args):
     carpeta, archivos = str(args.get("carpeta") or ""), [str(a) for a in args.get("archivos") or []]
     copiar = bool(args.get("copiar_grabaciones", plugin.config.get("copiar_grabaciones", False)))
-    con = bool(plugin.config.get("con_grabaciones", True))
+    con = bool(args.get("con_grabaciones", plugin.config.get("con_grabaciones", True)))
+    incluir = args.get("incluir", plugin.config.get("incluir"))
+    incluir = respaldo.PAPELES if incluir is None else tuple(p for p in respaldo.PAPELES if p in incluir)
     idioma = str(args.get("idioma") or "es")
     if not archivos and args.get("de"):
-        archivos = respaldo.juntar(str(args["de"]), str(args.get("dia") or ""), idioma)
+        archivos = respaldo.juntar(str(args["de"]), str(args.get("dia") or ""), idioma, incluir)
     if not carpeta or not archivos:
         raise ValueError("hacen falta `carpeta` y `archivos`, o `de` y `dia`")
     return _de_a_uno("armar", idioma, lambda: respaldo.armar(
         carpeta, archivos, (args.get("grabaciones") or _grabaciones()) if con else [], copiar, idioma,
-        time.strftime("%Y-%m-%d %H:%M"), _avance))
+        time.strftime("%Y-%m-%d %H:%M"), _avance, {k: str(args.get(k) or "") for k in ("entidad", "tipo", "dia", "color", "logo")}))
 
 
-@plugin.control("comprobar", "Relee la carpeta y dice qué sigue igual, qué cambió y qué falta.",
+@plugin.control("comprobar", "Relee la carpeta, dice qué cambió y qué falta, y saca el código de lo que hay: es el que se compara con el "
+                             "de la constancia firmada en papel.",
                 {"carpeta": "/ruta/respaldo-2026-10-03", "idioma": "es"})
 def comprobar(args):
     idioma = str(args.get("idioma") or "es")

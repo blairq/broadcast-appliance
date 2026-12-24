@@ -1,0 +1,40 @@
+{
+  "nombre": "Countdown",
+  "descripcion": "How long until the show starts. Pick the minutes or the time in the window and it runs by itself.",
+  "categoria": "From the template",
+  "ancho": 576,
+  "alto": 216,
+  "duracionMs": 1000,
+  "parametros": [
+    {
+      "clave": "falta",
+      "titulo": "Time left",
+      "tipo": "texto",
+      "porDefecto": "5:00"
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "porDefecto": "#ff4d8d"
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Background",
+      "tipo": "color",
+      "porDefecto": "#101218"
+    },
+    {
+      "clave": "tinta",
+      "titulo": "Text",
+      "tipo": "color",
+      "porDefecto": "#ffffff"
+    },
+    {
+      "clave": "redondeo",
+      "titulo": "Corners",
+      "tipo": "texto",
+      "porDefecto": "14"
+    }
+  ]
+}

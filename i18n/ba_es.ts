@@ -339,7 +339,7 @@
 <context>
     <name>ChatJunto</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+147"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+155"/>
         <source>%n mensaje(s) nuevo(s)</source>
         <translation>
             <numerusform>%n mensaje nuevo</numerusform>
@@ -2523,7 +2523,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1146"/>
+        <location line="+1154"/>
         <source>%n minuto, más o menos</source>
         <translation>
             <numerusform>%n minuto, más o menos</numerusform>
@@ -2542,7 +2542,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/guest</name>
     <message numerus="yes">
-        <location line="-1048"/>
+        <location line="-1056"/>
         <source>Hay %n persona antes que vos.</source>
         <translation>
             <numerusform>Hay %n persona antes que vos.</numerusform>
@@ -2561,7 +2561,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>web/publico</name>
     <message numerus="yes">
-        <location line="+624"/>
+        <location line="+630"/>
         <source>%n voto</source>
         <translation>
             <numerusform>%n voto</numerusform>

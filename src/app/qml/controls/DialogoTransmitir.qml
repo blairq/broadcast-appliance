@@ -16,7 +16,8 @@ import BA
 
 Popup {
     id: dlg
-    /// {plataformas, privacidad, avisoPublico, titulo, descripcion, espera, conEspera, escenaEspera, calla, grabar, falta, caras}
+    /// {plataformas, privacidad, avisoPublico, titulo, descripcion, espera, conEspera, escenaEspera, calla, grabar, falta, caras, habla}
+    /// `habla`: en qué idioma se habla (el código), si no es el del evento: para los subtítulos.
     /// `caras`: ofrece tapar las caras acá mismo (interfaces/trabajo/Rostros.qml), antes de salir y en vivo.
     property var datos: ({})
     readonly property var vivos: Studio.cuentas.vivos
@@ -259,6 +260,8 @@ Popup {
                 Layout.fillWidth: true
                 Component.onCompleted: if (active) setSource("../interfaces/trabajo/Rostros.qml", { compacto: true })
             }
+
+            SubtitulosDelVivo { visible: hayVoz; compacto: true; habla: dlg.datos.habla || ""; Layout.fillWidth: true }
 
             // --- Antes: con qué empieza ------------------------------------------------------
             ColumnLayout {

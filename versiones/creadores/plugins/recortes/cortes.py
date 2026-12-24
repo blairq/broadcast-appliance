@@ -16,6 +16,7 @@ from pathlib import Path
 TRAMO = re.compile(r"^(?P<base>.+?)(?:-parte(?P<parte>\d+))?-(?P<n>\d{5})$")
 VIDEOS = {".mkv", ".mp4", ".mov", ".flv"}
 ANCHO, ALTO = 1080, 1920
+ENTERO = "entero"  # en vez de la cámara: la imagen completa, sin pasarla a vertical
 HECHOS = ".recortes.json"  # con qué se cortó cada uno, en la misma carpeta
 
 
@@ -99,9 +100,11 @@ def ya_estaba(carpeta: Path, clave: str, forma: list, salida: Path) -> bool:
     return True
 
 
-def filtro(camara: list[float] | None) -> str:
-    """La forma vertical. Con el lugar de la cámara: la cara arriba y el juego abajo. Sin eso: la imagen
+def filtro(camara: list[float] | str | None) -> str:
+    """La forma vertical, salvo con ENTERO. Con el lugar de la cámara: la cara arriba y el juego abajo. Sin eso: la imagen
     entera en el medio, sobre ella misma desenfocada, así no se corta a nadie."""
+    if camara == ENTERO:
+        return "[v]setsar=1,format=yuv420p[fv]"
     if camara:
         x, y, w, h = (float(v) for v in camara)
         arriba = 608  # la cámara; lo demás, el juego

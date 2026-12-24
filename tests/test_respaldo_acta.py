@@ -1,6 +1,7 @@
 """El plugin «respaldo-acta»: la carpeta que se entrega cuando alguien discute el acta."""
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -45,19 +46,50 @@ def test_se_nota_lo_que_cambia_y_lo_que_falta(reunion):
 
 
 def test_junta_lo_de_ese_dia_y_nunca_los_codigos(tmp_path):
-    for n in ("acta-2026-10-03.html", "acta-2026-10-03 firmada.pdf", "resumen-2026-10-03.txt", "acta-2025-10-01.html", "codigos-2026-10-03.html"):
+    for n in ("acta-2026-10-03.html", "acta-2026-10-03 firmada.pdf", "resumen-2026-10-03.txt", "votaciones-2026-10-03.json", "acta-2025-10-01.html", "codigos-2026-10-03.html"):
         (tmp_path / n).write_text(n, encoding="utf-8")
     assert [Path(p).name for p in respaldo.juntar(str(tmp_path), "2026-10-03")] == [
-        "acta-2026-10-03 firmada.pdf", "acta-2026-10-03.html", "resumen-2026-10-03.txt"]
+        "acta-2026-10-03 firmada.pdf", "acta-2026-10-03.html", "resumen-2026-10-03.txt", "votaciones-2026-10-03.json"]
+    assert len(respaldo.juntar(str(tmp_path), "2026-10-03", incluir=())) == 2, "solo el acta"
     with pytest.raises(ValueError, match="hacer el acta"):
         respaldo.juntar(str(tmp_path), "2024-01-01")
 
 
-def test_rehacer_la_lista_cambia_el_codigo(reunion):
+def test_retocar_la_lista_no_engania(reunion):
+    """Quien cambia el acta puede rehacer huellas.txt: el código que se saca de los archivos ya no es el firmado."""
+    carpeta, acta, video = reunion
+    firmado = respaldo.armar(str(carpeta), [str(acta)], [str(video)])["codigo"]
+    assert respaldo.comprobar(str(carpeta))["codigo"] == firmado, "sin el video a mano se usa su huella anotada"
+    viejo = hashlib.sha256((carpeta / acta.name).read_bytes()).hexdigest()
+    (carpeta / acta.name).write_text("<h1>Otra</h1>", encoding="utf-8")
+    assert respaldo.comprobar(str(carpeta))["codigo"] != firmado
+    lista = carpeta / "huellas.txt"
+    lista.write_text(lista.read_text(encoding="utf-8").replace(viejo, hashlib.sha256(b"<h1>Otra</h1>").hexdigest()), encoding="utf-8")
+    c = respaldo.comprobar(str(carpeta), [str(video)])
+    assert c["ok"] and c["codigo"] != firmado
+    assert firmado not in (carpeta / "comprobar.html").read_text(encoding="utf-8"), "la página no trae el código escrito"
+
+
+def test_la_firmada_no_se_pisa(reunion):
     carpeta, acta, _ = reunion
-    firmado = respaldo.armar(str(carpeta), [str(acta)])["codigo"]
-    acta.write_text("<h1>Otra</h1>", encoding="utf-8")
-    assert respaldo.armar(str(carpeta), [str(acta)])["codigo"] != firmado
+    uno = respaldo.armar(str(carpeta), [str(acta)])
+    acta.write_text("<h1>Corregida</h1>", encoding="utf-8")
+    dos = respaldo.armar(str(carpeta), [str(acta)])
+    assert dos["carpeta"] == str(carpeta) + "-2" and dos["codigo"] != uno["codigo"]
+    assert respaldo.comprobar(str(carpeta))["codigo"] == uno["codigo"]
+
+
+def test_dice_de_quien_es_con_su_color_y_su_logo(reunion):
+    carpeta, acta, _ = reunion
+    votos, logo = acta.with_name("votaciones-2026-10-03.json"), acta.with_name("logo.png")
+    votos.write_text(json.dumps({"entidad": "Los <Tilos>", "tipo": "ordinaria", "dia": "2026-10-03", "votaciones": []}), encoding="utf-8")
+    logo.write_bytes(b"\x89PNG")
+    respaldo.armar(str(carpeta), [str(acta), str(votos)], marca={"color": "#2f6b35", "logo": str(logo)})
+    for n in ("constancia.html", "comprobar.html"):
+        t = (carpeta / n).read_text(encoding="utf-8")
+        assert "Los &lt;Tilos&gt; · Asamblea ordinaria del 03/10/2026" in t and "--color:#2f6b35" in t and "data:image/png;base64," in t
+    otra = respaldo.armar(str(carpeta), [str(acta)], marca={"color": "red;}", "logo": "/no/existe.png"})
+    assert "--color:#111111" in Path(otra["constancia"]).read_text(encoding="utf-8")
 
 
 def test_dos_con_el_mismo_nombre(tmp_path):

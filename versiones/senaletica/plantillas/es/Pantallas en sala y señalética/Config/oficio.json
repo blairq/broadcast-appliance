@@ -1,0 +1,67 @@
+{
+ "cartelera": {
+  "listas": [
+   {
+    "id": "hoy",
+    "titulo": "Hoy",
+    "items": [
+     {
+      "id": "i1",
+      "nombre": "Reunión de la mañana",
+      "detalle": "Salón principal",
+      "precio": ""
+     },
+     {
+      "id": "i2",
+      "nombre": "Actividad de la tarde",
+      "detalle": "Salón chico",
+      "precio": ""
+     },
+     {
+      "id": "i3",
+      "nombre": "Encuentro de la noche",
+      "detalle": "Salón principal",
+      "precio": ""
+     }
+    ]
+   },
+   {
+    "id": "donde",
+    "titulo": "Dónde queda",
+    "items": [
+     {
+      "id": "i4",
+      "nombre": "Recepción",
+      "detalle": "",
+      "precio": "Planta baja"
+     },
+     {
+      "id": "i5",
+      "nombre": "Salón principal",
+      "detalle": "",
+      "precio": "Planta baja"
+     },
+     {
+      "id": "i6",
+      "nombre": "Salón chico",
+      "detalle": "",
+      "precio": "Primer piso"
+     },
+     {
+      "id": "i7",
+      "nombre": "Baños",
+      "detalle": "",
+      "precio": "Al fondo"
+     }
+    ]
+   }
+  ],
+  "pantallas": [
+   {
+    "id": "entrada",
+    "nombre": "Entrada",
+    "muestra": "listas"
+   }
+  ]
+ }
+}

@@ -504,6 +504,7 @@ void VivosViewModel::rehacerDestinos() {
     }
     servicio_->cerrarCortados(guardados, [this](const std::string& e) { avisarError(e); });
     prenderChat(filas);
+    prepararSubtitulos(filas);
     // La salud se pide solo mientras algo sale a una plataforma (cuota de las APIs).
     if (algunoSale && !sondeo_.isActive()) {
         sondeo_.start();
@@ -513,6 +514,30 @@ void VivosViewModel::rehacerDestinos() {
     } else if (!algunoSale && sondeo_.isActive()) {
         sondeo_.stop();
         servicio_->sondearSalud(json::array(), {}); // olvida la de los que ya no salen
+    }
+}
+
+void VivosViewModel::setSubtitulosAdentro(bool si) {
+    if (si == subtitulosAdentro_) return;
+    subtitulosAdentro_ = si;
+    if (!si) conSubtitulos_.clear();
+    else rehacerDestinos();
+}
+
+void VivosViewModel::prepararSubtitulos(const json& destinos) {
+    if (!subtitulosAdentro_) return;
+    for (const json& f : destinos) {
+        const std::string p = f.value("plataforma", std::string()), vivo = f.value("vivo", std::string());
+        // El que ya sale no lo acepta más.
+        if (vivo.empty() || f.value("activo", false) || f.value("terminado", false) || !vivos::esPlataforma(p)) continue;
+        const std::string cuenta = f.value("cuenta", std::string(vivos::kPrincipal));
+        if (!servicio_->cuentaLista(p, cuenta).empty() || !conSubtitulos_.insert(p + "/" + cuenta + "/" + vivo).second) continue;
+        QPointer<VivosViewModel> self(this);
+        plataforma(p)->subtitulosAdentro(cuenta, vivo, [self, nombre = f.value("nombre", std::string())](const vivos::Resultado& r) {
+            if (self && !r.ok)
+                emit self->notify(qs(ba::i18n::llenar(ba::i18n::traducir("vivos", "«%1» puede salir sin subtítulos: elegí «608/708» en los subtítulos del vivo, en la página de YouTube. (%2)"),
+                                                      {nombre, r.error})), "warn");
+        });
     }
 }
 

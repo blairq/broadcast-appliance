@@ -1,4 +1,4 @@
-// Los colores de lo que se ve en la escena (las placas, la meta, la votación y el sorteo):
+// Los colores de lo que se ve en la escena (las placas, la meta, la votación, la cuenta, «Auspicia» y el sorteo):
 // los de la ventana, o los de otro tema.
 import QtQuick
 import QtQuick.Controls
@@ -12,7 +12,7 @@ Bloque {
     Text {
         Layout.fillWidth: true; Layout.preferredWidth: 10
         wrapMode: Text.WordWrap
-        text: qsTr("La espera, la pausa, el cierre, los títulos, la meta y la votación salen con estos colores.")
+        text: qsTr("La espera, la cuenta regresiva, la pausa, el cierre, los títulos, la meta, la votación y «Auspicia» salen con estos colores.")
         color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
     }
     Flow {
