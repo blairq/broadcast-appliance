@@ -115,3 +115,22 @@ def test_el_tema_monitores_existe():
     cpp = (REPO / "src" / "app" / "control" / "ControlWeb.cpp").read_text(encoding="utf-8")
     assert re.search(r'\{"monitores", \{"mesa_ver"\}, \d+\}', cpp)
     assert '"monitores"' in (CONTROL / "multipantalla.js").read_text(encoding="utf-8")
+
+
+def test_cada_pagina_de_operador_declara_lo_que_usa():
+    """permisos.json (control/ControlWeb.hpp): lo que la página pide tiene que estar, o el teléfono no puede."""
+    import json
+    import re
+
+    paginas = sorted((REPO / "versiones").glob("*/control/*/index.html"))
+    assert paginas
+    for p in paginas:
+        permisos = json.loads((p.parent / "permisos.json").read_text(encoding="utf-8"))
+        assert permisos["vence"] in ("evento", "nunca") and all(permisos["dice"][i] for i in ("es", "en"))
+        js = "\n".join(f.read_text(encoding="utf-8") for f in p.parent.glob("*.js"))
+        herramientas = set(re.findall(r'llamar\("(\w+)"', js))
+        assert herramientas and herramientas <= set(permisos["solo"]), p
+        acciones = permisos["solo"].get("oficio")
+        if acciones:
+            usa = set(re.findall(r'\b(?:hacer|tocar|pedir|enHoja)\("(\w+)"', js)) | set(re.findall(r'accion: "(\w+)"', js))
+            assert usa <= set(acciones), f"{p}: falta {usa - set(acciones)}"

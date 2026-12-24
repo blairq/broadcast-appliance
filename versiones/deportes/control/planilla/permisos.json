@@ -1,0 +1,19 @@
+{
+  "solo": {
+    "oficio": [
+      "ver",
+      "tanto",
+      "tarjeta",
+      "quien",
+      "reloj",
+      "tiempo",
+      "siguiente",
+      "deshacer"
+    ]
+  },
+  "dice": {
+    "es": "Lleva el partido: los tantos, las tarjetas y el reloj. No cambia los equipos ni el torneo.",
+    "en": "It runs the match: score, cards and clock. It can't change the teams or the tournament."
+  },
+  "vence": "evento"
+}

@@ -1735,10 +1735,14 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
         if (codigo.size() > 16) codigo.resize(16);
         for (char& c : codigo)
             c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+        // Sin un tope, los códigos se prueban de a miles hasta dar con el de otro.
+        const bool probo = codigo.empty() || codigosProbados_.deja(clientIp, codigo, nowMs());
         if (method == "GET") {
+            const json e = votacion_.estadoPublico(quien, probo ? codigo : std::string());
+            if (!codigo.empty() && probo && e.contains("puedeVotar") && e["puedeVotar"] == false) codigosProbados_.anotar(clientIp, codigo, nowMs());
             http::sendResponse(
                 fd, 200, "application/json",
-                json{{"ok", true}, {"votacion", votacion_.estadoPublico(quien, codigo)}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+                json{{"ok", true}, {"votacion", e}}.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
             return;
         }
         if (method == "POST") {
@@ -1749,12 +1753,14 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
             const int boleta = req.is_object() && req.contains("boleta") && req["boleta"].is_number_integer()
                                    ? req["boleta"].get<int>()
                                    : -1;
-            const std::string motivo = votacion_.votar(quien, codigo, opcion, boleta);
+            const std::string motivo = probo ? votacion_.votar(quien, codigo, opcion, boleta)
+                                             : std::string(QT_TRANSLATE_NOOP("web/comun", "Se probaron demasiados códigos. Esperá unos minutos o pedile ayuda a la mesa."));
+            if (probo && std::string(Votacion::codigoDeMotivo(motivo)) == "codigo_invalido") codigosProbados_.anotar(clientIp, codigo, nowMs());
             if (motivo.empty()) avisarVotacion(); // a A, que guarda la urna
             http::sendResponse(fd, 200, "application/json",
                                json{{"ok", motivo.empty()},
                                     {"error", motivo},
-                                    {"error_codigo", Votacion::codigoDeMotivo(motivo)},
+                                    {"error_codigo", probo ? Votacion::codigoDeMotivo(motivo) : "despues"},
                                     {"votacion", votacion_.estadoPublico(quien, codigo)}}
                                    .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
             return;
@@ -1778,6 +1784,16 @@ void SignalingServer::handleGuestHttp(long long fd, const std::string& method, c
                                json{{"ok", false}, {"error", QT_TRANSLATE_NOOP("web/comun", "sin código")}}.dump());
             return;
         }
+        // Donde la llegada la anota la mesa, el QR no acredita: sirve para entrar y para votar.
+        if (!ba::ajustes::siNo("evento.acreditarseSolo", true)) {
+            http::sendResponse(fd, 200, "application/json", R"({"ok":false,"error_codigo":"mesa"})");
+            return;
+        }
+        if (!acreditadosPorIp_.deja(clientIp, codigo, nowMs())) {
+            http::sendResponse(fd, 429, "application/json", R"({"ok":false,"error_codigo":"despues"})");
+            return;
+        }
+        acreditadosPorIp_.anotar(clientIp, codigo, nowMs());
         {
             std::lock_guard<std::mutex> g(publicoM_);
             // Tope: el buzon no puede crecer sin fin si A no viene a vaciarlo.

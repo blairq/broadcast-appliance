@@ -116,6 +116,7 @@
 #include "Rotulador.hpp"
 #include "Superficies.hpp"
 #include "TokenAuth.hpp"
+#include "Intentos.hpp"
 #include "Votacion.hpp"
 #include "Webrtc.hpp"
 #include "ajustes/Ajustes.hpp"
@@ -732,6 +733,8 @@ class SignalingServer {
     std::vector<std::string> acreditaciones_;
     std::vector<nlohmann::json> inscripciones_;
     std::map<std::uint32_t, std::pair<int, std::int64_t>> inscripcionesPorIp_; ///< cuántas y desde cuándo
+    Intentos codigosProbados_{30};  ///< para votar: los que no figuran
+    Intentos acreditadosPorIp_{60}; ///< «ya llegué»: acá no se sabe cuál existe, se cuentan todos
     std::string fondoBytes_;
     std::string fondoTipo_;
     ShareStore& shares_;
