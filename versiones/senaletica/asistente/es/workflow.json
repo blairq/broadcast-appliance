@@ -452,7 +452,7 @@
       "mostrador"
      ],
      "pantalla": "Trabajo",
-     "que": "Fuera de hora, la tele muestra el nombre del local y a qué hora vuelve. Se pueden apagar o dejar. Los avisos del día y los agotados se van solos, y los turnos empiezan de nuevo mañana.",
+     "que": "Fuera de hora, la tele muestra el nombre del local y a qué hora vuelve. Se pueden apagar o dejar. Los avisos del día y los agotados se van solos, y los turnos empiezan de nuevo mañana. Después de un corte de luz, si «Teles» dice que la hora de la computadora no coincide con la de las teles, corregila: las listas y los precios programados van con esa hora.",
      "toca": "Nada en el programa. La computadora se deja prendida, o se apaga si está preparada para volver sola.",
      "comprueba": "La tele muestra desde qué hora se atiende mañana.",
      "resultado": "Mañana abre bien sin que nadie prepare nada."

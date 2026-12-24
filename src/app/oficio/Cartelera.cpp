@@ -987,6 +987,7 @@ json teles(json d, const json& args, const Momento& m) {
         int copias = 0;
         std::string sonido;
         bool suelta = false; // con una dirección que no dice de qué lugar es
+        std::int64_t reloj = 0; // minutos que la computadora va adelantada a la tele (o atrasada, negativo)
     };
     std::map<std::string, Vista> ahora;
     for (const json& s : args.value("superficies", json::array())) {
@@ -999,12 +1000,20 @@ json teles(json d, const json& args, const Momento& m) {
         std::string como = que.substr(b + corte.size());
         const auto suelta = como.find(", suelta");
         if (suelta != std::string::npos) como.erase(suelta);
+        // «, reloj N»: la tele ve que la hora de la computadora y la suya difieren en N minutos (pantalla.js lo dice
+        // desde 10). Una computadora que volvió de un corte de luz con la pila gastada arranca días atrás.
+        std::int64_t reloj = 0;
+        if (const auto r = como.find(", reloj "); r != std::string::npos) {
+            try { reloj = std::stoll(como.substr(r + 8)); } catch (...) { reloj = 0; }
+            como.erase(r);
+        }
         // «prueba»: una copia para mirar en la computadora. No es la tele. «no dibuja»: la página abrió pero algo no anda en
         // ese navegador (un televisor viejo): para quien mira el local, es una tele caída.
         if (como == "prueba" || como == "quitada" || como == "no dibuja" || porId(d["pantallas"], id) == nullptr) continue;
         Vista& v = ahora[id];
         ++v.copias;
         v.suelta = v.suelta || suelta != std::string::npos;
+        if (v.copias == 1 || std::abs(reloj) < std::abs(v.reloj)) v.reloj = reloj;
         if (const std::string ip = texto(s, "ip"); !ip.empty()) v.desde.insert(ip);
         // Con dos copias, alcanza con que una suene. «sin video»: el video de esa tele no se ve, y muestra los precios.
         if (v.sonido.empty() || v.sonido == "sin sonido" || (v.sonido == "sin voz" && como != "sin sonido")) v.sonido = como;
@@ -1013,7 +1022,7 @@ json teles(json d, const json& args, const Momento& m) {
     json quedan = json::object();
     for (const json& p : d["pantallas"]) {
         const std::string id = texto(p, "id");
-        json t = conTodo({{"vistaMs", 0}, {"faltaMs", 0}, {"anda", false}, {"copias", 0}, {"desde", json::array()}, {"sonido", ""}, {"suelta", false}}, d["teles"].value(id, json()));
+        json t = conTodo({{"vistaMs", 0}, {"faltaMs", 0}, {"anda", false}, {"copias", 0}, {"desde", json::array()}, {"sonido", ""}, {"suelta", false}, {"relojMin", 0}}, d["teles"].value(id, json()));
         if (const auto x = ahora.find(id); x != ahora.end()) {
             if (!logico(t, "anda") || m.ahoraMs - numero(t, "vistaMs") >= 5 * kMinuto) t["vistaMs"] = m.ahoraMs;
             t["anda"] = true;
@@ -1022,6 +1031,7 @@ json teles(json d, const json& args, const Momento& m) {
             t["desde"] = x->second.desde;
             t["sonido"] = x->second.sonido;
             t["suelta"] = x->second.suelta;
+            t["relojMin"] = x->second.reloj;
         } else if (logico(t, "anda")) {
             if (numero(t, "faltaMs") == 0) t["faltaMs"] = m.ahoraMs;
             // Una que se está recargando no es una tele caída; y recién abierto el programa, tardan más en volver.
@@ -1673,6 +1683,16 @@ json vista(const json& datos, const Momento& m) {
         aparatos[id] = {{"estado", como}, {"vistaMs", numero(x, "vistaMs")}, {"copias", numero(x, "copias")}, {"desde", x.value("desde", json::array())}, {"sonido", texto(x, "sonido")}, {"suelta", logico(x, "suelta")}};
         teles.push_back({{"nombre", p["nombre"]}, {"estado", como}, {"vistaMs", numero(x, "vistaMs")}});
     }
+    // La hora de la computadora: si todas las teles que andan la ven corrida lo mismo, la corrida es la computadora.
+    std::int64_t reloj = 0, menor = 0, mayor = 0;
+    int andan = 0;
+    for (const auto& [id, x] : d["teles"].items()) {
+        if (!logico(x, "anda")) continue;
+        const std::int64_t r = numero(x, "relojMin");
+        if (andan++ == 0) menor = mayor = r;
+        menor = std::min(menor, r), mayor = std::max(mayor, r);
+    }
+    if (andan > 0 && mayor - menor <= 10 && (menor >= 10 || mayor <= -10)) reloj = menor + (mayor - menor) / 2;
     const json hoja = vistaPlanilla(d);
     const json local = {{"teles", teles},
                         {"planilla", hoja.is_object() ? json{{"estado", hoja["estado"]}, {"desdeMs", hoja["desdeMs"]}, {"distintos", hoja["distintos"].size()}} : json(nullptr)},
@@ -1686,6 +1706,7 @@ json vista(const json& datos, const Momento& m) {
             {"lugar", texto(d["lugar"], "id")},
             {"privado",
              {{"ahora", ahora},
+              {"relojMin", reloj},
               {"faltan", faltan},
               {"guardadas", guardadas},
               {"avisos", todos},
@@ -1745,7 +1766,7 @@ json acciones() {
         {"importar", "texto: un producto por renglón con su precio al final, «# Título» empieza otra lista; lista (dónde). Pegarlo de nuevo cambia los precios. Sin título, cambia el producto donde esté"},
         {"planilla", "la usa el plugin de la planilla compartida. Cómo está: privado.planilla (estado, distintos: los que acá no son como allá, sacados, sinTomar)"},
         {"planilla_tomar", "deja todos los precios de este local como en la planilla. Los que se sacaron allá se van de acá si son hasta 3; más, solo con sacar: true, después de nombrarlos (privado.planilla.sacados). Los que la planilla nombra sin precio (sinTomar) no se tocan"},
-        {"teles", "la usa la ventana. Cómo está cada una: privado.teles (anda, caida, espera, falta; vistaMs, sonido; suelta: su dirección no dice de qué lugar es)"},
+        {"teles", "la usa la ventana. Cómo está cada una: privado.teles (anda, caida, espera, falta; vistaMs, sonido; suelta: su dirección no dice de qué lugar es). privado.relojMin: minutos que la hora de la computadora va corrida respecto de las teles (0: bien)"},
         {"lugar", "la usa la ventana: de qué lugar son estos datos"},
         {"locales", "la usa el plugin «mis-locales»: cómo están los otros locales, en privado.locales"},
         {"volver", "deshace el último cambio de precios, avisos, listas o teles (privado.volver dice cuál). Los turnos van con turno_anterior"},

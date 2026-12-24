@@ -450,11 +450,17 @@
         const p = estado && C.pantalla(estado.datos, yo);
         // «no dibuja»: algo de esta página no anda en este navegador; el programa la cuenta como caída.
         const como = deMuestra ? "prueba" : ajeno || (estado && !p) ? "quitada"
-          : (roto ? "no dibuja" : sonido(p) || (sinVideo() ? "sin video" : "ok")) + (mio ? "" : ", suelta");
+          : (roto ? "no dibuja" : sonido(p) || (sinVideo() ? "sin video" : "ok")) + reloj() + (mio ? "" : ", suelta");
         return [(p && p.nombre) || "OurSigns", (p && p.id) || yo, como].join(" · ");
       },
       onMostrar: (url) => { location.href = url; },
     });
+  }
+  // Cuánto difiere la hora de la computadora de la de este televisor, desde 10 minutos: si todas las teles ven lo mismo,
+  // la que está mal es la computadora (después de un corte de luz) y la ventana lo dice.
+  function reloj() {
+    const min = Math.round(desfase / 60000);
+    return estado && Math.abs(min) >= 10 ? ", reloj " + min : "";
   }
   // La tele no se tiene que dormir. El pedido del navegador (wakeLock) solo existe con https, y por la red del local la
   // tele entra por http: ahí se pasa un video mudo de un cuadro, que es lo que mantiene despierto a muchos televisores.

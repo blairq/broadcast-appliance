@@ -524,6 +524,17 @@ void revision() {
         c.hacer("teles", {{"superficies", mal}, {"abrioMs", a(23, 8, 0).ahoraMs}}, a(23, 9, 2));
         CHECK(c.vista(m)["privado"]["teles"]["p1"]["estado"] == "caida", "«no dibuja» es una tele caída");
     }
+    {   // 22. La hora de la computadora: solo si todas las teles que andan la ven corrida lo mismo.
+        Local c = cafe();
+        c.hacer("pantalla", {{"nombre", "Mostrador"}}, m);
+        c.hacer("pantalla", {{"nombre", "Vidriera"}}, m);
+        const json dos{{{"que", "Mostrador · p1 · ok, reloj -4500"}}, {{"que", "Vidriera · p2 · sin sonido, reloj -4497, suelta"}}};
+        c.hacer("teles", {{"superficies", dos}}, m);
+        const json v = c.vista(m)["privado"];
+        CHECK(v["relojMin"] == -4499 && v["teles"]["p2"]["sonido"] == "sin sonido" && v["teles"]["p2"]["suelta"] == true, "computadora atrasada");
+        c.hacer("teles", {{"superficies", {{{"que", "Mostrador · p1 · ok, reloj -4500"}}, {{"que", "Vidriera · p2 · ok"}}}}}, m);
+        CHECK(c.vista(m)["privado"]["relojMin"] == 0, "una tele sola corrida no culpa a la computadora");
+    }
     {   // 21. El día que cambia la hora (Madrid, último domingo de marzo y de octubre).
         const auto madrid = [](const std::string& dia, int hora, int minuto, int64_t largoDelDia) {
             Momento x;

@@ -452,7 +452,7 @@
       "mostrador"
      ],
      "pantalla": "Work",
-     "que": "After hours the TV shows the name of the place and when it opens again. TVs can be turned off or left on. The day’s notices and sold-out marks leave by themselves, and the numbers start over tomorrow.",
+     "que": "After hours the TV shows the name of the place and when it opens again. TVs can be turned off or left on. The day’s notices and sold-out marks leave by themselves, and the numbers start over tomorrow. After a power cut, if “TVs” says the computer’s time does not match the TVs’, fix it: lists and scheduled prices follow that time.",
      "toca": "Nothing in the program. Leave the computer on, or turn it off if it is set to come back by itself.",
      "comprueba": "The TV shows what time you open tomorrow.",
      "resultado": "Tomorrow it opens right without anyone preparing anything."

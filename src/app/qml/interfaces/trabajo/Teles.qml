@@ -46,6 +46,27 @@ BloqueCartelera {
         return van.length ? van.map(l => l.titulo).join("\n") : qsTr("Cerrado")
     }
 
+    // --- La hora de la computadora ----------------------------------------------------------------------
+    /// Todas las teles ven la hora de la computadora corrida lo mismo: suele ser la pila después de un corte de luz, y con
+    /// esa hora cambian las listas y los precios programados.
+    readonly property int relojMin: v && v.privado.relojMin ? v.privado.relojMin : 0
+    Rectangle {
+        visible: raiz.relojMin !== 0
+        Layout.fillWidth: true
+        implicitHeight: textoReloj.implicitHeight + 24
+        radius: Theme.redondeo(14)
+        color: Theme.live
+        Text {
+            id: textoReloj
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 16 }
+            wrapMode: Text.WordWrap; color: Theme.sobre(Theme.live); font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
+            text: !parent.visible ? ""
+                : (Math.abs(raiz.relojMin) >= 120 ? (raiz.relojMin > 0 ? qsTr("La hora de esta computadora va %1 horas adelantada a la de las teles.") : qsTr("La hora de esta computadora va %1 horas atrasada respecto de las teles.")).arg(Math.round(Math.abs(raiz.relojMin) / 60))
+                   : (raiz.relojMin > 0 ? qsTr("La hora de esta computadora va %1 minutos adelantada a la de las teles.") : qsTr("La hora de esta computadora va %1 minutos atrasada respecto de las teles.")).arg(Math.abs(raiz.relojMin)))
+                + " " + qsTr("Las listas y los precios programados cambian con esa hora. Corregila en la configuración de la computadora (suele pasar después de un corte de luz).")
+        }
+    }
+
     // --- Una tele que espera -----------------------------------------------------------------------
     Repeater {
         model: raiz.esperan
