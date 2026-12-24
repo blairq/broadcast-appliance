@@ -218,12 +218,9 @@ QtObject {
     property bool gatewayAlive: true
     property QtObject conference: QtObject {
         // Listas de verdad, como las del programa: con count y un rol por dato.
-        signal qrReady(string tipo, string url)
-        signal salaChanged()
         property var guests: ListModel {}
         property var inside: ListModel {} ///< {uid, name, hand, connected, speaker, cam}: se llena con --ejecutar
         function request(uid, que) { studio.anotar("pedir:" + uid + ":" + que) }
-        function requestQr(tipo, conPin) { qrReady(tipo, "https://ejemplo.a.pinggy.link/sala/?r=sala" + (conPin ? "&pin=1234" : "")) }
         function speakerOnAir(uid, si) { studio.anotar("palabra:" + uid + ":" + si) }
         property var waiting: ListModel {
             ListElement { uid: "w1"; name: "Lucía"; connected: true }
@@ -237,6 +234,9 @@ QtObject {
         }
         property bool online: true
         property string guestUrl: "https://sala.ejemplo/abc"
+        signal salaChanged()
+        signal qrReady(string target, string url, var modules, string message)
+        function requestQr(donde, conPin) { qrReady(donde, guestUrl + "#room=sala" + (conPin ? "&pin=1234" : ""), [], "") }
         function usar(v, si, que) {}
     }
     property QtObject enlaces: QtObject {

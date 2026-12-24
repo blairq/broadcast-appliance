@@ -60,7 +60,18 @@ Marco {
     property var trabajo: null
     property bool preparando: trabajo === null
     /// Con el proyecto elegido, derecho a trabajar.
-    function alTrabajo() { enInicio = false; preparando = trabajo === null; if (paso === 0 && pasos.length > 1) paso = 1 }
+    function alTrabajo() { enInicio = false; preparando = trabajo === null; if (trabajo === null && paso === 0 && pasos.length > 1) paso = 1 }
+    /// «Preparar» vuelve al paso donde se estaba. La primera vez después de empezar (se grabó, se transmitió
+    /// o corrió el guion) abre el último, que es donde se termina.
+    readonly property bool empezado: enMarcha || Studio.aire.recording || Studio.aire.transmitiendo
+    property bool porCerrar: false
+    property bool hubo: false ///< ya se hizo algo desde que se abrió la ventana
+    onEmpezadoChanged: if (empezado) { porCerrar = true; hubo = true }
+    function irAPreparar() {
+        if (porCerrar) paso = Math.max(0, pasos.length - 1)
+        porCerrar = false
+        preparando = true
+    }
     Component.onCompleted: {
         temaElegido = String(Studio.uiValor("equipo.tema") || "")
         const entra = enInicio // de acá en más lo cambian los botones, no lo que pase al aire
@@ -79,7 +90,14 @@ Marco {
     libreAba: barra.height
 
     readonly property var corridaVm: Studio.evento.corridaVm
-    readonly property var escenas: Studio.escenas.nombres
+    /// Las que ofrece el oficio (`trabajo.escenas`), en su orden: primero las que nombra. Una que no es
+    /// para la imagen (la de un proyector) va en `nunca`.
+    readonly property var escenas: {
+        const r = trabajo && trabajo.escenas ? trabajo.escenas : ({}), todas = Array.from(Studio.escenas.nombres)
+        const orden = r.solo || r.orden || [], nunca = r.nunca || []
+        const primero = orden.filter(e => todas.includes(e))
+        return primero.concat(r.solo && primero.length > 0 ? [] : todas.filter(e => !primero.includes(e))).filter(e => !nunca.includes(e))
+    }
     /// Hay un evento abierto: se avanza por su guion. Si no, de escena en escena.
     readonly property bool conGuion: Studio.evento.guionVm.abierto !== ""
     readonly property bool enMarcha: corridaVm.estado === "corriendo" || corridaVm.estado === "pausado"
@@ -211,14 +229,16 @@ Marco {
         sourceComponent: Inicio { dato: win.inicio; tema: win.tema; onSeguir: win.alTrabajo(); onElegirTema: (id) => win.elegirTema(id) }
     }
 
+    lugarDeAvisos: pantallaDeTrabajo.item ? pantallaDeTrabajo.item.lugarDeAvisos : null
     Loader {
+        id: pantallaDeTrabajo
         anchors { fill: parent; topMargin: win.libreAlarma }
         z: 39
         active: !win.enInicio && !win.preparando
         sourceComponent: Trabajo {
             dato: win.trabajo; ventana: win
             onIrInicio: win.enInicio = true
-            onIrPreparar: { win.paso = 0; win.preparando = true }
+            onIrPreparar: win.irAPreparar()
         }
     }
 
@@ -384,12 +404,12 @@ Marco {
             spacing: 10
             StatusPill {
                 visible: barra.puedeSalir
-                text: !Studio.aire.transmitiendo ? qsTr("FUERA DEL AIRE") : win.reconectando ? qsTr("RECONECTANDO") : qsTr("AL AIRE")
+                text: !Studio.aire.transmitiendo ? qsTr("No se transmite") : win.reconectando ? qsTr("Reconectando") : qsTr("En vivo")
                 dot: win.reconectando ? Theme.amber : Theme.live; on: Studio.aire.transmitiendo; pulse: true
             }
             StatusPill {
                 visible: Studio.aire.recording
-                text: qsTr("GRABANDO  %1").arg(Theme.cronometro(Studio.aire.grabaDesdeMs, Reloj.ahora))
+                text: qsTr("Graba %1").arg(Theme.cronometro(Studio.aire.grabaDesdeMs, Reloj.ahora))
                 dot: Theme.accent; pulse: true
             }
             ColumnLayout {
@@ -426,12 +446,18 @@ Marco {
                 // Con pantalla de trabajo, acá se prepara: el botón pasa de paso y no toca lo que se ve.
                 // Sin ella los pasos son el trabajo, y avanza el guion o la escena.
                 readonly property bool ultimo: win.paso >= win.pasos.length - 1
-                text: win.trabajo !== null ? (ultimo ? qsTr("Volver a trabajar") : qsTr("Paso siguiente"))
+                readonly property bool terminado: win.hubo && !win.empezado && win.inicio !== null
+                text: win.trabajo !== null ? (!ultimo ? qsTr("Paso siguiente") : terminado ? qsTr("Listo") : qsTr("Volver a trabajar"))
                     : win.conGuion && !win.enMarcha ? qsTr("Empezar") : win.conGuion ? qsTr("Siguiente") : qsTr("Siguiente escena")
                 icon: "▶"
                 active: true
                 enabled: win.trabajo !== null || win.conGuion || win.escenas.length > 1
-                onClicked: win.trabajo === null ? win.avanzar() : ultimo ? win.preparando = false : ++win.paso
+                onClicked: {
+                    if (win.trabajo === null) win.avanzar()
+                    else if (!ultimo) ++win.paso
+                    else if (terminado) win.enInicio = true
+                    else win.preparando = false
+                }
             }
         }
     }

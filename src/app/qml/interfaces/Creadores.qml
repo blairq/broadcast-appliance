@@ -175,10 +175,10 @@ Guiada {
             if (!teclas[a] && !usadas.includes(teclasDeFabrica[a])) Studio.acciones.asignarUi(teclasDeFabrica[a], a, true)
         toast(qsTr("Teclas puestas. Probalas con el juego abierto."), "ok")
     }
-    /// Al aire, un clic de más deja la noche sin recortes: se pregunta antes de dejar de grabar.
+    /// Un clic de más deja la noche sin recortes: se pregunta antes de dejar de grabar.
     function pedirGrabar() {
-        if (!Studio.aire.recording || !Studio.aire.transmitiendo) { Studio.emision.toggleRecording(); return }
-        confirm({ title: qsTr("¿Dejar de grabar?"), text: qsTr("El vivo sigue. De acá en más no va a haber recortes."),
+        if (!Studio.aire.recording) { Studio.emision.toggleRecording(); return }
+        confirm({ title: qsTr("¿Dejar de grabar?"), text: Studio.aire.transmitiendo ? qsTr("El vivo sigue. De acá en más no va a haber recortes.") : qsTr("Si después volvés a grabar, queda en otro video."),
                   accept: qsTr("Dejar de grabar"), reject: qsTr("Cancelar"),
                   action: function() { if (Studio.aire.recording) Studio.emision.toggleRecording() } })
     }
@@ -479,14 +479,14 @@ Guiada {
           piezas: [
             [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para invitados"), ancho: 1 },
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 1 } ],
-            [ { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 },
+            [ { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 1 },
               { que: "trabajo:Rostros", titulo: qsTr("Tapar caras"), ancho: 1 } ] ] },
         { titulo: qsTr("En vivo"),
           ayuda: qsTr("Todo junto, por si preferís esta vista. Para conducir es más cómoda la pantalla de trabajo."),
           piezas: [
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
               { que: "escenas", titulo: qsTr("Escenas"), ancho: 3 } ],
-            [ { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 2 },
+            [ { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 2 },
               { que: "tarjeta:Linea", titulo: qsTr("Guion"), ancho: 2 } ] ] },
         { titulo: qsTr("Terminar"),
           ayuda: qsTr("Despedite, cortá la transmisión y la grabación, y hacé los recortes de lo que marcaste."),

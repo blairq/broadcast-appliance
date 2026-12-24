@@ -23,6 +23,8 @@
 #include <QObject>
 #include <QTimer>
 #include <QVariantList>
+
+#include <optional>
 #include <QVariantMap>
 #include <nlohmann/json.hpp>
 
@@ -42,6 +44,8 @@ class PublicoViewModel : public QObject {
     /// La cola completa, en el orden en que la mira quien modera: primero la
     /// que está al aire, después la cola, después las nuevas por votos.
     Q_PROPERTY(QVariantList preguntas READ preguntas NOTIFY cambio)
+    /// ¿Se puede mostrar quién preguntó? No, si la página de esta versión lo esconde (web/reglas.json).
+    Q_PROPERTY(bool nombresALaVista READ nombresALaVista CONSTANT)
     /// {nuevas, elegidas, al_aire, respondidas, descartadas, total}
     Q_PROPERTY(QVariantMap recuento READ recuento NOTIFY cambio)
     /// La votación: {hubo, abierta, modo, secreta, enVivo, pregunta, votaron,
@@ -60,6 +64,7 @@ class PublicoViewModel : public QObject {
     ~PublicoViewModel() override;
 
     QVariantList preguntas() const;
+    bool nombresALaVista() const;
     QVariantMap recuento() const;
     QVariantMap votacion() const;
     QVariantMap enlace() const;
@@ -110,6 +115,7 @@ class PublicoViewModel : public QObject {
     sala::VotacionSala* votacionSala_ = nullptr;
     sala::PreguntasSala* preguntasSala_ = nullptr;
     QVariantList preguntas_;
+    mutable std::optional<bool> nombresALaVista_; ///< se lee una vez, la primera que se pregunta
     QVariantMap recuento_;
     QVariantMap votacion_;
     QVariantMap enlace_;

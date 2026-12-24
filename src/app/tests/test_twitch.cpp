@@ -302,6 +302,23 @@ int main(int argc, char** argv) {
     tw.sendChat("gracias!");
     CHECK(waitFor([&] { return ircIn.contains("PRIVMSG #micanal :gracias!"); }), "manda mensajes propios");
     CHECK(tw.chatMessages().size() == 2, "y los muestra (IRC no los devuelve)");
+    const auto llega = [&](const char* l) { ircClient->write(QByteArray(l) + "\r\n"); };
+    llega("@display-name=Lu;id=s1;user-id=77;msg-id=resub;msg-param-cumulative-months=6;system-msg=Lu\\ssubscribed;tmi-sent-ts=1700000001000 "
+          ":tmi.twitch.tv USERNOTICE #micanal :medio año!");
+    llega("@display-name=Leo;id=g1;user-id=78;msg-id=submysterygift;msg-param-mass-gift-count=5;tmi-sent-ts=1700000002000 :tmi.twitch.tv USERNOTICE #micanal");
+    llega("@display-name=Leo;id=g2;user-id=78;msg-id=subgift;msg-param-community-gift-id=1;tmi-sent-ts=1700000002001 :tmi.twitch.tv USERNOTICE #micanal");
+    llega("@display-name=Mar;id=r1;user-id=79;msg-id=raid;msg-param-viewerCount=40;tmi-sent-ts=1700000003000 :tmi.twitch.tv USERNOTICE #micanal");
+    llega("@bits=100;display-name=Mar;id=b1;user-id=79;tmi-sent-ts=1700000004000 :mar!mar@mar.tmi.twitch.tv PRIVMSG #micanal :Cheer100 dale");
+    CHECK(waitFor([&] { return tw.chatMessages().size() >= 6; }), "llegan los avisos del canal");
+    const auto item = [&](int i) { return tw.chatMessages().at(i).toObject(); };
+    CHECK(item(2).value("tipo") == "suscripcion" && item(2).value("cantidad") == 6 && item(2).value("cuenta") == "77" && item(2).value("text") == "medio año!",
+          "la suscripción, con sus meses, su cuenta y lo que escribió");
+    CHECK(item(3).value("tipo") == "regalo" && item(3).value("cantidad") == 5 && item(4).value("tipo") == "raid" && item(4).value("cantidad") == 40,
+          "cinco regaladas son un aviso, no seis, y después el raid");
+    CHECK(item(5).value("tipo") == "bits" && item(5).value("monto").toString().contains("100"), "los bits");
+    llega("@login=mar;target-msg-id=b1 :tmi.twitch.tv CLEARMSG #micanal :Cheer100 dale");
+    llega("@target-user-id=78 :tmi.twitch.tv CLEARCHAT #micanal :leo");
+    CHECK(waitFor([&] { return tw.chatMessages().size() == 4; }), "lo que borra un moderador deja de verse");
     tw.stopChat();
     CHECK(!tw.chatRunning(), "el chat se detiene");
 

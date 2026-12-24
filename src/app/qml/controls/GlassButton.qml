@@ -29,13 +29,12 @@ Rectangle {
     implicitHeight: compact ? 30 : 38
     implicitWidth: row.implicitWidth + aire
     radius: Theme.redondeo(height / 2)
-    color: active ? activeColor : (ma.containsMouse ? Theme.velo(0.14) : Theme.velo(0.07))
-    border.color: active ? Qt.lighter(activeColor, 1.3) : Theme.velo(0.14)
+    color: !enabled ? Theme.velo(0.05) : active ? activeColor : (ma.containsMouse ? Theme.velo(0.14) : Theme.velo(0.07))
+    border.color: !enabled ? Theme.velo(0.1) : active ? Qt.lighter(activeColor, 1.3) : Theme.velo(0.14)
     Behavior on color { ColorAnimation { duration: 140 } }
-    // Deshabilitado tiene que VERSE: si no, «Siguiente ▶» naranja sin nadie en la
-    // lista parece que anda y no hace nada.
-    opacity: enabled ? 1 : 0.38
-    Behavior on opacity { NumberAnimation { duration: 140 } }
+    // Deshabilitado tiene que VERSE: si no, «Siguiente ▶» naranja sin nadie en la lista parece que anda y no hace
+    // nada. Y se tiene que LEER: pierde el color y la letra queda tenue, sin transparentar todo.
+    readonly property color letraColor: !enabled ? Theme.textDim : active ? Theme.sobre(activeColor) : Theme.text
     scale: ma.pressed ? 0.96 : 1.0
     Behavior on scale { NumberAnimation { duration: 90 } }
 
@@ -46,14 +45,14 @@ Rectangle {
         Text {
             visible: btn.icon !== ""
             text: btn.icon
-            color: btn.active ? Theme.sobre(btn.activeColor) : Theme.text
+            color: btn.letraColor
             font { family: Theme.font; pixelSize: btn.compact ? 12 : btn.letra + 1 }
             anchors.verticalCenter: parent.verticalCenter
         }
         Text {
             visible: btn.text !== ""
             text: btn.text
-            color: btn.active ? Theme.sobre(btn.activeColor) : Theme.text
+            color: btn.letraColor
             font { family: Theme.font; pixelSize: btn.letra; weight: btn.letra > 14 ? Font.Bold : Font.Medium }
             anchors.verticalCenter: parent.verticalCenter
         }

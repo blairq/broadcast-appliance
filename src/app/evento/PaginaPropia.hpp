@@ -44,6 +44,9 @@ bool hayPaginaPropia();
 /// Las reglas de la página propia ({} si no hay). Si reglas.json está roto, `*error` lo dice y
 /// quien publica no publica nada: sin reglas no se sabe qué hay que esconder.
 nlohmann::json reglasPropias(std::string* error = nullptr);
+/// ¿La página de esta versión esconde lo que está en `ruta` («preguntas.*.nombre»)? Lo que la página no
+/// muestra, la imagen tampoco. Con las reglas rotas, sí.
+bool ocultaEnLaPagina(const std::string& ruta);
 /// ¿La página de esta versión muestra algo solo con la clave del enlace? (se lee una vez)
 bool reservaConClave();
 /// ¿La página es pública y el enlace con clave le suma una parte del oficio?

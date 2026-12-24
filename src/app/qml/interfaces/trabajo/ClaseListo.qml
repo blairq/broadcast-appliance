@@ -101,6 +101,8 @@ Bloque {
             }
         }
     }
+    // La dirección cambia al reconectar: se dice acá, antes de mandarla al grupo.
+    AvisoEnlace { visible: provisorio }
     RowLayout {
         Layout.fillWidth: true
         spacing: 10

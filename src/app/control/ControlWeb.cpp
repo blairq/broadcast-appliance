@@ -3,6 +3,7 @@
 #include "control/ControlWeb.hpp"
 #include "security/Comparar.hpp"
 #include "arranque/ArchivoConfig.hpp"
+#include "persist/Escritor.hpp"
 
 #include "ajustes/Ajustes.hpp"
 #include "diag/Registro.hpp"
@@ -119,6 +120,9 @@ json datosDe(const json& structured, const json& content) {
 ControlWeb::ControlWeb(const fs::path& datos, QObject* parent)
     : QObject(parent), archivo_(datos / "Config" / "control-web.json") {
     cargar();
+    quitarVencidos();
+    connect(&vencidos_, &QTimer::timeout, this, &ControlWeb::quitarVencidos);
+    vencidos_.start(10 * 60 * 1000);
 }
 
 ControlWeb::~ControlWeb() {
@@ -192,7 +196,7 @@ json ControlWeb::autorizar(const std::string& aparato, const std::string& herram
     const std::string h = core_->nombreActual(herramienta);
     const mcp::Tool* tool = core_->findTool(h);
     if (tool == nullptr) return {{"ok", false}, {"error", llenar(traducir("control-web", "No existe la herramienta «%1»."), {h})}};
-    if (!permite(a->value("perfil", json::array()), tool->category, lectura || tool->readOnly))
+    if (!puede(*a, *tool, nullptr, lectura) || a->contains("solo"))
         return {{"ok", false},
                 {"error", llenar(traducir("control-web", "«%1» (categoría «%2») no está en el perfil de este aparato. "
                                                          "Lo amplía una persona desde la app."),
@@ -259,6 +263,50 @@ bool ControlWeb::permite(const json& perfil, const std::string& categoria, bool 
     return false;
 }
 
+bool ControlWeb::puede(const json& aparato, const mcp::Tool& tool, const json& args, bool lectura) {
+    if (!aparato.contains("solo")) return permite(aparato.value("perfil", json::array()), tool.category, lectura || tool.readOnly);
+    if (tool.category == kCategoriaPropia) return false;
+    const json& solo = aparato["solo"];
+    if (!solo.is_object() || !solo.contains(tool.name)) return false;
+    const json& acciones = solo[tool.name];
+    if (!acciones.is_array()) return acciones == true;
+    if (args.is_null()) return !acciones.empty();
+    const std::string pedida = textoDe(args, "accion");
+    return std::any_of(acciones.begin(), acciones.end(), [&](const json& x) { return x == pedida; });
+}
+
+json ControlWeb::permisosDePagina(const fs::path& archivo) {
+    std::string texto;
+    if (!ba::persist::leerArchivo(archivo, texto)) return nullptr;
+    json p = json::parse(texto, nullptr, false);
+    if (!p.is_object()) p = json::object(); // roto: no se empareja (nunca con más permisos)
+    const json solo = p.value("solo", json());
+    bool bien = solo.is_object() && !solo.empty();
+    for (const auto& [h, acciones] : solo.items())
+        bien = bien && (acciones == true || (acciones.is_array() && std::all_of(acciones.begin(), acciones.end(), [](const json& x) { return x.is_string(); })));
+    if (!bien) return {{"error", traducir("control-web", "Esta página no dice bien qué puede hacer el teléfono: no se empareja.")}};
+    const json dice = p.value("dice", json::object());
+    std::string lee; // en el idioma de la persona; si no está, el primero que haya
+    for (const std::string& i : {ba::i18n::idiomaDelOperador(), std::string("en"), std::string("es")})
+        if (lee.empty()) lee = textoDe(dice, i.c_str());
+    return {{"solo", solo}, {"dice", lee},
+            {"vence", textoDe(p, "vence")}};
+}
+
+void ControlWeb::quitarVencidos() {
+    static constexpr std::int64_t kSinUsoMs = 24LL * 3600 * 1000;
+    std::vector<std::string> fuera;
+    for (const auto& a : datos_["aparatos"]) {
+        const std::string id = a.value("id", std::string());
+        if (textoDe(a, "vence") != "evento" || ahoraMs() - a.value("ultimo_uso_ms", std::int64_t{0}) < kSinUsoMs) continue;
+        if (std::none_of(conns_.begin(), conns_.end(), [&](const auto& c) { return c.second.aparato == id; })) fuera.push_back(id);
+    }
+    for (const std::string& id : fuera) {
+        auditar(id, traducir("control-web", "venció: era para el evento y hace un día que no se usa"));
+        quitar(id);
+    }
+}
+
 // ============================================================================
 // Aparatos y emparejamiento
 // ============================================================================
@@ -271,6 +319,8 @@ json ControlWeb::aparatos() const {
         out.push_back({{"id", id},
                        {"nombre", a.value("nombre", std::string())},
                        {"perfil", a.value("perfil", json::array())},
+                       {"solo", a.value("solo", json())},
+                       {"vence", a.value("vence", std::string())},
                        {"ip", a.value("ip", std::string())},
                        {"creado_ms", a.value("creado_ms", std::int64_t{0})},
                        {"ultimo_uso_ms", a.value("ultimo_uso_ms", std::int64_t{0})},
@@ -283,18 +333,20 @@ json ControlWeb::aparatos() const {
 json ControlWeb::solicitudes() const {
     json out = json::array();
     for (const auto& [id, s] : solicitudes_)
-        out.push_back({{"id", id}, {"nombre", s.nombre}, {"ip", s.ip}, {"perfil", s.perfil}, {"ms", s.ms}});
+        out.push_back({{"id", id}, {"nombre", s.nombre}, {"ip", s.ip}, {"perfil", s.perfil}, {"ms", s.ms},
+                       {"dice", textoDe(s.pagina, "dice")}, {"solo", s.pagina.is_object() ? s.pagina.value("solo", json()) : json()}});
     return out;
 }
 
-json ControlWeb::nuevoCodigo(const json& perfil, const std::string& nombre) {
+json ControlWeb::nuevoCodigo(const json& perfil, const std::string& nombre, const json& pagina) {
+    if (pagina.is_object() && pagina.contains("error")) return pagina;
     const std::int64_t ahora = ahoraMs();
     for (auto it = codigos_.begin(); it != codigos_.end();) it = it->second.venceMs < ahora ? codigos_.erase(it) : std::next(it);
     std::string e;
     const json p = normalizarPerfil(perfil.is_null() ? json("*") : perfil, &e);
     if (p.is_null()) return {{"error", e}};
     const std::string codigo = hexAleatorio(16); // 128 bits
-    codigos_[codigo] = {p, nombre.substr(0, 60), ahora + kCodigoMs()};
+    codigos_[codigo] = {p, nombre.substr(0, 60), ahora + kCodigoMs(), pagina};
     ba::diag::registro().linea(ba::diag::Nivel::Info, "control-web", 0,
                                llenar(traducir("control-web", "código de emparejamiento (perfil %1)"), {perfilTexto(p)}));
     return {{"codigo", codigo}, {"vence_ms", ahora + kCodigoMs()}, {"perfil", p}};
@@ -315,7 +367,7 @@ std::string ControlWeb::solicitud(const std::string& sol, const std::string& cod
         return llenar(traducir("control-web", "ya hay %1 aparatos"), {std::to_string(kMaxAparatos)});
     const std::string n =
         !nombre.empty() ? nombre.substr(0, 60) : (!c.nombre.empty() ? c.nombre : traducir("control-web", "Navegador"));
-    solicitudes_[sol] = {n, ip, c.perfil, ahoraMs()};
+    solicitudes_[sol] = {n, ip, c.perfil, ahoraMs(), c.pagina};
     ba::diag::registro().linea(ba::diag::Nivel::Info, "control-web", 0,
                                llenar(traducir("control-web", "«%1» (%2) pide emparejarse (perfil %3)"),
                                       {n, ip, perfilTexto(c.perfil)}));
@@ -330,10 +382,12 @@ json ControlWeb::resolverSolicitud(const std::string& sol, bool aprobar, const j
     if (aprobar && !humano)
         return {{"error", traducir("control-web", "aprobar un aparato lo hace una persona (en la app, Servicios → Control web)")}};
     json p = it->second.perfil;
+    json pagina = it->second.pagina;
     if (!perfil.is_null()) {
         std::string e;
         p = normalizarPerfil(perfil, &e);
         if (p.is_null()) return {{"error", e}};
+        if (p != it->second.perfil) pagina = nullptr; // la persona eligió otra cosa: vale lo que eligió
     }
     const Solicitud s = it->second;
     solicitudes_.erase(it);
@@ -359,6 +413,10 @@ json ControlWeb::resolverSolicitud(const std::string& sol, bool aprobar, const j
                                   {"ip", s.ip},
                                   {"creado_ms", ahoraMs()},
                                   {"ultimo_uso_ms", ahoraMs()}});
+    if (pagina.is_object()) {
+        datos_["aparatos"].back()["solo"] = pagina.value("solo", json::object());
+        datos_["aparatos"].back()["vence"] = textoDe(pagina, "vence");
+    }
     guardar();
     auditar(id, llenar(traducir("control-web", "emparejado desde %1 con el perfil %2"), {s.ip, perfilTexto(p)}));
     // Primero las credenciales (para que el token ya valga) y después el token al aparato.
@@ -381,6 +439,10 @@ std::string ControlWeb::setPerfil(const std::string& aparato, const json& catego
         return traducir("control-web", "ampliar el perfil de un aparato lo hace una persona: solo se puede achicar");
     }
     (*a)["perfil"] = p;
+    if (humano && p != antes) { // una persona le dio otra cosa: ya no es solo el de su página
+        a->erase("solo");
+        a->erase("vence");
+    }
     guardar();
     auditar(aparato, humano ? llenar(traducir("control-web", "perfil %1 → %2"), {perfilTexto(antes), perfilTexto(p)})
                             : llenar(traducir("control-web", "perfil %1 → %2 (achicado por el asistente)"),
@@ -476,7 +538,10 @@ void ControlWeb::mandar(const std::string& conexion, const json& msg) {
 void ControlWeb::conexion(const std::string& cid, const std::string& aparato, bool conectado, const std::string& ip,
                           const std::string& lugar) {
     if (!conectado) {
-        if (conns_.erase(cid) == 0) return;
+        const auto era = conns_.find(cid);
+        if (era == conns_.end()) return;
+        if (json* a = buscarAparato(era->second.aparato); a != nullptr) (*a)["ultimo_uso_ms"] = ahoraMs();
+        conns_.erase(era);
         if (g_.cerrada) g_.cerrada(cid);
         reacomodarSondeos();
         emit conexionesCambio();
@@ -516,7 +581,7 @@ void ControlWeb::enviarAuth(const std::string& cid) {
     json categorias = json::array();
     if (core_ != nullptr) {
         for (const mcp::Tool& t : core_->tools()) {
-            if (!permite(perfil, t.category, t.readOnly)) continue;
+            if (!puede(*a, t)) continue;
             herramientas.push_back({{"name", t.name},
                                     {"title", t.title},
                                     {"category", t.category},
@@ -527,7 +592,7 @@ void ControlWeb::enviarAuth(const std::string& cid) {
                                     {"aire", core_->aire().clase(t.name) != mcp::ClaseAire::Normal}});
         }
         for (const auto& [id, titulo] : core_->categoryTitles())
-            if (permite(perfil, id, true)) categorias.push_back({{"id", id}, {"titulo", titulo}});
+            if (!a->contains("solo") && permite(perfil, id, true)) categorias.push_back({{"id", id}, {"titulo", titulo}});
     }
     // En tandas: el catálogo entero (con los esquemas) no entra en un solo mensaje.
     std::size_t i = 0;
@@ -584,7 +649,8 @@ void ControlWeb::entrada(const std::string& cid, const std::string& aparato, con
     else if (t == "preferencias") preferencias(cid, msg);
     else if (t == "replica") {
         const json* a = buscarAparato(conns_[cid].aparato);
-        if (g_.replica && a != nullptr) g_.replica(cid, conns_[cid].aparato, a->value("perfil", json::array()), msg);
+        // El tablero entero no es para el teléfono de una página.
+        if (g_.replica && a != nullptr && !a->contains("solo")) g_.replica(cid, conns_[cid].aparato, a->value("perfil", json::array()), msg);
     } else if (t == "salida") {
         if (const std::string e = setSalida(conns_[cid].aparato, textoDe(msg, "salida")); !e.empty()) {
             json m = mensajeSalida(conns_[cid].aparato);
@@ -634,7 +700,12 @@ void ControlWeb::llamar(const std::string& cid, const json& msg) {
         auditar(c.aparato, llenar(traducir("control-web", "pidió «%1», que no existe"), {pedida}));
         return responder(false, llenar(traducir("control-web", "No existe la herramienta «%1»."), {pedida}));
     }
-    if (!permite(a->value("perfil", json::array()), tool->category, tool->readOnly)) {
+    if (a->contains("solo") && !puede(*a, *tool, args)) {
+        const std::string accion = textoDe(args, "accion");
+        auditar(c.aparato, llenar(traducir("control-web", "RECHAZADA %1 (no es de las de su página)"), {accion.empty() ? h : h + " " + accion}));
+        return responder(false, traducir("control-web", "Este teléfono no puede hacer eso. Se hace en la computadora."));
+    }
+    if (!puede(*a, *tool)) {
         auditar(c.aparato, llenar(traducir("control-web", "RECHAZADA %1 (categoría «%2» fuera de su perfil)"), {h, tool->category}));
         return responder(false, llenar(traducir("control-web", "«%1» (categoría «%2») no está en el perfil de este aparato. "
                                                                "Lo amplía una persona desde la app."),
@@ -672,14 +743,14 @@ void ControlWeb::llamar(const std::string& cid, const json& msg) {
                     ctx);
 }
 
-std::string ControlWeb::motivoTema(const json& perfil, const Tema& t) const {
+std::string ControlWeb::motivoTema(const json& aparato, const Tema& t) const {
     if (core_ == nullptr) return traducir("control-web", "la app no está lista");
     int hay = 0;
     for (const auto& h : t.herramientas) {
         const mcp::Tool* tool = core_->findTool(h);
         if (tool == nullptr) continue;
         ++hay;
-        if (!permite(perfil, tool->category, tool->readOnly))
+        if (!puede(aparato, *tool))
             return llenar(traducir("control-web", "necesita la categoría «%1», que no está en el perfil"), {tool->category});
     }
     return hay == 0 ? traducir("control-web", "no está disponible en esta app") : std::string();
@@ -690,7 +761,7 @@ void ControlWeb::mirar(const std::string& cid, const json& msg) {
     if (it == conns_.end()) return;
     Conn& c = it->second;
     const json* a = buscarAparato(c.aparato);
-    const json perfil = a != nullptr ? a->value("perfil", json::array()) : json::array();
+    const json aparato = a != nullptr ? *a : json::object();
     std::set<std::string> nuevos;
     json rechazados = json::array();
     for (const auto& x : msg.value("temas", json::array())) {
@@ -698,7 +769,7 @@ void ControlWeb::mirar(const std::string& cid, const json& msg) {
         const std::string id = x.get<std::string>();
         const auto t = std::find_if(temas().begin(), temas().end(), [&](const Tema& y) { return y.id == id; });
         const std::string motivo =
-            t == temas().end() ? llenar(traducir("control-web", "no hay un tema «%1»"), {id}) : motivoTema(perfil, *t);
+            t == temas().end() ? llenar(traducir("control-web", "no hay un tema «%1»"), {id}) : motivoTema(aparato, *t);
         if (motivo.empty()) nuevos.insert(id);
         else rechazados.push_back({{"tema", id}, {"error", motivo}});
     }

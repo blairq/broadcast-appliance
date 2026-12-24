@@ -2,6 +2,7 @@
 // src/app/evento/Documentos.cpp — ver Documentos.hpp
 
 #include "evento/Documentos.hpp"
+#include "ajustes/Ajustes.hpp"
 #include "persist/ArchivoConfig.hpp"
 
 #include "i18n/I18nTexto.hpp"
@@ -136,7 +137,7 @@ std::string Documentos::agregar(const fs::path& origen, const json& datos, std::
            {"paginas", 0},
            {"bytes", static_cast<std::uint64_t>(fs::file_size(archivos() / deU8(nombre), ec))},
            {"agregado_ms", ahoraMs},
-           {"publico", true},
+           {"publico", ba::ajustes::siNo("evento.documentosPublicos", true)},
            {"puntos", json::array()},
            {"secciones", json::array()}};
     aplicar(d, datos);

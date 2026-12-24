@@ -3,6 +3,7 @@
 // ============================================================================
 #include "ui/PublicoViewModel.hpp"
 #include <QPointer>
+#include "evento/PaginaPropia.hpp"
 #include "sala/VotacionSala.hpp"
 #include "sala/PreguntasSala.hpp"
 #include "sala/EnlacesSala.hpp"
@@ -58,6 +59,10 @@ PublicoViewModel::PublicoViewModel(ConferenceViewModel* sala, QObject* parent)
 PublicoViewModel::~PublicoViewModel() = default;
 
 QVariantList PublicoViewModel::preguntas() const { return preguntas_; }
+bool PublicoViewModel::nombresALaVista() const {
+    if (!nombresALaVista_) nombresALaVista_ = !evento::ocultaEnLaPagina("preguntas.*.nombre");
+    return *nombresALaVista_;
+}
 QVariantMap PublicoViewModel::recuento() const { return recuento_; }
 QVariantMap PublicoViewModel::votacion() const { return votacion_; }
 QVariantMap PublicoViewModel::enlace() const { return enlace_; }

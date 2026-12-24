@@ -285,7 +285,7 @@ Guiada {
           piezas: [
             { que: "trabajo:Oradores", titulo: qsTr("Quién está listo"), ancho: 6 },
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 4 },
-              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 4 } ],
+              { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 4 } ],
             [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para oradores"), ancho: 6 },
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 6 },
               { que: "trabajo:RelojOrador", titulo: qsTr("Reloj del orador"), ancho: 6, alto: 2 } ] ] },

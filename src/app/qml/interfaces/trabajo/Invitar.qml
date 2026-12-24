@@ -10,7 +10,6 @@ import "../../controls"
 Bloque {
     id: raiz
     DatosReunion { id: datos }
-    readonly property var conf: Studio.conference
     readonly property var guionVm: Studio.evento.guionVm
     readonly property var padronVm: Studio.evento.padronVm
     readonly property bool hayReunion: guionVm.abierto !== ""
