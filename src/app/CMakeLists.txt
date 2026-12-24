@@ -1633,6 +1633,23 @@ endif()
     target_include_directories(test_evento_store PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_evento_store PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
     add_test(NAME test_evento_store COMMAND test_evento_store)
+
+    # Lo de fábrica de cada versión, sin nada guardado: el mismo test con el BaPrograma.hpp de cada una.
+    add_library(test_ajustes_por_version_obj OBJECT tests/test_ajustes_por_version.cpp)
+    target_link_libraries(test_ajustes_por_version_obj PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
+    function(ba_test_de_version id)
+        set(BA_VERSION_ID "${id}") # solo adentro de esta función
+        configure_file("${CMAKE_SOURCE_DIR}/cmake/BaPrograma.hpp.in" "${CMAKE_BINARY_DIR}/generado/pruebas/${id}/BaPrograma.hpp" @ONLY)
+        set(t test_ajustes_por_version_${id})
+        # Con su propia Programa.cpp: el enlazador ya no busca la de ba_core.
+        add_executable(${t} $<TARGET_OBJECTS:test_ajustes_por_version_obj> "${CMAKE_SOURCE_DIR}/src/core/programa/Programa.cpp")
+        target_include_directories(${t} BEFORE PRIVATE "${CMAKE_BINARY_DIR}/generado/pruebas/${id}")
+        target_link_libraries(${t} PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
+        add_test(NAME ${t} COMMAND ${t})
+    endfunction()
+    foreach(_v completa actos reuniones gobierno asambleas maestros conferencias)
+        ba_test_de_version(${_v})
+    endforeach()
     # La página web del evento en vivo: generar, no pisar, subdominio, estado público.
     add_executable(test_evento_web tests/test_evento_web.cpp)
     target_include_directories(test_evento_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
