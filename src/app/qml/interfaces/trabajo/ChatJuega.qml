@@ -34,7 +34,7 @@ Bloque {
     function abrir() {
         const hacer = () => {
             const bien = armandoSorteo ? ventana.anotar("sorteo", { titulo: titulo.text, palabra: palabra.text, segundos: segundos, solo_miembros: soloMiembros.checked, solo_escena: soloEscena.checked, confirmar: true })
-                                       : ventana.anotar("votacion", { titulo: titulo.text, opciones: opciones.text, segundos: segundos, solo_escena: soloEscena.checked, confirmar: true })
+                                       : ventana.anotar("votacion", { titulo: titulo.text, opciones: opciones.text, segundos: segundos, solo_escena: soloEscena.checked, cada_entrada: cadaEntrada.checked, confirmar: true })
             if (!bien) return
             titulo.text = ""
             opciones.text = ""
@@ -128,6 +128,8 @@ Bloque {
                 onElegido: i => raiz.segundos = valores[i]
             }
             Tilde { id: soloEscena; text: qsTr("Que no salga en la página web") }
+            Tilde { id: cadaEntrada; visible: !raiz.armandoSorteo
+                    text: qsTr("En la sala, contar cada entrada aparte (una tablet que pasa de mano en mano)") }
             GlassButton {
                 active: true
                 enabled: raiz.armandoSorteo ? palabra.text.trim() !== "" : titulo.text.trim() !== "" && opciones.text.trim().indexOf("\n") > 0
@@ -295,6 +297,8 @@ Bloque {
             visible: (raiz.priv.relojS || 0) !== 0
             text: qsTr("El reloj de esta computadora está corrido %1 segundos con el de la plataforma. Los votos se cuentan igual; conviene ponerlo en hora.").arg(Math.abs(raiz.priv.relojS || 0))
         }
+        Nota { visible: text !== ""; text: raiz.juego && !raiz.sorteo && raiz.juego.aproximado
+                   ? qsTr("Conteo aproximado: Facebook no dice quién es cada uno, así que se cuenta por nombre. Dos con el mismo nombre son un voto, y alguien puede votar con dos cuentas.") : "" }
         Nota { visible: text !== ""; text: Studio.oficio && Studio.oficio.aviso ? qsTr("En esta escena no se ve: pasá a una que tenga el gráfico de la votación, como «Juego» o «Charla».") : "" }
         RowLayout {
             Layout.fillWidth: true

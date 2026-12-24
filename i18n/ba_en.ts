@@ -9639,6 +9639,11 @@ The rematch</translation>
         <translation>Keep it off the web page</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>En la sala, contar cada entrada aparte (una tablet que pasa de mano en mano)</source>
+        <translation>In the room, count each entry separately (a tablet passed from hand to hand)</translation>
+    </message>
+    <message>
         <location line="+4"/>
         <source>Abrir el sorteo</source>
         <translation>Open the raffle</translation>
@@ -9709,7 +9714,12 @@ The rematch</translation>
         <translation>This computer&apos;s clock is %1 seconds off from the platform&apos;s. Votes are still counted; it is worth setting the time right.</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+3"/>
+        <source>Conteo aproximado: Facebook no dice quién es cada uno, así que se cuenta por nombre. Dos con el mismo nombre son un voto, y alguien puede votar con dos cuentas.</source>
+        <translation>Approximate count: Facebook doesn&apos;t say who each person is, so votes are counted by name. Two people with the same name count as one vote, and someone can vote with two accounts.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Cerrar para sortear</source>
         <translation>Close to draw</translation>
     </message>
@@ -9724,12 +9734,12 @@ The rematch</translation>
         <translation>Finish and remove</translation>
     </message>
     <message>
-        <location line="-109"/>
+        <location line="-111"/>
         <source>%1: %2 votos</source>
         <translation>%1: %2 votes</translation>
     </message>
     <message>
-        <location line="-198"/>
+        <location line="-200"/>
         <source>¿Sacar el sorteo sin sortear?</source>
         <translation>Remove the raffle without drawing?</translation>
     </message>
@@ -9766,7 +9776,7 @@ The rematch</translation>
         <translation>Subscribers, members and moderators only</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+31"/>
         <source>Se anota quien escriba solo eso en cualquiera de los chats. Vos, la producción y los bots conocidos no entran. Fijate qué pide cada plataforma para hacer sorteos.</source>
         <translation>Anyone who writes just that in any of the chats is entered. You, the production and known bots are not. Check what each platform requires for giveaways.</translation>
     </message>
@@ -9801,7 +9811,7 @@ The rematch</translation>
         <translation>A tie. %1 voted.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+9"/>
         <source>En esta escena no se ve: pasá a una que tenga el gráfico de la votación, como «Juego» o «Charla».</source>
         <translation>It does not show in this scene: switch to one with the vote graphic, such as &quot;Game&quot; or &quot;Just chatting&quot;.</translation>
     </message>
@@ -13115,19 +13125,19 @@ The previous PIN stops working for joining.</translation>
 <context>
     <name>ConfirmDialog</name>
     <message>
-        <location filename="../src/app/qml/controls/ConfirmDialog.qml" line="+15"/>
-        <location line="+16"/>
+        <location filename="../src/app/qml/controls/ConfirmDialog.qml" line="+17"/>
+        <location line="+17"/>
         <source>Sí</source>
         <translation>Yes</translation>
     </message>
     <message>
-        <location line="-15"/>
-        <location line="+16"/>
+        <location line="-16"/>
+        <location line="+17"/>
         <source>No</source>
         <translation>No</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+93"/>
         <source>● EN VIVO. Lo que hagas ahora lo ve el público.</source>
         <translation>● LIVE. The audience sees whatever you do now.</translation>
     </message>
@@ -13333,7 +13343,7 @@ The previous PIN stops working for joining.</translation>
 <context>
     <name>ControlWeb</name>
     <message>
-        <location filename="../src/app/control/ControlWeb.cpp" line="+526"/>
+        <location filename="../src/app/control/ControlWeb.cpp" line="+544"/>
         <source>Este aparato fue quitado.</source>
         <translation>This device was removed.</translation>
     </message>
@@ -17529,7 +17539,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>EnlacesViewModel</name>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+164"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+167"/>
         <location line="+24"/>
         <location line="+23"/>
         <location line="+13"/>
@@ -21411,7 +21421,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>GenteReunion</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/GenteReunion.qml" line="+31"/>
+        <location filename="../src/app/qml/interfaces/trabajo/GenteReunion.qml" line="+52"/>
         <source>Lo que se dice queda escrito en la carpeta de la reunión.</source>
         <translation>What is said is being saved in the meeting&apos;s folder.</translation>
     </message>
@@ -21426,12 +21436,28 @@ Turn it on from the Log.</translation>
         <translation>%1 asks to speak</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-9"/>
         <source>Ya habló</source>
         <translation>Done speaking</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+0"/>
+        <source>Habla %1</source>
+        <translation>%1 is speaking</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Dársela</source>
+        <translation>Give it</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+98"/>
+        <source>Darle la palabra a %1</source>
+        <translation>Give %1 the floor</translation>
+    </message>
+    <message>
+        <location line="-81"/>
         <source>Va a ver en el tablero quién hace qué.</source>
         <translation>They will see who does what on the board.</translation>
     </message>
@@ -21511,7 +21537,12 @@ Turn it on from the Log.</translation>
         <translation>Copy the link</translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="+33"/>
+        <source>%1 ya habló</source>
+        <translation>%1 is done speaking</translation>
+    </message>
+    <message>
+        <location line="+39"/>
         <source>Se cortó, está volviendo</source>
         <translation>Dropped out, coming back</translation>
     </message>
@@ -60496,12 +60527,12 @@ Oakfield</translation>
     </message>
     <message>
         <location line="-12"/>
-        <location line="+30"/>
+        <location line="+34"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="-37"/>
+        <location line="-41"/>
         <source>Volver a %1</source>
         <translation>Back to %1</translation>
     </message>
@@ -60521,7 +60552,7 @@ Oakfield</translation>
         <translation>Turn on</translation>
     </message>
     <message>
-        <location line="+132"/>
+        <location line="+137"/>
         <source>El público ve la placa, no la escena</source>
         <translation>The audience sees the slate, not the scene</translation>
     </message>
@@ -60647,12 +60678,12 @@ Oakfield</translation>
         <translation>Go live</translation>
     </message>
     <message>
-        <location line="-219"/>
+        <location line="-224"/>
         <source>Lámina anterior</source>
         <translation>Previous slide</translation>
     </message>
     <message>
-        <location line="+352"/>
+        <location line="+357"/>
         <source>Elegí en el inicio con qué anda el asistente</source>
         <translation>Choose what the assistant runs on from the start screen</translation>
     </message>
@@ -75786,7 +75817,7 @@ Data (from %2): %3</translation>
         <translation>the room screen</translation>
     </message>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4103"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4109"/>
         <source>«%1» tiene que ser una de estas: %2.</source>
         <translation>&quot;%1&quot; has to be one of these: %2.</translation>
     </message>
@@ -76970,7 +77001,7 @@ Data (from %2): %3</translation>
 <context>
     <name>control-web</name>
     <message>
-        <location filename="../src/app/control/ControlWeb.cpp" line="-295"/>
+        <location filename="../src/app/control/ControlWeb.cpp" line="-313"/>
         <source>el perfil es una lista de categorías (texto) o &quot;*&quot;</source>
         <translation>the profile is a list of categories (text) or &quot;*&quot;</translation>
     </message>
@@ -76980,7 +77011,7 @@ Data (from %2): %3</translation>
         <translation>the profile is a list of categories or &quot;*&quot; (all)</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+111"/>
         <location line="+6"/>
         <source>Esta página no dice bien qué puede hacer el teléfono: no se empareja.</source>
         <translation>This page does not state clearly what the phone can do: it will not be paired.</translation>
@@ -77091,8 +77122,8 @@ Data (from %2): %3</translation>
         <translation>outside access (tunnel, with PIN): ENABLED</translation>
     </message>
     <message>
-        <location line="-362"/>
-        <location line="+411"/>
+        <location line="-380"/>
+        <location line="+429"/>
         <source>Este aparato no está emparejado (o fue quitado).</source>
         <translation>This device isn&apos;t paired (or was removed).</translation>
     </message>
@@ -77122,8 +77153,8 @@ Data (from %2): %3</translation>
         <translation>requested “%1”, which doesn&apos;t exist</translation>
     </message>
     <message>
-        <location line="-562"/>
-        <location line="+563"/>
+        <location line="-580"/>
+        <location line="+581"/>
         <source>No existe la herramienta «%1».</source>
         <translation>The tool “%1” doesn&apos;t exist.</translation>
     </message>
@@ -77133,8 +77164,8 @@ Data (from %2): %3</translation>
         <translation>REJECTED %1 (category “%2” outside its profile)</translation>
     </message>
     <message>
-        <location line="-568"/>
-        <location line="+569"/>
+        <location line="-586"/>
+        <location line="+587"/>
         <source>«%1» (categoría «%2») no está en el perfil de este aparato. Lo amplía una persona desde la app.</source>
         <translation>“%1” (category “%2”) isn&apos;t in this device&apos;s profile. A person can expand it from the app.</translation>
     </message>
@@ -77144,18 +77175,18 @@ Data (from %2): %3</translation>
         <translation>to confirm (on-air action, while on air) %1 %2</translation>
     </message>
     <message>
-        <location line="-587"/>
-        <location line="+592"/>
+        <location line="-605"/>
+        <location line="+610"/>
         <source>«%1» cambia lo que sale y hay aire (transmisión o grabación). ¿Lo hacés igual?</source>
         <translation>“%1” changes what goes out and you&apos;re on air (streaming or recording). Do it anyway?</translation>
     </message>
     <message>
-        <location line="-604"/>
+        <location line="-622"/>
         <source>La app todavía está arrancando.</source>
         <translation>The app is still starting.</translation>
     </message>
     <message>
-        <location line="+570"/>
+        <location line="+588"/>
         <source>RECHAZADA %1 (no es de las de su página)</source>
         <translation>REJECTED %1 (not one of its page&apos;s actions)</translation>
     </message>
@@ -79561,7 +79592,7 @@ Data (from %2): %3</translation>
 <context>
     <name>enlaces</name>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="-398"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="-401"/>
         <location line="+2"/>
         <location line="+2"/>
         <location line="+3"/>
@@ -79789,7 +79820,7 @@ Data (from %2): %3</translation>
         <translation>What makes the “outside” links work from anywhere.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.hpp" line="+101"/>
+        <location filename="../src/app/ui/EnlacesViewModel.hpp" line="+104"/>
         <source>Un pedido esperando: aprobalo acá abajo</source>
         <translation>One request waiting: approve it below</translation>
     </message>
@@ -122077,7 +122108,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Raffle</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+46"/>
         <source>No hay nada abierto.</source>
         <translation>Nothing is open.</translation>
     </message>
@@ -129298,7 +129329,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/board</name>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4098"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4104"/>
         <source>Este enlace no trae la clave del tablero. Escaneá el QR desde la consola del operador.</source>
         <translation>This link doesn&apos;t include the board key. Scan the QR from the operator console.</translation>
     </message>
@@ -130041,12 +130072,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Open the page from the app&apos;s QR (Services → Control) to pair it.</translation>
     </message>
     <message>
-        <location line="+3116"/>
+        <location line="+3122"/>
         <source>se cortó la conexión</source>
         <translation>connection lost</translation>
     </message>
     <message>
-        <location line="-3122"/>
+        <location line="-3128"/>
         <source>Conectado</source>
         <translation>Connected</translation>
     </message>
@@ -131051,7 +131082,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+2496"/>
+        <location line="+2502"/>
         <source>La puerta</source>
         <translation>The door</translation>
     </message>
@@ -132779,7 +132810,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-3184"/>
+        <location line="-3190"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -133761,7 +133792,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Live on %1</translation>
     </message>
     <message>
-        <location line="+1204"/>
+        <location line="+1210"/>
         <source>Donde estás: %1</source>
         <translation>Where you are: %1</translation>
     </message>
@@ -133912,7 +133943,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The graduates</translation>
     </message>
     <message>
-        <location line="-1184"/>
+        <location line="-1190"/>
         <source>La página va adelantada al video.</source>
         <translation>This page is ahead of the video.</translation>
     </message>
@@ -133932,7 +133963,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>I am there in person: do not wait</translation>
     </message>
     <message>
-        <location line="+1124"/>
+        <location line="+1130"/>
         <source>(n.º %1)</source>
         <translation>(no. %1)</translation>
     </message>
@@ -135852,12 +135883,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Class documents</translation>
     </message>
     <message>
-        <location line="-1938"/>
+        <location line="-1944"/>
         <source>Tratado</source>
         <translation>Done</translation>
     </message>
     <message>
-        <location line="+1948"/>
+        <location line="+1954"/>
         <source>En total, %1.</source>
         <translation>%1 in total.</translation>
     </message>
@@ -136052,7 +136083,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-2282"/>
+        <location line="-2288"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
@@ -136693,8 +136724,23 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+2"/>
+        <source>Tenés la palabra.</source>
+        <translation>You have the floor.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>¡Estás al aire!</source>
         <translation>You&apos;re on air!</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tenés la palabra</source>
+        <translation>You have the floor</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Te ven y te escuchan todos los de la sala.</source>
+        <translation>Everyone in the room can see and hear you.</translation>
     </message>
     <message>
         <location line="+2"/>

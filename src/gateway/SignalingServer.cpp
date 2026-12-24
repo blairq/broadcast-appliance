@@ -2567,7 +2567,7 @@ std::string SignalingServer::wsOpen(long long fd, const std::string& query, cons
     const uint64_t gen = registerConn(newId, fd);
     sendToGuest(newId, json{{"type", "auth"}, {"ok", true}});
     const Room::Joined j =
-        room_.connect(arg("name"), ipText(clientIp), nowMs(), newId, arg("info"), arg("contact"), dePrueba);
+        room_.connect(arg("name"), ipText(clientIp), nowMs(), newId, arg("info"), arg("contact"), dePrueba, arg("marca"));
     if (j.err != Room::kOk) {
         if (dePrueba) prueba_.olvidarParticipante(newId);
         unregisterConn(newId, gen);

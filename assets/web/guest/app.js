@@ -289,12 +289,23 @@
   // --- 3) El canal de sala (comun/canal.js) ----------------------------------
   // Vuelve solo si se corta (con su id y su clave, al mismo lugar), con espera
   // creciente y apenas vuelve la red o la pestaña al frente.
+  // Un número inventado acá que se queda en este navegador. No es identidad: sirve para que salir
+  // y volver a entrar no cuente como otra persona en una votación del chat.
+  function marcaDelTelefono() {
+    const nueva = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try {
+      let m = localStorage.getItem("ba.guest.marca");
+      if (!m) { m = nueva(); localStorage.setItem("ba.guest.marca", m); }
+      return m;
+    } catch (_) { return nueva(); }
+  }
+
   function connect() {
     if (state.canal) { state.canal.reabrir(); return; }
     state.canal = BAWs.abrir({
       auth: () => (state.id && state.key
         ? { resume: state.id, key: state.key }
-        : { token: state.token, room: state.room, name: state.name, info: state.info, contact: state.contact }),
+        : { token: state.token, room: state.room, name: state.name, info: state.info, contact: state.contact, marca: marcaDelTelefono() }),
       alEntrar: () => { setConn("ok", t("Conectado")); keepAwake(); },
       alMensaje: onMessage,
       alCaer: () => { teardownPeer(); if (!state.left) setConn("bad", t("Reconectando…")); },
@@ -814,7 +825,8 @@
     BAReloj.tomar(msg);
     const prev = state.speakerState;
     state.speakerState = msg.state;
-    if (msg.state === "onair" && prev !== "onair") toast(t("¡Estás al aire!"), "ok");
+    // Sin modo oradores (una reunión, una clase) no hay aire ni tiempo: solo «tenés la palabra».
+    if (msg.state === "onair" && prev !== "onair") toast(msg.mode === false ? t("Tenés la palabra.") : t("¡Estás al aire!"), "ok");
     clearInterval(state.speakerTimer);
     state.speakerTimer = setInterval(renderSpeaker, 200);
     renderSpeaker();
@@ -833,6 +845,15 @@
     bar.classList.toggle("hidden", !visible);
     if (!visible) { clearInterval(state.speakerTimer); return; }
     bar.classList.remove("queued", "onair", "warn", "over", "done");
+    if (m.mode === false) {
+      // Sin modo oradores: ni reloj ni «te pasaste»; al terminar, la barra se va.
+      if (m.state !== "onair") { bar.classList.add("hidden"); clearInterval(state.speakerTimer); return; }
+      bar.classList.add("onair");
+      $("sp-state").textContent = t("Tenés la palabra");
+      $("sp-clock").textContent = "";
+      $("sp-note").textContent = t("Te ven y te escuchan todos los de la sala.");
+      return;
+    }
     if (m.state === "onair") {
       const now = BAReloj.ahora();
       // Al entrar al aire la cuenta arranca; se pasa de cero, sigue en negativo.
