@@ -9,7 +9,14 @@ Bloque {
     id: raiz
     readonly property var dir: Studio.direcciones && Studio.direcciones.porId.evento ? Studio.direcciones.porId.evento : ({})
     readonly property var salas: [...new Set(((Studio.oficio.vista.privado || {}).charlas || []).map(c => c.sala))]
-    function url(base, sala) { return base.replace(/\/(evento\/?)?$/, "") + "/evento/_/propio/reloj.html" + (sala ? "?sala=" + encodeURIComponent(sala) : "") }
+    /// La dirección del reloj. La del evento puede traer la clave de la página privada (#k=…): va al final,
+    /// después de la sala, para que el reloj pueda leer la agenda.
+    function url(base, sala) {
+        const i = base.indexOf("#")
+        const sin = i < 0 ? base : base.slice(0, i), clave = i < 0 ? "" : base.slice(i)
+        return sin.replace(/\/(evento\/?)?$/, "") + "/evento/_/propio/reloj.html" + (sala ? "?sala=" + encodeURIComponent(sala) : "") + clave
+    }
+    readonly property bool conClave: String(dir.local || dir.remoto || "").indexOf("#k=") >= 0
 
     Text {
         Layout.fillWidth: true; wrapMode: Text.WordWrap
@@ -21,6 +28,12 @@ Bloque {
         Layout.fillWidth: true; wrapMode: Text.WordWrap
         text: qsTr("Todavía no hay dirección: generá la página del evento.")
         color: Theme.warn; font { family: Theme.font; pixelSize: 14 }
+    }
+    Text {
+        visible: raiz.conClave
+        Layout.fillWidth: true; wrapMode: Text.WordWrap
+        text: qsTr("La página del evento es privada: el enlace del reloj lleva su clave, y con él también se abre la página. Dáselo solo a quien habla.")
+        color: Theme.warn; font { family: Theme.font; pixelSize: 13 }
     }
     Repeater {
         model: raiz.salas.length > 0 ? raiz.salas : [""]
