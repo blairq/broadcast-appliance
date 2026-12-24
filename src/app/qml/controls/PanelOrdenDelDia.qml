@@ -174,11 +174,22 @@ ColumnLayout {
             ScrollView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                TextArea { id: textoOd; color: Theme.text; wrapMode: TextEdit.NoWrap; placeholderText: qsTr("1. Expte. 456/26 – Ley de ...") }
+                TextArea { id: textoOd; color: Theme.text; wrapMode: TextEdit.NoWrap; placeholderText: qsTr("1. Expte. 456/26 – Ley de ...")
+                           onTextChanged: entendido.r = text.trim() === "" ? null : od.o.entenderUi(text) }
+            }
+            // Lo que se va a cargar, antes de reemplazar la lista: así se ve un punto que no entró o un número de más.
+            Text {
+                id: entendido
+                property var r: null // lo pone el texto, al cambiar
+                visible: !!r
+                Layout.fillWidth: true; Layout.maximumHeight: 120; wrapMode: Text.WordWrap; elide: Text.ElideRight; textFormat: Text.PlainText
+                text: !r ? "" : r.error !== "" ? r.error
+                      : qsTr("Entran %1 puntos: ").arg(r.puntos.length) + r.puntos.map(p => p.n + ". " + (p.expediente ? qsTr("Expte. %1: %2").arg(p.expediente).arg(p.titulo) : p.titulo)).join(" · ")
+                color: r && r.error !== "" ? Theme.live : Theme.textDim; font.pixelSize: 11
             }
             RowLayout {
                 GlassButton {
-                    compact: true; text: qsTr("Cargar"); active: true
+                    compact: true; text: qsTr("Cargar"); active: true; enabled: !entendido.r || entendido.r.error === ""
                     function cargar() { if (od.o.cargarUi(textoOd.text)) { carga.close(); textoOd.text = "" } }
                     onClicked: {
                         const s = Studio.asamblea.sesion

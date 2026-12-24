@@ -21,9 +21,15 @@ Bloque {
         return p.estado === "en_tratamiento" ? (p.resultado || qsTr("En tratamiento")) : p.estado === "comision" ? qsTr("A comisión")
              : p.estado === "retirado" ? qsTr("Retirado") : p.estado === "tratado" ? qsTr("Tratado, sin votación") : p.resultado || ""
     }
+    /// Lo que la página todavía no dice de este punto: cómo quedó, que existe, o lo que se le cambió en reserva.
+    function callado(p) { return !!p.reservado || !!p.oculto || !!p.publico_antes }
     function revelar(p) {
-        ApplicationWindow.window.confirm({ title: qsTr("¿Decir en la página cómo quedó el punto %1?").arg(p.n),
-            text: qsTr("Se trató en sesión reservada. Se va a leer: «%1». Lo que se habló sigue sin salir.").arg(raiz.estadoDe(p)),
+        ApplicationWindow.window.confirm({ title: p.oculto ? qsTr("¿Mostrar en la página el punto %1?").arg(p.n)
+                                                 : p.reservado ? qsTr("¿Decir en la página cómo quedó el punto %1?").arg(p.n)
+                                                 : qsTr("¿Mostrar en la página lo que se cambió del punto %1?").arg(p.n),
+            text: p.oculto ? qsTr("Se agregó en sesión reservada. La página y el acta van a nombrar «%1».").arg(p.titulo)
+                  : p.reservado ? qsTr("Se trató en sesión reservada. Se va a leer: «%1». Lo que se habló sigue sin salir.").arg(raiz.estadoDe(p))
+                  : qsTr("Se cambió en sesión reservada. La página va a decir «%1», con el resumen y los datos nuevos.").arg(p.titulo),
             accept: qsTr("Decirlo"), reject: qsTr("Dejarlo reservado"), action: () => raiz.o.revelarUi(p.n) })
     }
     /// Sacarlo de la sesión cambia el acta y la página: pregunta.
@@ -96,7 +102,10 @@ Bloque {
                            color: punto.letra; opacity: 0.8; font { family: Theme.font; pixelSize: 13 } }
                     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: text !== ""; text: raiz.estadoDe(punto.modelData)
                            color: punto.letra; opacity: 0.9; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold } }
-                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: !!punto.modelData.reservado; text: qsTr("En reserva: la página no dice cómo quedó")
+                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; visible: raiz.callado(punto.modelData)
+                           text: punto.modelData.oculto ? qsTr("Agregado en reserva: la página no lo muestra")
+                                 : punto.modelData.reservado ? qsTr("En reserva: la página no dice cómo quedó")
+                                 : qsTr("Cambiado en reserva: la página muestra lo de antes")
                            color: punto.letra; opacity: 0.9; font { family: Theme.font; pixelSize: 13 } }
                 }
             }
@@ -107,8 +116,9 @@ Bloque {
                 MenuItem { text: qsTr("Poner a votación…"); enabled: raiz.sesiona && !raiz.s.votacion; onTriggered: votar.abrirCon(punto.modelData) }
                 MenuItem { text: qsTr("Vuelve a comisión"); onTriggered: raiz.sacar(punto.modelData, "comision") }
                 MenuItem { text: qsTr("Se retira"); onTriggered: raiz.sacar(punto.modelData, "retirado") }
-                MenuItem { visible: !!punto.modelData.reservado && raiz.s.estado !== "reservada"; height: visible ? implicitHeight : 0
-                           text: qsTr("Decir en la página cómo quedó…"); onTriggered: raiz.revelar(punto.modelData) }
+                MenuItem { visible: raiz.callado(punto.modelData) && raiz.s.estado !== "reservada"; height: visible ? implicitHeight : 0
+                           text: punto.modelData.oculto || !punto.modelData.reservado ? qsTr("Mostrarlo en la página…") : qsTr("Decir en la página cómo quedó…")
+                           onTriggered: raiz.revelar(punto.modelData) }
                 MenuItem { text: qsTr("Queda pendiente"); onTriggered: raiz.o.puntoUi(punto.modelData.n, "pendiente", "") }
             }
         }

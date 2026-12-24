@@ -37,8 +37,9 @@ class BusEventos;
 namespace ba::app::asamblea {
 
 /// Cuando la lista de temas cambia, qué número tiene ahora el que era el `n` (lo que está atado al
-/// punto por su número, como sus documentos, lo sigue). Los que no están más, afuera.
-std::map<int, int> adondeFueron(const std::vector<std::string>& antes, const std::vector<std::string>& ahora);
+/// punto por su número, como sus documentos, lo sigue). `antes` y `ahora`: [{n, titulo, expediente}].
+/// Es el mismo tema si tiene el mismo expediente, o el mismo título sin otro expediente. Los demás, afuera.
+std::map<int, int> adondeFueron(const nlohmann::json& antes, const nlohmann::json& ahora);
 
 class OrdenDelDia : public QObject {
     Q_OBJECT
@@ -61,7 +62,11 @@ class OrdenDelDia : public QObject {
     ~OrdenDelDia() override;
 
     /// Carga los puntos de `texto` (reemplaza los que había). Devuelve cuántos o el error.
+    /// En reserva, un tema nuevo entra oculto y los textos nuevos de uno que se veía no salen hasta `revelar`.
+    /// Los temas agregados en reserva (ocultos) que no vienen en la lista siguen.
     std::string cargar(const std::string& texto, int* cuantos);
+    /// Lo que `cargar` entendería de `texto`, sin cargarlo: los puntos, o el error (un número repetido, nada).
+    static json entender(const std::string& texto, std::string* error);
     json puntos() const { return puntos_; }
     /// Los puntos como los puede ver el público. De lo tratado en sesión reservada no sale nada: durante la
     /// sesión figura pendiente (o «sin_decir», si se lo vio empezar en público); ya `terminada`, «sin_decir» (ni «quedó sin tratar», que sería falso). Lo que
@@ -112,6 +117,8 @@ class OrdenDelDia : public QObject {
     QVariantList puntosUi() const;
     QVariantMap actualUi() const;
     Q_INVOKABLE bool cargarUi(const QString& texto);
+    /// Para mostrar antes de cargar: {puntos, error}.
+    Q_INVOKABLE QVariantMap entenderUi(const QString& texto) const;
     Q_INVOKABLE QString puntoUi(int n, const QString& estado, const QString& resultado = {});
     Q_INVOKABLE bool editarUi(int n, const QVariantMap& datos);
     Q_INVOKABLE bool revelarUi(int n) { return sinError(revelar(n)); }
@@ -125,6 +132,10 @@ class OrdenDelDia : public QObject {
 
    private:
     void guardar() const;
+    /// Cambia un dato del punto. En reserva, de uno que se ve, guarda el texto público en `publico_antes`.
+    void cambiarDato(json& p, const std::string& k, const json& v) const;
+    /// El punto como se lo conoce afuera: con los textos de antes de lo editado en reserva.
+    static json vistaPublica(json p);
     void publicar();
     void cerrarTramo(std::int64_t ahora);
     /// El punto deja de tratarse: se anota hasta cuándo. Uno puede tratarse en dos ratos (`veces`).

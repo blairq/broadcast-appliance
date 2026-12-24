@@ -402,7 +402,11 @@ void AsambleaViewModel::armarSesion() {
     });
     connect(quorum_.get(), &asamblea::Quorum::notify, this, &AsambleaViewModel::notify);
     if (p_.evento == nullptr) return;
-    p_.evento->informeVm().setAnexoActa([this]() {
+    p_.evento->informeVm().setAnexoActa([this]() { return anexoDelActa(); });
+}
+
+QString AsambleaViewModel::anexoDelActa() const {
+    {
         QString t = QString::fromStdString(acta());
         if (sesionRemota_) {
             const std::string sr = sesionRemota_->anexoActa();
@@ -435,7 +439,7 @@ void AsambleaViewModel::armarSesion() {
                  "_\n\n";
         }
         return t;
-    });
+    }
 }
 
 std::string AsambleaViewModel::acta() const {
@@ -895,13 +899,19 @@ std::int64_t AsambleaViewModel::sesionAbrioMs() const { return sesion_->estado()
 
 bool AsambleaViewModel::decisionesPublicadas() const { return decisiones_->publicada(sesionAbrioMs()); }
 
+nlohmann::json AsambleaViewModel::temasDelDia() const {
+    nlohmann::json l = nlohmann::json::array();
+    for (const auto& p : ordenDia_->puntos())
+        l.push_back({{"n", p.value("n", 0)}, {"titulo", p.value("titulo", std::string())}, {"expediente", p.value("expediente", std::string())}});
+    return l;
+}
+
 void AsambleaViewModel::seguirDocumentos() {
-    std::vector<std::string> ahora;
-    for (const auto& p : ordenDia_->puntos()) ahora.push_back(p.value("titulo", std::string()));
+    nlohmann::json ahora = temasDelDia();
     if (ahora == temas_) return;
-    const std::map<int, int> van = asamblea::adondeFueron(temas_, ahora);
     // Sin temas (se está por cargar otro orden del día) todavía no se sabe a dónde van.
     if (ahora.empty()) return;
+    const std::map<int, int> van = asamblea::adondeFueron(temas_, ahora);
     temas_ = std::move(ahora);
     evento::Documentos docs(p_.rt.dataRoot());
     for (const auto& d : docs.lista()) {
@@ -1008,17 +1018,28 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
                                              {"abstencion", of.back().value("abstenciones", 0)}});
     };
     g.levantado = [this](bool l) { ordenDia_->levantar(l); };
-    g.deCero = [this](std::int64_t abrio, bool conPendientes) {
-        // Lo votado queda guardado aparte: sin esto pasaría al acta y a la página de la que sigue.
-        if (abrio > 0)
-            ba::persist::guardarJsonEnCola(p_.rt.dataRoot() / "Config" / "sesiones" / (std::to_string(abrio) + ".json"),
-                                           {{"puntos", ordenDia_->puntos()}, {"votaciones", quorum_->oficiales()}});
+    g.archivar = [this](std::int64_t abrio) {
+        // La sesión entera queda guardada aparte (sin esto pasaría al acta y a la página de la que sigue): lo
+        // votado, la asistencia, las horas y las notas, y el anexo del acta como estaba, para poder rehacerla.
+        // Es el disco de la mesa: lo reservado va como se guarda hoy en Config, y el anexo es el público.
+        ba::persist::guardarJsonEnCola(p_.rt.dataRoot() / "Config" / "sesiones" / (std::to_string(abrio) + ".json"),
+                                       {{"puntos", ordenDia_->puntos()}, {"votaciones", quorum_->oficiales()},
+                                        {"sesion", sesion_->estado()}, {"acta", anexoDelActa().toStdString()}});
+    };
+    g.deCero = [this](std::int64_t, bool conPendientes) {
         quorum_->limpiarOficiales();
         if (conPendientes) ordenDia_->dejarSinTratar();
         else ordenDia_->volverAlComienzo();
+        // Un tema agregado en reserva sigue oculto en la que viene: que la mesa decida si se dice.
+        int ocultos = 0;
+        for (const auto& p : ordenDia_->puntos()) ocultos += p.value("oculto", false) ? 1 : 0;
+        if (ocultos > 0)
+            emit notify(tr("Pasan %1 temas agregados en sesión reservada: la página no los muestra hasta que se traten en público "
+                           "o los muestres desde el orden del día.").arg(ocultos), "warn");
     };
     sesion_ = std::make_unique<asamblea::Sesion>(p_.rt.dataRoot(), std::move(g));
     quorum_->setReservada([this]() { return sesion_->reservada(); });
+    quorum_->setPresentesAlLevantar([this]() { return sesion_->presentesAlLevantar(); });
     connect(sesion_.get(), &asamblea::Sesion::notify, this, &AsambleaViewModel::notify);
     // La asistencia de la sesión es la del quórum; y lo que cambia el quórum, cambia la sesión.
     connect(sesion_.get(), &asamblea::Sesion::cambio, quorum_.get(), &asamblea::Quorum::cambio);
@@ -1047,7 +1068,7 @@ void AsambleaViewModel::armarSesionDelCuerpo() {
         if (p_.video && sesion_->situacion() != "sin_abrir") decisiones_->anotarVideo(sesionAbrioMs(), p_.video());
         seguirDocumentos();
     });
-    for (const auto& p : ordenDia_->puntos()) temas_.push_back(p.value("titulo", std::string()));
+    temas_ = temasDelDia();
     connect(sesion_.get(), &asamblea::Sesion::cambio, this, [this]() {
         // Se reabrió una sesión ya publicada: lo decidido puede cambiar, se vuelve a publicar al levantar.
         if (sesion_->situacion() != "levantada" && sesion_->situacion() != "sin_abrir" && decisionesPublicadas()) decisiones_->retirar(sesionAbrioMs());
