@@ -1260,8 +1260,8 @@
     </message>
     <message>
         <location line="-181"/>
-        <source>Decí qué sala se transmite. Mientras tanto no sale ningún nombre en pantalla, las pausas no tapan ni silencian nada, no se anota la grabación de ninguna charla y no se puede salir en vivo.</source>
-        <translation>Say which room is streamed. Until then no name goes on screen, breaks do not cover or mute anything, no talk is marked in the recording and you cannot go live.</translation>
+        <source>Decí qué sala se transmite. Mientras tanto, con charlas a la vez en dos salas no sale ningún nombre en pantalla, las pausas no tapan ni silencian nada, no se anota la grabación de ninguna charla y no se puede salir en vivo.</source>
+        <translation>Say which room is streamed. Until then, with talks at the same time in two rooms no name goes on screen, breaks do not cover or mute anything, no talk is marked in the recording and you cannot go live.</translation>
     </message>
     <message>
         <location line="+19"/>
@@ -1444,7 +1444,7 @@
 <context>
     <name>AgendaArmar</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+56"/>
+        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+61"/>
         <source>Agregar una charla</source>
         <translation>Add a talk</translation>
     </message>
@@ -1480,13 +1480,13 @@
         <translation>Load</translation>
     </message>
     <message>
-        <location line="-54"/>
-        <location line="+56"/>
+        <location line="-57"/>
+        <location line="+59"/>
         <source>Reemplazar el programa</source>
         <translation>Replace the programme</translation>
     </message>
     <message>
-        <location line="-58"/>
+        <location line="-61"/>
         <source>¿Reemplazar el programa?</source>
         <translation>Replace the programme?</translation>
     </message>
@@ -1499,7 +1499,7 @@
         </translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+81"/>
         <source>Título</source>
         <translation>Title</translation>
     </message>
@@ -1640,8 +1640,8 @@
         <translation>Save</translation>
     </message>
     <message>
-        <location line="-115"/>
-        <location line="+116"/>
+        <location line="-118"/>
+        <location line="+119"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
@@ -12585,8 +12585,8 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+70"/>
-        <source>%1 espera en el lobby</source>
-        <translation>%1 is waiting in the lobby</translation>
+        <source>%1 espera para entrar</source>
+        <translation>%1 is waiting to join</translation>
     </message>
     <message>
         <location line="+196"/>
@@ -12667,7 +12667,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+138"/>
+        <location line="+141"/>
         <source>La cuenta de los auspiciantes quedó en %1</source>
         <translation>The sponsor count was saved in %1</translation>
     </message>
@@ -12914,9 +12914,9 @@ The previous PIN stops working for joining.</translation>
         <translation>Before you leave</translation>
     </message>
     <message>
-        <location line="-320"/>
+        <location line="-323"/>
         <location line="+0"/>
-        <location line="+284"/>
+        <location line="+287"/>
         <source>Programa</source>
         <translation>Programme</translation>
     </message>
@@ -12947,7 +12947,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Sponsors</translation>
     </message>
     <message>
-        <location line="-258"/>
+        <location line="-261"/>
         <source>El sonido está cerrado: abrilo en la agenda.</source>
         <translation>The sound is closed: open it in the agenda.</translation>
     </message>
@@ -12967,7 +12967,7 @@ The previous PIN stops working for joining.</translation>
         <translation>During the break neither picture nor sound goes out. They come back when the talk starts.</translation>
     </message>
     <message>
-        <location line="+193"/>
+        <location line="+196"/>
         <source>Lámina anterior</source>
         <translation>Previous slide</translation>
     </message>
@@ -17123,7 +17123,7 @@ Turn it on from the Log.</translation>
         <translation>Now and next, %1</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+24"/>
         <source>Sumada abajo de la escena.</source>
         <translation>Added at the bottom of the scene.</translation>
     </message>
@@ -25014,7 +25014,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Slides</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+26"/>
         <source>No son de esta charla, que no tiene láminas cargadas.</source>
         <translation>These belong to another talk. This one has no slides loaded.</translation>
     </message>
@@ -50637,12 +50637,24 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>The code could not be made</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+13"/>
         <source>Teléfono para el moderador</source>
         <translation>Phone for the moderator</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+0"/>
+        <location line="+3"/>
+        <source>Moderador de «%1»</source>
+        <translation>Moderator for «%1»</translation>
+    </message>
+    <message>
+        <location line="-3"/>
+        <location line="+3"/>
+        <source>Sin sala</source>
+        <translation>No room</translation>
+    </message>
+    <message>
+        <location line="-1"/>
         <source>Teléfono del moderador</source>
         <translation>Moderator&apos;s phone</translation>
     </message>
@@ -75763,6 +75775,196 @@ Data (from %2): %3</translation>
         <source>la pantalla de la sala</source>
         <translation>the room screen</translation>
     </message>
+    <message>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+4101"/>
+        <source>«%1» tiene que ser una de estas: %2.</source>
+        <translation>&quot;%1&quot; has to be one of these: %2.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El color va con el numeral y seis cifras, como #5a1537.</source>
+        <translation>A colour is a hash sign and six digits, such as #5a1537.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El tamaño de la letra es un número.</source>
+        <translation>The lyrics size is a number.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>«%1» es un texto.</source>
+        <translation>&quot;%1&quot; is a text.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ese texto es demasiado largo.</source>
+        <translation>That text is too long.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ese canto ya no está en el cancionero.</source>
+        <translation>That song is no longer in the songbook.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ponele un título al canto.</source>
+        <translation>Give the song a title.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El orden ya tiene demasiadas partes.</source>
+        <translation>The order already has too many parts.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Decí qué se agrega: un canto, una lectura o un momento.</source>
+        <translation>Say what to add: a song, a reading or a moment.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Esa parte ya no está en el orden.</source>
+        <translation>That part is no longer in the order.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ponele un título.</source>
+        <translation>Give it a title.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se está viendo ahora: primero sacala de la pantalla.</source>
+        <translation>It is on screen now: first take it off.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Esos dos colores se parecen mucho: la letra no se leería desde el fondo de la sala.</source>
+        <translation>Those two colours are too close: the lyrics could not be read from the back of the room.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>En el proyector va la letra, el cartel o el negro.</source>
+        <translation>The projector shows the lyrics, the sign or black.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todavía no hay un cartel escrito: se escribe en «La sala».</source>
+        <translation>No sign has been written yet: write it in &quot;The room&quot;.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ese momento ya no está.</source>
+        <translation>That moment is no longer there.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El final va después del principio.</source>
+        <translation>The end comes after the start.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todavía no hay cantos ni lecturas en el orden.</source>
+        <translation>There are no songs or readings in the order yet.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Ya pasó todo el orden.</source>
+        <translation>The whole order is done.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Está en silencio: se termina con «Silencio».</source>
+        <translation>It is in silence: end it with &quot;Silence&quot;.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Esa acción no existe.</source>
+        <translation>That action does not exist.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Está en silencio: terminalo para mostrar algo.</source>
+        <translation>It is in silence: end it to show something.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Esa estrofa ya no está.</source>
+        <translation>That verse is no longer there.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todavía no se mostró ninguna letra.</source>
+        <translation>No lyrics have been shown yet.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Este canto no tiene estribillo marcado.</source>
+        <translation>This song has no marked chorus.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todavía no se grabó nada en esta celebración.</source>
+        <translation>Nothing has been recorded in this service yet.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Momento</source>
+        <translation>Moment</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Para marcar un momento tiene que estar grabando.</source>
+        <translation>To mark a moment it must be recording.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>En esa carpeta no hay archivos de texto ni de OpenLyrics.</source>
+        <translation>That folder has no text or OpenLyrics files.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lee %1</source>
+        <translation>Read by %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Silencio</source>
+        <translation>Silence</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No se transmite</source>
+        <translation>Not streamed</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Fecha</source>
+        <translation>Date</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Canto</source>
+        <translation>Song</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Autor</source>
+        <translation>Author</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Permiso</source>
+        <translation>Permission</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El orden de hoy</source>
+        <translation>Today&apos;s order</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Un momento que no se transmite</source>
+        <translation>A moment that is not streamed</translation>
+    </message>
 </context>
 <context>
     <name>capacidad</name>
@@ -88735,7 +88937,7 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <location line="+89"/>
         <location filename="../src/app/mcp/McpMediaTools.cpp" line="+451"/>
         <location filename="../src/app/mcp/McpModeloTools.cpp" line="+436"/>
-        <location line="+659"/>
+        <location line="+664"/>
         <location filename="../src/app/mcp/McpPantallaTools.cpp" line="-104"/>
         <location filename="../src/app/mcp/McpPrompterTools.cpp" line="+270"/>
         <location filename="../src/app/mcp/McpRoomTools.cpp" line="-771"/>
@@ -96999,7 +97201,7 @@ If something with that name already exists at the destination, it is numbered in
         <translation>Moved to the trash (Papelera/), not lost.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpModeloTools.cpp" line="-970"/>
+        <location filename="../src/app/mcp/McpModeloTools.cpp" line="-975"/>
         <source>Modelos locales: qué hay y cómo está</source>
         <translation>Local models: what is available and their status</translation>
     </message>
@@ -97283,7 +97485,7 @@ If something with that name already exists at the destination, it is numbered in
         <translation>The operator&apos;s microphone</translation>
     </message>
     <message>
-        <location line="+187"/>
+        <location line="+192"/>
         <source>Frases esperando corrección</source>
         <translation>Sentences awaiting correction</translation>
     </message>
@@ -97293,7 +97495,7 @@ If something with that name already exists at the destination, it is numbered in
         <translation>What was transcribed</translation>
     </message>
     <message>
-        <location line="-376"/>
+        <location line="-381"/>
         <source>Lee o cambia el microfono del operador (`fuente`: una entrada con audio, o vacio para ninguno). Es lo que oye quien espera en el lobby y de donde se le dicta al asistente si ninguna otra fuente tiene voz a texto en dictado. Sin `fuente`, solo lo informa.</source>
         <translation>Reads or changes the operator&apos;s microphone (`fuente`: an input with audio, or empty for none). It is what whoever is waiting in the lobby hears, and where dictation to the assistant comes from if no other source has speech to text in dictation mode. Without `fuente`, it only reports.</translation>
     </message>
@@ -97313,7 +97515,12 @@ If something with that name already exists at the destination, it is numbered in
         <translation>Name of the text output.</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+9"/>
+        <source>guarda en un archivo lo que dicen las personas</source>
+        <translation>saves what people say to a file</translation>
+    </message>
+    <message>
+        <location line="+53"/>
         <location line="+263"/>
         <source>esta compilacion no tiene racks de audio</source>
         <translation>this build has no audio racks</translation>
@@ -121779,6 +121986,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+6"/>
         <location line="+18"/>
         <location line="+21"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-222"/>
         <source>Nombre</source>
         <translation>Name</translation>
     </message>
@@ -121891,6 +122099,861 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+27"/>
         <source>Prueba</source>
         <translation>Test</translation>
+    </message>
+    <message>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-196"/>
+        <source>Con la asamblea terminada se completó «%1»: «%2».</source>
+        <translation>After the assembly ended, &quot;%1&quot; was filled in: &quot;%2&quot;.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Con la asamblea terminada se borró «%1», que decía «%2».</source>
+        <translation>After the assembly ended, &quot;%1&quot; was cleared; it said &quot;%2&quot;.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Con la asamblea terminada, «%1» decía «%2» y pasó a decir «%3».</source>
+        <translation>After the assembly ended, &quot;%1&quot; said &quot;%2&quot; and was changed to &quot;%3&quot;.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>De quién es la asamblea</source>
+        <translation>Whose assembly it is</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tipo de asamblea</source>
+        <translation>Type of assembly</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lugar</source>
+        <translation>Place</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cómo y cuándo se convocó</source>
+        <translation>How and when it was called</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quién preside</source>
+        <translation>Chair</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Secretaria o secretario</source>
+        <translation>Secretary</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quiénes firman</source>
+        <translation>Who signs</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Fecha</source>
+        <translation>Date</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Observaciones</source>
+        <translation>Remarks</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se agregó a %1 a la lista.</source>
+        <translation>%1 was added to the list.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El coeficiente de %1 pasó de %2 a %3.</source>
+        <translation>%1&apos;s coefficient went from %2 to %3.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>La asamblea estaba convocada para el %1 y empezó el %2.</source>
+        <translation>The assembly was called for %1 and began on %2.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>La asamblea estaba convocada para las %1 y empezó a las %2, antes de hora.</source>
+        <translation>The assembly was called for %1 and began at %2, early.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Con la asamblea terminada se completó lo que se dijo en «%1».</source>
+        <translation>After the assembly ended, what was said on &quot;%1&quot; was filled in.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Con la asamblea terminada se corrigió lo que se dijo en «%1».</source>
+        <translation>After the assembly ended, what was said on &quot;%1&quot; was corrected.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se agregó el asunto «%1».</source>
+        <translation>The item &quot;%1&quot; was added.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El asunto «%1» pasó a decir «%2».</source>
+        <translation>The item &quot;%1&quot; now reads &quot;%2&quot;.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se cambió cómo se vota «%1».</source>
+        <translation>How &quot;%1&quot; is voted was changed.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se anotó a %1, que trae poderes.</source>
+        <translation>%1, who brings proxies, was added.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 quedó como que debe.</source>
+        <translation>%1 was marked as owing.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 quedó al día.</source>
+        <translation>%1 was marked as paid up.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>«%1» pasó a figurar como «%2».</source>
+        <translation>&quot;%1&quot; is now listed as &quot;%2&quot;.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 quedó como que solo trae poderes.</source>
+        <translation>%1 was marked as only bringing proxies.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 quedó como miembro.</source>
+        <translation>%1 was marked as a member.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 (%2) quedó como otra persona con el mismo nombre.</source>
+        <translation>%1 (%2) was marked as another person with the same name.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 (%2) quedó como otra unidad de la misma persona.</source>
+        <translation>%1 (%2) was marked as another unit of the same person.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mientras era ensayo se cambiaron las reglas, a las %1.</source>
+        <translation>While it was a rehearsal, the rules were changed at %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se había dado por terminada a las %1 y siguió.</source>
+        <translation>It had been declared ended at %1 and went on.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se había marcado como ensayo y se dijo que era la asamblea.</source>
+        <translation>It had been marked as a rehearsal and was declared to be the assembly.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>«%1» se votó mientras era ensayo, a las %2.</source>
+        <translation>&quot;%1&quot; was voted on while it was a rehearsal, at %2.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>La votación «%1» no entró al acta: %2</source>
+        <translation>The vote &quot;%1&quot; did not go into the minutes: %2</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se sacó el asunto «%1», que no se había votado.</source>
+        <translation>The item &quot;%1&quot;, which had not been voted, was removed.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se sacó a %1, que se había agregado por error.</source>
+        <translation>%1, who had been added by mistake, was removed.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mientras era ensayo se sacó a %1 de la lista, a las %2.</source>
+        <translation>While it was a rehearsal, %1 was removed from the list at %2.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>más de la mitad de los presentes</source>
+        <translation>more than half of those present</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>más de la mitad de todos los miembros</source>
+        <translation>more than half of all the members</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>dos tercios de los presentes</source>
+        <translation>two thirds of those present</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>dos tercios de todos los miembros</source>
+        <translation>two thirds of all the members</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>tres cuartos de los presentes</source>
+        <translation>three quarters of those present</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>tres cuartos de todos los miembros</source>
+        <translation>three quarters of all the members</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>unanimidad de los presentes</source>
+        <translation>unanimity of those present</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>unanimidad de todos los miembros</source>
+        <translation>unanimity of all the members</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>más votos a favor que en contra</source>
+        <translation>more votes in favor than against</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>1,5</source>
+        <translation>1.5</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%3/%2/%1</source>
+        <translation>%1-%2-%3</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>un voto por unidad</source>
+        <translation>one vote per unit</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>por coeficiente</source>
+        <translation>by coefficient</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>por unidad y por coeficiente, las dos</source>
+        <translation>by unit and by coefficient, both</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>un voto por persona</source>
+        <translation>one vote per person</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hacían falta %1 votos, sobre %2 presentes o representados.</source>
+        <translation>%1 votes were needed, out of %2 present or represented.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hacían falta %1 votos, sobre %2: todos los miembros, deban o no.</source>
+        <translation>%1 votes were needed, out of %2: all members, whether they owe or not.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hacían falta %1 votos, sobre %2: los miembros que pueden votar.</source>
+        <translation>%1 votes were needed, out of %2: the members who can vote.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El coeficiente se midió sobre %1, el de todos los miembros, deban o no.</source>
+        <translation>The coefficient was measured over %1, that of all members, whether they owe or not.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El coeficiente se midió sobre %1, el de los miembros que pueden votar.</source>
+        <translation>The coefficient was measured over %1, that of the members who can vote.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El coeficiente se midió sobre %1, el de los presentes o representados.</source>
+        <translation>The coefficient was measured over %1, that of those present or represented.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lo que se votó: «%1».</source>
+        <translation>What was voted: &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se contó en la sala, a mano alzada o en papel, a las %1.</source>
+        <translation>Counted in the room, by show of hands or on paper, at %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se contó en la sala, a mano alzada o en papel, a las %1. Contó: %2.</source>
+        <translation>Counted in the room, by show of hands or on paper, at %1. Counted by: %2.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se abrió la votación a las %1 y se cerró a las %2.</source>
+        <translation>The vote opened at %1 and closed at %2.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Voto secreto</source>
+        <translation>Secret vote</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Voto nominal</source>
+        <translation>Roll-call vote</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Para aprobar: %1.</source>
+        <translation>To pass: %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Votaron %1 de %2 que estaban presentes o representados, sobre %3 con derecho a voto.</source>
+        <translation>%1 voted out of %2 present or represented, from %3 entitled to vote.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Opción</source>
+        <translation>Option</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Votos</source>
+        <translation>Votes</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Coeficiente</source>
+        <translation>Coefficient</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Como es secreta y se anuló, no se escribe cuántos votos tuvo cada opción: comparado con la que se repitió, se sabría quién votó qué.</source>
+        <translation>Because it is secret and was cancelled, the votes for each option are not written down: compared with the repeated vote, it would show who voted what.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Con tan pocos votos secretos no se escribe cuántos tuvo cada opción: se sabría quién votó qué.</source>
+        <translation>With so few secret votes, how many each option got is not written: people would know who voted what.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se decidió por coeficiente. Como el voto es secreto, no se escribe cuánto sumó cada opción: con los coeficientes a la vista se sabría quién votó qué. Los que votaron suman %1.</source>
+        <translation>It was decided by coefficient. As the vote is secret, how much each option added up to is not written: with the coefficients in plain sight, people would know who voted what. Those who voted add up to %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Al cerrar esta votación no había quórum.</source>
+        <translation>There was no quorum when this vote closed.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Esta votación se hizo antes de que la asamblea empezara.</source>
+        <translation>This vote was held before the assembly began.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Votaron (el voto es secreto): %1.</source>
+        <translation>Voted (the vote is secret): %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quién</source>
+        <translation>Who</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Voto</source>
+        <translation>Vote</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lo emitió</source>
+        <translation>Cast by</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>en persona</source>
+        <translation>in person</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>por poder: %1</source>
+        <translation>by proxy: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Comprobantes. Cada votante puede buscar el suyo: prueba que su voto entró en la cuenta, no para qué opción se contó: %1</source>
+        <translation>Receipts. Each voter can look for theirs: it proves their vote was counted, not which option it was counted for: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Huella de esta votación: %1</source>
+        <translation>Fingerprint of this vote: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>segunda convocatoria</source>
+        <translation>second call</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>primera convocatoria</source>
+        <translation>first call</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Acta de asamblea</source>
+        <translation>Minutes of the assembly</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>ENSAYO: esto no es el acta de una asamblea.</source>
+        <translation>REHEARSAL: these are not the minutes of an assembly.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Fecha: %1.</source>
+        <translation>Date: %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lugar: %1.</source>
+        <translation>Place: %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Convocatoria</source>
+        <translation>Notice of meeting</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Constitución</source>
+        <translation>Opening</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>La asamblea no llegó a constituirse.</source>
+        <translation>The assembly was never in session.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A las %1, en %2, quedó constituida: %3 presentes y %4 por poder, sobre %5 (%6 %). Hacía falta %7 %.</source>
+        <translation>At %1, on the %2, the assembly was in session: %3 present and %4 by proxy, out of %5 (%6%). It needed %7%.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>más de %1</source>
+        <translation>more than %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Preside: %1.</source>
+        <translation>Chair: %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Secretaría: %1.</source>
+        <translation>Secretary: %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A las %1 se avisó a los presentes que la asamblea se graba.</source>
+        <translation>At %1 those present were told that the assembly is being recorded.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Asistencia</source>
+        <translation>Attendance</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Unidad</source>
+        <translation>Unit</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cómo asistió</source>
+        <translation>How they attended</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Llegó</source>
+        <translation>Arrived</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se fue</source>
+        <translation>Left</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>representado por %1</source>
+        <translation>represented by %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(que no vino)</source>
+        <translation>(who did not come)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>apoderado, sin voto propio</source>
+        <translation>proxy holder, no vote of their own</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>a distancia</source>
+        <translation>remote</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>en la sala</source>
+        <translation>in the room</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Asuntos tratados</source>
+        <translation>Items discussed</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Atención: las votaciones guardadas en este evento se cambiaron después de cerrarlas.</source>
+        <translation>Warning: the votes saved in this event were changed after they were closed.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Atención: faltan votaciones guardadas en este evento. La número %1 se vio a las %2 y después ya no estaba.</source>
+        <translation>Warning: saved votes are missing from this event. Number %1 was seen at %2 and later it was gone.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>La votación de las %1 no se pudo contar: la urna no pudo leer los votos. No se decidió nada y se repite.</source>
+        <translation>The vote at %1 couldn&apos;t be counted: the ballot box couldn&apos;t read the votes. Nothing was decided and it is repeated.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se abrió la votación a las %1 y nadie votó: no se decidió nada.</source>
+        <translation>The vote opened at %1 and nobody voted: nothing was decided.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Votación anulada a las %1. Motivo: %2</source>
+        <translation>Vote voided at %1. Reason: %2</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hubo empate y se volvió a votar entre los que empataron:</source>
+        <translation>There was a tie and a new vote was held between those who tied:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Votación anterior, reemplazada por la siguiente:</source>
+        <translation>Earlier vote, replaced by the next one:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Atención: el registro de esta votación se cambió después de cerrarla.</source>
+        <translation>Warning: the record of this vote was changed after it was closed.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se resolvió sin votar.</source>
+        <translation>It was settled without a vote.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hubo empate y se resolvió así: %1.</source>
+        <translation>It was tied and was settled like this: %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>lo decidió quien preside</source>
+        <translation>the chair decided</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Atención: el resultado guardado no es el que sale de la votación. Se cambió después de cerrarla.</source>
+        <translation>Warning: the stored result is not what the vote gives. It was changed after the vote closed.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Resultado: %1</source>
+        <translation>Result: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>no se trató</source>
+        <translation>not discussed</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>llegó</source>
+        <translation>arrived</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>se fue</source>
+        <translation>left</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>dio poder a %1</source>
+        <translation>gave a proxy to %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>quedó sin representante</source>
+        <translation>was left without a representative</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>sí</source>
+        <translation>yes</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>no</source>
+        <translation>no</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Entradas y salidas después de empezar</source>
+        <translation>Arrivals and departures after the start</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hora</source>
+        <translation>Time</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Qué pasó</source>
+        <translation>What happened</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Presente</source>
+        <translation>Present</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quórum</source>
+        <translation>Quorum</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lo que se corrigió después de empezar</source>
+        <translation>What was corrected after starting</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Sin más asuntos que tratar, la asamblea terminó a las %1.</source>
+        <translation>With no further items, the assembly ended at %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Presidencia</source>
+        <translation>Chair</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Secretaría</source>
+        <translation>Secretary</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Planilla de firmas</source>
+        <translation>Signature sheet</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Representado por</source>
+        <translation>Represented by</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Firma</source>
+        <translation>Signature</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Registro de asistencia</source>
+        <translation>Attendance record</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Presentes: %1. Por poder: %2. Sobre %3.</source>
+        <translation>Present: %1. By proxy: %2. Out of %3.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Entradas y salidas</source>
+        <translation>Arrivals and departures</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>llegó a las %1</source>
+        <translation>arrived at %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>se fue a las %1</source>
+        <translation>left at %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>no vino</source>
+        <translation>didn&apos;t come</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Convocatoria a asamblea</source>
+        <translation>Notice of assembly</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Día</source>
+        <translation>Day</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Primera convocatoria</source>
+        <translation>First call</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Segunda convocatoria</source>
+        <translation>Second call</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Si a la primera hora no alcanza el quórum, la asamblea empieza a la segunda con los que estén.</source>
+        <translation>If there is no quorum at the first time, the assembly starts at the second with whoever is there.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Si a la primera hora no alcanza el quórum, a la segunda hace falta el %1 %.</source>
+        <translation>If there is no quorum at the first time, the second needs %1 %.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se va a tratar</source>
+        <translation>To be discussed</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se informa, no se vota.</source>
+        <translation>For information, no vote.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se elige a alguien.</source>
+        <translation>Someone is elected.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Voto secreto.</source>
+        <translation>Secret vote.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cómo se vota</source>
+        <translation>How they vote</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se cuenta %1. En la puerta, cada uno recibe un código y vota con su teléfono; quien no tiene, usa el de la mesa. Conviene llegar unos minutos antes.</source>
+        <translation>Votes are counted %1. At the door, each person gets a code and votes on their phone; anyone without one uses the desk&apos;s. It helps to arrive a few minutes early.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quien debe cuenta para el quórum, pero no vota.</source>
+        <translation>Whoever owes counts for the quorum, but doesn&apos;t vote.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quien debe no cuenta para el quórum ni vota.</source>
+        <translation>Whoever owes neither counts for the quorum nor votes.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Quien no pueda venir puede dar su poder a otra persona, con la carta de abajo.</source>
+        <translation>Anyone who can&apos;t come can give their proxy to someone else, with the letter below.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cada persona puede traer hasta %1.</source>
+        <translation>Each person can bring up to %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Carta poder</source>
+        <translation>Proxy letter</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Yo, %1, de la unidad %2, le doy mi poder a %3 para que me represente y vote por mí en la asamblea de %4 del día %5.</source>
+        <translation>I, %1, of unit %2, give my proxy to %3 to represent me and vote for me at the assembly of %4 on %5.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Vale solo para esa asamblea, en primera y en segunda convocatoria.</source>
+        <translation>Valid only for that assembly, on the first and the second call.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Firma y aclaración</source>
+        <translation>Signature and printed name</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Documento</source>
+        <translation>Document</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Códigos para votar</source>
+        <translation>Voting codes</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Escaneá el QR de la sala y poné este código. Es solo tuyo: no se lo muestres a nadie.</source>
+        <translation>Scan the QR code in the room and enter this code. It is yours alone: don&apos;t show it to anyone.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Qué se decidió en la asamblea</source>
+        <translation>What the assembly decided</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hubo quórum en %1: %2 de %3.</source>
+        <translation>There was a quorum on the %1: %2 of %3.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 a favor, %2 en contra, %3 abstenciones</source>
+        <translation>%1 in favor, %2 against, %3 abstentions</translation>
     </message>
 </context>
 <context>
@@ -128199,7 +129262,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/board</name>
     <message>
-        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="+3"/>
+        <location filename="../build/i18n-actualizar/cadenas-web.cpp" line="-4096"/>
         <source>Este enlace no trae la clave del tablero. Escaneá el QR desde la consola del operador.</source>
         <translation>This link doesn&apos;t include the board key. Scan the QR from the operator console.</translation>
     </message>

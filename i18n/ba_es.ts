@@ -53,7 +53,7 @@
 <context>
     <name>AgendaArmar</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+31"/>
+        <location filename="../src/app/qml/interfaces/trabajo/AgendaArmar.qml" line="+33"/>
         <source>Ya se hicieron %n charla(s). Las que siguen en el programa nuevo, con el mismo título y quién habla, conservan lo hecho; las otras pierden su grabación, sus permisos y sus contactos. Si te equivocás, queda «Deshacer».</source>
         <translation>
             <numerusform>Ya se hicieron %n charla. Las que siguen en el programa nuevo, con el mismo título y quién habla, conservan lo hecho; las otras pierden su grabación, sus permisos y sus contactos. Si te equivocás, queda «Deshacer».</numerusform>
@@ -61,7 +61,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+164"/>
+        <location line="+167"/>
         <source>%n min</source>
         <translation>
             <numerusform>%n min</numerusform>
@@ -524,7 +524,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+150"/>
+        <location line="+153"/>
         <source>Separando %n video(s). Se ven en «Terminar».</source>
         <translation>
             <numerusform>Separando %n video. Se ven en «Terminar».</numerusform>
