@@ -530,6 +530,9 @@ class StudioViewModel : public QObject {
     /// que empiezan con «equipo.» valen para todos los eventos (Config/interfaz-equipo.json).
     Q_INVOKABLE QVariant uiValor(const QString& clave, const QVariant& porDefecto = {}) const;
     Q_INVOKABLE void uiGuardar(const QString& clave, const QVariant& valor);
+    /// Cambia la clave del enlace de la página del evento: el que se le dio a alguien para una sola
+    /// reunión deja de abrir. Hay que mandar el enlace nuevo. true si se pudo (si no, avisa por notify).
+    Q_INVOKABLE bool renovarEnlaceDelEventoUi();
     /// Cambia la política del supervisor ({espera_ui_s, matar_si_ui_trabada_sin_aire}); el
     /// error, a `notify`.
     Q_INVOKABLE void latidoPoliticaUi(const QVariantMap& cambios);

@@ -81,7 +81,7 @@
           ],
           "pantalla": "Materiales",
           "que": "Arrastrar el PDF, la presentación, la guía o la planilla, y decir a qué tema va cada cosa. Un video, un mapa o un formulario de otra página se suma con su enlace.",
-          "toca": "«Elegir archivos…» o «Agregar el enlace». En lo que es solo tuyo, como las respuestas, apagá el interruptor. En las láminas de hoy, «Usar de lámina».",
+          "toca": "«Elegir archivos…» o «Agregar el enlace». Lo que sumás nace «Solo para vos»: prendé el interruptor en lo que va a la página. En las láminas de hoy, «Usar de lámina».",
           "resultado": "Los materiales están listos para mostrarlos en clase, y el curso los encuentra ordenados por tema.",
           "comprueba": "Cada uno dice «Lo ve el curso en la página» o «Solo para vos». La que vas a mostrar dice «Es la lámina»."
         },
@@ -173,8 +173,8 @@
           ],
           "pantalla": "Probar",
           "que": "Hablar como en clase y leer la lista. Lo que tiene un tilde ya está; lo que tiene un signo de admiración dice qué hacer. Lo que dice «Si lo usás» no hace falta para empezar. Alcanza con cinco minutos entre un curso y otro.",
-          "toca": "Nada: la lista se completa sola. Si querés, «Grabar sola al empezar la clase».",
-          "resultado": "Micrófono, cámara, lugar para grabar, proyector, enlace, lista y materiales, revisados sin tocar nada.",
+          "toca": "Casi nada: la lista se completa sola. Si va a grabar, «Lo saben» cuando las familias saben que la clase se graba. Si no entra el curso entero desde su casa, «Que entren 30». Si querés, «Grabar sola al empezar la clase».",
+          "resultado": "Micrófono, cámara, permiso y lugar para grabar, cuántos entran desde su casa, proyector, enlace, lista y cuántos materiales ve el curso, revisados.",
           "comprueba": "No queda ningún signo de admiración."
         },
         {
@@ -199,7 +199,7 @@
           "pantalla": "Probar",
           "que": "Pasar el enlace por el grupo del curso. Es uno solo y sirve para todo: entrar a la clase, contestar, bajar los materiales y ver la tarea. Pedir que cada uno entre con su nombre y apellido: así quedan presentes solos.",
           "toca": "«Copiar el enlace de la clase» en «¿Está todo listo?».",
-          "resultado": "El alumno toca el enlace y después «Entrar a la clase», desde el navegador del celular, sin instalar nada y sin que le pidan un PIN.",
+          "resultado": "El alumno toca el enlace y, cuando la clase empezó, «Entrar a la clase», desde el navegador del celular, sin instalar nada y sin que le pidan un PIN. Antes y después de la clase la página no deja entrar.",
           "comprueba": "Probalo con tu celular, con los datos y sin el wifi de la escuela: aparecés en «En casa». En «Asistencia», a la pregunta de quién es, contestá «No es un alumno»."
         },
         {
@@ -264,7 +264,7 @@
             "docente"
           ],
           "pantalla": "Trabajo",
-          "que": "Un solo botón pone el primer tema y empieza a grabar. Dos toques seguidos cuentan como uno.",
+          "que": "Un solo botón pone el primer tema y empieza a grabar. Si falta confirmar que las familias saben que se graba, pregunta antes: «Las familias lo saben: grabar» o «Dar la clase sin grabar». Dos toques seguidos cuentan como uno. Si ya la diste (el ensayo, o la misma clase otro día), empieza de nuevo con los minutos del video nuevo y sin perder las marcas ni los permisos.",
           "toca": "«Empezar la clase».",
           "resultado": "La clase corre, los alumnos que están en su casa la ven y queda grabada.",
           "comprueba": "Arriba dice «Graba» y corre el tiempo."
@@ -304,7 +304,7 @@
             "en_casa"
           ],
           "pantalla": "Trabajo",
-          "que": "El alumno toca la mano en su celular. El docente lo ve arriba de «En casa» y le da la palabra: se lo ve y se lo escucha en el aula. Al que no se puede mostrar se le apaga la cámara y sale solo su voz.",
+          "que": "El alumno toca la mano en su celular. El docente lo ve arriba de «En casa» y le da la palabra: el aula pasa a «El que pregunta» y se lo ve y se lo escucha. Al que no se puede mostrar se le apaga la cámara, la escena no cambia y sale solo su voz. Con «Terminó» vuelve la escena de antes.",
           "toca": "«Dar la palabra» (o «Que hable, sin imagen») y, cuando terminó, «Terminó».",
           "resultado": "El que está en su casa participa igual que el del aula.",
           "comprueba": "El renglón se pone verde y dice «Habla…»."
@@ -332,7 +332,7 @@
             "en_casa"
           ],
           "pantalla": "Trabajo",
-          "que": "Preguntar si se entendió, o hacer una pregunta con opciones. Los del aula apuntan la cámara al código de la pared y los de su casa tocan «Contestar la pregunta» en la página. Nadie pone su nombre. El que no tiene celular levanta la mano y se lo suma a ojo.",
+          "que": "Preguntar si se entendió, o hacer una pregunta con opciones. Los del aula apuntan la cámara al código de la pared y los de su casa tocan «Contestar la pregunta» en la página. Mientras se graba o se transmite el código no aparece, porque abre la página entera: contestan todos desde el enlace de la clase. Nadie pone su nombre. El que no tiene celular levanta la mano y se lo suma a ojo.",
           "toca": "«¿Se entendió?», «A, B, C o D» u «Otra…» y «En la pantalla del aula». Después, «Cerrar y ver» y, cuando ya lo miraste, «Listo».",
           "resultado": "El curso ve en la pared la pregunta y después los totales, sin nombres. El docente ve cuántos entendieron y decide si repasa.",
           "comprueba": "El botón «Cerrar y ver (contestaron 20)» sube mientras responden. Si queda en cero, mostrales el código con «En la pantalla del aula»."
@@ -359,7 +359,7 @@
             "alumno"
           ],
           "pantalla": "Trabajo",
-          "que": "Que elija el programa, entre los presentes y sin repetir hasta que pasen todos. Así no contestan siempre los mismos. El nombre lo ve solo el docente: no sale en la página ni en la grabación.",
+          "que": "Que elija el programa, entre los presentes y sin repetir hasta que pasen todos. Así no contestan siempre los mismos. El nombre lo ve solo el docente: no sale en la página ni en la grabación. En Windows, «Mi pantalla» tampoco muestra esta ventana.",
           "toca": "«¿Quién contesta?».",
           "resultado": "Un alumno distinto cada vez.",
           "comprueba": "Dice «Le toca a…». Si pide tomar asistencia, todavía no hay presentes."
@@ -403,8 +403,8 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "Se ve a un alumno sin permiso, hay una pelea, alguien se descompone o aparece algo privado en la pantalla.",
-          "que": "Tapar primero y resolver después. La transmisión, la grabación y el proyector quedan en negro y sin sonido hasta volver. El botón está en todas las pantallas mientras se graba o se transmite.",
-          "toca": "«Tapar la clase» o Ctrl+T y, cuando pasó, lo mismo: «Volver a mostrar».",
+          "que": "Tapar primero y resolver después. La transmisión, la grabación y el proyector quedan en negro hasta volver. El botón está en todas las pantallas, también en el inicio, mientras se graba o se transmite. Ctrl+T y F9 solo tapan: aunque se repitan o se apriete dos veces, no destapan.",
+          "toca": "«Tapar la clase» o Ctrl+T y, cuando pasó, el botón «Volver a mostrar» (no anda en el segundo y medio siguiente a tapar).",
           "resultado": "Lo que no tenía que verse deja de verse enseguida.",
           "comprueba": "«Lo que se ve» queda negro y el botón está rojo. Lo que ya se grabó no se borra: anotá el minuto."
         },
@@ -502,7 +502,7 @@
             "docente"
           ],
           "pantalla": "Trabajo",
-          "que": "Terminar al dejar de hablar y antes del recreo, para que no queden conversaciones de los alumnos. Un solo botón deja de grabar, cierra la pregunta y le avisa a la página que la clase terminó. Si te pasás de la hora, el programa te avisa que se sigue grabando.",
+          "que": "Terminar al dejar de hablar y antes del recreo, para que no queden conversaciones de los alumnos. Un solo botón deja de grabar, cierra la pregunta y le avisa a la página que la clase terminó. Si hay alumnos conectados desde su casa, pregunta si despedirlos: si siguen adentro, ven y oyen el aula y se ven entre ellos. Si te pasás de la hora, el programa te avisa que se sigue grabando.",
           "toca": "«Terminar la clase», el botón grande cuando ya no quedan temas. También está en «Terminar».",
           "resultado": "El video queda guardado en la computadora, y nadie entra a una clase que ya terminó.",
           "comprueba": "En «Terminar» dice cómo se llama el video y si tiene las caras tapadas. «Abrir la carpeta» lo muestra."
@@ -548,7 +548,7 @@
             "docente"
           ],
           "pantalla": "Terminar",
-          "que": "Mandar el mismo enlace al grupo de las familias. Se abre sin registrarse ni instalar nada, mientras la computadora de la clase esté prendida y conectada. Si la vas a apagar, mandá la guía y la tarea por el grupo.",
+          "que": "Mandar el mismo enlace al grupo de las familias. Se abre sin registrarse ni instalar nada, mientras la computadora de la clase esté prendida y conectada. «Entrar a la clase» aparece solo con la clase en marcha, y si dos entran con el mismo nombre el programa avisa. Si la vas a apagar, mandá la guía y la tarea por el grupo.",
           "toca": "«Copiar el enlace de la clase».",
           "resultado": "La familia lee la tarea sola, sin escribirle al docente a la noche.",
           "comprueba": "Una persona que no conoce el programa encuentra la tarea en menos de un minuto."

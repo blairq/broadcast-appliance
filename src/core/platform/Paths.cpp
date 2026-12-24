@@ -10,6 +10,8 @@
 
 #include <fstream>
 #include <iterator>
+#include <mutex>
+#include <set>
 
 #include <cstdlib>
 #ifndef _WIN32
@@ -78,30 +80,36 @@ std::filesystem::path dataRoot() {
     return dataRootFor(bundleRoot());
 }
 
-namespace {
-std::filesystem::path makeDir(const std::filesystem::path& p) {
+std::filesystem::path carpetaPrivada(const std::filesystem::path& p) {
+    static std::mutex mu;
+    static std::set<std::filesystem::path> vistas;
     std::error_code ec;
+    {
+        const std::lock_guard<std::mutex> lk(mu);
+        if (vistas.count(p) != 0 && std::filesystem::is_directory(p, ec)) return p;
+    }
     std::filesystem::create_directories(p, ec);
     if (ec) return {};
     std::filesystem::permissions(p, std::filesystem::perms::owner_all, std::filesystem::perm_options::replace,
                                  ec);
+    const std::lock_guard<std::mutex> lk(mu);
+    vistas.insert(p);
     return p; // sin permisos (FAT): igual sirve
 }
-} // namespace
 
 std::filesystem::path stateDir() {
     const std::filesystem::path root = dataRoot();
-    return root.empty() ? std::filesystem::path{} : makeDir(root / "Runtime");
+    return root.empty() ? std::filesystem::path{} : carpetaPrivada(root / "Runtime");
 }
 
 std::filesystem::path cacheDir() {
     const std::filesystem::path root = dataRoot();
-    return root.empty() ? std::filesystem::path{} : makeDir(root / "Cache");
+    return root.empty() ? std::filesystem::path{} : carpetaPrivada(root / "Cache");
 }
 
 std::filesystem::path credentialsDir() {
     const std::filesystem::path root = dataRoot();
-    return root.empty() ? std::filesystem::path{} : makeDir(root / "Credenciales");
+    return root.empty() ? std::filesystem::path{} : carpetaPrivada(root / "Credenciales");
 }
 
 void redirectUserDirs() {

@@ -64,7 +64,7 @@
             "anota"
           ],
           "pantalla": "Terminar",
-          "que": "Si la reunión se repite, cerrar la anterior. Las tareas sin hacer pasan solas y lo que quedó sin resolver o a medias vuelve como tema. La minuta anterior se sigue leyendo en «Reuniones anteriores».",
+          "que": "Si la reunión se repite, cerrar la anterior y cargar el día y la hora de la próxima (o dejarlos vacíos y cargarlos en «Invitar»). Las tareas sin hacer pasan solas y lo que quedó sin resolver o a medias vuelve como tema. La minuta anterior se sigue leyendo en «Reuniones anteriores».",
           "toca": "«Terminar» y «Preparar la próxima».",
           "resultado": "Nadie tiene que buscar la minuta de la semana pasada.",
           "comprueba": "En «Lo que se acuerda» están las tareas sin hacer, y en «Temas», lo que no se resolvió."
@@ -344,8 +344,8 @@
             "organiza"
           ],
           "pantalla": "Trabajo",
-          "que": "Antes de pasar de tema, leer en voz alta lo acordado: qué, quién y para cuándo. Si nadie dice «yo», todavía no hay acuerdo.",
-          "toca": "«Tarea», «Decisión», «Sin resolver» o «Nota», el nombre, la fecha y «Anotar».",
+          "que": "Antes de pasar de tema, leer en voz alta lo acordado: qué, quién y para cuándo. Si nadie dice «yo», todavía no hay acuerdo. Lo anotado se ve en la página de la reunión; lo que no tiene que salir de acá se marca «Solo para nosotros».",
+          "toca": "«Tarea», «Decisión», «Sin resolver» o «Nota», el nombre, la fecha, «Solo para nosotros» si es reservado, y «Anotar».",
           "resultado": "Cada tarea con una persona y una fecha.",
           "comprueba": "Ninguna línea dice «falta quién» ni «falta fecha»."
         },
@@ -396,10 +396,10 @@
             "organiza"
           ],
           "pantalla": "Reunión",
-          "que": "Despedir al cliente antes de hablar de precios o de personas, y dejar de grabar.",
-          "toca": "«Despedir», al lado de su nombre. Para cortar la grabación, el mismo botón de «Grabar».",
+          "que": "Despedir al cliente antes de hablar de precios o de personas, y dejar de grabar. Despedirlo lo saca de la llamada, no de la página de la reunión: lo que se anote mientras va marcado «Solo para nosotros», y así no llega ni a la página, ni a la minuta, ni al tablero.",
+          "toca": "«Despedir», al lado de su nombre. Para cortar la grabación, el mismo botón de «Grabar». Al anotar, «Solo para nosotros».",
           "resultado": "Lo reservado queda entre los que corresponden.",
-          "comprueba": "En «A distancia» ya no está su cara, y el botón vuelve a decir «Grabar»."
+          "comprueba": "En «A distancia» ya no está su cara, el botón vuelve a decir «Grabar» y lo anotado dice «Solo para nosotros»."
         },
         {
           "id": "llega_tarde",
@@ -626,10 +626,10 @@
             "organiza"
           ],
           "pantalla": "Trabajo",
-          "que": "Agradecer, cerrar el último tema y terminar. La grabación se corta y se abre la minuta.",
+          "que": "Agradecer, cerrar el último tema y terminar. La grabación se corta, se despide a los que quedaron a distancia, deja de quedar escrito lo que se dice y se abre la minuta.",
           "toca": "«Cerrar el tema» y después «Terminar»: pregunta antes, por si fue sin querer.",
           "resultado": "La grabación guardada y la minuta a la vista.",
-          "comprueba": "El botón vuelve a decir «Grabar»."
+          "comprueba": "El botón vuelve a decir «Grabar» y en «A distancia» no queda nadie."
         },
         {
           "id": "minuta",

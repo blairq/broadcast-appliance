@@ -19,10 +19,11 @@ Rectangle {
     onInternetChanged: conectando = false
     // Si no conectó, se puede volver a intentar (el motivo lo avisa el programa).
     Timer { running: aviso.conectando; interval: 30000; onTriggered: aviso.conectando = false }
-    RowLayout {
+    GridLayout {
         id: fila
+        columns: aviso.width < 460 ? 1 : 2 // angosto: el botón, abajo
         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 14; rightMargin: 10 }
-        spacing: 12
+        columnSpacing: 12; rowSpacing: 8
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText
             text: aviso.provisorio ? aviso.enlaces.avisoTunel : qsTr("Por ahora el enlace anda solo para los que están en esta misma red.")
@@ -30,6 +31,7 @@ Rectangle {
         }
         GlassButton {
             objectName: "enlace:arreglar"
+            Layout.maximumWidth: fila.width
             visible: !!aviso.enlaces
             enabled: !aviso.conectando
             text: aviso.provisorio ? qsTr("Que no cambie") : aviso.conectando ? qsTr("Conectando…") : qsTr("Que entren desde afuera")

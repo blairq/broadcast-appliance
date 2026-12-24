@@ -61,7 +61,9 @@ class Sesion : public QObject {
         std::function<json(const json& resultado)> cargarOficial; ///< Votaciones::cargarOficial
         /// La votación, también en los celulares de los conectados ("" la cierra).
         std::function<void(const std::string& tema)> celulares;
-        /// Empieza otra sesión: se guardan aparte y se borran las votaciones y lo tratado de esta.
+        /// Antes de empezar otra: guardar aparte la sesión que abrió a `abrio` (todavía está entera). No en un ensayo.
+        std::function<void(std::int64_t abrio)> archivar;
+        /// Empieza otra sesión: se borran las votaciones y lo tratado de esta (ya se archivaron).
         std::function<void(std::int64_t abrio, bool conPendientes)> deCero;
         /// Se levantó (o se reabrió): el orden del día cierra el punto que se trataba, o lo retoma.
         std::function<void(bool levantada)> levantado;
@@ -70,7 +72,8 @@ class Sesion : public QObject {
     Sesion(const std::filesystem::path& datos, Ganchos g, QObject* parent = nullptr);
 
     /// {estado, desde_ms, abrio_ms, levanto_ms, vuelve_ms, integrantes: [{id, nombre, banca, bloque,
-    /// presente, por, voto}], presentes, votacion: {…, faltan: [nombres], listo, motivo}|null, registro}.
+    /// presente, por, voto}], presentes, votacion: {…, faltan: [nombres], desconectados: [{id, nombre, voto}],
+    /// listo, motivo}|null, registro}.
     /// Además: `tapada` (levantada, con la placa todavía puesta), `destapada` (tendría que estar tapado y algo
     /// sale), `ensayo` y `falta_motivo` (reservada, sin escribir por qué).
     json estado() const;
@@ -123,6 +126,11 @@ class Sesion : public QObject {
     /// Cierra y carga el resultado oficial. `desempate`: afirmativo o negativo, si empató. Si mientras se
     /// votaba se perdió el quórum, no proclama sin el motivo (`sinQuorum`, va al acta).
     std::string proclamar(const std::string& desempate = {}, const std::string& sinQuorum = {});
+    /// Alguien votó y se desconectó (se le cortó internet, cayó la central): ¿su voto cuenta (`cuenta`) o queda
+    /// ausente? Mientras no se decida, no se proclama. `id` vacío: todos los que están así. Va al acta.
+    std::string votoDesconectado(const std::string& id, bool cuenta);
+    /// Cuántos había al levantar la sesión (-1 si no está levantada): el quórum del acta.
+    int presentesAlLevantar() const { return situacion() == "levantada" ? datos_.value("presentes_al_levantar", -1) : -1; }
     /// Deja sin efecto la votación en curso, con su motivo.
     std::string votacionAnular(const std::string& motivo);
 
@@ -153,6 +161,7 @@ class Sesion : public QObject {
     Q_INVOKABLE bool proclamarUi(const QString& desempate = {}, const QString& sinQuorum = {}) {
         return sinError(proclamar(desempate.toStdString(), sinQuorum.toStdString()));
     }
+    Q_INVOKABLE bool votoDesconectadoUi(const QString& id, bool cuenta) { return sinError(votoDesconectado(id.toStdString(), cuenta)); }
     Q_INVOKABLE bool votacionAnularUi(const QString& motivo) { return sinError(votacionAnular(motivo.toStdString())); }
 
    signals:

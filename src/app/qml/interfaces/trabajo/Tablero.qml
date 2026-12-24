@@ -16,7 +16,7 @@ Bloque {
     property var puestasEn: []
     property var deCamara: []
     property string nombre: ""
-    readonly property var listas: ({ temas: datos.temas.length, tareas: datos.tareas.filter(t => !t.hecha).length, decisiones: datos.decisiones.length })
+    readonly property var listas: ({ temas: datos.temas.length, tareas: (datos.d.tareas || []).filter(t => !t.hecha).length, decisiones: (datos.d.decisiones || []).length }) // sin lo reservado, que no sale
 
     EnCadaEscena { id: escenas; tipo: "ba_grafico"; prefijos: [qsTr("Tablero de la reunión"), "Tablero de la reunión", "Meeting board"]; onListo: raiz.releer() }
     Timer { id: releyendo; interval: 300; onTriggered: raiz.releer() }

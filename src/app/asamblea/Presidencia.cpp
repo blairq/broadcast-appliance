@@ -52,7 +52,15 @@ void Presidencia::conectar() {
     // Los avisos de la banca virtual que manda el gateway (conexiones, entradas, intentos…).
     connect(&p_.sala, &ConferenceClient::sesionEvento, this, [s](const QJsonObject& o) {
         const json ev = json::parse(QJsonDocument(o).toJson(QJsonDocument::Compact).toStdString(), nullptr, false);
-        if (ev.is_object()) s->evento(ev);
+        if (!ev.is_object()) return;
+        // Lo manda alguien de afuera (un celular, una consola): un campo con otro tipo no
+        // puede cerrar el programa. Se descarta ese mensaje y la sesión sigue.
+        try {
+            s->evento(ev);
+        } catch (const std::exception& e) {
+            emit s->aviso(tr("Se descartó un mensaje de la sesión remota que no se entendía (%1)").arg(QString::fromUtf8(e.what())),
+                          "warning");
+        }
     });
     connect(s, &SesionRemota::enviar, this,
             [this](const QString& id, const json& msg) { mandarA(id.toStdString(), msg); });
@@ -107,7 +115,15 @@ void Presidencia::conectar() {
         enlaceProgramaConsola(id.toStdString());
     });
     connect(s, &SesionRemota::accionConsola, this,
-            [this](const QString& id, const json& m) { accionConsola(id.toStdString(), m); });
+            [this](const QString& id, const json& m) {
+                try {
+                    accionConsola(id.toStdString(), m);
+                } catch (const std::exception& e) {
+                    mandarA(id.toStdString(), {{"type", "error"}, {"texto", ba::i18n::traducirEvento("asamblea", "No se entendió el pedido.")}});
+                    emit aviso(tr("Se descartó un pedido de una consola que no se entendía (%1)").arg(QString::fromUtf8(e.what())),
+                               "warning");
+                }
+            });
     // El punto del orden del día en el celular de cada uno.
     oyentePunto_ = p_.bus.suscribir("sesion/punto", [this](const std::string&, const json& punto) { avisarPunto(punto); });
     // La prioridad del presidente en su unidad.
@@ -249,7 +265,10 @@ Presidencia::json Presidencia::estadoConsola() const {
         json prox = json::array();
         for (const auto& x : p_.ordenDia->puntos())
             if (x.value("estado", std::string()) == "pendiente" && prox.size() < 8)
-                prox.push_back({{"n", x.value("n", 0)}, {"titulo", x.value("titulo", std::string())}});
+                // Un tema agregado en reserva no se nombra: la tableta la puede ver alguien más.
+                prox.push_back({{"n", x.value("n", 0)},
+                                {"titulo", x.value("oculto", false) ? ba::i18n::traducir("asamblea", "(tema agregado en sesión reservada)")
+                                                                    : x.value("titulo", std::string())}});
         e["proximos"] = prox;
     }
     return e;

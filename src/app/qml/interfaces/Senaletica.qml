@@ -115,7 +115,7 @@ Guiada {
         principal: () => lugar.cartelera && lugar.cartelera.puestos.length > 0
             ? { texto: lugar.puestoActual ? qsTr("Llamar al siguiente: %1").arg(lugar.puestoActual.nombre) : qsTr("Elegí desde dónde llamás"), icono: "→", activo: true,
                 confirmar: "", hace: () => lugar.puestoActual ? lugar.hacer("turno_siguiente", { puesto: lugar.puestoActual.id }) : desdeDonde.popup(),
-                anterior: lugar.cartelera.turno ? { texto: qsTr("Volver uno atrás"), hace: () => lugar.hacer("turno_anterior", {}) } : null }
+                anterior: lugar.cartelera.turno ? { texto: qsTr("Volver uno atrás"), hace: () => lugar.hacer("turno_anterior", lugar.puestoActual ? { puesto: lugar.puestoActual.id } : {}) } : null }
             : { texto: qsTr("Escribir un aviso"), icono: "+", activo: lugar.cartelera !== null, confirmar: "", hace: () => lugar.escribirAviso(), anterior: null },
         pedido: qsTr("Subí todos los precios un 5 por ciento")
     })

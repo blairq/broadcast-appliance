@@ -89,6 +89,7 @@ Dialog {
     // Como el encabezado del estilo Basic, pero la pregunta hace wrap en vez de cortarse.
     header: Text {
         text: dlg.title
+        textFormat: Text.PlainText
         visible: dlg.title !== ""
         wrapMode: Text.WordWrap
         color: Theme.text
@@ -126,6 +127,7 @@ Dialog {
             color: Theme.text
             font { family: Theme.font; pixelSize: 14 }
             text: dlg.text
+            textFormat: Text.PlainText // puede traer un nombre de afuera
             wrapMode: Text.WordWrap
         }
     }

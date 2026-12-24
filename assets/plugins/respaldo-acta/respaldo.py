@@ -58,7 +58,7 @@ TEXTOS = {
         "c_otro": "NO es el del papel: algo cambió después de firmar.",
         "c_votaciones": "Las votaciones", "c_v_acta": "Su huella es la misma que está escrita en el acta.",
         "c_v_no_acta": "Su huella NO está en el acta.", "c_v_falta_acta": "Elegí también el acta (.html) para ver si su huella es la misma.",
-        "c_v_mal": "Este registro se cambió: no da su huella.", "c_v_antes": "Antes hubo otra votación que no fue al acta (una consulta, o abierta por error).",
+        "c_v_mal": "Este registro se cambió: no da su huella.", "c_v_anulada": "Una votación secreta que se anuló: su reparto no se publica, para que no se sepa quién votó qué.", "c_v_antes": "Antes hubo otra votación que no fue al acta (una consulta, o abierta por error).",
         "c_v_detalle": "Abrió {}, cerró {}. Votaron {} de {}.",
         "e_nada": "Primero hay que hacer el acta.",
         "e_lugar": "Las grabaciones pesan {} y en el disco quedan {}. Probá sin copiarlas: igual queda su huella.",
@@ -88,7 +88,7 @@ TEXTOS = {
         "c_otro": "NOT the one on paper: something changed after signing.",
         "c_votaciones": "The votes", "c_v_acta": "Its fingerprint is the same one written in the minutes.",
         "c_v_no_acta": "Its fingerprint is NOT in the minutes.", "c_v_falta_acta": "Choose the minutes (.html) too, to see if the fingerprint is the same.",
-        "c_v_mal": "This record was changed: it does not give its fingerprint.", "c_v_antes": "There was another vote before it that did not go into the minutes (a straw poll, or one opened by mistake).",
+        "c_v_mal": "This record was changed: it does not give its fingerprint.", "c_v_anulada": "A secret vote that was cancelled: its tally is not published, so nobody can tell who voted what.", "c_v_antes": "There was another vote before it that did not go into the minutes (a straw poll, or one opened by mistake).",
         "c_v_detalle": "Opened {}, closed {}. {} of {} voted.",
         "e_nada": "Make the minutes first.",
         "e_lugar": "The recordings take {} and the disk has {} left. Try without copying them: their fingerprint is kept anyway.",
@@ -423,6 +423,11 @@ function votos() {
   $("votos").textContent = "";
   const antes = new Set([""]);
   for (const v of registro || []) {
+    if (v.anulada) { // una secreta anulada va sin su texto: con el reparto se sabría quién votó qué
+      fila($("votos"), "—", "nada", D.t.c_v_anulada, "");
+      antes.add(v.huella);
+      continue;
+    }
     const bien = deTexto(String(v.texto)) === v.huella;
     let r = {}; try { r = JSON.parse(v.texto); } catch (e) { /* se dice que no da */ }
     const hora = (ms) => new Date(ms).toLocaleString(document.documentElement.lang, { dateStyle: "short", timeStyle: "short" });

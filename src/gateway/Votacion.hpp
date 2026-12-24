@@ -151,6 +151,8 @@ class Votacion {
     /// mirando después, y el acta se arma con eso.
     bool cerrar(std::int64_t ahoraMs = 0);
     bool hayAbierta() const;
+    /// ¿Hay una formal abierta? Encima de ésa no se abre otra (AdminApi).
+    bool formalAbierta() const;
 
     /// Vota. `quien` es el navegador (encuesta) y `codigo` la persona
     /// (formal). Volver a votar CAMBIA el voto mientras esté abierta: alguien
@@ -158,7 +160,10 @@ class Votacion {
     /// lo que lo vuelve definitivo. En la formal, solo desde el mismo teléfono.
     /// `boleta`: cuál (el número que da estadoPublico); -1 = todas las del código, iguales.
     /// :returns: un motivo vacío si contó; si no, por qué no.
-    std::string votar(const std::string& quien, const std::string& codigo, int opcion, int boleta = -1);
+    /// `boletaId` (el `id` de cada boleta en estadoPublico) dice cuál, sin depender del orden: si llegó
+    /// alguien que había dado su poder, la lista se corre y la posición apunta a otra persona.
+    std::string votar(const std::string& quien, const std::string& codigo, int opcion, int boleta = -1,
+                      const std::string& boletaId = {});
     /// El código estable de un motivo de votar() («cerrada», «sin_codigo»…), para que la
     /// página no dependa de cómo está escrita la frase (la frase sigue yendo aparte).
     static const char* codigoDeMotivo(const std::string& motivo);
@@ -178,6 +183,9 @@ class Votacion {
     nlohmann::json historial() const;
     /// ¿Las huellas del historial cierran? (ver arriba). Sirve para uno leído de un archivo.
     static bool cadenaIntacta(const nlohmann::json& historial);
+    /// Además de intacta, ¿llega hasta la última que se anotó afuera? La cadena sola no nota que le
+    /// borraron el final: quien guarda cuántas hubo (`n`) y la huella de la última lo compara acá.
+    static bool cadenaCompleta(const nlohmann::json& historial, int n, const std::string& ultimaHuella);
     /// Vacía el historial. Es para empezar un evento nuevo.
     void olvidarHistorial();
 
@@ -225,6 +233,9 @@ class Votacion {
         bool porPoder = false;
     };
     std::map<std::string, Emitible> boletas_;
+    /// Sube cada vez que cambian los habilitados o de quién es cada boleta, aunque el total sea
+    /// el mismo (llegó quien había dado su poder): el teléfono vuelve a preguntar qué puede votar.
+    int versionLista_ = 0;
     /// boleta -> la marca del teléfono desde el que se votó.
     std::map<std::string, std::string> aparatos_;
     /// quién votó qué. La clave es la boleta (formal) o el navegador (encuesta).
@@ -232,6 +243,9 @@ class Votacion {
     /// Lo que volvió de una caída en una secreta: cuántos votos por opción (los votantes
     /// están en votos_ con -1: sellados).
     std::vector<int> sellados_;
+    /// Los votos sellados no se pudieron leer (la foto se restauró con otra clave): no hay resultado,
+    /// y decir «rechazado» con todos a favor es peor que decir que hay que repetirla.
+    bool ilegible_ = false;
     std::vector<std::int64_t> selladosPeso_;
 
     std::vector<nlohmann::json> historial_;
@@ -243,7 +257,12 @@ class Votacion {
     bool recuentoALaVistaSinLock() const { return !(secreta_ && abierta_); }
     void contarSinLock(std::vector<int>& votos, std::vector<std::int64_t>& pesos) const;
     std::int64_t pesoVotadoSinLock() const;
-    void ponerHabilitadosSinLock(const Votantes& hs);
+    /// Las boletas ya votadas cuyo socio no está en la lista nueva (se fue): cuántas y cuánto pesan.
+    struct Base {
+        int cuantos = 0;
+        std::int64_t peso = 0;
+    };
+    Base ponerHabilitadosSinLock(const Votantes& hs);
     /// Las boletas de un código, en orden estable.
     std::vector<std::string> boletasDeSinLock(const std::string& dueno) const;
     std::string marcaDe(const char* que, const std::string& valor) const;

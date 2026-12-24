@@ -238,6 +238,36 @@ int main() {
     const double vuelto = prueba::goertzel(prueba::leer(canal(6), 800, 2.0f).muestras, frecuencia(6));
     CHECK(vuelto < 0.002, "el que volvió tampoco se oye");
 
+    // --- Tapado y sin sonido (el máster en cero): los retornos también callan ---
+    // Lo que oye el invitado sale de otra mezcla que el programa: sin esto, el que está en
+    // su casa seguía oyendo la sala con la transmisión tapada.
+    const auto nivel = [&](int n) {
+        const prueba::Lectura l = prueba::leer(canal(n), 800, 2.0f);
+        double mayor = 0;
+        for (int o = 1; o <= kEntradas; ++o)
+            if (o != n) mayor = std::max(mayor, prueba::goertzel(l.muestras, frecuencia(o)));
+        return mayor;
+    };
+    motor.masterVolumen(0.0, 0);
+    motor.esperarCola();
+    esperar(300);
+    std::printf("tapado: retorno 1 %.5f, retorno 6 %.5f\n", nivel(1), nivel(6));
+    CHECK(nivel(1) < 0.002 && nivel(6) < 0.002, "con el programa callado, ningún invitado oye la sala");
+    motor.oyenCallado({6});
+    motor.esperarCola();
+    esperar(300);
+    CHECK(nivel(6) > 0.02 && nivel(1) < 0.002, "el que se pidió que siga oyendo, oye; los demás no");
+    CHECK(motor.retorno(25, "mix_minus", "inv1").empty(), "uno que entra con el programa tapado");
+    motor.esperarCola();
+    esperar(300);
+    CHECK(nivel(25) < 0.002, "tampoco oye");
+    motor.retorno(25, "apagado", "");
+    motor.oyenCallado({});
+    motor.masterVolumen(1.0, 0);
+    motor.esperarCola();
+    esperar(300);
+    CHECK(nivel(1) > 0.02 && nivel(6) > 0.02, "destapado, vuelven a oír");
+
     motor.detener();
     std::printf("== test_motor_mixminus: %s ==\n", fallos == 0 ? "OK" : "FALLOS");
     return fallos == 0 ? 0 : 1;
