@@ -28880,11 +28880,12 @@ Benjamin Archer</translation>
     </message>
     <message>
         <location line="+1"/>
+        <location line="+96"/>
         <source>Cerrar</source>
         <translation>Close</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-95"/>
         <location line="+53"/>
         <location line="+15"/>
         <source>Cancelar</source>
@@ -28979,7 +28980,38 @@ Benjamin Archer</translation>
         <translation>Keep as is</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+11"/>
+        <location line="+5"/>
+        <source>No encontramos los datos de este proyecto</source>
+        <translation>We couldn&apos;t find this project&apos;s data</translation>
+    </message>
+    <message>
+        <location line="-4"/>
+        <source>Está la copia de la última vez que se guardó. ¿Recuperarla?</source>
+        <translation>There&apos;s a copy from the last time it was saved. Restore it?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Recuperar la copia</source>
+        <translation>Restore the copy</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Empezar de cero</source>
+        <translation>Start from scratch</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No se pudo leer la copia.</source>
+        <translation>The copy couldn&apos;t be read.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>No hay una copia para recuperar. Si tenés un respaldo de la carpeta del proyecto, cerrá el programa y copiá de ahí Config/oficio.json.</source>
+        <translation>There&apos;s no copy to restore. If you have a backup of the project folder, close the program and copy Config/oficio.json from it.</translation>
+    </message>
+    <message>
+        <location line="+71"/>
         <source>«%1» no se puede abrir en una ventana</source>
         <translation>“%1” can&apos;t open in a window</translation>
     </message>
@@ -29044,7 +29076,8 @@ Benjamin Archer</translation>
         <translation>The details are on the Log page.</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-267"/>
+        <location line="+268"/>
         <source>Entendido</source>
         <translation>Got it</translation>
     </message>
@@ -31846,7 +31879,17 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
 <context>
     <name>OficioViewModel</name>
     <message>
-        <location filename="../src/app/ui/OficioViewModel.cpp" line="+170"/>
+        <location filename="../src/app/ui/OficioViewModel.cpp" line="+93"/>
+        <source>Los datos de este proyecto (Config/oficio.json) están dañados: no se pudieron leer.</source>
+        <translation>This project&apos;s data (Config/oficio.json) is damaged: it couldn&apos;t be read.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No encontramos los datos de este proyecto (Config/oficio.json): se ve como si fuera nuevo.</source>
+        <translation>We couldn&apos;t find this project&apos;s data (Config/oficio.json): it looks as if it were new.</translation>
+    </message>
+    <message>
+        <location line="+124"/>
         <source>Eso no se maneja desde acá.</source>
         <translation>That cannot be managed from here.</translation>
     </message>
@@ -123080,6 +123123,11 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+2"/>
         <source>%1 a favor, %2 en contra, %3 abstenciones</source>
         <translation>%1 in favor, %2 against, %3 abstentions</translation>
+    </message>
+    <message>
+        <location filename="../src/app/ui/OficioViewModel.cpp" line="-231"/>
+        <source>faltan los datos del proyecto %1: %2, %3</source>
+        <translation>project data missing for %1: %2, %3</translation>
     </message>
 </context>
 <context>
