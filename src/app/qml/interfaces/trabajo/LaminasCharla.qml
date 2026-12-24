@@ -98,13 +98,21 @@ Bloque {
             currentIndex: raiz.pdf ? raiz.documentos.findIndex(d => d.id === raiz.pdf.documento) : -1
             displayText: currentIndex >= 0 ? currentText : qsTr("Elegir otra presentación")
             Accessible.name: qsTr("Elegir otra presentación")
-            onActivated: (i) => raiz.pe.elegir(raiz.pdf.nombre, raiz.documentos[i].id, 1)
-            // Cerrado, ninguna tecla cambia de presentación: las del pasador pasan láminas. Se abre con Enter.
+            // La que ya está puesta queda en la página en la que va.
+            onActivated: (i) => { if (raiz.documentos[i].id !== raiz.pdf.documento) raiz.pe.elegir(raiz.pdf.nombre, raiz.documentos[i].id, 1) }
+            // Se elige con el mouse: abierto o cerrado, no toma el foco y las teclas siguen pasando láminas.
+            // Si igual le llega una, ni abre ni elige (el Enter de la lista actúa al soltarlo).
+            focusPolicy: Qt.NoFocus
+            activeFocusOnTab: false
             Keys.onPressed: (e) => {
-                if (popup.visible || [Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_Escape].includes(e.key)) return
-                if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) popup.open()
-                else if (raiz.ventana && raiz.ventana.teclaDelPasador) raiz.ventana.teclaDelPasador(e)
-                e.accepted = true
+                if (raiz.ventana && raiz.ventana.teclaDelPasador) raiz.ventana.teclaDelPasador(e)
+                e.accepted = ![Qt.Key_Tab, Qt.Key_Backtab].includes(e.key)
+            }
+            Keys.onReleased: (e) => e.accepted = true
+            Connections {
+                target: raiz.ventana
+                ignoreUnknownSignals: true
+                function onEscapar() { otras.popup.close() }
             }
             Connections {
                 target: otras.popup
