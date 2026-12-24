@@ -7,7 +7,6 @@
 #include "asamblea/Cuerpo.hpp"
 #include "asamblea/CuerpoViewModel.hpp"
 #include "asamblea/SeguirMicrofono.hpp"
-#include "control/BusEventos.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "modulos/Modulos.hpp"
 #include "ui/CapturaError.hpp"
@@ -37,8 +36,8 @@ int unidadDe(const json& i) { return std::atoi(texto(i, "dcn_unidad").c_str()); 
 } // namespace
 
 MicrofonosSala::MicrofonosSala(ConferenciaDcn& dcn, SeguirMicrofono& seguir, Bancas& bancas, CuerpoViewModel& cuerpo,
-                               control::BusEventos& bus, std::filesystem::path equipo, QObject* parent)
-    : QObject(parent), dcn_(dcn), seguir_(seguir), bancas_(bancas), cuerpo_(cuerpo), bus_(bus),
+                               std::filesystem::path equipo, QObject* parent)
+    : QObject(parent), dcn_(dcn), seguir_(seguir), bancas_(bancas), cuerpo_(cuerpo),
       archivo_(std::move(equipo) / "Config" / "microfonos-equipo.json") {
     equipo_ = config::leerObjeto(archivo_);
     // Varios avisos juntos (la central manda ráfagas), un solo cálculo.
@@ -53,10 +52,10 @@ MicrofonosSala::MicrofonosSala(ConferenciaDcn& dcn, SeguirMicrofono& seguir, Ban
     // La placa, la pausa y la sesión no avisan acá: con el equipo en uso se miran cada tanto.
     vigia_.setInterval(500);
     connect(&vigia_, &QTimer::timeout, this, &MicrofonosSala::recalcular);
-    subMic_ = bus_.suscribir(std::string("plugin/") + ConferenciaDcn::kPlugin + "/conferencia/microfono",
-                             [this](const std::string&, const json& v) { alAbrir(v, false); });
-    subPedido_ = bus_.suscribir(std::string("plugin/") + ConferenciaDcn::kPlugin + "/conferencia/pedido",
-                                [this](const std::string&, const json& v) { alAbrir(v, true); });
+    subMic_ = dcn_.escuchar("microfono",
+                             [this](const json& v) { alAbrir(v, false); });
+    subPedido_ = dcn_.escuchar("pedido",
+                                [this](const json& v) { alAbrir(v, true); });
     seguir_.setFreno([this]() { return freno(); });
     seguir_.setRotular([this](const std::string& banca) {
         const std::string quien = banca.empty() ? std::string() : cuerpo_.cuerpo().buscar(banca).value("nombre", std::string());
@@ -66,8 +65,8 @@ MicrofonosSala::MicrofonosSala(ConferenciaDcn& dcn, SeguirMicrofono& seguir, Ban
 }
 
 MicrofonosSala::~MicrofonosSala() {
-    bus_.desuscribir(subMic_);
-    bus_.desuscribir(subPedido_);
+    dcn_.dejarDeEscuchar(subMic_);
+    dcn_.dejarDeEscuchar(subPedido_);
     seguir_.setFreno({});
     seguir_.setRotular({});
 }
@@ -188,6 +187,8 @@ std::string MicrofonosSala::conectar(const json& pedido, bool persona) {
         if (guardada.empty()) return traducir("asamblea", "En esta computadora todavía no se conectó ningún equipo de micrófonos.");
         c = guardada;
     }
+    // Con la dirección sola, es por la red.
+    if (!c.contains("como") && c.contains("donde")) c["como"] = "red";
     const std::string como = texto(c, "como"), donde = texto(c, "donde");
     json cfg;
     if (como == "red") {
@@ -199,7 +200,8 @@ std::string MicrofonosSala::conectar(const json& pedido, bool persona) {
         if (c.contains("velocidad")) cfg["velocidad"] = c["velocidad"];
         if (c.contains("protocolo")) cfg["protocolo"] = c["protocolo"];
     } else if (como == "ejemplo") {
-        cfg = {{"transporte", "simulador"}};
+        // El botón abre el micrófono, sin que nadie se lo habilite: es lo que se quiere practicar.
+        cfg = {{"transporte", "simulador"}, {"simulador_modo", "delegado_lista"}};
     } else {
         return traducir("asamblea", "¿Cómo está conectado? Por la red, por cable o el de ejemplo.");
     }
@@ -470,7 +472,7 @@ bool MicrofonosSala::sinError(const std::string& e) {
 bool MicrofonosSala::conectarUi(const QVariantMap& c) { return sinError(conectar(deQv(c), true)); }
 bool MicrofonosSala::asignarUi(const QVariantMap& a) { return sinError(asignar(deQv(a))); }
 bool MicrofonosSala::esperarUi(const QVariantMap& a) { return sinError(esperar(deQv(a))); }
-bool MicrofonosSala::configurarUi(const QVariantMap& c) { return sinError(configurar(deQv(c))); }
+bool MicrofonosSala::ajustarUi(const QVariantMap& c) { return sinError(configurar(deQv(c))); }
 
 } // namespace ba::app::asamblea
 

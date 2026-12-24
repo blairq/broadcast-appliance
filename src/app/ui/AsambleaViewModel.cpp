@@ -134,7 +134,7 @@ AsambleaViewModel::AsambleaViewModel(Partes p, QObject* parent) : QObject(parent
     connect(cuerpo_.get(), &asamblea::CuerpoViewModel::cambio, this, ranuras);
     connect(&p_.camaras, &ptz::ControlCamaras::cambio, this, ranuras);
     QTimer::singleShot(0, this, ranuras);
-    microfonos_ = std::make_unique<asamblea::MicrofonosSala>(*dcn_, *seguirMic_, *bancas_, *cuerpo_, p_.bus, ba::platform::dataRoot());
+    microfonos_ = std::make_unique<asamblea::MicrofonosSala>(*dcn_, *seguirMic_, *bancas_, *cuerpo_, ba::platform::dataRoot());
     connect(microfonos_.get(), &asamblea::MicrofonosSala::notify, this, &AsambleaViewModel::notify);
     conectarOficio({});
     connect(&p_.camaras, &ptz::ControlCamaras::cambio, microfonos_.get(), &asamblea::MicrofonosSala::refrescar);

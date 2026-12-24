@@ -51,7 +51,7 @@ Rectangle {
             readonly property bool solo: (raiz.e.hace || {}).modo === "solo"
             compact: true; letra: 13; visible: raiz.width >= 480 && solo && !raiz.propuesta
             text: qsTr("Pasar a mano"); ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: qsTr("Que los micrófonos dejen de cambiar solos lo que se ve.")
-            onClicked: raiz.m.configurarUi({ modo: "mano" })
+            onClicked: raiz.m.ajustarUi({ modo: "mano" })
         }
     }
 }

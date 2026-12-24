@@ -1857,7 +1857,7 @@ QObject* StudioViewModel::accionesQml() const { return control_->accionesQml(); 
 QObject* StudioViewModel::notificadorQml() const { return notificador_.get(); }
 QObject* StudioViewModel::accesoRemotoQml() const { return sala_->accesoRemotoQml(); }
 QObject* StudioViewModel::microfonosQml() const { return asamblea_->microfonosQml(); }
-asamblea::MicrofonosSala& StudioViewModel::microfonos() { return asamblea_->microfonos(); }
+asamblea::IMicrofonos& StudioViewModel::microfonos() { return asamblea_->microfonos(); }
 QObject* StudioViewModel::seguirMicrofonoQml() const { return asamblea_->seguirMicrofonoQml(); }
 QObject* StudioViewModel::ordenDelDiaQml() const { return asamblea_->ordenDelDiaQml(); }
 QObject* StudioViewModel::informesQml() const { return asamblea_->informesQml(); }

@@ -123,7 +123,7 @@ struct Caso {
         armar();
     }
     void armar() {
-        sala = std::make_unique<asamblea::MicrofonosSala>(*dcn, *seguir, *bancas, *cuerpo, bus, equipoDir.path().toStdString());
+        sala = std::make_unique<asamblea::MicrofonosSala>(*dcn, *seguir, *bancas, *cuerpo, equipoDir.path().toStdString());
         sala->setAfuera({.tipo = [this]() { return tipo; },
                          .vista = [this]() { return vista; },
                          .padron = []() { return json::array({{{"nombre", "Luz Invitada"}}}); },

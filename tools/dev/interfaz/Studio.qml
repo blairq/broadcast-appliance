@@ -401,7 +401,7 @@ QtObject {
         function esperarUi(a) { studio.anotar("microfonos:esperar:" + JSON.stringify(a)); return true }
         function elegirUi(unidad) { studio.anotar("microfonos:elegir:" + unidad); return true }
         function camaraUi(banca, camara, posicion) { studio.anotar("microfonos:camara:" + [banca, camara, posicion].join(":")); return true }
-        function configurarUi(c) { studio.anotar("microfonos:configurar:" + JSON.stringify(c)); return true }
+        function ajustarUi(c) { studio.anotar("microfonos:configurar:" + JSON.stringify(c)); return true }
         function probarUi(si) { studio.anotar("microfonos:probar:" + si); return true }
         function apretarUi(unidad) { studio.anotar("microfonos:apretar:" + unidad); return true }
         function darPalabraUi(banca) { studio.anotar("microfonos:palabra:" + banca); return true }

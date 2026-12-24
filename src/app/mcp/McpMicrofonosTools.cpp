@@ -7,7 +7,7 @@
 // organiza: los controles del equipo uno por uno son las dcn_* (mcp/McpDcnTools.cpp).
 // ============================================================================
 
-#include "asamblea/MicrofonosSala.hpp"
+#include "asamblea/IMicrofonos.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "mcp/InterfazMcp.hpp"
 #include "mcp/McpService.hpp"

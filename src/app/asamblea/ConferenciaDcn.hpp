@@ -93,6 +93,10 @@ class ConferenciaDcn : public QObject {
     virtual QString pluginUi() const;
     QVariantMap configUi() const;
 
+    /// Los avisos de la central, como llegan: "microfono" o "pedido", {banca, unidad, abierto…}.
+    int escuchar(const std::string& aviso, std::function<void(const json&)> f);
+    void dejarDeEscuchar(int id);
+
     // --- Para la interfaz: el resultado llega por `hecho` --------------------------
     Q_INVOKABLE void pedirUi(const QString& que, const QString& control, const QVariantMap& args);
     /// Una función de la central con sus argumentos como los escribió el operador (un

@@ -197,6 +197,13 @@ void ConferenciaDcn::conectarUi(const QVariantMap& config) {
     });
 }
 
+int ConferenciaDcn::escuchar(const std::string& aviso, std::function<void(const json&)> f) {
+    return bus_.suscribir(std::string("plugin/") + kPlugin + "/conferencia/" + aviso,
+                          [f = std::move(f)](const std::string&, const json& v) { f(v); });
+}
+
+void ConferenciaDcn::dejarDeEscuchar(int id) { bus_.desuscribir(id); }
+
 } // namespace ba::app::asamblea
 
 #include "moc_ConferenciaDcn.cpp"

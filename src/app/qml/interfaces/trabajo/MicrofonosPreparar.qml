@@ -21,8 +21,8 @@ Popup {
     /// Cada cámara, sola o en una de sus posiciones: es una sola lista para elegir.
     readonly property var tomas: [{ t: qsTr("Sin cámara"), c: "", p: "" }].concat(...Array.from(e.camaras || []).map(c =>
         [{ t: c.nombre, c: c.nombre, p: "" }].concat(Array.from(c.posiciones || []).map(p => ({ t: c.nombre + " · " + p, c: c.nombre, p: p })))))
-    property string como: "" ///< lo que se está por conectar: red, cable
-    onConectadoChanged: if (conectado) como = ""
+    property string elegido: "" ///< cómo se está por conectar: ip (por la red) o cable
+    onConectadoChanged: if (conectado) elegido = ""
     onClosed: { if (esperando) m.esperarUi({}); if (e.prueba) m.probarUi(false) }
 
     modal: true
@@ -110,7 +110,7 @@ Popup {
                     Text {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap
                         text: pop.equipo.estado === "conectando" ? qsTr("Conectando…") : !pop.conectado ? qsTr("Sin conexión")
-                            : pop.equipo.ejemplo ? qsTr("Equipo de ejemplo") : pop.equipo.como === "red" ? qsTr("Conectado por la red") : qsTr("Conectado por cable")
+                            : pop.equipo.ejemplo ? qsTr("Equipo de ejemplo") : pop.equipo.como === "cable" ? qsTr("Conectado por cable") : qsTr("Conectado por la red")
                         color: Theme.text; font { family: Theme.letraTitulo; pixelSize: 18; weight: Font.Bold }
                     }
                     GlassButton { compact: true; letra: 13; text: pop.conectado ? qsTr("Desconectar") : qsTr("Cancelar"); onClicked: pop.m.desconectarUi() }
@@ -130,19 +130,19 @@ Popup {
                         text: qsTr("Conectar con el de siempre")
                         onClicked: pop.m.conectarUi({ como: "siempre" })
                     }
-                    Opcion { texto: qsTr("Por la red"); detalle: qsTr("Un cable de red, o el wifi de la sala."); puesta: pop.como === "red"; onPedida: pop.como = "red" }
+                    Opcion { texto: qsTr("Por la red"); detalle: qsTr("Un cable de red, o el wifi de la sala."); puesta: pop.elegido === "ip"; onPedida: pop.elegido = "ip" }
                     RowLayout {
                         Layout.fillWidth: true
-                        visible: pop.como === "red"
+                        visible: pop.elegido === "ip"
                         spacing: 8
-                        AsambleaCampo { id: direccion; nombre: qsTr("La dirección del equipo. La sabe quien lo instaló."); ejemplo: qsTr("Por ejemplo, 192.168.0.100"); valor: pop.equipo.como === "red" ? pop.equipo.donde || "" : "" }
-                        GlassButton { Layout.alignment: Qt.AlignBottom; implicitHeight: 42; active: true; activeColor: Theme.destacado; text: qsTr("Conectar"); onClicked: pop.m.conectarUi({ como: "red", donde: direccion.texto.trim() }) }
+                        AsambleaCampo { id: direccion; nombre: qsTr("La dirección del equipo. La sabe quien lo instaló."); ejemplo: qsTr("Por ejemplo, 192.168.0.100"); valor: pop.equipo.como !== "cable" ? pop.equipo.donde || "" : "" }
+                        GlassButton { Layout.alignment: Qt.AlignBottom; implicitHeight: 42; active: true; activeColor: Theme.destacado; text: qsTr("Conectar"); onClicked: pop.m.conectarUi({ donde: direccion.texto.trim() }) }
                     }
-                    Opcion { texto: qsTr("Con un cable a esta computadora"); detalle: qsTr("Un cable serie, casi siempre con un adaptador USB."); puesta: pop.como === "cable"
-                             onPedida: { pop.como = "cable"; pop.m.buscarCablesUi() } }
+                    Opcion { texto: qsTr("Con un cable a esta computadora"); detalle: qsTr("Un cable serie, casi siempre con un adaptador USB."); puesta: pop.elegido === "cable"
+                             onPedida: { pop.elegido = "cable"; pop.m.buscarCablesUi() } }
                     ColumnLayout {
                         Layout.fillWidth: true
-                        visible: pop.como === "cable"
+                        visible: pop.elegido === "cable"
                         spacing: 6
                         Nota { visible: pop.e.buscando === true; text: qsTr("Buscando…") }
                         Nota { visible: pop.e.buscando !== true && Array.from(pop.e.puertos || []).length === 0; text: qsTr("No se encontró ningún cable. Enchufalo y volvé a buscar.") }
@@ -161,11 +161,11 @@ Popup {
                 }
 
                 Titulo { Layout.topMargin: 6; text: qsTr("Cuando alguien abre su micrófono") }
-                Opcion { texto: qsTr("Lo manejo a mano"); detalle: qsTr("No cambia nada solo."); puesta: pop.hace.modo === "mano"; onPedida: pop.m.configurarUi({ modo: "mano" }) }
-                Opcion { texto: qsTr("Avisarme"); detalle: qsTr("Dice quién lo abrió, y con un toque le doy la palabra."); puesta: pop.hace.modo === "avisa"; onPedida: pop.m.configurarUi({ modo: "avisa" }) }
-                Opcion { texto: qsTr("Darle la palabra solo"); detalle: qsTr("Cambia sin preguntar. Siempre se puede corregir a mano."); puesta: pop.hace.modo === "solo"; onPedida: pop.m.configurarUi({ modo: "solo" }) }
-                Interruptor { enabled: pop.hace.modo !== "mano"; opacity: enabled ? 1 : 0.5; texto: qsTr("Poner su nombre en pantalla"); puesto: pop.hace.rotulo === true; onPedido: (si) => pop.m.configurarUi({ rotulo: si }) }
-                Interruptor { enabled: pop.hace.modo !== "mano"; opacity: enabled ? 1 : 0.5; texto: qsTr("Mostrar su cámara"); puesto: pop.hace.camara === true; onPedido: (si) => pop.m.configurarUi({ camara: si }) }
+                Opcion { texto: qsTr("Lo manejo a mano"); detalle: qsTr("No cambia nada solo."); puesta: pop.hace.modo === "mano"; onPedida: pop.m.ajustarUi({ modo: "mano" }) }
+                Opcion { texto: qsTr("Avisarme"); detalle: qsTr("Dice quién lo abrió, y con un toque le doy la palabra."); puesta: pop.hace.modo === "avisa"; onPedida: pop.m.ajustarUi({ modo: "avisa" }) }
+                Opcion { texto: qsTr("Darle la palabra solo"); detalle: qsTr("Cambia sin preguntar. Siempre se puede corregir a mano."); puesta: pop.hace.modo === "solo"; onPedida: pop.m.ajustarUi({ modo: "solo" }) }
+                Interruptor { enabled: pop.hace.modo !== "mano"; opacity: enabled ? 1 : 0.5; texto: qsTr("Poner su nombre en pantalla"); puesto: pop.hace.rotulo === true; onPedido: (si) => pop.m.ajustarUi({ rotulo: si }) }
+                Interruptor { enabled: pop.hace.modo !== "mano"; opacity: enabled ? 1 : 0.5; texto: qsTr("Mostrar su cámara"); puesto: pop.hace.camara === true; onPedido: (si) => pop.m.ajustarUi({ camara: si }) }
                 Nota { text: pop.e.bancas === true ? qsTr("En una sesión reservada, en el cuarto intermedio o con una placa puesta, un micrófono abierto no cambia nada de lo que se ve.")
                                                    : qsTr("En una pausa o con una placa puesta, un micrófono abierto no cambia nada de lo que se ve.") }
 

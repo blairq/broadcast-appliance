@@ -28,11 +28,8 @@
 #include <set>
 #include <string>
 
+#include "asamblea/IMicrofonos.hpp"
 #include "asamblea/MicrofonosReglas.hpp"
-
-namespace ba::app::control {
-class BusEventos;
-}
 
 namespace ba::app::asamblea {
 
@@ -41,7 +38,7 @@ class ConferenciaDcn;
 class CuerpoViewModel;
 class SeguirMicrofono;
 
-class MicrofonosSala : public QObject {
+class MicrofonosSala : public QObject, public IMicrofonos {
     Q_OBJECT
     /// {equipo: ver microfonos::conexion, mesa, bancas (los asientos son bancas), asientos, sueltos,
     /// personas, camaras: [{nombre, posiciones}], hace: {modo, rotulo, camara}, propuesta, abiertos,
@@ -62,45 +59,33 @@ class MicrofonosSala : public QObject {
         std::function<void(const std::string& accion, const json& datos)> hacer;
     };
     MicrofonosSala(ConferenciaDcn& dcn, SeguirMicrofono& seguir, Bancas& bancas, CuerpoViewModel& cuerpo,
-                   control::BusEventos& bus, std::filesystem::path equipo, QObject* parent = nullptr);
+                   std::filesystem::path equipo, QObject* parent = nullptr);
     ~MicrofonosSala() override;
     void setAfuera(Afuera a);
     /// Cambió algo de afuera (las personas, las cámaras): se vuelve a mirar enseguida.
     void refrescar() { tarde_.start(); }
 
     json estado() const { return estado_; }
-    /// Recién calculado: el plugin lo pide apenas cambia un asiento.
-    json alDia() {
+    bool enUso() const;
+
+    json alDia() override {
         recalcular();
         return estado_;
     }
-    bool enUso() const;
-
-    // Todas devuelven "" o por qué no, para mostrar.
-    /// {como: red | cable | ejemplo | siempre, donde?, velocidad?, protocolo?}. Un equipo de verdad se
-    /// conecta escuchando; `manejar` lo deja abrir y cerrar. `persona`: ver ConferenciaDcn::conectar.
-    std::string conectar(const json& c, bool persona = false);
-    std::string desconectar();
-    /// ¿El programa puede abrir y cerrar micrófonos?
-    std::string manejar(bool si);
-    /// De quién es un micrófono: {unidad, banca} o, sin bancas, {unidad, nombre, cargo?}. Sin nadie, lo suelta.
-    std::string asignar(const json& a);
-    /// El próximo botón que se apriete en el salón es el de {banca} o {nombre, cargo?}; {todas: true}, el de
-    /// cada banca sin micrófono, una por una. {} deja de esperar.
-    std::string esperar(const json& a);
+    std::string conectar(const json& c, bool persona = false) override;
+    std::string desconectar() override;
+    std::string manejar(bool si) override;
+    std::string asignar(const json& a) override;
+    std::string esperar(const json& a) override;
     /// Ese micrófono es el de quien se está esperando, como si hubiera apretado su botón.
     std::string elegir(int unidad);
-    /// El asiento de {banca | nombre | unidad}, o "" si no tiene micrófono.
-    std::string lugarDe(const json& a) const;
-    std::string camara(const std::string& banca, const std::string& camara, const std::string& posicion);
-    /// {modo: mano | avisa | solo, rotulo?, camara?}.
-    std::string configurar(const json& c);
-    /// Mientras se prueba, un micrófono que se abre se marca y dice qué haría; nada cambia en lo que sale.
-    std::string probar(bool si);
-    /// Con el equipo de ejemplo, aprieta el botón de ese micrófono.
-    std::string apretar(int unidad);
-    std::string darPalabra(const std::string& banca);
-    void descartar();
+    std::string lugarDe(const json& a) const override;
+    std::string camara(const std::string& banca, const std::string& camara, const std::string& posicion) override;
+    std::string configurar(const json& c) override;
+    std::string probar(bool si) override;
+    std::string apretar(int unidad) override;
+    std::string darPalabra(const std::string& banca) override;
+    void descartar() override;
     /// Saca la palabra y el nombre a quien los tiene, sin cerrar su micrófono.
     void terminar();
 
@@ -114,7 +99,7 @@ class MicrofonosSala : public QObject {
     Q_INVOKABLE bool camaraUi(const QString& banca, const QString& cual, const QString& posicion) {
         return sinError(camara(banca.toStdString(), cual.toStdString(), posicion.toStdString()));
     }
-    Q_INVOKABLE bool configurarUi(const QVariantMap& c);
+    Q_INVOKABLE bool ajustarUi(const QVariantMap& c);
     Q_INVOKABLE bool probarUi(bool si) { return sinError(probar(si)); }
     Q_INVOKABLE bool apretarUi(int unidad) { return sinError(apretar(unidad)); }
     Q_INVOKABLE void terminarUi() { terminar(); }
@@ -148,7 +133,6 @@ class MicrofonosSala : public QObject {
     SeguirMicrofono& seguir_;
     Bancas& bancas_;
     CuerpoViewModel& cuerpo_;
-    control::BusEventos& bus_;
     std::filesystem::path archivo_;
     Afuera a_;
     json estado_ = json::object();

@@ -311,7 +311,8 @@ def abrir():
         # Tantas unidades como bancas tenga el Cuerpo (y la de la presidencia), salvo que se pidan más.
         sim = Simulador(lado_ccu, unidades=max(int(c.get("simulador_unidades", 12)), len(nombres) + 1),
                         actividad_s=float(c.get("simulador_actividad_s", 0)),
-                        dobles=c.get("simulador_dobles", [12]))  # una DDI doble para ver las dos mitades
+                        dobles=c.get("simulador_dobles", [12]),  # una DDI doble para ver las dos mitades
+                        modo=m.MODOS.get(c.get("simulador_modo", "operador"), 0))
         sim.arrancar()
         if simple:
             return SerieSimple(FlujoSocket(a), traza=al_traza), "simulador (Simple)"
@@ -506,10 +507,11 @@ def _estado(_a):
           "host": {"type": "string"},
           "puerto_tcp": {"type": "integer"}, "solo_escuchar": {"type": "boolean"}, "escape": {"type": "string"},
           "traza": {"type": "boolean"}, "simulador_unidades": {"type": "integer"},
-          "simulador_actividad_s": {"type": "number"}})
+          "simulador_actividad_s": {"type": "number"},
+          "simulador_modo": {"type": "string", "enum": list(m.MODOS)}})
 def _conectar(a):
     claves = ("transporte", "puerto", "velocidad", "protocolo", "host", "puerto_tcp", "solo_escuchar", "escape", "traza",
-              "simulador_actividad_s", "simulador_unidades", "rtscts", "tcp_fn_en_datos", "votacion", "asistencia")
+              "simulador_actividad_s", "simulador_unidades", "simulador_modo", "rtscts", "tcp_fn_en_datos", "votacion", "asistencia")
     cambios = {k: a[k] for k in claves if k in a}
     if cambios:
         c.update(cambios)

@@ -151,7 +151,7 @@ class SesionRemota;
 class Votaciones;
 class Presidencia;
 class SeguirMicrofono;
-class MicrofonosSala;
+class IMicrofonos;
 class OrdenDelDia;
 class InformesResultado;
 class Quorum;
@@ -611,7 +611,7 @@ class StudioViewModel : public QObject {
     Fluidez* fluidez() { return fluidez_.get(); }
     QObject* seguirMicrofonoQml() const;
     QObject* microfonosQml() const;
-    asamblea::MicrofonosSala& microfonos();
+    asamblea::IMicrofonos& microfonos();
     asamblea::SeguirMicrofono& seguirMicrofono();
     QObject* ordenDelDiaQml() const;
     asamblea::OrdenDelDia& ordenDelDia();
