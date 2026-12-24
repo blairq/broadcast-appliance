@@ -421,7 +421,9 @@ bool Padron::tomarMiembros(const json& miembros, std::int64_t ahoraMs) {
         }
     }
     std::erase_if(gente_, [&estan](const Asistente& a) {
-        return a.datos.is_object() && a.datos.contains("miembro") && std::find(estan.begin(), estan.end(), a.id) == estan.end();
+        if (std::find(estan.begin(), estan.end(), a.id) != estan.end()) return false;
+        // Los «‹Asociado 1›» de la plantilla se van con la primera lista de verdad.
+        return a.nombre.starts_with("‹") || (a.datos.is_object() && a.datos.contains("miembro"));
     });
     return aJson() != antes;
 }

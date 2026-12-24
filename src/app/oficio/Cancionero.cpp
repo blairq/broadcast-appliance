@@ -257,8 +257,7 @@ json sanos(const json& d) {
     if (d.contains("traer") && d["traer"].is_object()) s["traer"] = d["traer"];
     if (d.contains("tramos") && d["tramos"].is_array())
         for (const json& t : d["tramos"])
-            if (t.is_object() && !texto(t, "archivo").empty() && entera(t, "desde") && entera(t, "graba"))
-                s["tramos"].push_back(t);
+            if (t.is_object() && !texto(t, "archivo").empty() && entera(t, "graba")) s["tramos"].push_back(t);
     if (d.contains("actual") && d["actual"].is_object()) {
         const int i = lugarDe(s["orden"], texto(d["actual"], "item"));
         if (i >= 0) {
@@ -501,30 +500,6 @@ std::string hacer(json& d, const std::string& accion, const json& a) {
         if (que == "cartel" && texto(d["sala"], "cartel").empty())
             return tr("Todavía no hay un cartel escrito: se escribe en «La sala».");
         d["proyector"] = que;
-        return {};
-    }
-
-    // Lo pide la ventana después de «deshacer»: volver una estrofa no destapa a las casas, no cambia los
-    // colores del proyector y no pierde lo que marcó una persona ni dónde empezó cada archivo.
-    if (accion == "reponer") {
-        json r = d;
-        for (const char* k : {"tapado", "proyector", "sala", "tramos"})
-            if (a.contains(k)) r[k] = a[k];
-        if (a.contains("marcas")) r["marcas"] = a["marcas"];
-        const json limpio = sanos(r);
-        for (const char* k : {"tapado", "proyector", "sala", "tramos"})
-            d[k] = limpio[k];
-        if (a.contains("marcas")) {
-            json marcas = json::array();
-            for (const json& m : d["marcas"])
-                if (!si(m, "mano")) marcas.push_back(m);
-            for (const json& m : limpio["marcas"])
-                if (si(m, "mano")) marcas.push_back(m);
-            std::stable_sort(marcas.begin(), marcas.end(), [](const json& x, const json& y) {
-                return x["graba"] == y["graba"] ? x["seg"] < y["seg"] : x["graba"] < y["graba"];
-            });
-            d["marcas"] = std::move(marcas);
-        }
         return {};
     }
 
@@ -818,15 +793,11 @@ std::string aplicar(json& datos, const std::string& accion, const json& args) {
     return {};
 }
 
-void anotarTramo(json& d, std::int64_t graba, std::int64_t seg, const std::string& archivo) {
-    if (archivo.empty() || graba <= 0 || seg < 0) return;
-    json& tramos = d["tramos"];
-    bool nueva = true;
-    for (const json& t : tramos) {
-        if (texto(t, "archivo") == archivo) return;
-        nueva = nueva && t["graba"] != graba;
-    }
-    tramos.push_back({{"archivo", archivo}, {"graba", graba}, {"desde", nueva ? std::int64_t{0} : seg}});
+void anotarTramo(json& d, std::int64_t graba, const std::string& archivo) {
+    if (archivo.empty() || graba <= 0) return;
+    for (const json& t : d["tramos"])
+        if (t["graba"] == graba) return;
+    d["tramos"].push_back({{"archivo", archivo}, {"graba", graba}});
 }
 
 void anotarMinuto(json& d, const json& antes, std::int64_t graba, std::int64_t seg) {
@@ -1116,21 +1087,11 @@ std::string loQueSeCanto(const json& datos) {
     return o;
 }
 
-json pedazos(const json& tramos, std::int64_t graba, std::int64_t desde, std::int64_t hasta) {
-    json out = json::array();
-    std::vector<json> de;
+/// Un archivo de esa grabación: con cualquiera, el cortador encuentra los demás.
+std::string archivoDe(const json& tramos, std::int64_t graba) {
     for (const json& t : tramos)
-        if (t["graba"] == graba) de.push_back(t);
-    for (std::size_t i = 0; i < de.size(); ++i) {
-        const std::int64_t empieza = de[i]["desde"],
-                           termina = i + 1 < de.size() ? de[i + 1]["desde"].get<std::int64_t>() : 0;
-        if ((termina > 0 && desde >= termina) || (hasta > 0 && hasta <= empieza)) continue;
-        const bool entero = termina > 0 && (hasta == 0 || hasta >= termina); // sigue en el que viene
-        out.push_back({{"archivo", de[i]["archivo"]},
-                       {"desde", std::max<std::int64_t>(0, desde - empieza)},
-                       {"hasta", entero || hasta == 0 ? std::int64_t{0} : hasta - empieza}});
-    }
-    return out;
+        if (t["graba"] == graba) return texto(t, "archivo");
+    return {};
 }
 
 json vista(const json& datos) {
@@ -1178,7 +1139,7 @@ json vista(const json& datos) {
                           {"graba", m["graba"]},
                           {"desde", empieza},
                           {"hasta", termina},
-                          {"pedazos", pedazos(v["tramos"], m["graba"], empieza, termina)}});
+                          {"archivo", archivoDe(v["tramos"], m["graba"])}});
     }
     // Lo que marcó una persona, los momentos y las lecturas; los cantos, al final.
     const auto peso = [](const json& c) { return si(c, "mano") ? 0 : texto(c, "tipo") == "canto" ? 2 : 1; };
@@ -1421,14 +1382,9 @@ constexpr std::int64_t kReboteMs = 1200;
 std::string aplicarConReloj(json& d, const std::string& accion, const json& a, const Momento& m) {
     const std::int64_t seg = m.grabaDesdeMs > 0 ? (m.ahoraMs - m.grabaDesdeMs) / 1000 : 0;
     if (accion == "marcar") return letras::marcar(d, a, m.grabaDesdeMs, seg);
-    // Lo pide la ventana sola cuando empieza cada archivo de la grabación, o cuando uno cambia de nombre.
+    // Lo pide la ventana sola al empezar a grabar, y si la grabación se corta y vuelve.
     if (accion == "tramo") {
-        if (texto(a, "antes").empty()) {
-            letras::anotarTramo(d, m.grabaDesdeMs, seg, m.grabaArchivo);
-        } else {
-            for (json& t : d["tramos"])
-                if (texto(t, "archivo") == texto(a, "antes")) t["archivo"] = texto(a, "archivo");
-        }
+        letras::anotarTramo(d, m.grabaDesdeMs, m.grabaArchivo);
         return {};
     }
     if (accion == "traer") {
@@ -1448,7 +1404,7 @@ std::string aplicarConReloj(json& d, const std::string& accion, const json& a, c
         accion == "siguiente" && logico(antes, "visible") && !logico(d, "visible") ? m.ahoraMs : 0;
     if (accion == "reiniciar" || accion == "estrenar") return {};
     if (m.grabaDesdeMs > 0) {
-        letras::anotarTramo(d, m.grabaDesdeMs, seg, m.grabaArchivo);
+        letras::anotarTramo(d, m.grabaDesdeMs, m.grabaArchivo);
         letras::anotarMinuto(d, antes, m.grabaDesdeMs, seg);
     }
     // Lo que se canta de verdad, no lo que se prueba antes.
@@ -1473,10 +1429,20 @@ json archivoDelOficio(const json& d, const std::string& cual, const Momento& m) 
                           d, ba::i18n::llenar(ba::i18n::traducir("cancionero", "Hoja del día · %1"), {m.dia}),
                           cual == "hoja-letras")}};
 }
+/// Para «Deshacer: …». Lo que se carga en «Música» ya se nombra solo, con su título.
+std::string dice(const std::string& accion, const json&, const json&, const json&) {
+    for (const char* k : {"siguiente", "anterior", "mostrar", "repetir", "estribillo", "quitarLetra"})
+        if (accion == k) return ba::i18n::traducir("cancionero", "la letra");
+    if (accion == "silencio") return ba::i18n::traducir("cancionero", "el silencio");
+    if (accion == "sala") return ba::i18n::traducir("cancionero", "la pantalla de la sala");
+    return {};
+}
 } // namespace
 
 Oficio cancionero() {
-    return {"cancionero",     letras::vacio,     aplicarConReloj, vistaConReloj,
-            rotulosDelOficio, accionesDelOficio, "biblioteca",    archivoDelOficio};
+    Oficio o{"cancionero",     letras::vacio,     aplicarConReloj, vistaConReloj,
+             rotulosDelOficio, accionesDelOficio, "biblioteca",    archivoDelOficio};
+    o.dice = dice;
+    return o;
 }
 } // namespace ba::app::oficio

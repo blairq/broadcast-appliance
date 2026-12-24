@@ -12,6 +12,8 @@
 // ============================================================================
 #include <array>
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
 #include <string>
 
 #include "oficio/Nombres.hpp"
@@ -525,9 +527,63 @@ void el_mural_cuida_los_nombres() {
         if (x.value("grafico", "") == "mural-egresados") CHECK(x["valores"]["termino"] == "si", "al terminar nadie queda apagado");
 }
 
+void la_lamina() {
+    namespace fs = std::filesystem;
+    const fs::path c = fs::temp_directory_path() / "ba_fotos_egresados";
+    fs::remove_all(c), fs::create_directories(c);
+    json d = tres();
+    hacer(d, "agregar", {{"nombre", "Ana Luz Vega"}});
+    hacer(d, "agregar", {{"nombre", "Ana Mía Vega"}});
+    CHECK(!hacer(d, "fotos", {{"carpeta", c.string()}}, {}, false).error.empty(), "una carpeta sin fotos se dice");
+    // Bruno, con el apellido adelante y el curso; Carla no tiene; «Ana Vega» puede ser de cualquiera de las dos.
+    for (const char* f : {"ana paz.JPG", "SOSA Bruno 6A.png", "Ana Vega.jpg", "paisaje.jpg", "x.heic", ".oculto.jpg"})
+        std::ofstream(c / f) << "x";
+    CHECK(hacer(d, "fotos", {{"carpeta", c.string()}}).error.empty(), "las encuentra");
+    const json f = vista(d)["fotos"];
+    CHECK(f["con"] == 2 && f["sin"].size() == 3 && f["otras"] == 1, "dice cuántas y quién falta");
+    CHECK(f["dudosas"] == json::array({"Ana Vega.jpg"}), "si puede ser de dos, no se la pone a ninguna");
+    const auto valores = [](const Resultado& r) {
+        for (const json& x : r.rotulos)
+            if (x.value("grafico", "") == "lamina-egresado") return x["valores"];
+        return json();
+    };
+    hacer(d, "editar", {{"id", id(d, "Ana Paz")}, {"frase", "Gracias, seño."}});
+    json v = valores(hacer(d, "siguiente"));
+    CHECK(v["nombre"] == "Ana Paz" && v["frase"] == "Gracias, seño." && v["foto"].get<std::string>().ends_with("ana paz.JPG"),
+          "su foto y su frase cuando se la nombra");
+    CHECK(afuera(d).dump().find("ana paz.JPG") == std::string::npos && afuera(d).dump().find("seño") == std::string::npos,
+          "ni la foto ni la frase van a la página");
+    hacer(d, "editar", {{"id", id(d, "Bruno Sosa")}, {"imagen", "no"}});
+    v = valores(hacer(d, "llamar", {{"id", id(d, "Bruno Sosa")}}));
+    CHECK(v["nombre"] == "Bruno Sosa" && v["foto"] == "", "sin permiso de imagen, sin foto");
+    v = valores(hacer(d, "ocultar"));
+    CHECK(v["nombre"] == "" && v["foto"] == "" && v["frase"] == "", "entre uno y otro no queda nadie");
+    hacer(d, "fotos", {{"carpeta", ""}});
+    CHECK(vista(d)["fotos"].is_null() && valores(hacer(d, "llamar", {{"id", id(d, "Ana Paz")}}))["foto"] == "", "se pueden sacar todas");
+    fs::remove_all(c);
+}
+
+void desde_el_pie_de_la_tarima() {
+    json d = tres();
+    const std::string ana = id(d, "Ana Paz"), bruno = id(d, "Bruno Sosa"), carla = id(d, "Carla Ruiz");
+    hacer(d, "siguiente");
+    CHECK(niega(d, "pie", {{"id", ana}, {"que", "no_vino"}}), "a quien ya se nombró no lo saca nadie desde un teléfono");
+    hacer(d, "pie", {{"id", carla}, {"que", "esta"}});
+    CHECK(vista(d)["despues"][0]["pie"] == "esta", "la cabina ve quién está en su lugar");
+    hacer(d, "pie", {{"id", bruno}, {"que", "no_vino"}});
+    CHECK(vista(d)["siguiente"]["id"] == carla && vista(d)["ausentes"] == 1 && vista(d)["actual"]["id"] == ana, "sigue la fila, y lo que se ve no cambia");
+    CHECK(niega(d, "pie", {{"id", bruno}, {"que", "esta"}}) && niega(d, "pie", {{"id", carla}, {"que", "llego_ahora"}}) && niega(d, "pie", {{"id", carla}, {"que", "x"}}),
+          "lo que no corresponde se niega");
+    hacer(d, "pie", {{"id", bruno}, {"que", "llego_ahora"}});
+    CHECK(vista(d)["siguiente"]["id"] == bruno && vista(d)["siguiente"]["pie"] == "esta", "llegó y pasa ahora");
+    CHECK(afuera(d).dump().find("\"pie\"") == std::string::npos, "nada de esto va a la página");
+}
+
 } // namespace
 
 int main() {
+    desde_el_pie_de_la_tarima();
+    la_lamina();
     quien_no_tiene_permiso();
     no_se_nombra_de_mas();
     llegar_tarde();

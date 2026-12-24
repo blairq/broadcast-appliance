@@ -30,6 +30,7 @@ Bloque {
             color: datos.pagina !== "" ? Theme.text : Theme.textDim; font { family: Theme.font; pixelSize: 14 }
         }
     }
+    AvisoEnlace { visible: datos.pagina !== "" && (!internet || provisorio) }
     Text {
         visible: datos.pagina !== ""
         Layout.fillWidth: true; wrapMode: Text.WordWrap

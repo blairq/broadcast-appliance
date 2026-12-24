@@ -3,6 +3,7 @@
 // ============================================================================
 #include "ui/PublicoViewModel.hpp"
 #include <QPointer>
+#include "evento/PaginaPropia.hpp"
 #include "sala/VotacionSala.hpp"
 #include "sala/PreguntasSala.hpp"
 #include "sala/EnlacesSala.hpp"
@@ -39,6 +40,7 @@ PublicoViewModel::PublicoViewModel(ConferenceViewModel* sala, QObject* parent)
             if (!enLinea_) enLinea_ = true;
             tomarPreguntas(r);
         } else if (nombre == "votacion") {
+            if (votacionSala_ != nullptr) votacionSala_->aviso(r); // la asamblea también cuenta: su tablero sale de ahí
             alVolverVotacion({}, r, {});
         }
     });
@@ -57,6 +59,10 @@ PublicoViewModel::PublicoViewModel(ConferenceViewModel* sala, QObject* parent)
 PublicoViewModel::~PublicoViewModel() = default;
 
 QVariantList PublicoViewModel::preguntas() const { return preguntas_; }
+bool PublicoViewModel::nombresALaVista() const {
+    if (!nombresALaVista_) nombresALaVista_ = !evento::ocultaEnLaPagina("preguntas.*.nombre");
+    return *nombresALaVista_;
+}
 QVariantMap PublicoViewModel::recuento() const { return recuento_; }
 QVariantMap PublicoViewModel::votacion() const { return votacion_; }
 QVariantMap PublicoViewModel::enlace() const { return enlace_; }
@@ -206,17 +212,17 @@ void PublicoViewModel::alVolverVotacion(const std::string& error, const nlohmann
 void PublicoViewModel::pedirEnlace(bool remoto) {
     if (sala_ == nullptr) return;
     QPointer<PublicoViewModel> yo(this);
-    sala_->enlaces().publico(remoto, [yo](const sala::Enlace& e) {
+    sala_->enlaces().publico(remoto, [yo, remoto](const sala::Enlace& e) {
         if (!yo) return;
         if (!e.ok) {
             // Por qué no hay QR (sin red, solo esta máquina…): lo dice el gateway.
-            yo->enlace_ = QVariantMap{{"ok", false}, {"mensaje", QString::fromStdString(e.mensaje)}};
+            yo->enlace_ = QVariantMap{{"ok", false}, {"remoto", remoto}, {"mensaje", QString::fromStdString(e.mensaje)}};
             emit yo->enlaceCambio();
             return;
         }
         QVariantList modulos;
         for (const std::string& f : e.filas) modulos.append(QString::fromStdString(f));
-        yo->enlace_ = QVariantMap{{"ok", true}, {"url", QString::fromStdString(e.url)}, {"modulos", modulos}};
+        yo->enlace_ = QVariantMap{{"ok", true}, {"remoto", remoto}, {"url", QString::fromStdString(e.url)}, {"modulos", modulos}};
         emit yo->enlaceCambio();
     });
 }

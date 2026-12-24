@@ -10,7 +10,7 @@ int main() {
     s.m.ahoraMs += 3 * 60000;
     CHECK(s.v()["privado"]["faltanMinutos"] == 37, "faltan 37 de los 40");
     CHECK(s("consigna", {{"titulo", "Dibujar una célula"}, {"minutos", 5}}) &&
-              s.rotulo("consigna")["hastaMs"] == s.m.ahoraMs + 300000,
+              s.v()["consigna"]["hastaMs"] == s.m.ahoraMs + 300000,
           "la consigna con su reloj");
     CHECK(s("alumnos", {{"nombres", {"Ana", "Beto", "Caro"}}}), "alumnos");
     std::set<std::string> salieron;
@@ -71,5 +71,9 @@ int main() {
               g.v()["privado"]["cortes"].empty(),
           "queda la tarea; no pasan los alumnos ni el video del otro curso");
     CHECK(publico(g.v()).dump().find("Ana") == std::string::npos, "ningún alumno en lo público");
+    CHECK(g("video_tapado", {{"si", true}}) && g.v()["privado"]["videoTapado"] == false, "tapar a mitad de la grabación no la vuelve tapada");
+    CHECK(g("video_tapado", {{"si", true}, {"empieza", true}}) && g.v()["privado"]["videoTapado"] == true, "tapado desde que empezó");
+    CHECK(g("video_tapado", {{"si", false}}) && g("video_tapado", {{"si", true}}) && g.v()["privado"]["videoTapado"] == false,
+          "si se destapó un momento, ya no");
     return fin();
 }

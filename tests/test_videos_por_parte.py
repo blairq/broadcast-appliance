@@ -151,6 +151,23 @@ def test_si_el_archivo_no_dura_lo_anotado_no_corta(plugin, grabacion, tmp_path):
     assert e["fase"] == "error" and e["descartadas"][0]["motivo"] == "dura_distinto"
 
 
+def test_una_grabacion_larga_queda_en_varios_archivos(plugin, grabacion, tmp_path, monkeypatch):
+    """La app anota el último, con la hora de toda la grabación: se usan todos, y lo que cruza se une."""
+    monkeypatch.setattr(plugin, "TOLERANCIA_MS", 1500)
+    subprocess.run(["ffmpeg", "-v", "error", "-i", str(grabacion), "-c", "copy", "-f", "segment", "-segment_time", "6",
+                    "-reset_timestamps", "1", str(tmp_path / "ba-1791388471-%05d.mkv")], check=True)
+    partes = sorted(tmp_path.glob("ba-1791388471-*.mkv"))
+    assert len(partes) > 1
+    total = plugin.herramientas.duracion(grabacion)
+    fila = {"archivo": str(partes[-1]), "desde_ms": 0, "hasta_ms": round(total * 1000)}
+    por = plugin._por_tramos([fila])
+    assert [Path(g["archivo"]) for g in por] == partes and por[0]["desde_ms"] == 0 and por[1]["desde_ms"] == por[0]["hasta_ms"]
+    # Con una pausa en el medio no se sabe a qué hora es cada cuadro: queda como estaba, y se descarta.
+    assert plugin._por_tramos([{**fila, "hasta_ms": fila["hasta_ms"] + 60000}]) == [{**fila, "hasta_ms": fila["hasta_ms"] + 60000}]
+    archivo, desde, hasta = plugin.herramientas.en_tramo(str(partes[-1]), 1, 3)
+    assert (Path(archivo), desde, hasta) == (partes[0], 1, 3)
+
+
 def test_partes_de_otro_sistema(plugin, grabacion, tmp_path):
     g = [{"archivo": str(grabacion), "desde_ms": T0, "hasta_ms": T0 + 60_000}]
     partes = [{"titulo": "Set 1", "desde_ms": T0 + 2_000, "hasta_ms": T0 + 12_000}]

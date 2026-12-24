@@ -15,6 +15,11 @@ Item {
     readonly property var dirInvitados: Studio.direcciones && Studio.direcciones.porId.invitados
                                         ? Studio.direcciones.porId.invitados : ({})
     readonly property string link: Studio.conference.guestUrl
+    Loader {
+        id: invitacion
+        active: !!tarjeta.ApplicationWindow.window && tarjeta.ApplicationWindow.window.pasos !== undefined
+        sourceComponent: EnlaceDeInvitacion {}
+    }
     // Mientras se ve, el estado del túnel se consulta cada 5 s.
     Suscripcion { objetivo: tarjeta.acceso; activa: tarjeta.visible }
     function conectar(id) {
@@ -69,7 +74,12 @@ Item {
             GlassButton {
                 text: qsTr("Copiar"); compact: true
                 enabled: tarjeta.link !== ""
-                onClicked: { Studio.copiar(tarjeta.link); Studio.notify(qsTr("Link copiado"), "ok") }
+                // En las ventanas por pasos se copia el de invitar, con el PIN adentro: nadie más lo
+                // va a mandar aparte. En la completa, el PIN se elige en el QR.
+                onClicked: {
+                    if (invitacion.item) { invitacion.item.copiar(); return }
+                    Studio.copiar(tarjeta.link); Studio.notify(qsTr("Link copiado"), "ok")
+                }
             }
             GlassButton {
                 text: "QR"; icon: "⊞"; compact: true

@@ -121,6 +121,16 @@ if(BUILD_TESTING OR TRUE)
     add_test(NAME test_entrada_renegocia COMMAND test_entrada_renegocia)
     set_tests_properties(test_entrada_renegocia PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 60)
 
+    # Un archivo con sonido cargado en una escena que no está al aire: arranca igual.
+    add_executable(test_medio_sin_uso tests/test_medio_sin_uso.cpp)
+    target_link_libraries(test_medio_sin_uso PRIVATE ba_motor)
+    ba_gst_rpath(test_medio_sin_uso "")
+    target_compile_definitions(test_medio_sin_uso PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}"
+        BA_TEST_GST_PLUGINS="${CMAKE_BINARY_DIR}/src/gst-plugins")
+    add_dependencies(test_medio_sin_uso gstbafiltros)
+    add_test(NAME test_medio_sin_uso COMMAND test_medio_sin_uso)
+    set_tests_properties(test_medio_sin_uso PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 90)
+
     # Una cámara MPEG-TS por red con las horas adelantadas (o que saltan): todos los cuadros al programa.
     add_executable(test_origen_adelantado tests/test_origen_adelantado.cpp)
     target_link_libraries(test_origen_adelantado PRIVATE ba_motor)
@@ -243,6 +253,11 @@ if(BUILD_TESTING OR TRUE)
     target_include_directories(test_retardo PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME test_retardo COMMAND test_retardo)
     set_tests_properties(test_retardo PROPERTIES TIMEOUT 30)
+    # Los subtítulos dentro del video: lo que decodifica el otro lado (sin GStreamer).
+    add_executable(test_subtitulos608 tests/test_subtitulos608.cpp)
+    target_include_directories(test_subtitulos608 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME test_subtitulos608 COMMAND test_subtitulos608)
+    set_tests_properties(test_subtitulos608 PROPERTIES TIMEOUT 30)
     # Lo mismo con GStreamer: el corte que ve la red al tapar y destapar.
     add_executable(test_retardo_salida tests/test_retardo_salida.cpp)
     target_link_libraries(test_retardo_salida PRIVATE ba_motor)

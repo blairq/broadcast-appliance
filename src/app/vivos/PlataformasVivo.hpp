@@ -91,6 +91,7 @@ class YouTubeVivo final : public PlataformaVivo {
     void vivos(const std::string& cuenta, Listo listo) override;
     void crearVivo(const std::string& cuenta, const json& datos, Listo listo) override;
     void ingesta(const std::string& cuenta, const std::string& vivo, Listo listo) override;
+    void subtitulosAdentro(const std::string& cuenta, const std::string& vivo, Listo listo) override;
     void salud(const std::string& cuenta, const std::string& vivo, Listo listo) override;
     void terminar(const std::string& cuenta, const std::string& vivo, Listo listo) override;
 

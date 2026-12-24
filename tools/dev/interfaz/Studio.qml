@@ -21,7 +21,7 @@ QtObject {
     property var hecho: [] ///< lo que pidió la ventana, para mirarlo desde una prueba
     function anotar(que) { hecho = hecho.concat([que]); return "" }
 
-    property var modulos: ({ prendidos: { asistente: true, publico: true, carruseles: true, asamblea: true, youtube: true, twitch: true, facebook: true, pantallas_red: true } })
+    property var modulos: ({ prendidos: { asistente: true, publico: true, carruseles: true, asamblea: true, youtube: true, twitch: true, facebook: true, pantallas_red: true, microfonos: true } })
     property QtObject aire: QtObject {
         property bool recording: false
         property bool streaming: false
@@ -54,6 +54,8 @@ QtObject {
         property var trabajos: ({})
         property bool ocupado: false
         function cortar(id, archivo, desde, hasta, titulo, carpeta) { return studio.anotar("cortar:" + id) || "" }
+        function recordar(partes) { studio.anotar("cortar:recordar:" + partes.length) }
+        function carpetaDe(id) { return "/Videos/Para la familia" }
         function cancelar() { studio.anotar("cortar:cancelar") }
     }
     property QtObject control: QtObject {
@@ -99,6 +101,7 @@ QtObject {
         }
         property QtObject corridaVm: QtObject {
             property string estado: "parado"
+            property var actual: ({ bloque: -1 })
             property var siguiente: ({ texto: "" })
             function go() { studio.anotar("go") }
         }
@@ -170,10 +173,20 @@ QtObject {
         function quitar(i) { return true }
         function ir(i) { studio.anotar("lamina:" + i); posicion = i; return true }
     }
+    property QtObject documentos: QtObject {
+        signal cambio()
+        property var lista: []
+        function usar(v, si, que) {}
+        function agregarUi(archivos) { studio.anotar("documento:" + archivos) }
+        function editarUi(id, datos) { studio.anotar("documento:" + id + ":" + JSON.stringify(datos)) }
+        function abrirUi(id) { studio.anotar("documento:abrir:" + id) }
+        function quitarUi(id) { studio.anotar("documento:quitar:" + id) }
+    }
     property QtObject pdfEscena: QtObject {
         property var fuentes: []
         property var documentos: []
         function paso(f, d) { studio.anotar("pdf:" + d) }
+        function elegir(f, documento, pagina) { studio.anotar("pdf:" + documento + ":" + pagina) }
     }
     property QtObject agent: QtObject {
         signal mostrarseAlReanudar()
@@ -194,8 +207,8 @@ QtObject {
     }
     property var configuraciones: ({ lista: [{ nombre: "Ejemplo de hoy", carpeta: "a", activa: true }, { nombre: "El de la semana pasada", carpeta: "b", activa: false }],
         plantillas: ["sesion-deliberativa", "comision", "audiencia-publica", "acto"].map(e => ({ escenario: e, nombre: e, descripcion: "", carpeta: e })), papelera: [], copia: {} })
-    property var salidas: ({ claveProgramaActiva: "", placa: { placa: "" }, textosPlaca: [], placaDelOficioUi: (si, texto) => studio.anotar("placa:" + si + ":" + (texto || "")), filasLista: [{ id: "principal", porOmision: true, cuidado: {} }],
-                             cuidar: (id, c) => studio.anotar("caras:" + JSON.stringify(c)) })
+    property var salidas: ({ claveProgramaActiva: "", placa: { placa: "", ftb: false }, textosPlaca: [], placaDelOficioUi: (si, texto) => studio.anotar("placa:" + si + ":" + (texto || "")), filasLista: [{ id: "principal", porOmision: true, cuidado: {} }],
+                             cuidar: (id, c) => studio.anotar("caras:" + JSON.stringify(c)), ftbUi: (si, ms, audio) => studio.anotar("ftb:" + si) })
     property var inputs: ({ videoInputs: [] })
     property var cuentas: ({ vivos: { porSalida: {}, revisarUi: () => {} } })
     property QtObject linea: QtObject {
@@ -208,6 +221,9 @@ QtObject {
     property QtObject conference: QtObject {
         // Listas de verdad, como las del programa: con count y un rol por dato.
         property var guests: ListModel {}
+        property var inside: ListModel {} ///< {uid, name, hand, connected, speaker, cam}: se llena con --ejecutar
+        function request(uid, que) { studio.anotar("pedir:" + uid + ":" + que) }
+        function speakerOnAir(uid, si) { studio.anotar("palabra:" + uid + ":" + si) }
         property var waiting: ListModel {
             ListElement { uid: "w1"; name: "Lucía"; connected: true }
         }
@@ -220,14 +236,27 @@ QtObject {
         }
         property bool online: true
         property string guestUrl: "https://sala.ejemplo/abc"
+        signal salaChanged()
+        signal qrReady(string target, string url, var modules, string message)
+        function requestQr(donde, conPin) { qrReady(donde, guestUrl + "#room=sala" + (conPin ? "&pin=1234" : ""), [], "") }
         function usar(v, si, que) {}
     }
     property QtObject enlaces: QtObject {
         property var servicios: [{ id: "web", remoto: "https://ejemplo.a.pinggy.link/#k=abc123", local: "http://192.168.0.10:8080/evento/" }]
         property bool hayTunel: true
+        property bool provisorio: false
+        property string avisoTunel: ""
         function activar(id, si) { studio.anotar("enlaces:" + id); return "" }
     }
     property var sinSenal: []
+    property ListModel mixer: ListModel { ///< {name, muted, peakDb, volumeDb}
+        function setMuted(n, si) { studio.anotar("callar:" + n + ":" + si) }
+        function setVolumeDb(n, db) { studio.anotar("volumen:" + n + ":" + db) }
+    }
+    property ListModel properties: ListModel {
+        property string sourceName: ""
+        function setValue(campo, valor) { studio.anotar("propiedad:" + campo + "=" + valor) }
+    }
     property real programPeakL: -60
     property real programPeakR: -60
     property QtObject niveles: QtObject { function usar(v, si, que) {} }
@@ -359,8 +388,29 @@ QtObject {
         }
         function asignar(id, cosas, completa) { studio.anotar("monitor:" + id + ":" + cosas); return true }
         function quitar(id) { studio.anotar("monitor:" + id + ":") }
+        function monitor(id) { return { cosas: [] } }
     }
     property var ventanas: []
+    /// Los micrófonos de mesa, sin equipo. Para verlos conectados: --datos '{"microfonos.estado": {…}, "microfonos.enUso": true}'.
+    property QtObject microfonos: QtObject {
+        property bool enUso: false
+        property var estado: ({ equipo: { estado: "sin_equipo", ejemplo: false, escucha: true, como: "cable", donde: "", motivo: "" }, bancas: false, asientos: [], sueltos: [], personas: [],
+            camaras: [], hace: { modo: "mano", rotulo: true, camara: true }, propuesta: null, abiertos: [], freno: "", prueba: false, ultimo: null, esperando: null, siempre: null, buscando: false, puertos: [] })
+        function conectarUi(c) { studio.anotar("microfonos:conectar:" + JSON.stringify(c)); return true }
+        function desconectarUi() { studio.anotar("microfonos:desconectar"); return true }
+        function manejarUi(si) { studio.anotar("microfonos:manejar:" + si); return true }
+        function asignarUi(a) { studio.anotar("microfonos:asignar:" + JSON.stringify(a)); return true }
+        function esperarUi(a) { studio.anotar("microfonos:esperar:" + JSON.stringify(a)); return true }
+        function elegirUi(unidad) { studio.anotar("microfonos:elegir:" + unidad); return true }
+        function camaraUi(banca, camara, posicion) { studio.anotar("microfonos:camara:" + [banca, camara, posicion].join(":")); return true }
+        function ajustarUi(c) { studio.anotar("microfonos:configurar:" + JSON.stringify(c)); return true }
+        function probarUi(si) { studio.anotar("microfonos:probar:" + si); return true }
+        function apretarUi(unidad) { studio.anotar("microfonos:apretar:" + unidad); return true }
+        function darPalabraUi(banca) { studio.anotar("microfonos:palabra:" + banca); return true }
+        function descartarUi() { studio.anotar("microfonos:descartar") }
+        function terminarUi() { studio.anotar("microfonos:terminar") }
+        function buscarCablesUi() { studio.anotar("microfonos:buscar") }
+    }
     property QtObject escritorio: QtObject {
         signal identificarPedido(var ids)
         property var distribuciones: ({ lienzos: [] })

@@ -31,6 +31,8 @@ Item {
     property string votos: ""
     /// [{opcion, votos, peso}]: si viene, manda sobre los totales.
     property string opciones: ""
+    /// Sobre cuánto se mide (los votos o el coeficiente de los que podían): llena la barra. Vacío: la que más sacó.
+    property string sobre: ""
     property string votaron: ""
     property string habilitados: ""
     property string forma: "auto"
@@ -70,9 +72,9 @@ Item {
         return Object.assign({}, base, leer(colores, {}))
     }
     readonly property var t: Object.assign({ votacion: "Votación", si: "A favor", no: "En contra", abstencion: "Abstenciones", noVotan: "No votan",
-                                             votaron: "Votaron %1 de %2", votos: "%1 votos", decimal: "," }, leer(textos, {}))
+                                             votaron: "Votaron %1 de %2", votos: "%1 votos", voto: "%1 voto", decimal: "," }, leer(textos, {}))
     function leer(texto, otro) { try { return texto ? JSON.parse(texto) : otro } catch (e) { return otro } }
-    function sobre(color) { return color.r * 0.299 + color.g * 0.587 + color.b * 0.114 > 0.58 ? "#10161c" : "#ffffff" }
+    function letraSobre(color) { return color.r * 0.299 + color.g * 0.587 + color.b * 0.114 > 0.58 ? "#10161c" : "#ffffff" }
 
     // --- Los datos -----------------------------------------------------------------
     readonly property var lista: leer(votos, [])
@@ -96,6 +98,10 @@ Item {
     }
     readonly property real mayor: Math.max(1, ...barras.map(b => b.peso !== undefined && b.peso !== null ? b.peso : b.votos))
     readonly property real entera: Math.max(1, barras.reduce((s, b) => s + (b.peso !== undefined && b.peso !== null ? b.peso : b.votos), 0))
+    readonly property real todo: Number(sobre) > 0 ? Number(sobre) : propias.length > 0 ? mayor : entera
+    function conVotos(n) { return (Number(n) === 1 ? t.voto : t.votos).replace("%1", cifra(n)) }
+    /// El coeficiente, como parte del total si se sabe cuánto es.
+    function peso(n) { return Number(sobre) > 0 ? cifra(n * 100 / Number(sobre)) + " %" : cifra(n) }
     function cifra(n) { return String(Math.round(Number(n) * 100) / 100).replace(".", t.decimal) }
     function tono(voto) { return voto === "afirmativo" ? c.si : voto === "negativo" ? c.no : voto === "abstencion" ? c.abstencion : c.tenue }
     readonly property color tonoResultado: aprobado === "si" ? c.si : aprobado === "no" ? c.no : c.acento
@@ -143,16 +149,16 @@ Item {
         readonly property bool hueca: !voto || (raiz.seVe && dato.voto === "no_participa")
         color: hueca ? "transparent" : lleno
         border { width: Math.max(2, width * 0.05); color: voto ? lleno : raiz.c.linea }
-        Senal { anchors.fill: parent; visible: raiz.seVe && banca.voto; voto: banca.dato.voto || ""; tinta: raiz.sobre(banca.color) }
+        Senal { anchors.fill: parent; visible: raiz.seVe && banca.voto; voto: banca.dato.voto || ""; tinta: raiz.letraSobre(banca.color) }
         Letra { anchors.centerIn: parent; visible: !(raiz.seVe && banca.voto) && banca.width > 40; text: banca.dato.banca || ""
-                color: !banca.hueca ? raiz.sobre(banca.color) : raiz.c.tenue
+                color: !banca.hueca ? raiz.letraSobre(banca.color) : raiz.c.tenue
                 font { pixelSize: Math.round(banca.width * 0.36); weight: Font.Bold } }
     }
     component Resultado: Rectangle {
         color: raiz.cerrada ? raiz.tonoResultado : "transparent"
         border { width: raiz.cerrada ? 0 : 2; color: raiz.c.linea }
         radius: 14
-        readonly property color letra: raiz.cerrada ? raiz.sobre(color) : raiz.c.tinta
+        readonly property color letra: raiz.cerrada ? raiz.letraSobre(color) : raiz.c.tinta
         Letra {
             anchors { fill: parent; leftMargin: 24; rightMargin: 24 }
             verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignHCenter
@@ -179,13 +185,13 @@ Item {
                     Letra { anchors { left: parent.left; right: numero.left; rightMargin: 20; verticalCenter: parent.verticalCenter } text: renglon.modelData.texto; elide: Text.ElideRight
                             font { pixelSize: barrasDe.letra; weight: Font.DemiBold } }
                     Letra { id: numero; anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                            text: raiz.cifra(renglon.n) + (renglon.modelData.peso !== undefined && renglon.modelData.peso !== null ? " · " + raiz.t.votos.replace("%1", raiz.cifra(renglon.modelData.votos)) : "")
+                            text: renglon.modelData.peso !== undefined && renglon.modelData.peso !== null ? raiz.peso(renglon.n) + " · " + raiz.conVotos(renglon.modelData.votos) : raiz.cifra(renglon.n)
                             font { pixelSize: barrasDe.letra * 1.1; weight: Font.Bold } }
                 }
                 Rectangle {
                     width: parent.width; height: Math.max(10, barrasDe.letra * 0.55); radius: height / 2; color: raiz.c.linea
                     Rectangle { height: parent.height; radius: height / 2; color: renglon.modelData.color; visible: renglon.n > 0
-                                width: Math.max(height, parent.width * renglon.n / (raiz.propias.length > 0 ? raiz.mayor : raiz.entera)) * raiz.avance }
+                                width: Math.max(height, parent.width * Math.min(1, renglon.n / raiz.todo)) * raiz.avance }
                 }
             }
         }
@@ -309,7 +315,7 @@ Item {
                 delegate: Column {
                     required property var modelData
                     width: 150
-                    Letra { width: parent.width; horizontalAlignment: Text.AlignHCenter; color: modelData.color; text: raiz.cifra(modelData.peso !== undefined && modelData.peso !== null ? modelData.peso : modelData.votos)
+                    Letra { width: parent.width; horizontalAlignment: Text.AlignHCenter; color: modelData.color; text: modelData.peso !== undefined && modelData.peso !== null ? raiz.peso(modelData.peso) : raiz.cifra(modelData.votos)
                             fontSizeMode: Text.HorizontalFit; minimumPixelSize: 24; font { pixelSize: 70; weight: Font.Bold } }
                     Letra { width: parent.width; horizontalAlignment: Text.AlignHCenter; color: raiz.c.tenue; text: modelData.texto; elide: Text.ElideRight; font { pixelSize: 20; weight: Font.DemiBold } }
                 }

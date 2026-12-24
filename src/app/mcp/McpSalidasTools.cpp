@@ -188,8 +188,9 @@ void McpService::registerSalidasTools() {
         t.category = "salidas";
         t.clase = Clase::Aire;
         t.porQueAire = QT_TRANSLATE_NOOP("mcp", "cambia qué caras se ven en lo que se transmite");
+        t.aireSi = AireSi::AlCambiar;
         t.idempotent = true;
-        t.description = QT_TRANSLATE_NOOP("mcp", "Tapa todas las caras en lo que se transmite por una salida (YouTube, Twitch, un destino): para cuando hay "
+        t.description = QT_TRANSLATE_NOOP("mcp", "Tapa todas las caras en lo que se transmite, por todas las salidas a la vez (YouTube, Twitch, la vertical): para cuando hay "
             "chicos o gente que no dio permiso. Se analiza en esta computadora, no reconoce a nadie. `modo`: «tapar»; «listo» (no "
             "tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice "
             "cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.");
@@ -197,7 +198,9 @@ void McpService::registerSalidasTools() {
             "ejemplo la cámara de quien da la clase; si otra cámara va encima, ahí se tapa. `detalle: 2` también busca caras "
             "lejanas y usa unas cuatro veces más procesador. Si el detector falla o no llega a tiempo, tapa el cuadro ENTERO: "
             "`ahora.estado` «entero» con el `motivo`. Si ya se transmite sin estar «listo», la transmisión se corta y vuelve "
-            "tapada en unos segundos. No tapa el programa en la computadora, las pantallas de la sala ni lo que ven los que "
+            "tapada en unos segundos. Vale para todas las salidas, también las que se creen después; `salida` solo elige de cuál "
+            "se informa `ahora`, y `salidas` trae las demás. Mientras tapa no sale lo que no se puede tapar: la señal limpia a la red ni subir "
+            "una grabación sin tapar. No tapa el programa en la computadora, las pantallas de la sala ni lo que ven los que "
             "entraron por el enlace.");
         t.inputSchema = {{"type", "object"},
                          {"properties",
@@ -220,8 +223,13 @@ void McpService::registerSalidasTools() {
             const std::string id = salida.empty() ? std::string(ApiMotor::kSalidaPorOmision) : salida;
             json out = json::object();
             const json todas = rt.salidas();
-            for (const json& s : todas.value("salidas", json::array()))
-                if (s.value("id", std::string()) == id) out = s.value("cuidado", json::object());
+            json cadaUna = json::array();
+            for (const json& s : todas.value("salidas", json::array())) {
+                const std::string suya = s.value("id", std::string());
+                if (suya == id) out = s.value("cuidado", json::object());
+                cadaUna.push_back({{"id", suya}, {"estado", rt.engine().cuidadoEstado(suya).value("estado", std::string("apagado"))}});
+            }
+            if (cadaUna.size() > 1) out["salidas"] = std::move(cadaUna);
             if (!out.contains("modo")) out["modo"] = "apagado";
             out["salida"] = id;
             out["ahora"] = rt.engine().cuidadoEstado(salida);

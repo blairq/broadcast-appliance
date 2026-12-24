@@ -8,11 +8,11 @@
     "«hay acople» llegue a audio_set sin que nadie nombre la herramienta."
   ],
   "fuente": "codigo",
-  "cuantas": 870,
+  "cuantas": 876,
   "por_clase": {
-    "lectura": 290,
-    "escritura": 509,
-    "aire": 52,
+    "lectura": 291,
+    "escritura": 512,
+    "aire": 54,
     "ui": 19
   },
   "categorias": [
@@ -706,6 +706,18 @@
         "medio_poner",
         "playlist_control",
         "playlist_crear"
+      ]
+    },
+    {
+      "id": "microfonos",
+      "titulo": "Micrófonos de mesa",
+      "herramientas": [
+        "microfonos_asignar",
+        "microfonos_conectar",
+        "microfonos_estado",
+        "microfonos_palabra",
+        "microfonos_probar",
+        "microfonos_seguir"
       ]
     },
     {
@@ -1424,7 +1436,7 @@
       "id": "conferencia",
       "titulo": "Central de conferencia (Bosch DCN)",
       "resumen": "Micrófonos de banca, pedidos de palabra, siguiente orador.",
-      "texto": "La central del recinto (Bosch DCN Next Generation) la maneja el plugin `bosch-dcn`; estas herramientas hablan de **bancas** (las del Cuerpo), no de unidades.\n1. **Conectar:** `dcn_puertos` (los adaptadores USB-serie) y `dcn_conectar {\"transporte\": \"serie\", \"puerto\": ..., \"velocidad\": 19200}`; por red (CCU2) `{\"transporte\": \"tcp\", \"host\": ...}`; para probar sin el equipo `{\"transporte\": \"simulador\", \"solo_escuchar\": false}`. De fábrica queda en **solo escuchar** (recibe todo, no manda órdenes): se apaga con `dcn_conectar {\"solo_escuchar\": false}` cuando la sala responde bien.\n2. **Unidades:** cada banca necesita su unidad (`dcn_unidad` en el Cuerpo). `dcn_unidades` dice cuáles faltan; `dcn_unidad_asignar {\"aprender_todas\": true}` y alguien aprieta el botón de cada banca en la sala, en orden.\n3. **Operar:** `dcn_estado` (abiertos, pedidos en orden, `siguiente`), `dcn_microfono {\"banca\", \"abierto\"}`, `dcn_siguiente`, `dcn_pedido {\"banca\", \"accion\"}`, `dcn_cerrar_todos` (no toca al presidente), `dcn_modo {\"modo\": \"operador\", \"max_abiertos\": 4}`.\n- La app y la botonera dan la palabra solo en modo **operador**; en los otros modos la central decide y se ve igual lo que pasa.\n- `banca_al_aire` con la central conectada también abre el micrófono de esa banca (y cierra el del anterior); `recinto_orador_terminar` lo cierra.\n- Las que abren o cierran micrófonos son **de aire**: si las dispara algo automático con transmisión, piden confirmar.\n- Cada aviso de micrófono sale en el bus como `plugin/bosch-dcn/conferencia/microfono {banca, abierto}`: Seguir al micrófono (fuente «conferencia») lo usa.\n- **Votación:** `dcn_votacion {\"accion\": \"preparar\", \"tema\": ..., \"menu\": \"si_no_abstencion\"}`, después `abrir` y `cerrar`; `dcn_votacion_resultado` (parciales y nominal por banca); el oficial va a Quórum con `dcn_votacion_a_quorum` (nunca lo cargues sin que una persona lo pida).\n- **Asistencia:** `dcn_asistencia`; `dcn_presentes_quorum {\"activo\": true}` hace que Quórum cuente esos presentes.\n- **Tiempos:** con un orador presencial al aire con tiempo asignado, el reloj de su unidad se configura solo y avisa a un minuto y al terminar (`dcn_tiempo` para hacerlo a mano).\n- **DDI doble:** una DCN-DDI en modo doble son dos micrófonos: la mitad izquierda es la unidad N y la derecha N+256; cada una se asigna a su banca (docs/bosch/dcn-ddi.md).\n- **Funciones sin documentar** (del software de Bosch, sin probar contra una CCU real): `dcn_funciones` las lista y `dcn_funcion {\"nombre\", \"args\"}` las llama; las peligrosas piden `confirmar`. Con nombre propio: `dcn_proximo` (próximo en hablar, turno del llamado nominal), `dcn_cerrar_tras_siguiente {\"activo\": true}`, `dcn_llamado_nominal {\"bancas\": [...]}`. Si el presidente maneja la votación desde su unidad, el estado de `dcn_votacion_resultado` lo sigue solo.\n- Problemas: `dcn_traza {\"activa\": true}` y `dcn_traza {\"ultimas\": 50}` (tramas en hexadecimal y contadores de reenvíos). Guía completa: docs/bosch/open-interface.md."
+      "texto": "La central del recinto (Bosch DCN Next Generation) la maneja el plugin `bosch-dcn`; estas herramientas hablan de **bancas** (las del Cuerpo), no de unidades.\n1. **Conectar:** `dcn_puertos` (los adaptadores USB-serie) y `dcn_conectar {\"transporte\": \"serie\", \"puerto\": ..., \"velocidad\": 19200}`; por red (CCU2) `{\"transporte\": \"tcp\", \"host\": ...}`; para probar sin el equipo `{\"transporte\": \"simulador\", \"solo_escuchar\": false}`. De fábrica queda en **solo escuchar** (recibe todo, no manda órdenes): se apaga con `dcn_conectar {\"solo_escuchar\": false}` cuando la sala responde bien.\n2. **Unidades:** cada banca necesita su unidad (`dcn_unidad` en el Cuerpo). `dcn_unidades` dice cuáles faltan; `dcn_unidad_asignar {\"aprender_todas\": true}` y alguien aprieta el botón de cada banca en la sala, en orden.\n3. **Operar:** `dcn_estado` (abiertos, pedidos en orden, `siguiente`), `dcn_microfono {\"banca\", \"abierto\"}`, `dcn_siguiente`, `dcn_pedido {\"banca\", \"accion\"}`, `dcn_cerrar_todos` (no toca al presidente), `dcn_modo {\"modo\": \"operador\", \"max_abiertos\": 4}`.\n- La app y la botonera dan la palabra solo en modo **operador**; en los otros modos la central decide y se ve igual lo que pasa.\n- `banca_al_aire` con la central conectada también abre el micrófono de esa banca (y cierra el del anterior); `recinto_orador_terminar` lo cierra.\n- Las que abren o cierran micrófonos son **de aire**: si las dispara algo automático con transmisión, piden confirmar.\n- Cada aviso de micrófono sale en el bus como `plugin/bosch-dcn/conferencia/microfono {banca, abierto}`: Seguir al micrófono (fuente «conferencia») lo usa.\n- **Votación:** `dcn_votacion {\"accion\": \"preparar\", \"tema\": ..., \"menu\": \"si_no_abstencion\"}`, después `abrir` y `cerrar`; `dcn_votacion_resultado` (parciales y nominal por banca); el oficial va a Quórum con `dcn_votacion_a_quorum` (nunca lo cargues sin que una persona lo pida).\n- **Asistencia:** `dcn_asistencia`; `dcn_presentes_quorum {\"activo\": true}` hace que Quórum cuente esos presentes.\n- **Tiempos:** con un orador presencial al aire con tiempo asignado, el reloj de su unidad se configura solo y avisa a un minuto y al terminar (`dcn_tiempo` para hacerlo a mano).\n- **DDI doble:** una DCN-DDI en modo doble son dos micrófonos: la mitad izquierda es la unidad N y la derecha N+256; cada una se asigna a su banca (docs/bosch/dcn-ddi.md).\n- **Funciones sin documentar** (del software de Bosch, sin probar contra una CCU real): `dcn_funciones` las lista y `dcn_funcion {\"nombre\", \"args\"}` las llama; las peligrosas piden `confirmar`. Con nombre propio: `dcn_proximo` (próximo en hablar, turno del llamado nominal), `dcn_cerrar_tras_siguiente {\"activo\": true}`, `dcn_llamado_nominal {\"bancas\": [...]}`. Si el presidente maneja la votación desde su unidad, el estado de `dcn_votacion_resultado` lo sigue solo.\n- Problemas: `dcn_traza {\"activa\": true}` y `dcn_traza {\"ultimas\": 50}` (tramas en hexadecimal y contadores de reenvíos). Guía completa: docs/bosch/open-interface.md.\n- **Vista corta (módulo `microfonos`):** donde está, usá `microfonos_*` en vez de las `dcn_*`: `microfonos_conectar`, `microfonos_asignar`, `microfonos_probar`, `microfonos_seguir` (mano, avisa o solo) y `microfonos_palabra`. En sesión reservada, con una placa o en una pausa no cambian nada de lo que sale."
     },
     {
       "id": "sesion",
@@ -12256,7 +12268,7 @@
           },
           "publico": {
             "type": "boolean",
-            "description": "si la web del evento lo muestra y deja bajar (por defecto sí)"
+            "description": "si la web del evento lo muestra y deja bajar (si no se dice, lo que diga el ajuste evento.documentosPublicos)"
           },
           "pagina_tapa": {
             "type": "integer",
@@ -12317,7 +12329,7 @@
           },
           "publico": {
             "type": "boolean",
-            "description": "si la web del evento lo muestra y deja bajar (por defecto sí)"
+            "description": "si la web del evento lo muestra y deja bajar (si no se dice, lo que diga el ajuste evento.documentosPublicos)"
           },
           "pagina_tapa": {
             "type": "integer",
@@ -12482,7 +12494,7 @@
           },
           "publico": {
             "type": "boolean",
-            "description": "si la web del evento lo muestra y deja bajar (por defecto sí)"
+            "description": "si la web del evento lo muestra y deja bajar (si no se dice, lo que diga el ajuste evento.documentosPublicos)"
           },
           "pagina_tapa": {
             "type": "integer",
@@ -14093,7 +14105,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1239
+        "linea": 1242
       },
       "roles": [
         "asistente",
@@ -14177,7 +14189,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1259
+        "linea": 1262
       },
       "roles": [
         "asistente",
@@ -14972,7 +14984,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1274
+        "linea": 1277
       },
       "roles": [
         "asistente",
@@ -15038,7 +15050,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1204
+        "linea": 1207
       },
       "roles": [
         "asistente",
@@ -15122,7 +15134,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1295
+        "linea": 1298
       },
       "roles": [
         "asistente",
@@ -20839,7 +20851,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpSalidasTools.cpp",
-        "linea": 237
+        "linea": 245
       },
       "roles": [
         "asistente"
@@ -22792,6 +22804,239 @@
       ]
     },
     {
+      "nombre": "microfonos_asignar",
+      "titulo": "De quién es cada micrófono",
+      "categoria": "microfonos",
+      "descripcion": "Con `unidad` y la persona (`nombre`, o `banca` en un concejo), ese micrófono queda suyo; con `unidad` sola, de nadie. Sin `unidad`, espera al próximo botón que se apriete en la sala y ese es el suyo. `camara` (y `posicion`) dice qué cámara mostrar cuando hable.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "unidad": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "El número del micrófono (microfonos_estado los da)."
+          },
+          "nombre": {
+            "type": "string",
+            "description": "La persona, como está cargada en el programa (`personas` de microfonos_estado)."
+          },
+          "banca": {
+            "type": "string",
+            "description": "En un concejo, la banca, que ya tiene a su persona."
+          },
+          "cargo": {
+            "type": "string"
+          },
+          "camara": {
+            "type": "string"
+          },
+          "posicion": {
+            "type": "string"
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "asignar microfono a una persona de quien es el microfono apretar el boton camara de cada microfono",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 66
+      },
+      "roles": []
+    },
+    {
+      "nombre": "microfonos_conectar",
+      "titulo": "Conectar los micrófonos de mesa",
+      "categoria": "microfonos",
+      "descripcion": "`como`: red (`donde`: la dirección del equipo), cable (`donde`: el puerto), siempre (el último que se usó en esta computadora), ejemplo (uno de mentira, para practicar sin el equipo) o soltar (deja de usarlo: la sala sigue sola). Tarda unos segundos: cómo quedó lo dice microfonos_estado. El programa empieza solo escuchando; `manejar: true`, con el equipo ya conectado y si la persona lo pide, lo deja además abrir y cerrar micrófonos.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "como": {
+            "type": "string",
+            "enum": [
+              "red",
+              "cable",
+              "siempre",
+              "ejemplo",
+              "soltar"
+            ]
+          },
+          "donde": {
+            "type": "string"
+          },
+          "manejar": {
+            "type": "boolean"
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "conectar los microfonos de la mesa equipo bosch por red por cable de ejemplo practicar",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 44
+      },
+      "roles": []
+    },
+    {
+      "nombre": "microfonos_estado",
+      "titulo": "Cómo están los micrófonos de mesa",
+      "categoria": "microfonos",
+      "descripcion": "Si el equipo está conectado (`equipo`, con el motivo si no), de quién es cada micrófono y con qué cámara (`asientos`), los que no son de nadie (`sueltos`), a quién falta darle uno (`personas` sin `banca`), cuáles están abiertos, qué pasa al abrirse (`hace`) y por qué ahora no cambian nada (`freno`).",
+      "esquema": {
+        "type": "object",
+        "properties": {}
+      },
+      "clase": "lectura",
+      "hilo": "interfaz",
+      "soloLectura": true,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "estado de los microfonos de mesa de quien es cada microfono esta conectado el equipo quien abrio",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 32
+      },
+      "roles": []
+    },
+    {
+      "nombre": "microfonos_palabra",
+      "titulo": "Darle la palabra a un micrófono de la mesa",
+      "categoria": "microfonos",
+      "descripcion": "Le da la palabra a mano a quien tiene ese micrófono (`unidad`, `nombre` o `banca`): su nombre y su cámara, según microfonos_seguir. No abre ni cierra micrófonos. `descartar: true` no acepta al que estaba propuesto.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "unidad": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "El número del micrófono (microfonos_estado los da)."
+          },
+          "nombre": {
+            "type": "string",
+            "description": "La persona, como está cargada en el programa (`personas` de microfonos_estado)."
+          },
+          "banca": {
+            "type": "string",
+            "description": "En un concejo, la banca, que ya tiene a su persona."
+          },
+          "descartar": {
+            "type": "boolean"
+          }
+        }
+      },
+      "clase": "aire",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "darle la palabra al que abrio el microfono aceptar descartar mostrar al que habla en la mesa",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 126
+      },
+      "roles": [],
+      "aire": {
+        "cuando": "siempre",
+        "por_que": "cambia quién tiene la palabra: su nombre y su cámara salen en pantalla"
+      }
+    },
+    {
+      "nombre": "microfonos_probar",
+      "titulo": "Probar los micrófonos de mesa",
+      "categoria": "microfonos",
+      "descripcion": "`activo: true` empieza la prueba: cada micrófono que se abre queda como probado y se dice qué haría (`ultimo` de microfonos_estado), sin cambiar nada de lo que sale. `activo: false` la termina. Con el equipo de ejemplo, `unidad` aprieta el botón de ese micrófono.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "activo": {
+            "type": "boolean"
+          },
+          "unidad": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "El número del micrófono (microfonos_estado los da)."
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "probar los microfonos sin salir al aire prueba de microfonos de la mesa",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 108
+      },
+      "roles": []
+    },
+    {
+      "nombre": "microfonos_seguir",
+      "titulo": "Qué pasa cuando se abre un micrófono",
+      "categoria": "microfonos",
+      "descripcion": "`modo`: mano (nada cambia solo), avisa (propone a quien abrió su micrófono y una persona acepta) o solo (le da la palabra). `rotulo` y `camara` dicen si además pone el nombre en pantalla y elige la cámara. En una sesión reservada, con una placa o en una pausa no cambia nada, con cualquier modo.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "modo": {
+            "type": "string",
+            "enum": [
+              "mano",
+              "avisa",
+              "solo"
+            ]
+          },
+          "rotulo": {
+            "type": "boolean"
+          },
+          "camara": {
+            "type": "boolean"
+          }
+        }
+      },
+      "clase": "aire",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "que el microfono abierto de la palabra ponga el nombre elija la camara solo avisar a mano",
+        "porPrefijo": "microfonos de mesa bosch quien habla boton del microfono sala mesa"
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpMicrofonosTools.cpp",
+        "linea": 92
+      },
+      "roles": [],
+      "aire": {
+        "cuando": "siempre",
+        "por_que": "hace que un micrófono que se abre en la sala cambie la cámara y el nombre que se ven"
+      }
+    },
+    {
       "nombre": "oficio",
       "titulo": "La herramienta de esta versión",
       "categoria": "oficio",
@@ -23137,7 +23382,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 401
+        "linea": 402
       },
       "roles": [
         "asistente",
@@ -23182,7 +23427,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 374
+        "linea": 375
       },
       "roles": [
         "asistente",
@@ -23218,7 +23463,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 438
+        "linea": 439
       },
       "roles": [
         "asistente",
@@ -23316,7 +23561,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 648
+        "linea": 649
       },
       "roles": [
         "asistente",
@@ -23657,7 +23902,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 501
+        "linea": 502
       },
       "roles": [
         "asistente",
@@ -23733,7 +23978,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 553
+        "linea": 554
       },
       "roles": [
         "asistente",
@@ -23761,7 +24006,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 534
+        "linea": 535
       },
       "roles": [
         "asistente",
@@ -23891,7 +24136,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 363
+        "linea": 364
       },
       "roles": [
         "asistente",
@@ -24026,7 +24271,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 467
+        "linea": 468
       },
       "roles": [
         "asistente",
@@ -24054,7 +24299,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 456
+        "linea": 457
       },
       "roles": [
         "asistente",
@@ -24133,7 +24378,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 611
+        "linea": 612
       },
       "roles": [
         "asistente",
@@ -24165,7 +24410,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 598
+        "linea": 599
       },
       "roles": [
         "asistente",
@@ -31198,7 +31443,7 @@
       "nombre": "ocultar_rostros",
       "titulo": "Tapar las caras en lo que se transmite",
       "categoria": "salidas",
-      "descripcion": "Tapa todas las caras en lo que se transmite por una salida (YouTube, Twitch, un destino): para cuando hay chicos o gente que no dio permiso. Se analiza en esta computadora, no reconoce a nadie. `modo`: «tapar»; «listo» (no tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.",
+      "descripcion": "Tapa todas las caras en lo que se transmite, por todas las salidas a la vez (YouTube, Twitch, la vertical): para cuando hay chicos o gente que no dio permiso. Se analiza en esta computadora, no reconoce a nadie. `modo`: «tapar»; «listo» (no tapa, pero mira: al pasar a «tapar» sale tapado desde el primer cuadro, sin cortar); «apagado». Sin argumentos dice cómo va. No es infalible: puede escaparse una cara muy lejana, a oscuras o tapada a medias. Decíselo a quien lo pida.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -31258,7 +31503,7 @@
         "asistente"
       ],
       "aire": {
-        "cuando": "siempre",
+        "cuando": "al_cambiar",
         "por_que": "cambia qué caras se ven en lo que se transmite"
       },
       "porSalida": true
@@ -34405,7 +34650,7 @@
       "nombre": "cc_activar",
       "titulo": "Prender los subtitulos ocultos",
       "categoria": "traduccion",
-      "descripcion": "`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: youtube_http (la API de subtitulos de YouTube: `url` de ingesta del evento; es el unico que hoy le llega a quien mira), 608 (de fabrica: dentro del video; TODAVIA NO SALE, solo queda escrito aca) o ambos. En la respuesta, `llega` dice si alguien los va a ver: si es false, no prometas subtitulos en el vivo.",
+      "descripcion": "`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: 608 (de fabrica: dentro del video, a todos los destinos; se demoran con el retardo y quedan en la grabacion; solo alfabeto latino, ni ruso ni chino), youtube_http (la API de subtitulos de YouTube: `url` de ingesta del evento) o ambos. Un solo idioma a la vez. A los vivos de YouTube ya asignados que todavia no salen se les pide solo que los muestren: prendelos antes de transmitir. En la respuesta, `llega` dice si alguien los puede ver.",
       "esquema": {
         "type": "object",
         "required": [
@@ -34465,7 +34710,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 219
+        "linea": 220
       },
       "roles": [
         "asistente"
@@ -34524,7 +34769,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 233
+        "linea": 234
       },
       "roles": [
         "asistente"
@@ -35155,7 +35400,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 248
+        "linea": 249
       },
       "roles": [
         "asistente"
@@ -35200,7 +35445,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 265
+        "linea": 266
       },
       "roles": [
         "asistente"
@@ -35233,7 +35478,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 316
+        "linea": 317
       },
       "roles": [
         "asistente"
@@ -35266,7 +35511,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 300
+        "linea": 301
       },
       "roles": [
         "asistente"
@@ -35955,7 +36200,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 333
+        "linea": 334
       },
       "roles": [
         "asistente"

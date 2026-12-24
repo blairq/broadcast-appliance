@@ -6,6 +6,7 @@
 
 #include "arranque/ArchivoConfig.hpp"
 
+#include <QRectF>
 #include <QRegularExpression>
 #include <QSortFilterProxyModel>
 #include <QSaveFile>
@@ -198,6 +199,7 @@ void SourcesModel::releer() {
 void SourcesModel::alCambiar(unsigned partes) {
     if ((partes & FotoMotor::Ajustes) != 0) emit guestSlotsChanged();
     if ((partes & FotoMotor::Escenas) == 0) return;
+    emit todasCambio();
     // Si cambiaron las fuentes de la escena que se edita o su orden, se rehace; si no, solo
     // cómo está cada capa (sin rehacer: no se corta un arrastre a medias).
     if (v_.foto().fuentesDe(scene_.toStdString()) != names_) return releer();
@@ -351,6 +353,52 @@ QString SourcesModel::addConAjustes(const QString& typeId, const QString& baseNa
     spec.settingsJson = QJsonDocument(QJsonObject::fromVariantMap(ajustes)).toJson(QJsonDocument::Compact).toStdString();
     const QString nombre = qs(spec.name);
     pedirAgregar(std::move(spec));
+    return nombre;
+}
+
+QVariantList SourcesModel::deTodas() const {
+    QVariantList out;
+    const FotoMotor& foto = v_.foto();
+    for (const FotoMotor::Escena& e : *foto.escenas)
+        for (auto f = e.fuentes.rbegin(); f != e.fuentes.rend(); ++f)
+            out << QVariantMap{{"escena", qs(e.nombre)}, {"name", qs(f->nombre)}, {"typeId", qs(f->tipo)}, {"shown", f->visible},
+                               {"rect", QRectF(f->lugar.x, f->lugar.y, f->lugar.w, f->lugar.h)}};
+    return out;
+}
+
+QString SourcesModel::ponerEnEscenas(const QString& typeId, const QString& baseName, const QVariantMap& ajustes, const QRectF& rect,
+                                     const QStringList& escenas, const QString& cual) {
+    SourceSpec spec;
+    spec.id = cual.isEmpty() ? typeId.toStdString() : v_.foto().tipoDe(cual.toStdString());
+    if (spec.id.empty()) {
+        emit error(tr("No existe la fuente '%1'.").arg(cual));
+        return {};
+    }
+    spec.name = !cual.isEmpty() ? cual.toStdString() : nombreLibre(baseName.trimmed().isEmpty() ? spec.id : baseName.trimmed().toStdString());
+    spec.rect = CanvasRect{static_cast<float>(rect.x()), static_cast<float>(rect.y()), static_cast<float>(rect.width()), static_cast<float>(rect.height())};
+    // Sin ajustes, addSource usa los de la que ya existe.
+    if (cual.isEmpty()) spec.settingsJson = QJsonDocument(QJsonObject::fromVariantMap(ajustes)).toJson(QJsonDocument::Compact).toStdString();
+    // En cuáles ya está se mira acá, en la foto: el pedido va con todo decidido.
+    std::vector<std::pair<std::string, bool>> donde;
+    for (const QString& e : escenas) {
+        const std::vector<std::string> hay = v_.foto().fuentesDe(e.toStdString());
+        donde.emplace_back(e.toStdString(), std::find(hay.begin(), hay.end(), spec.name) != hay.end());
+    }
+    const QString nombre = qs(spec.name);
+    ++pendientes_[spec.name].pedidos; // el nombre queda tomado
+    v_.pedir(
+        this, "fuente_en_escenas",
+        [&rt = rt_, spec, donde]() {
+            std::string e;
+            for (const auto& [escena, esta] : donde)
+                if (!(esta ? rt.setSourceRect(escena, spec.name, spec.rect) : rt.addSource(escena, spec)) && e.empty()) e = rt.lastError();
+            return e;
+        },
+        [this, n = spec.name](const std::string& e) {
+            if (auto it = pendientes_.find(n); it != pendientes_.end() && --it->second.pedidos <= 0) pendientes_.erase(it);
+            if (!e.empty()) emit error(qs(e));
+            emit puesta(qs(n), qs(e));
+        });
     return nombre;
 }
 

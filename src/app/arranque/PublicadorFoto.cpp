@@ -13,6 +13,7 @@
 #include "emision/InputSpecs.hpp"
 #include "emision/SalidasConfig.hpp"
 #include "emision/TurnoMotor.hpp"
+#include "comun/Tramos.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "platform/Instancia.hpp"
 
@@ -231,6 +232,10 @@ void PublicadorFoto::armarFoto(FotoMotor& f, unsigned p) {
                     previa = &a;
                 }
             x.grabaDesdeMs = desdeMs(x.grabando, caida, previa != nullptr ? previa->grabaDesdeMs : 0);
+            if (x.grabando)
+                x.parteDesdeMs = previa == nullptr || previa->parteDesdeMs == 0 ? x.grabaDesdeMs
+                                 : tramos::base(x.archivo) == tramos::base(previa->archivo) ? previa->parteDesdeMs
+                                                                                           : desdeMs(true, false, 0);
             x.transmiteDesdeMs = desdeMs(x.transmitiendo, x.reconectando, previa != nullptr ? previa->transmiteDesdeMs : 0);
             f.salidas.push_back(std::move(x));
         }

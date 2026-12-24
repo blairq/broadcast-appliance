@@ -10,9 +10,11 @@
 #include <QJsonArray>
 #include <QPainter>
 #include <QPainterPath>
+#include <QTimer>
 
 #include <algorithm>
 
+#include "ajustes/Ajustes.hpp"
 #include "emision/ChatOverlaySource.hpp"
 #include "emision/PintorAire.hpp"
 #include "ui/ConferenceClient.hpp"
@@ -41,12 +43,44 @@ ChatOverlayRenderer::ChatOverlayRenderer(YouTubeViewModel& yt, ConferenceViewMod
 
 ChatOverlayRenderer::~ChatOverlayRenderer() { pintor_.reset(); }
 
+namespace {
+QString deQuien(const ChatOverlayRenderer::Message& m) { return m.cuenta.isEmpty() ? QString() : m.source + ":" + m.cuenta; }
+/// Lo que traen igual YouTube y Twitch.
+void comun(ChatOverlayRenderer::Message& msg, const QJsonObject& m) {
+    msg.id = m.value("id").toString();
+    msg.cuenta = m.value("cuenta").toString();
+    msg.tipo = m.value("tipo").toString();
+    msg.cantidad = m.value("cantidad").toInt();
+    msg.monto = m.value("monto").toString();
+}
+} // namespace
+
 std::vector<ChatOverlayRenderer::Message> ChatOverlayRenderer::collect() const {
+    std::vector<Message> l = juntar();
+    if (!ocultos_.isEmpty())
+        std::erase_if(l, [this](const Message& m) { return ocultos_.contains(m.key) || ocultos_.contains(deQuien(m)); });
+    return l;
+}
+
+ChatOverlayRenderer::Message ChatOverlayRenderer::ocultar(const QString& key, bool cuenta) {
+    for (const Message& m : juntar())
+        if (m.key == key) {
+            ocultos_.insert(key);
+            if (cuenta && !m.cuenta.isEmpty()) ocultos_.insert(deQuien(m));
+            destacados_.remove(key);
+            alCambiar();
+            return m;
+        }
+    return {};
+}
+
+std::vector<ChatOverlayRenderer::Message> ChatOverlayRenderer::juntar() const {
     std::vector<Message> out;
     for (const QJsonValue& v : yt_.chatMessages()) {
         const QJsonObject m = v.toObject();
         Message msg;
-        msg.key = "yt:" + m.value("id").toString();
+        comun(msg, m);
+        msg.key = "yt:" + msg.id;
         msg.source = "youtube";
         msg.author = m.value("author").toString();
         msg.text = m.value("text").toString();
@@ -61,7 +95,8 @@ std::vector<ChatOverlayRenderer::Message> ChatOverlayRenderer::collect() const {
     for (const QJsonValue& v : tw_.chatMessages()) {
         const QJsonObject m = v.toObject();
         Message msg;
-        msg.key = "tw:" + m.value("id").toString();
+        comun(msg, m);
+        msg.key = "tw:" + msg.id;
         msg.source = "twitch";
         msg.author = m.value("author").toString();
         msg.text = m.value("text").toString();
@@ -76,7 +111,8 @@ std::vector<ChatOverlayRenderer::Message> ChatOverlayRenderer::collect() const {
     for (const QJsonValue& v : fb_.chatMessages()) {
         const QJsonObject m = v.toObject();
         Message msg;
-        msg.key = "fb:" + m.value("id").toString();
+        comun(msg, m);
+        msg.key = "fb:" + msg.id;
         msg.source = "facebook";
         msg.author = m.value("author").toString();
         msg.text = m.value("text").toString();
@@ -91,6 +127,7 @@ std::vector<ChatOverlayRenderer::Message> ChatOverlayRenderer::collect() const {
         Message msg;
         msg.key = "room:" + QString::number(m.value("seq").toInteger());
         msg.source = "room";
+        msg.cuenta = m.value("fromId").toString();
         msg.author = m.value("fromId").toString() == "host" ? "Produccion" : m.value("fromName").toString();
         msg.text = m.value("text").toString();
         msg.atMs = static_cast<qint64>(m.value("atMs").toDouble());
@@ -150,6 +187,7 @@ QImage ChatOverlayRenderer::render(const std::vector<Message>& msgs, int width, 
                                                                 : "▶ ";
                 label = icon + label;
             }
+            if (!it->monto.isEmpty()) label += " · " + it->monto;
             p.drawText(QRect(2 * pad, top + pad, textW, nameH), Qt::AlignLeft | Qt::AlignVCenter,
                        fn.elidedText(label, Qt::ElideRight, textW));
         }
@@ -166,6 +204,13 @@ bool ChatOverlayRenderer::destacar(const QString& key) {
         if (m.key == key) {
             destacados_.insert(key);
             recoger();
+            // Sin esto queda en pantalla hasta que alguien se acuerde.
+            if (const int s = ba::ajustes::entero("chat.destacadoS", 0); s > 0)
+                QTimer::singleShot(std::chrono::seconds(s), this, [this, key]() {
+                    if (!destacados_.contains(key)) return;
+                    quitarDestacado(key);
+                    emit mensajesCambio();
+                });
             return true;
         }
     return false;

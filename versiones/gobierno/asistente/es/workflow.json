@@ -117,16 +117,28 @@
           "comprueba": "Tocar dos bancas de punta a punta: la cámara encuadra a cada una."
         },
         {
+          "id": "microfonos_mesa",
+          "nombre": "Preparar los micrófonos de la mesa",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Integrantes",
+          "que": "Solo si la sala tiene micrófonos Bosch con botón; si no, saltearlo. Conectar el equipo, decir de quién es cada micrófono y qué cámara lo toma, y elegir qué pasa cuando alguien abre el suyo: nada, un aviso, o que tenga la palabra solo. Las bancas ya están: falta decir qué micrófono es el de cada una. La dirección del equipo la sabe quien lo instaló. Sin el equipo cerca se puede practicar con uno de ejemplo.",
+          "toca": "«Micrófonos de la mesa»: «Conectar los micrófonos…». Después, el nombre de cada persona y el botón de su micrófono, y «Probar».",
+          "resultado": "Al abrir su micrófono, quien habla aparece con su nombre y su cámara. En reserva, en el cuarto intermedio o con una placa puesta, un micrófono abierto no cambia nada de lo que se ve.",
+          "comprueba": "Con «Probar» puesto, cada uno aprieta su botón: aparece su nombre y dice qué haría, sin cambiar lo que se ve."
+        },
+        {
           "id": "subtitulos",
           "nombre": "Dejar listos los subtítulos",
           "quien": [
             "prensa"
           ],
           "pantalla": "Integrantes",
-          "que": "Bajar una vez lo que hace falta para escuchar, elegir el sonido de la sala y prenderlos. Lo que se dice queda escrito en un archivo. Para que además salga en el vivo, pegar la dirección de subtítulos que da YouTube Studio en la transmisión de ese día.",
-          "toca": "«Subtítulos»: «Bajar lo que hace falta», la dirección de YouTube y «Prender los subtítulos».",
-          "resultado": "Lo que se dice sale escrito en el vivo y queda en un archivo para quien toma nota.",
-          "comprueba": "Decir el nombre de un integrante: abajo aparece bien escrito. Si se lee «En el vivo no salen», falta la dirección."
+          "que": "Bajar una vez lo que hace falta para escuchar, elegir el sonido de la sala y prenderlos antes de salir en vivo: si no, YouTube puede no mostrarlos. Lo que se dice queda escrito en un archivo y sale en el vivo. La dirección que da YouTube Studio hace falta solo si el botón CC no aparece, y es una por transmisión.",
+          "toca": "«Subtítulos»: «Bajar lo que hace falta», el sonido y «Prender los subtítulos».",
+          "resultado": "Quien mira el vivo prende los subtítulos con el botón CC. Lo que se dice queda en un archivo para quien toma nota. En sesión reservada no se escribe ni sale nada.",
+          "comprueba": "Decir el nombre de un integrante: abajo aparece bien escrito, y dice «Salen en el vivo». Ya en vivo, prender CC desde un celular."
         },
         {
           "id": "direccion_fija",
@@ -549,10 +561,10 @@
           ],
           "pantalla": "Trabajo",
           "cuando": "Visita una escuela, o alguien del público pide no salir.",
-          "que": "Preguntar al docente o a quien acompaña qué personas no pueden salir. Usar las cámaras que toman solo las bancas y dejar afuera al público mientras estén.",
-          "toca": "La escena que muestra solo las bancas o la presidencia.",
-          "resultado": "Nadie que no quiera, o no pueda, sale en la transmisión ni queda grabado.",
-          "comprueba": "En «Lo que se ve» no hay caras del público. Repetirlo en cada cambio de escena."
+          "que": "Preguntar al docente o a quien acompaña qué personas no pueden salir. Lo más seguro es usar las cámaras que toman solo las bancas. Si el público igual entra en cuadro, tapar las caras: antes de salir en vivo, para no cortar después, y dejando sin tapar las cámaras que toman solo a quienes sesionan.",
+          "toca": "La escena que muestra solo las bancas o la presidencia. Para tapar, «Preparar», «Las caras del público»: «Tapar las caras en la transmisión» y, en «Cámaras que no se tapan», las de las bancas. También está en «Salir en vivo».",
+          "resultado": "Quien no quiere, o no puede, no sale en la transmisión. La grabación queda sin tapar, salvo que se prenda «Taparlas también en la grabación».",
+          "comprueba": "En «Así se ve afuera», las caras del público están tapadas y las de quienes sesionan se ven. No es infalible: se le puede escapar una cara lejana, de costado o cortada por el borde. Repetirlo en cada cambio de escena."
         },
         {
           "id": "sobre_tablas",
@@ -596,6 +608,19 @@
           "toca": "El programa y, si hace falta, «Salir en vivo» con el mismo vivo.",
           "resultado": "Se retoma en el mismo punto, sin votar de nuevo.",
           "comprueba": "Los votos en pantalla son los que se tomaron. Si alguno no coincide con el papel, corregirlo antes de proclamar."
+        },
+        {
+          "id": "microfonos_fallan",
+          "nombre": "Los micrófonos de la mesa muestran a otro, o se desconectan",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Aparece quien no habla, o se avisa que se cortó la conexión con los micrófonos.",
+          "que": "Pasar a mano y elegir a quien habla. El sonido de la sala no depende del programa: sigue aunque se corte la conexión.",
+          "toca": "Arriba de lo que se ve: «Pasar a mano», y el nombre de quien habla. La cámara, en «Escenas».",
+          "resultado": "Lo que se ve lo decide una persona hasta que se vuelva a elegir otra cosa en «Micrófonos de la mesa».",
+          "comprueba": "Se abre otro micrófono y nada cambia solo."
         }
       ]
     },

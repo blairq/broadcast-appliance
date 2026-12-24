@@ -268,7 +268,7 @@ def copiar_medios(dest):
 
 
 SIN_PLACA = ("Espera", "Cierre", "PDF", "Pausa", "Entretiempo", "QR grande", "Placa", "Para la sala", "El orden de hoy", "Para el coro",
-             "Mural")  # en español: T al comparar
+             "Mural", "Lámina")  # en español: T al comparar
 
 
 def con_placa(escenas):
@@ -301,7 +301,7 @@ def revisar_guion(titulo, escenas, bloques):
 
 
 # Las que van solas a un proyector o a un monitor, nunca al aire.
-DE_SALA = ("Para la sala", "El orden de hoy", "Para el coro", "Mural")
+DE_SALA = ("Para la sala", "El orden de hoy", "Para el coro", "Mural", "Lámina")
 CELEBRACIONES = ("ceremonia", "culto", "misa", "casamiento")
 
 
@@ -453,6 +453,11 @@ def p(titulo, extra_escenas, bloques, padron=None, discursos=None, oficio=None, 
 def mural():
     """La escena del mural de nombres (assets/graficos/mural-egresados): lo llena la lista del acto."""
     return escena("Mural", [fondo(), grafico("Mural", "mural-egresados")])
+
+
+def lamina():
+    """La lámina de quien recibe el diploma (assets/graficos/lamina-egresado): su foto, su nombre y una frase."""
+    return escena("Lámina", [fondo(), grafico("Lámina", "lamina-egresado")])
 
 
 # Un acto no trae invitados de afuera ni diapositivas: en un apuro, la escena que se busca tiene que estar a la vista.
@@ -616,7 +621,7 @@ def escenarios():
                              fuente("image_source", "Escudo", (0.02, 0.03, 0.1, 0.17), {"file": ""})]),
         escena("Egresados", [camara(), zocalo()]),
         escena("Plano general", [camara(), zocalo()]),
-        mural()], [
+        mural(), lamina()], [
         apertura_del_acto(),
         bloque("Himno y banderas", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),
         bloque("Palabras de autoridades", [c_escena("Escenario"),
@@ -782,7 +787,8 @@ def escenarios():
         escena("Egresados", [camara(), zocalo()]),
         escena("Plano general", [camara(), zocalo()]),  # para quien no tiene permiso de imagen
         mural(),
-        escena("Fotos", [fondo(), pdf()])], [
+        escena("Fotos", [fondo(), pdf()]),
+        lamina()], [  # la última: es para el salón, y no corre de lugar a las que se buscan en un apuro
         apertura_del_acto(),
         bloque("Banderas e Himno", [c_escena("Escenario"), c_nota("Ingreso de banderas e Himno Nacional", 300)]),
         bloque("Palabras", [c_escena("Escenario"), c_nota("Discursos. El nombre, a la derecha: «Autoridades», «Mostrar»", 420),

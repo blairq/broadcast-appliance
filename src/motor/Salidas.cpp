@@ -11,6 +11,7 @@
 #include "Piezas.hpp"
 #include "Reloj.hpp"
 #include "RetardoSalida.hpp"
+#include "Subtitulos608.hpp"
 
 #include <gst/video/video.h>
 
@@ -49,6 +50,8 @@ std::int64_t esperaReconexionNs(int intentos) {
     for (int i = 1; i < intentos && s < tope; ++i) s *= 2;
     return static_cast<std::int64_t>(std::min(s, tope)) * static_cast<std::int64_t>(GST_SECOND);
 }
+/// Los segundos seguidos que tiene que salir la transmisión para darla por recuperada.
+constexpr int kVolvioS = 3;
 /// La espera antes de rearmar algo que se cortó solo (una grabación, un codificador):
 /// 0,5-1-2-5 s y después cada 5 s. Corta al principio: casi siempre vuelve enseguida.
 std::int64_t esperaRearmeNs(int intentos) {
@@ -339,6 +342,20 @@ class Codificacion {
             gst_object_unref(sp);
         }
     }
+    /// Un subtítulo oculto para los cuadros que siguen (Subtitulos608.hpp). Las transmisiones que
+    /// comparten el codificador mandan el mismo: por su `orden` (que solo crece) se escribe una vez.
+    void subtitulo(std::uint64_t orden, const std::string& texto, double segundos) {
+        std::lock_guard<std::mutex> l(subM_);
+        if (orden <= subOrden_) return;
+        subOrden_ = orden;
+        subtitulos_.texto(texto, segundos);
+        conSubtitulos_ = subtitulos_.activo();
+    }
+    /// Saca el que se ve y los que esperaban.
+    void borrarSubtitulos() {
+        std::lock_guard<std::mutex> l(subM_);
+        subtitulos_.borrar();
+    }
     /// Lo que tarda el codificador (lo que dice su latencia; si todavía no la sabe, dos cuadros).
     std::int64_t latenciaNs() {
         std::lock_guard<std::mutex> l(mu_);
@@ -428,6 +445,45 @@ class Codificacion {
     }
 
    private:
+    static GstPadProbeReturn alCodificado(GstPad*, GstPadProbeInfo* info, gpointer d) {
+        auto* yo = static_cast<Codificacion*>(d);
+        if (!yo->conSubtitulos_.load(std::memory_order_relaxed)) return GST_PAD_PROBE_OK;
+        GstBuffer* b = GST_PAD_PROBE_INFO_BUFFER(info);
+        if (b == nullptr || !GST_BUFFER_PTS_IS_VALID(b)) return GST_PAD_PROBE_OK;
+        // Los codificadores del programa no reordenan (Codificadores: sin cuadros B): el orden en
+        // que salen es el orden en que se ven, y los pares van en ese orden.
+        const auto ts = static_cast<std::int64_t>(GST_BUFFER_PTS(b));
+        GstMapInfo m;
+        if (!gst_buffer_map(b, &m, GST_MAP_READ)) return GST_PAD_PROBE_OK;
+        const std::size_t lugar = lugarDelSei(m.data, m.size);
+        GstBuffer* con = nullptr;
+        if (lugar < m.size) {
+            std::vector<std::uint8_t> sei;
+            {
+                std::lock_guard<std::mutex> l(yo->subM_);
+                const std::int64_t pasa = ts - yo->subTs_;
+                yo->subTs_ = ts;
+                if (pasa >= 8'000'000 && pasa <= 100'000'000) yo->subLugares_ = static_cast<int>((pasa * 600 + 500'000'000) / 1'000'000'000);
+                Par608 par{};
+                const bool toca = yo->subtitulos_.par(ts, par);
+                sei = seiSubtitulos(toca ? &par : nullptr, yo->subLugares_);
+            }
+            con = gst_buffer_new_allocate(nullptr, m.size + sei.size(), nullptr);
+            if (con != nullptr) {
+                gst_buffer_fill(con, 0, m.data, lugar);
+                gst_buffer_fill(con, lugar, sei.data(), sei.size());
+                gst_buffer_fill(con, lugar + sei.size(), m.data + lugar, m.size - lugar);
+                gst_buffer_copy_into(con, b, static_cast<GstBufferCopyFlags>(GST_BUFFER_COPY_FLAGS | GST_BUFFER_COPY_TIMESTAMPS | GST_BUFFER_COPY_META), 0, static_cast<gsize>(-1));
+            }
+        }
+        gst_buffer_unmap(b, &m);
+        if (con != nullptr) {
+            gst_buffer_unref(b);
+            GST_PAD_PROBE_INFO_DATA(info) = con;
+        }
+        return GST_PAD_PROBE_OK;
+    }
+
     /// Arma el pipeline (con mu_). Con video, prueba las fábricas en orden: la que no
     /// arranca va a la lista negra y sigue con la próxima.
     std::string armar() {
@@ -470,6 +526,14 @@ class Codificacion {
             if (parse != nullptr) gst_object_unref(parse);
             if (ok) {
                 cod_ = GST_ELEMENT(gst_object_ref(cod));
+                // Los subtítulos ocultos se meten en el cuadro ya codificado: así van a todo lo
+                // que lo lee, y con retardo se demoran con él.
+                if (GstElement* h = gst_bin_get_by_name(GST_BIN(p), "parse")) {
+                    GstPad* hp = gst_element_get_static_pad(h, "src");
+                    gst_pad_add_probe(hp, GST_PAD_PROBE_TYPE_BUFFER, &Codificacion::alCodificado, this, nullptr);
+                    gst_object_unref(hp);
+                    gst_object_unref(h);
+                }
                 // Lo que entra y lo que sale del codificador (el vigía de tic).
                 if (GstElement* c = gst_bin_get_by_name(GST_BIN(p), "cola")) {
                     GstPad* sp = gst_element_get_static_pad(c, "src");
@@ -556,6 +620,13 @@ class Codificacion {
     std::uint64_t entranAntes_ = 0, salenAntes_ = 0;
     std::int64_t sinSalirDesdeNs_ = 0, reintentoNs_ = 0, latNs_ = -1;
     int intentos_ = 0;
+    // --- Los subtítulos ocultos: los pone quien transmite, los lee el hilo del codificador ---
+    std::mutex subM_;
+    Codificador608 subtitulos_;
+    std::atomic<bool> conSubtitulos_{false}; ///< hubo alguno (hasta ahí los cuadros pasan sin tocarse)
+    std::uint64_t subOrden_ = 0;
+    std::int64_t subTs_ = 0;
+    int subLugares_ = 20;
 };
 
 namespace {
@@ -1365,6 +1436,7 @@ struct Transmision::Envio {
     bool respaldo = false;
     GstElement* pipeline = nullptr;
     int intentos = 0;
+    int seguidos = 0; ///< segundos seguidos que lleva saliendo algo desde que se armó
     std::int64_t reintentoNs = 0;
     std::string error;
     std::atomic<std::uint64_t> bytes{0}, cuadros{0};
@@ -1376,7 +1448,7 @@ struct Transmision::Envio {
     std::int64_t latenciaNs = 0;
     MedidorEdad edad; ///< la edad de lo que sale (medida)
     bool conectado(std::int64_t ahora) const {
-        return pipeline != nullptr && ultimoDatoNs != 0 && ahora - ultimoDatoNs < ajustes::sANs("stream.sinDatosS", 2);
+        return pipeline != nullptr && intentos == 0 && ultimoDatoNs != 0 && ahora - ultimoDatoNs < ajustes::sANs("stream.sinDatosS", 2);
     }
 };
 
@@ -1463,6 +1535,7 @@ std::string Transmision::armar(Envio& en) {
     en.medidoNs = ahoraNs();
     en.bytesAntes = en.bytes.load();
     en.ultimoDatoNs = 0;
+    en.seguidos = 0;
     if (codV_) {
         en.generacionV = codV_->generacion();
         codificador_ = codV_->fabrica();
@@ -1575,6 +1648,8 @@ void Transmision::parar() {
 
 void Transmision::tapar(int fundidoMs) {
     std::lock_guard<std::mutex> l(mu_);
+    // Lo que no se ve ni se oye tampoco se lee.
+    if (!tapada_ && codV_) codV_->borrarSubtitulos();
     tapada_ = true;
     if (retardo_) retardo_->tapar(std::max(0, fundidoMs) * 1'000'000LL);
 }
@@ -1583,6 +1658,11 @@ void Transmision::destapar() {
     std::lock_guard<std::mutex> l(mu_);
     tapada_ = false;
     if (retardo_) retardo_->destapar();
+}
+
+void Transmision::subtitulo(std::uint64_t orden, const std::string& texto, double segundos) {
+    std::lock_guard<std::mutex> l(mu_);
+    if (codV_ && !tapada_) codV_->subtitulo(orden, texto, segundos);
 }
 
 bool Transmision::andando() const {
@@ -1622,9 +1702,11 @@ void Transmision::atender(Envio& en, std::int64_t ahora) {
     if (ahora - en.medidoNs >= 1'000'000'000LL) {
         const std::uint64_t b = en.bytes.load();
         en.kbps = static_cast<double>(b - en.bytesAntes) * 8.0 / 1000.0 / (static_cast<double>(ahora - en.medidoNs) / 1e9);
+        en.seguidos = b != en.bytesAntes ? en.seguidos + 1 : 0;
         if (b != en.bytesAntes) {
             en.ultimoDatoNs = ahora;
-            if (en.intentos > 0) {
+            // Los primeros datos salen de la cola aunque del otro lado no haya nadie: recién volvió si sigue.
+            if (en.intentos > 0 && en.seguidos >= kVolvioS) {
                 registrar(Nivel::Info, llenar(traducir("motor", "transmisión: volvió (después de %1 intentos)"), {std::to_string(en.intentos)}));
                 en.intentos = 0;
             }

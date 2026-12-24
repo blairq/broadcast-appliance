@@ -1,22 +1,23 @@
 # Ocultar rostros
 
-Tapa todas las caras en lo que se transmite por una salida. Es para cuando hay chicos, o gente que no
+Tapa las caras en todo lo que se transmite. Es para cuando hay chicos, o gente que no
 dio permiso para salir. La imagen se analiza en la computadora: no se manda a ningún lado, no se
 reconoce a nadie y no se estima la edad. Tapa a todos, y quien opera dice qué cámara queda sin tapar.
 
-**No es infalible.** Puede escaparse una cara muy lejana, a oscuras, muy de costado o tapada a medias.
+**No es infalible.** Puede escaparse una cara muy lejana, a oscuras, muy de costado, tapada a medias o cortada por el borde de la imagen.
 Baja el riesgo, no reemplaza el permiso de las familias ni mirar la señal antes de salir.
 
 ## Qué tapa y qué no
 
 | Lo que sale | Con «Ocultar rostros» |
 |---|---|
-| YouTube, Twitch y los demás destinos de esa salida | tapado |
-| La señal limpia hacia un destino de red | no arranca mientras esté prendido (saldría sin tapar) |
+| Todas las salidas (la principal, la vertical, una segunda) y todos sus destinos | tapado |
+| Una salida que se crea después | nace tapada |
+| La señal limpia hacia un destino de red | no arranca; si ya salía, se corta y avisa por qué |
+| Subir a YouTube (no privado) o a Facebook una grabación sin tapar | no se sube y dice por qué |
 | La grabación y la repetición | limpias, salvo que se elija taparlas (rige desde la próxima) |
 | El programa en la computadora y las pantallas de la sala | sin tapar |
 | Lo que ven los que entraron por el enlace | sin tapar |
-| Otra salida | como diga la suya |
 
 Con el emisor aparte, la transmisión y la grabación salen del mismo canal: las dos van tapadas.
 
@@ -31,7 +32,14 @@ pocos segundos. Conviene dejarla en «listo» al preparar.
 
 La transmisión sale 400 ms más tarde, con su sonido a la par.
 
-## Opciones (`cuidado` de cada salida, en `Config/salidas.json`)
+Lo que no se controla: una grabación vieja, de cuando no se tapaba, si ahora está elegido tapar también
+la grabación; las grabaciones de otros eventos; y un video subido como privado que después se hace público
+en YouTube.
+
+## Opciones (`cuidado`, en `Config/salidas.json`)
+
+Es el mismo para todas las salidas: cambiarlo en una lo cambia en las demás. Si un archivo viejo trae uno
+distinto en cada salida, vale el más estricto.
 
 | Clave | Valores | Qué hace |
 |---|---|---|

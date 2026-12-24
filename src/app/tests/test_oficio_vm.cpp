@@ -44,7 +44,7 @@ void delEvento() {
         guardado();
     }
     OficioViewModel otra(partes(raiz, "a", "torneo"));
-    CHECK(otra.vistaJson()["nombre"] == "Copa" && !otra.puedeDeshacer(), "al volver a abrir está");
+    CHECK(otra.vistaJson()["nombre"] == "Copa" && otra.puedeDeshacer(), "al volver a abrir está, y se puede deshacer");
 }
 
 void delEquipo() {

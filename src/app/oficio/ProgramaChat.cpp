@@ -20,6 +20,17 @@ constexpr std::int64_t kEsperaMs = 15'000, kRelojMs = 2'000;
 /// Con retardo se suma además lo que tarda la plataforma, para que nadie se quede sin votar.
 constexpr std::int64_t kAtrasoMs = 5'000;
 
+constexpr std::size_t kAvisos = 100;
+/// Cuánto se ve cada alerta, y el hueco para que la siguiente entre de nuevo. Una fila más larga que esto llega
+/// tan tarde que ya no se entiende: esas quedan solo en la lista.
+constexpr std::int64_t kAlertaMs = 7'000, kHuecoMs = 1'500, kFilaMs = 90'000;
+constexpr std::int64_t kViejoMs = 10 * 60'000; ///< un aviso más viejo que esto es de antes de reconectar
+constexpr int kCantidadMax = 1'000'000;
+
+bool esAviso(const std::string& tipo) {
+    return tipo == "suscripcion" || tipo == "regalo" || tipo == "raid" || tipo == "superchat" || tipo == "miembro";
+}
+
 /// Para comparar lo que escribe la gente: minúsculas, sin acentos y sin espacios de más.
 std::string plano(const std::string& s) {
     static const std::pair<const char*, char> kAcentos[] = {
@@ -126,6 +137,34 @@ void archivar(json& d, const Momento& m) {
     l.insert(l.begin(), r);
     if (l.size() > kResultados) l.erase(l.begin() + static_cast<std::ptrdiff_t>(kResultados), l.end());
 }
+/// Al reconectar, la plataforma puede mandar de nuevo lo de hace un rato: no se agradece ni se suma dos veces.
+bool esNuevo(const json& d, const json& x, const Momento& m) {
+    const std::int64_t ms = x.value("ms", 0LL);
+    if (ms <= 0) return true;
+    if (ms < m.ahoraMs - kViejoMs) return false;
+    return std::none_of(d["avisos"].begin(), d["avisos"].end(), [&](const json& a) {
+        return a.value("ms", 0LL) == ms && texto(a, "tipo") == texto(x, "tipo") && texto(a, "nombre") == texto(x, "author") && texto(a, "fuente") == texto(x, "source");
+    });
+}
+
+/// Un aviso nuevo: a la lista, a la fila de la pantalla y a la meta.
+void avisar(json& d, const json& x, const Momento& m) {
+    json& l = d["avisos"];
+    if (!l.is_array()) l = json::array();
+    json a = {{"id", idNuevo(l, "a")}, {"tipo", texto(x, "tipo")}, {"nombre", texto(x, "author")}, {"fuente", texto(x, "source")},
+              {"cantidad", std::clamp(entero(x, "cantidad", 1), 1, kCantidadMax)}, {"monto", texto(x, "monto")}, {"texto", texto(x, "text")},
+              {"ms", x.value("ms", 0LL) > 0 ? x.value("ms", 0LL) : m.ahoraMs}, {"desdeMs", 0}, {"prueba", logico(x, "prueba")}};
+    if (logico(d["alertas"], "pantalla", true) || logico(a, "prueba")) {
+        std::int64_t desde = m.ahoraMs;
+        for (const auto& o : l)
+            if (const std::int64_t s = o.value("desdeMs", 0LL); s > 0) desde = std::max(desde, s + kAlertaMs + kHuecoMs);
+        if (desde <= m.ahoraMs + kFilaMs) a["desdeMs"] = desde;
+    }
+    if (!logico(a, "prueba") && d["meta"].is_object() && logico(d["alertas"], "meta", true))
+        d["meta"]["van"] = entero(d["meta"], "van") + suscripciones(a);
+    l.push_back(a);
+    if (l.size() > kAvisos) l.erase(l.begin());
+}
 } // namespace
 
 std::optional<std::string> aplicar(json& d, const std::string& accion, const json& a, const Momento& m) {
@@ -152,6 +191,8 @@ std::optional<std::string> aplicar(json& d, const std::string& accion, const jso
         return "";
     }
     if (accion == "contar") {
+        for (const auto& x : a.value("mensajes", json::array()))
+            if (esAviso(texto(x, "tipo")) && !texto(x, "author").empty() && esNuevo(d, x, m)) avisar(d, x, m);
         if (!escucha(d)) return "";
         const std::int64_t desde = j.value("desdeMs", 0LL), hasta = j.value("hastaMs", 0LL);
         if (hasta > 0 && m.ahoraMs > hasta + kEsperaMs) return "";
@@ -207,6 +248,30 @@ std::optional<std::string> aplicar(json& d, const std::string& accion, const jso
         j["sacados"].push_back(id);
         // Si era quien ganó, el sorteo queda como antes de sacarla.
         if (!j["salieron"].empty() && texto(j["salieron"].back(), "id") == id) j["salieron"].erase(j["salieron"].size() - 1), j["mostrado"] = false;
+        return "";
+    }
+    if (accion == "alertas") {
+        if (!d["alertas"].is_object()) d["alertas"] = json::object();
+        for (const char* k : {"pantalla", "meta", "web"})
+            if (a.contains(k)) d["alertas"][k] = logico(a, k);
+        // Apagarlas saca también la que se está viendo y las que esperan.
+        if (!logico(d["alertas"], "pantalla", true))
+            for (auto& x : d["avisos"]) x["desdeMs"] = 0;
+        return "";
+    }
+    if (accion == "probar_alerta") {
+        for (auto it = d["avisos"].begin(); it != d["avisos"].end();) it = logico(*it, "prueba") ? d["avisos"].erase(it) : it + 1;
+        const std::string tipo = texto(a, "tipo");
+        avisar(d, {{"tipo", esAviso(tipo) ? tipo : "suscripcion"}, {"author", traducir("oficio", "Prueba")}, {"cantidad", entero(a, "cantidad", 1)},
+                   {"monto", texto(a, "monto")}, {"prueba", true}}, m);
+        return "";
+    }
+    if (accion == "quitar_aviso") {
+        std::string e;
+        const json* x = pedirPorId(d["avisos"], a, e);
+        if (x == nullptr) return e;
+        if (!logico(*x, "prueba") && d["meta"].is_object() && logico(a, "de_la_meta")) d["meta"]["van"] = std::max(0, entero(d["meta"], "van") - suscripciones(*x));
+        quitarPorId(d["avisos"], texto(a, "id"));
         return "";
     }
     if (accion == "quitar_juego") {
@@ -283,6 +348,29 @@ json rotulo(const json& v, const json& colores, int faltan) {
     return {{"grafico", "votacion"}, {"valores", conColores({{"datos", datos.dump()}}, colores)}, {"avisar", texto(v, "estado") == "abierto"}};
 }
 
+json alerta(const json& d, const Momento& m) {
+    for (const auto& a : d.value("avisos", json::array()))
+        if (const std::int64_t s = a.value("desdeMs", 0LL); s > 0 && m.ahoraMs >= s && m.ahoraMs < s + kAlertaMs) {
+            json v = json::object();
+            for (const char* k : {"tipo", "nombre", "fuente", "cantidad", "monto", "texto", "prueba"}) v[k] = a[k];
+            return v;
+        }
+    return nullptr;
+}
+
+int suscripciones(const json& aviso) {
+    const std::string tipo = texto(aviso, "tipo");
+    return tipo == "regalo" ? entero(aviso, "cantidad", 1) : tipo == "suscripcion" || tipo == "miembro" ? 1 : 0;
+}
+
+json gracias(const json& d) {
+    json l = json::array();
+    if (!logico(d.value("alertas", json::object()), "web")) return l;
+    for (const auto& a : d.value("avisos", json::array()))
+        if (!logico(a, "prueba")) l.push_back({{"tipo", a["tipo"]}, {"nombre", a["nombre"]}, {"cantidad", a["cantidad"]}});
+    return l;
+}
+
 bool escucha(const json& d) {
     const auto j = d.find("juego");
     return j != d.end() && j->is_object() && texto(*j, "estado") == "abierto";
@@ -296,7 +384,10 @@ json acciones() {
             {"sacar_anotado", "id: saca a alguien del sorteo y no lo deja volver a anotarse"},
             {"cerrar_juego", "cierra la votación o el sorteo; el resultado sigue a la vista"},
             {"quitar_juego", "lo saca de la pantalla y de la página; el resultado queda guardado"},
-            {"colores", "acento, fondo, tinta (#rrggbb), redondeo (0 a 40), tema: los colores de la meta, la votación, la cuenta y «Auspicia» en pantalla; vacío, los de fábrica"}};
+            {"alertas", "pantalla, meta, web (cada una true o false): si las suscripciones, los regalos, los raids y los Super Chat se ven en la escena, si los suscriptores suman solos a la meta y si los nombres salen en la página web"},
+            {"probar_alerta", "tipo (suscripcion, regalo, raid, superchat, miembro), cantidad, monto: una de mentira, para verla en la escena; la meta sube solo mientras se ve"},
+            {"quitar_aviso", "id, de_la_meta (true: también lo descuenta): saca a alguien de la lista y de la página"},
+            {"colores", "acento, fondo, tinta (#rrggbb), redondeo (0 a 40), tema: los colores de la meta, la votación, las alertas, la cuenta y «Auspicia» en pantalla; vacío, los de fábrica"}};
 }
 
 } // namespace ba::app::oficio::chat

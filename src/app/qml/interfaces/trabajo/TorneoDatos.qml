@@ -98,18 +98,19 @@ QtObject {
         if (!actual) return proximo ? { texto: qsTr("Empezar %1 - %2").arg(corto(proximo, "local")).arg(corto(proximo, "visitante")), icono: "▶", confirmar: "",
                                         hace: () => pedir("siguiente", { arranca: true }) } : null
         const final_ = { texto: qsTr("Terminar el partido"), icono: "✓", confirmar: qsTr("¿Terminó %1?").arg(corto(actual, "local") + " " + cuenta(actual) + " " + corto(actual, "visitante")), hace: () => terminar(null) }
-        const avisa = que => ({ texto: qsTr("Terminar el partido"), icono: "✓", confirmar: "", hace: () => Studio.notify(que, "aviso") })
-        if (enPenales) return vivo.definida ? final_ : avisa(qsTr("La tanda no terminó: cargá cada penal a la derecha."))
+        // Falta algo que se carga a la derecha: lo dice el botón, sin un aviso que tape justo eso.
+        const espera = que => ({ texto: que, icono: "→", activo: false, confirmar: "", hace: null })
+        if (enPenales) return vivo.definida ? final_ : espera(qsTr("Falta terminar la tanda"))
         if (porSets && tramo >= 0) {
             if (vivo.ultimoSet) return Object.assign(final_, { confirmar: qsTr("¿Terminó el partido?") })
-            if (puntos(actual, "local") === puntos(actual, "visitante")) return { texto: nombreDelTramo(tramo + 1), icono: "▶", confirmar: "", hace: () => Studio.notify(qsTr("Este set va empatado: cargá los puntos antes de pasar al otro."), "aviso") }
+            if (puntos(actual, "local") === puntos(actual, "visitante")) return espera(qsTr("Cargá los puntos del set"))
         }
         if (tramo < tramos.length - 1) {
             const corta = esDescanso(tramo + 1), cual = tramos[tramo + 1]
             return { texto: nombreDelTramo(tramo + 1), icono: corta ? "❚❚" : "▶", confirmar: "",
                      hace: () => pedir("tiempo", { tiempo: cual }) }
         }
-        return empatadoEnLlave ? avisa(qsTr("Empataron y uno tiene que pasar: elegí a la derecha si van a tiempo extra o a penales.")) : final_
+        return empatadoEnLlave ? espera(qsTr("Elegí cómo se define")) : final_
     }
     function terminar(penales) {
         if (!pedir("terminar", penales || {})) return false
@@ -118,7 +119,8 @@ QtObject {
     }
 
     /// «Deshacer el gol de Norte»: que se sepa qué se va a perder.
-    readonly property string queDeshace: mio.hecho ? qsTr("Deshacer %1", "el gol de Norte").arg(mio.hecho) : qsTr("Deshacer lo último")
+    readonly property string hecho: (Array.from(mio.pasos || [])[0] || {}).que || ""
+    readonly property string queDeshace: hecho ? qsTr("Deshacer %1", "el gol de Norte").arg(hecho) : qsTr("Deshacer lo último")
 
     // --- Pedidos ------------------------------------------------------------------------------
     /// Pide algo al torneo. Si no se pudo, lo dice y devuelve false.

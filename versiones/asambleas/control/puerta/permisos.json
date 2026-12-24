@@ -1,0 +1,18 @@
+{
+  "solo": {
+    "oficio": [
+      "ver",
+      "llego",
+      "se_fue",
+      "poder",
+      "agregar",
+      "corregir",
+      "misma_persona"
+    ]
+  },
+  "dice": {
+    "es": "Anota quién llega y quién se va, los poderes y quién debe, y suma o corrige a un miembro. El código para votar lo ve solo de quien está recibiendo. No abre ni anula votaciones.",
+    "en": "It records arrivals, departures, proxies and who owes, and adds or corrects a member. It sees the voting code only of the person being received. It can't open or cancel votes."
+  },
+  "vence": "evento"
+}

@@ -39,7 +39,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 
 <!-- registro: lo genera tools/docs/mcp-inventario.py --desde-codigo; no se edita a mano -->
 
-**870 herramientas** en 57 categorías: 290 de lectura, 509 de escritura, 52 de aire y 19 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
+**876 herramientas** en 58 categorías: 291 de lectura, 512 de escritura, 54 de aire y 19 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
 
 | Categoría | Herramientas | Lectura | Escritura | Aire | Interfaz |
 |---|---:|---:|---:|---:|---:|
@@ -76,6 +76,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 | Carruseles de láminas (`laminas`) | 10 | 4 | 6 | 0 | 0 |
 | Línea de tiempo del evento (`linea`) | 26 | 7 | 10 | 9 | 0 |
 | Medios (imágenes, videos, música) (`medios`) | 8 | 4 | 4 | 0 | 0 |
+| Micrófonos de mesa (`microfonos`) | 6 | 1 | 3 | 2 | 0 |
 | La herramienta de esta versión (`oficio`) | 1 | 0 | 1 | 0 | 0 |
 | Hablar con el operador (`operador`) | 5 | 2 | 3 | 0 | 0 |
 | Modo oradores (`oradores`) | 32 | 7 | 22 | 3 | 0 |
@@ -131,7 +132,9 @@ Las de **aire** (con la transmisión o la grabación andando, si las pide algo a
 | `linea_reenganchar` | siempre | vuelve a poner al aire la escena del paso |
 | `linea_repetir` | siempre | vuelve a entrar el paso al aire |
 | `linea_soltar` | siempre | suelta el HOLD tras un corte: lo que se pasó de hora entra solo |
-| `ocultar_rostros` | siempre | cambia qué caras se ven en lo que se transmite |
+| `microfonos_palabra` | siempre | cambia quién tiene la palabra: su nombre y su cámara salen en pantalla |
+| `microfonos_seguir` | siempre | hace que un micrófono que se abre en la sala cambie la cámara y el nombre que se ven |
+| `ocultar_rostros` | al cambiar | cambia qué caras se ven en lo que se transmite |
 | `participant_kick` | siempre | saca a un invitado de la conferencia |
 | `participant_talk` | siempre | abre o cierra el micrófono de un invitado |
 | `preview_al_aire` | siempre | pasa el preview al aire |
@@ -261,7 +264,7 @@ escena al aire» cuando no se les dice `scene` (pasales `scene`). Las de audio
 que ya usaban `salida` para otra cosa (`audio_patch`, `audio_output_set`,
 `video_cable`) no cambian.
 
-`ocultar_rostros` tapa las caras en lo que se transmite por una salida
+`ocultar_rostros` tapa las caras en lo que se transmite, por todas las salidas a la vez
 ([OCULTAR-ROSTROS](OCULTAR-ROSTROS.md)).
 
 ## Conectar las cuentas (YouTube, Twitch, Facebook)
