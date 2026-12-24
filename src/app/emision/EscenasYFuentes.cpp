@@ -590,6 +590,8 @@ bool EscenasYFuentes::ajustesMotorTipo(const SourceSpec& spec, json& a) const {
     }
     if (esDeApp(id)) {
         a = {{"tipo", "app"}, {"nombre", spec.name}};
+        // Un gráfico que se lanza a mano no frena el corte a su escena hasta que se lo use.
+        if (id == "ba_grafico" && !(in.is_object() && in.value("alAbrir", false))) a["espera"] = false;
         return true;
     }
     // Los tipos registrados que traen su entrada del motor (FuentesApp: Tipo::motor).

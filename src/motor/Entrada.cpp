@@ -679,6 +679,7 @@ void Entrada::leer(const json& a) {
     // Los tipos: arman su propia cadena (lo que antes daba OBS).
     const std::string tipo = a.value("tipo", std::string());
     deApp_ = tipo == "app";
+    opcional_ = deApp_ && !a.value("espera", true);
     estatica_ = tipo == "color" || tipo == "imagen" || tipo == "texto" || tipo == "app";
     fija_ = tipo == "color" || tipo == "imagen" || tipo == "texto";
     // La clase de sincronía de fábrica: lo que viene de afuera (un invitado por WebRTC, la
@@ -2104,6 +2105,7 @@ bool Entrada::empujar(const std::uint8_t* bgra, int ancho, int alto, int stride)
         gst_buffer_unmap(b, &m);
     }
     GstFlowReturn r = GST_FLOW_OK;
+    estrenada_ = true; // antes de entregarlo: desde acá el TAKE la espera como a cualquiera
     g_signal_emit_by_name(src, "push-buffer", b, &r);
     gst_buffer_unref(b);
     gst_object_unref(src);
