@@ -105,6 +105,25 @@ Popup {
             text: aLaVista.map(d => d.nombre).join(", ") + ". " + (publicos ? nuevoVivo.avisoPublico : qsTr("La plataforma no dijo quién puede ver el vivo: podría ser público.")),
             accept: qsTr("Salir igual"), reject: qsTr("Cancelar"), action: hacer })
     }
+    /// Los «‹…›» de la plantilla que nadie completó y se están viendo en la imagen, por gráfico.
+    function sinCompletar() {
+        const l = []
+        for (const f of Array.from(Studio.rotulador.fuentes || [])) {
+            if (!f.escenaAlAire || !(f.enAire || f.reproduciendo)) continue
+            for (const c in f.valores)
+                for (const t of String(f.valores[c]).match(/‹[^›]*›/g) || []) if (!l.includes(t)) l.push(t)
+        }
+        return l
+    }
+    /// Antes de que se vea la imagen: si quedó algo sin completar, pregunta.
+    function conTextos(hacer) {
+        const l = sinCompletar()
+        if (l.length === 0) { hacer(); return }
+        ApplicationWindow.window.confirm({
+            title: qsTr("Quedaron textos sin completar"),
+            text: qsTr("En la imagen se lee %1. Se va a ver así.").arg(l.slice(0, 4).join(", ")),
+            accept: qsTr("Salir igual"), reject: qsTr("Volver y completarlos"), action: hacer })
+    }
     function empezar() {
         if (placaPorque === "") {
             if (espera.checked && escenaEspera === "") placa(true, textoEspera.text, calla.checked)
@@ -261,7 +280,8 @@ Popup {
                     active: true; activeColor: Theme.live
                     enabled: dlg.falta === "" && (dlg.van.length > 0 || dlg.vaPrincipal)
                     text: espera.checked || dlg.placaPorque !== "" ? qsTr("Empezar la señal") : qsTr("Salir en vivo ahora")
-                    onClicked: dlg.conCuidado(dlg.van, dlg.empezar)
+                    // Tapado, los textos sin completar todavía no se ven: se pregunta al empezar de verdad.
+                    onClicked: espera.checked || dlg.placaPorque !== "" ? dlg.conCuidado(dlg.van, dlg.empezar) : dlg.conTextos(() => dlg.conCuidado(dlg.van, dlg.empezar))
                 }
             }
 
@@ -282,7 +302,7 @@ Popup {
                     Layout.fillWidth: true; implicitHeight: 50
                     active: true; activeColor: Theme.live
                     text: qsTr("Empezar de verdad")
-                    onClicked: dlg.deVerdad()
+                    onClicked: dlg.conTextos(dlg.deVerdad)
                 }
                 RowLayout {
                     Layout.fillWidth: true

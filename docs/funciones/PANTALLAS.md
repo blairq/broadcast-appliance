@@ -446,3 +446,9 @@ distribución en el catálogo, sus piezas, en un monitor, nunca adentro de otra)
 - **El primer casteo de verdad.** Con el id corregido, `GET_APP_AVAILABILITY`
   dice que sí en los dos aparatos de prueba, pero todavía no se mandó una URL a
   un televisor libre: el de prueba está con YouTube y no se pisa.
+
+## La dirección corta
+
+Un televisor que abre `/pantalla/` a mano, sin nada que mostrar, dice que espera y muestra un número de cuatro cifras. La
+ventana tiene el mismo en `superficies[].numero` (sale del id que la página guarda, así no cambia al recargar) y con él se
+le manda qué mostrar (`empujar`).

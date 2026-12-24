@@ -6,6 +6,9 @@
   const tipo = q.get("tipo") || "mensaje";
   const texto = q.get("texto") || "";
   const pie = q.get("pie") || "";
+  // La dirección corta, sin nada para mostrar: un televisor que alguien acaba de abrir. Dice que
+  // espera y su número, el mismo que ve la ventana, para saber cuál es.
+  const espera = !q.has("tipo") && !texto;
 
 
   if (tipo === "qr") {
@@ -38,20 +41,30 @@
   }
 
   if (pie) $("pie").textContent = pie;
-  else $("pie").remove();
+  else if (!espera) $("pie").remove();
 
   document.title = texto ? texto.slice(0, 60) : "Pantalla";
   // El título de una pantalla sin texto, en el idioma del evento. Lo que muestra no
   // espera al idioma: viene en la URL y tiene que verse aunque la red no ande.
   BAi18n.iniciar({ contexto: "web/pantalla", preferir: "evento" })
-    .then(() => { if (!texto) document.title = t("Pantalla"); });
+    .then(() => { if (!texto) document.title = t("Pantalla"); pintarEspera(); });
 
   // El canal: avisa que está viva y acepta que le cambien lo que muestra.
+  let canal = null, conectado = false;
+  function pintarEspera() {
+    if (!espera || !canal) return;
+    $("texto").textContent = BACanal.numero(canal.id);
+    $("texto").classList.add("numero");
+    $("pie").textContent = conectado ? t("Esta pantalla está lista. Elegí en el programa qué muestra la que tiene este número.")
+                                     : t("Buscando el programa. Revisá que esté abierto en la computadora.");
+  }
   if (window.BACanal) {
-    window.BACanal.abrir({
+    canal = window.BACanal.abrir({
       tipo: "pantalla",
       que: () => tipo + (texto ? ": " + texto : ""),
       onMostrar: (url) => { location.href = url; },
+      onEstado: (si) => { conectado = si; pintarEspera(); },
     });
+    pintarEspera();
   }
 })();

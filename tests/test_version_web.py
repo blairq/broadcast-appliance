@@ -28,7 +28,7 @@ def test_reglas_de_todas():
         r = json.loads(_web(ident, "reglas.json"))
         assert set(r) == {"ocultar", "con_clave"}, ident
         assert {x.split(".")[0] for x in r["ocultar"]} <= CLAVES, ident
-        assert set(r["con_clave"]) <= CLAVES, f"{ident}: con_clave lleva claves de arriba, sin punto"
+        assert {x for x in r["con_clave"] if not x.startswith("oficio.")} <= CLAVES, f"{ident}: con_clave lleva claves de arriba o una parte del oficio"
 
 
 def test_colores_al_dia():

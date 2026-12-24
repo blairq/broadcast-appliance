@@ -799,10 +799,12 @@
     return "";
   })();
   async function conReservado(e) {
-    if (!e || !e.conClave) return e;
+    // e.parteConClave: la página es pública y la clave le suma una parte; con una que no sirve, queda
+    // la de todos.
+    if (!e || !(e.conClave || (e.parteConClave && clave))) return e;
     if (!clave) return Object.assign({}, e, { abierta: false });
     const r = await fetch("/api/v1/evento/reservado", { cache: "no-store", headers: { "X-BA-Pagina": clave } });
-    if (r.status === 403) return Object.assign({}, e, { abierta: false, claveMal: true });
+    if (r.status === 403) return e.parteConClave ? e : Object.assign({}, e, { abierta: false, claveMal: true });
     if (!r.ok) throw new Error("reservado: " + r.status); // se reintenta: queda lo que se veía
     const todo = Object.assign({}, e, await r.json(), { abierta: true });
     const k = (u) => u && u + (u.includes("?") ? "&" : "?") + "k=" + clave;

@@ -1,26 +1,26 @@
 {
-  "nombre": "Minuto de silencio",
-  "categoria": "Asamblea",
-  "descripcion": "Placa sobria para un minuto de silencio, con el homenaje. Fondo negro, sin color.",
+  "nombre": "Minute of silence",
+  "categoria": "Assembly",
+  "descripcion": "A sober card for a minute of silence, with the tribute. Black background, no color.",
   "seVa": "al-avanzar",
   "ancho": 1920,
   "alto": 1080,
   "parametros": [
     {
       "clave": "homenaje",
-      "titulo": "En memoria de",
+      "titulo": "In memory of",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "A quién se homenajea. Puede ir vacío."
+      "ayuda": "Who is being honored. Can be empty."
     },
     {
       "clave": "salidaEn",
-      "titulo": "Cuándo se va",
+      "titulo": "When it leaves",
       "tipo": "ms",
       "porDefecto": 60000,
       "minimo": 0,
       "maximo": 60000,
-      "ayuda": "Un minuto: 60000. 0 = se queda hasta que la saquen."
+      "ayuda": "One minute: 60000. 0 = stays until someone removes it."
     }
   ],
   "declarativo": {
@@ -70,8 +70,8 @@
   "acciones": [
     {
       "icono": "◼",
-      "titulo": "Un minuto",
-      "prompt": "Sacá al aire la placa de minuto de silencio con el homenaje que te diga, y que se vaya sola al minuto. Antes preguntame a quién."
+      "titulo": "One minute",
+      "prompt": "Put the minute of silence card on air with the tribute I tell you, and have it leave by itself after a minute. Ask me who it is for first."
     }
   ]
 }

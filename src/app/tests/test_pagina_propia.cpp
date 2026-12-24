@@ -93,11 +93,11 @@ int main() {
         CHECK(r.publico["estado"] == "en_vivo", "el estado se ve");
         CHECK(reservaConClave(), "su enlace va con la clave");
     }
-    // 4. La asamblea: el quórum sí, los nombres de los consorcistas nunca.
+    // 4. La asamblea: el quórum, con la clave; los nombres de los consorcistas, nunca.
     {
         const Recorte r = usar("asambleas");
         CHECK(!dice(r.publico, "Vecino") && !dice(r.reservado, "Vecino"), "sin nombres de consorcistas");
-        CHECK(r.publico["asamblea"]["total"] == 2, "los totales, sí");
+        CHECK(r.publico["asamblea"].is_null() && r.reservado["asamblea"]["total"] == 2, "los totales, con la clave");
         CHECK(!dice(r.publico, "Balance secreto") && dice(r.reservado, "Balance secreto"), "los documentos, con la clave");
     }
     // 5. El acto: los nombres de los egresados, solo para las familias (el enlace con la clave).
@@ -107,6 +107,32 @@ int main() {
     }
     // 6. El concejo: es público de verdad.
     CHECK(dice(usar("gobierno").publico, "Juan Vecino") && usar("gobierno").reservado.empty(), "las bancas se ven");
+
+    // 6b. Una parte del oficio con la clave: la página sigue siendo de todos y la clave la completa.
+    {
+        const json r1 = {{"ocultar", {"oficio.datos.notas"}}, {"con_clave", {"oficio.datos.items.*.proximo"}}};
+        const json est = {{"nombre", "Carta"}, {"estado", "en_vivo"},
+                          {"oficio", {{"tipo", "cartelera"}, {"datos", {{"notas", "interna"},
+                              {"items", json::array({{{"nombre", "Café"}, {"proximo", {{"precio", "$ 9"}}}}, {{"nombre", "Té"}, {"proximo", nullptr}}})}}}}}};
+        const Recorte r = recortar(est, r1);
+        CHECK(r.parte && dice(r.publico, "Café") && dice(r.publico, "Té") && !dice(r.publico, "$ 9"), "lo demás del oficio se ve, la parte no");
+        CHECK(r.reservado.size() == 1 && r.reservado["oficio"]["datos"]["items"][0]["proximo"]["precio"] == "$ 9" && dice(r.reservado, "Té"),
+              "con la clave, el oficio entero");
+        CHECK(!dice(r.publico, "interna") && !dice(r.reservado, "interna"), "lo oculto, ni con la clave");
+        json sinNada = est;
+        sinNada["oficio"]["datos"]["items"][0]["proximo"] = nullptr;
+        CHECK(recortar(sinNada, r1).reservado.empty(), "si no hay nada en esa parte, no se dice que lo hay");
+        const Recorte p = recortar(est, r1, true);
+        CHECK(!p.parte && p.publico["oficio"].is_null() && !dice(p.publico, "Café") && dice(p.reservado, "$ 9"), "en un evento privado, todo con la clave");
+        const Recorte d = recortar({{"documentos", json::array({{{"titulo", "Balance"}}})}}, {{"con_clave", {"documentos.*.titulo"}}});
+        CHECK(!d.parte && d.publico["documentos"].empty() && dice(d.reservado, "Balance"), "fuera del oficio va la clave entera");
+        const fs::path dir = ev / "propia" / "parte";
+        fs::create_directories(dir);
+        std::ofstream(dir / "portada.html") << "x";
+        std::ofstream(dir / "reglas.json") << r1.dump();
+        setCarpetaPropia(dir);
+        CHECK(!reservaConClave() && sumaConClave(), "su enlace va pelado y el de la clave aparte");
+    }
 
     // 7. Unas reglas rotas se dicen (y quien publica no publica).
     {

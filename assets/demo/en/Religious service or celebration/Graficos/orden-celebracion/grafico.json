@@ -1,7 +1,10 @@
 {
-  "nombre": "El orden de hoy",
-  "categoria": "Celebraciones",
-  "descripcion": "Qué se canta y qué se lee hoy, por dónde van y qué sigue. Se llena solo con los mismos datos que la página.",
+  "nombre": "Today's order",
+  "versiones": [
+    "iglesias"
+  ],
+  "categoria": "Services",
+  "descripcion": "What is sung and read today, where you are and what comes next. It fills itself in with the same details as the web page.",
   "ancho": 1920,
   "alto": 1080,
   "duracionMs": 500,
@@ -11,52 +14,52 @@
   "parametros": [
     {
       "clave": "titulo",
-      "titulo": "Título",
+      "titulo": "Title",
       "tipo": "texto",
-      "porDefecto": "El orden de hoy",
-      "ayuda": "El nombre de la celebración."
+      "porDefecto": "Today's order",
+      "ayuda": "The name of the service."
     },
     {
       "clave": "renglones",
-      "titulo": "Renglones",
+      "titulo": "Lines",
       "tipo": "texto",
-      "porDefecto": "- Canto de entrada\n> Primera lectura | Isaías 9\nCanto\nMensaje",
-      "ayuda": "Uno por línea: «título | detalle». «> » adelante marca el de ahora y «- » los que ya pasaron."
+      "porDefecto": "- Opening hymn\n> First reading | Isaiah 9\nHymn\nSermon",
+      "ayuda": "One per line: “title | detail”. “> ” in front marks the current one and “- ” those already done."
     },
     {
       "clave": "fondo",
-      "titulo": "Fondo",
+      "titulo": "Background",
       "tipo": "color",
       "porDefecto": "#000000",
-      "ayuda": "Oscuro se lee mejor en una sala con las luces prendidas."
+      "ayuda": "Dark reads better in a room with the lights on."
     },
     {
       "clave": "letra",
-      "titulo": "Color de la letra",
+      "titulo": "Text color",
       "tipo": "color",
       "porDefecto": "#ffffff",
-      "ayuda": "Que contraste con el fondo: se lee desde la última fila."
+      "ayuda": "It must contrast with the background: people read it from the back row."
     },
     {
       "clave": "acento",
-      "titulo": "Color de acento",
+      "titulo": "Accent color",
       "tipo": "color",
       "porDefecto": "#d9ad4f",
-      "ayuda": "El del título y de lo que está pasando ahora."
+      "ayuda": "For the title and for what is happening now."
     },
     {
       "clave": "tipografia",
-      "titulo": "Tipo de letra",
+      "titulo": "Typeface",
       "tipo": "texto",
       "porDefecto": "sans",
-      "ayuda": "sans o serif."
+      "ayuda": "sans or serif."
     }
   ],
   "acciones": [
     {
       "icono": "☰",
-      "titulo": "Revisar el orden",
-      "prompt": "Fijate en el orden de hoy (herramienta oficio) si falta algún canto o lectura de los que están en el guion, y decime cuáles antes de sumarlos."
+      "titulo": "Check the order",
+      "prompt": "Check whether today's order (oficio tool) is missing any song or reading from the rundown, and tell me which ones before adding them."
     }
   ]
 }
