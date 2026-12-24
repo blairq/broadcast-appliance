@@ -139,6 +139,6 @@ dmg-macos: release-macos
 
 dist-macos: release-macos
 	@mkdir -p dist
-	tar -C release -czf dist/$(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz -s ',^\.,BroadcastAppliance,' .
+	tar -C release -czf dist/$(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz -s ',^\.,$(BA_PAQUETE),' .
 	@cd dist && $(SHA256) $(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz > $(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz.sha256
 	@echo "dist/$(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).tar.gz"

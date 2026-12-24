@@ -319,7 +319,7 @@ jobs:
           tar xzf dist/*-linux-x64.tar.gz -C "$d"
           mv extern/gstreamer-linux extern/gstreamer-linux.oculto
           mv extern/terceros-linux extern/terceros-linux.oculto
-          cd "$d/BroadcastAppliance"
+          cd "$d"/*/ # la carpeta raíz, con el nombre del producto
           HOME="$d/home" LIBGL_ALWAYS_SOFTWARE=1 timeout 300 \
             xvfb-run -a -s "-screen 0 1280x720x24" ./bin/64bit/ba-app --engine-selftest 2>&1 | tee "$d/humo.log" \
             | grep -E '^\s*\[|autotest del motor' || true
@@ -535,8 +535,8 @@ jobs:
         run: |
           $d = "$env:RUNNER_TEMP\humo"
           Expand-Archive -Path $env:BA_ZIP -DestinationPath $d -Force
-          # El zip trae una carpeta raiz (BroadcastAppliance\), como el .tar.gz.
-          $d = "$d\BroadcastAppliance"
+          # El zip trae una carpeta raiz con el nombre del producto, como el .tar.gz.
+          $d = (Get-ChildItem $d -Directory | Select-Object -First 1).FullName
           "BA_DIR=$d" >> $env:GITHUB_ENV
           Get-ChildItem $d | Select-Object Name
 

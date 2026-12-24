@@ -205,7 +205,7 @@ release-win: win
 dist-win: release-win
 	@mkdir -p dist
 	@python3 tools/ci/huellas.py atajo --nombre "zip de Windows" --clave-en $(DIST_WIN).clave \
-	  --memo $(WIN_BUILD_DIR)/atajos/huellas.json --entrada $(WIN_RELEASE) --texto "$(DIST_WIN) 7z -tzip -mx=3" \
+	  --memo $(WIN_BUILD_DIR)/atajos/huellas.json --entrada $(WIN_RELEASE) --texto "$(DIST_WIN) 7z -tzip -mx=3 carpeta $(BA_PAQUETE)" \
 	  --salida $(DIST_WIN) --salida $(DIST_WIN).sha256 -- $(MAKE) dist-win-zip
 	@echo "$(ESTE_COMMIT)" > $(DIST_WIN).commit
 	@echo "$(DIST_WIN)"
@@ -214,11 +214,12 @@ dist-win-zip:
 	@mkdir -p dist
 	rm -f dist/$(BA_PAQUETE)-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip
 	@# Con carpeta raiz (como el .tar.gz de Linux): "Extraer aqui" no desparrama
-	@# los archivos del programa en la carpeta del usuario.
+	@# los archivos del programa en la carpeta del usuario. Con el nombre del producto: dos
+	@# versiones extraídas en el mismo lugar se pisaban.
 	rm -rf dist/.zip-stage && mkdir -p dist/.zip-stage
-	cp -al $(WIN_RELEASE) dist/.zip-stage/BroadcastAppliance 2>/dev/null || cp -a $(WIN_RELEASE) dist/.zip-stage/BroadcastAppliance
+	cp -al $(WIN_RELEASE) dist/.zip-stage/$(BA_PAQUETE) 2>/dev/null || cp -a $(WIN_RELEASE) dist/.zip-stage/$(BA_PAQUETE)
 	@# -mx=3 y no 7: medido sobre el bundle (2,7 GB, casi todo DLLs ya comprimidas), 13 s y
 	@# 826 MB contra 164 s y 814 MB; bajo Docker en una Mac el 7z corre emulado.
-	cd dist/.zip-stage && 7z a -tzip -mx=3 -mcu=on -bso0 ../$(BA_PAQUETE)-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip BroadcastAppliance
+	cd dist/.zip-stage && 7z a -tzip -mx=3 -mcu=on -bso0 ../$(BA_PAQUETE)-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip $(BA_PAQUETE)
 	rm -rf dist/.zip-stage
 	@cd dist && $(SHA256) $(BA_PAQUETE)-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip > $(BA_PAQUETE)-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip.sha256

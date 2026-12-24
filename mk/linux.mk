@@ -144,5 +144,5 @@ dist-linux-tar:
 	@mkdir -p dist
 	@# Con pigz si está (gzip en todos los núcleos; el mismo formato): el .tar.gz de 1,8 GB
 	@# con gzip solo eran ~70 s bajo Rosetta.
-	tar -C release $$(command -v pigz >/dev/null 2>&1 && echo "-I pigz" || echo "-z") -cf dist/$(BA_PAQUETE)-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz --transform 's,^\.,BroadcastAppliance,' .
+	tar -C release $$(command -v pigz >/dev/null 2>&1 && echo "-I pigz" || echo "-z") -cf dist/$(BA_PAQUETE)-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz --transform 's,^\.,$(BA_PAQUETE),' .
 	@cd dist && $(SHA256) $(BA_PAQUETE)-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz > $(BA_PAQUETE)-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz.sha256
