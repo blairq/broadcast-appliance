@@ -21,6 +21,9 @@ Bloque {
         return suyas.find(c => c.estado === "actual") || suyas[0] || null
     }
     readonly property var actual: charlas.find(c => c.estado === "actual" && c.tipo !== "pausa") || null
+    readonly property var ventana: ApplicationWindow.window
+    /// Quien habla no tiene láminas cargadas y las puestas son de otra charla.
+    readonly property bool ajenas: !!pdf && !!actual && actual.documento === "" && !!duena && duena.id !== actual.id
     /// Habla alguien con láminas cargadas y se ven las de otro.
     readonly property bool deOtro: !!pdf && !!actual && actual.documento !== "" && pdf.documento !== actual.documento
     dato: !conCarrusel && pdf && pdf.paginas > 0 ? qsTr("%1 de %2").arg(pdf.pagina).arg(pdf.paginas) : ""
@@ -50,6 +53,12 @@ Bloque {
             Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
             text: raiz.duena ? raiz.duena.quien || raiz.duena.titulo : raiz.pdf ? raiz.pdf.titulo || "" : ""
             color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+        }
+        Text {
+            visible: raiz.ajenas
+            Layout.fillWidth: true; wrapMode: Text.WordWrap
+            text: qsTr("No son de esta charla, que no tiene láminas cargadas.")
+            color: Theme.warn; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
         }
         GlassButton {
             visible: raiz.deOtro
@@ -82,6 +91,7 @@ Bloque {
             GlassButton { Layout.fillWidth: true; text: qsTr("Siguiente"); enabled: !!raiz.pdf && raiz.pdf.pagina < raiz.pdf.paginas; onClicked: raiz.pe.paso(raiz.pdf.nombre, 1) }
         }
         ComboBox {
+            id: otras
             visible: raiz.documentos.length > 1
             Layout.fillWidth: true
             model: raiz.documentos.map(d => d.titulo)
@@ -89,6 +99,17 @@ Bloque {
             displayText: currentIndex >= 0 ? currentText : qsTr("Elegir otra presentación")
             Accessible.name: qsTr("Elegir otra presentación")
             onActivated: (i) => raiz.pe.elegir(raiz.pdf.nombre, raiz.documentos[i].id, 1)
+            // Cerrado, ninguna tecla cambia de presentación: las del pasador pasan láminas. Se abre con Enter.
+            Keys.onPressed: (e) => {
+                if (popup.visible || [Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_Escape].includes(e.key)) return
+                if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) popup.open()
+                else if (raiz.ventana && raiz.ventana.teclaDelPasador) raiz.ventana.teclaDelPasador(e)
+                e.accepted = true
+            }
+            Connections {
+                target: otras.popup
+                function onClosed() { if (raiz.ventana && raiz.ventana.volverAlPasador) Qt.callLater(raiz.ventana.volverAlPasador) }
+            }
         }
         Item { Layout.fillHeight: true; Layout.preferredHeight: 0 }
     }
