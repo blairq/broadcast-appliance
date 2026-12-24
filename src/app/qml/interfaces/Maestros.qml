@@ -108,11 +108,12 @@ Guiada {
     readonly property int destaparRecienMs: 1500
     function tapar() {
         tapadaMs = Date.now()
-        if (!tapada) Studio.salidas.ftbUi(true, 200, "bajar") // pedir «tapada» dos veces es lo mismo que una
+        // En todas las salidas, no solo en la activa; la que ya está tapada no se toca (dos veces es lo mismo que una).
+        Studio.salidas.ftbTodasUi(true, 200, "bajar")
     }
     function destapar() {
         if (Date.now() - tapadaMs < destaparRecienMs) return false
-        Studio.salidas.ftbUi(false, 200, "bajar")
+        Studio.salidas.ftbTodasUi(false, 200, "bajar")
         return true
     }
     /// El botón: tapa o, si ya está tapada (y no recién), destapa.
