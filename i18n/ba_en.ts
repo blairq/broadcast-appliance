@@ -2557,6 +2557,44 @@
     </message>
 </context>
 <context>
+    <name>Alertas</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/Alertas.qml" line="+43"/>
+        <source>Mostrarlas en la escena</source>
+        <translation>Show them in the scene</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Que cada suscriptor sume a la meta</source>
+        <translation>Each subscriber adds to the goal</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Agradecer con el nombre en la página web</source>
+        <translation>Thank by name on the web page</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Probar una alerta</source>
+        <translation>Test an alert</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se ve unos segundos en la escena. La meta vuelve sola a lo que era.</source>
+        <translation>It shows for a few seconds in the scene. The goal goes back by itself.</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Sacar a %1 de la lista</source>
+        <translation>Remove %1 from the list</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Acá quedan los nombres de quienes se suscriben, regalan, llegan con un raid o mandan un Super Chat.</source>
+        <translation>The names of those who subscribe, gift, raid or send a Super Chat stay here.</translation>
+    </message>
+</context>
+<context>
     <name>AnotarOrador</name>
     <message>
         <location filename="../src/app/qml/interfaces/trabajo/AnotarOrador.qml" line="+20"/>
@@ -8553,7 +8591,7 @@ This opens it in another window, so you can have both at once.</translation>
 <context>
     <name>Canales</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Canales.qml" line="+32"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Canales.qml" line="+36"/>
         <source>%1 de %2 en vivo</source>
         <translation>%1 of %2 live</translation>
     </message>
@@ -9298,7 +9336,7 @@ Scrolling the strip doesn&apos;t change what&apos;s shown.</translation>
 <context>
     <name>ChatJuega</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/ChatJuega.qml" line="+20"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ChatJuega.qml" line="+27"/>
         <source>Sala</source>
         <translation>Room</translation>
     </message>
@@ -9452,7 +9490,27 @@ The rematch</translation>
         <translation>%1: %2 votes</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="-190"/>
+        <source>¿Sacar el sorteo sin sortear?</source>
+        <translation>Remove the raffle without drawing?</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Se pierde la lista de anotados: %1.</source>
+        <translation>The list of entries is lost: %1.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sacar igual</source>
+        <translation>Remove anyway</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location line="+263"/>
         <source>Anotados: %1. Se anotan escribiendo eso en el chat.</source>
         <translation>Entries: %1. People enter by typing that in the chat.</translation>
     </message>
@@ -9510,12 +9568,12 @@ The rematch</translation>
 <context>
     <name>ChatJunto</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+23"/>
+        <location filename="../src/app/qml/interfaces/trabajo/ChatJunto.qml" line="+24"/>
         <source>Sala</source>
         <translation>Room</translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="+72"/>
         <source>Acá se juntan los mensajes de todas tus plataformas. Aparecen cuando salís en vivo.</source>
         <translation>Messages from all your platforms come together here. They appear when you go live.</translation>
     </message>
@@ -9530,7 +9588,22 @@ The rematch</translation>
         <translation>Connect your channels</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+51"/>
+        <source>Borrar</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Silenciar 10 minutos</source>
+        <translation>Mute for 10 minutes</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Borrar o silenciar</source>
+        <translation>Delete or mute</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Pasar a las preguntas</source>
         <translation>Send to the questions</translation>
     </message>
@@ -13156,7 +13229,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Open a show first.</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+51"/>
         <source>Momento marcado</source>
         <translation>Moment marked</translation>
     </message>
@@ -13243,18 +13316,18 @@ The previous PIN stops working for joining.</translation>
         <translation>Choose, test and go live.</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+18"/>
         <source>Salir en vivo</source>
         <translation>Go live</translation>
     </message>
     <message>
-        <location line="-14"/>
-        <location line="+22"/>
+        <location line="-17"/>
+        <location line="+25"/>
         <source>Tus programas</source>
         <translation>Your shows</translation>
     </message>
     <message>
-        <location line="-22"/>
+        <location line="-25"/>
         <source>Programa en blanco</source>
         <translation>Blank show</translation>
     </message>
@@ -13300,13 +13373,13 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+20"/>
+        <location line="+24"/>
         <location line="+18"/>
         <source>Dónde sale</source>
         <translation>Where it goes out</translation>
     </message>
     <message>
-        <location line="-38"/>
+        <location line="-42"/>
         <source>Momentos</source>
         <translation>Moments</translation>
     </message>
@@ -13317,17 +13390,17 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+19"/>
+        <location line="+23"/>
         <source>Temas y meta</source>
         <translation>Topics and goal</translation>
     </message>
     <message>
-        <location line="-19"/>
+        <location line="-23"/>
         <source>El chat juega</source>
         <translation>The chat plays</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+20"/>
         <source>Un título para todos lados, la categoría y dónde vas a salir. Conectá cada cuenta una sola vez.</source>
         <translation>One title for everywhere, the category and where you will go out. Connect each account just once.</translation>
     </message>
@@ -13352,17 +13425,62 @@ The previous PIN stops working for joining.</translation>
         <translation>Moments and clips</translation>
     </message>
     <message>
-        <location line="-38"/>
+        <location line="-39"/>
         <source>Empezar el programa</source>
         <translation>Start the show</translation>
     </message>
     <message>
-        <location line="-438"/>
+        <location line="-452"/>
         <source>Tapado. Tocá de nuevo para mostrar.</source>
         <translation>Covered. Tap again to show.</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+92"/>
+        <source>Regaló %1 suscripciones</source>
+        <translation>Gifted %1 subscriptions</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Regaló una suscripción</source>
+        <translation>Gifted a subscription</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Raid con %1 personas</source>
+        <translation>Raid with %1 people</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Raid</source>
+        <translation>Raid</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Super Chat de %1</source>
+        <translation>Super Chat of %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Super Chat</source>
+        <translation>Super Chat</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Miembro del canal</source>
+        <translation>Channel member</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Suscripción, %1 meses</source>
+        <translation>Subscription, %1 months</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Suscripción</source>
+        <translation>Subscription</translation>
+    </message>
+    <message>
+        <location line="+73"/>
         <source>Teclas puestas. Probalas con el juego abierto.</source>
         <translation>Keys set. Try them with the game open.</translation>
     </message>
@@ -13482,6 +13600,22 @@ The previous PIN stops working for joining.</translation>
         <translation>Title</translation>
     </message>
     <message>
+        <location line="+0"/>
+        <location line="+17"/>
+        <source>Alertas</source>
+        <translation>Alerts</translation>
+    </message>
+    <message>
+        <location line="-15"/>
+        <source>Se ve: %1</source>
+        <translation>On screen: %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>te ven %1 s después</source>
+        <translation>they see you %1 s later</translation>
+    </message>
+    <message>
         <location line="+4"/>
         <source>Marcar momento</source>
         <translation>Mark moment</translation>
@@ -13512,7 +13646,7 @@ The previous PIN stops working for joining.</translation>
         <translation>On-screen colors</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Teclas con el juego adelante</source>
         <translation>Keys with the game in front</translation>
     </message>
@@ -13573,8 +13707,8 @@ The previous PIN stops working for joining.</translation>
         <translation>Rundown</translation>
     </message>
     <message>
-        <location line="-285"/>
-        <location line="+286"/>
+        <location line="-289"/>
+        <location line="+290"/>
         <source>Terminar</source>
         <translation>Finish</translation>
     </message>
@@ -22947,7 +23081,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Next lyrics</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Letras y lecturas</source>
         <translation>Lyrics and readings</translation>
     </message>
@@ -22987,7 +23121,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Put today&apos;s songs and readings in order. The lyrics are saved for other weeks.</translation>
     </message>
     <message>
-        <location line="-17"/>
+        <location line="-18"/>
         <source>Ir a «Terminar»</source>
         <translation>Go to &quot;Finish&quot;</translation>
     </message>
@@ -22997,7 +23131,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Cover and go on: %1</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>En las casas</source>
         <translation>At home</translation>
     </message>
@@ -24290,7 +24424,12 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Put up %1&apos;s</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+19"/>
+        <source>La que sigue</source>
+        <translation>Next one</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Anterior</source>
         <translation>Previous</translation>
     </message>
@@ -24521,12 +24660,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>Remove the lyrics</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Deshacer</source>
-        <translation>Undo</translation>
-    </message>
-    <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Buscar un canto guardado</source>
         <translation>Search a saved song</translation>
     </message>
@@ -27655,7 +27789,7 @@ Benjamin Archer</translation>
 <context>
     <name>Marcados</name>
     <message>
-        <location filename="../src/app/qml/interfaces/trabajo/Marcados.qml" line="+29"/>
+        <location filename="../src/app/qml/interfaces/trabajo/Marcados.qml" line="+31"/>
         <source>Marcá lo que valga la pena y al terminar tenés un recorte vertical de cada uno.</source>
         <translation>Mark whatever is worth it and at the end you get a vertical clip of each one.</translation>
     </message>
@@ -27759,6 +27893,11 @@ Benjamin Archer</translation>
         <location line="+1"/>
         <source>Los marcados con «Revisar» no se cortan hasta que los mires.</source>
         <translation>The ones marked &quot;Review&quot; are not cut until you watch them.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Lo que tapaste se ve en la grabación, en %1. Cortalo antes de subirla entera.</source>
+        <translation>What you covered shows in the recording, at %1. Cut it out before uploading the whole thing.</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -57302,7 +57441,7 @@ Oakfield</translation>
         <translation>This stream is for a single match: end it in &quot;Live&quot; and go live with a new one for the next.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Deshacer %1</source>
         <comment>el gol de Norte</comment>
         <translation>Undo %1</translation>
@@ -57660,7 +57799,7 @@ Oakfield</translation>
         <translation>A phone</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+13"/>
         <source>No</source>
         <translation>No</translation>
     </message>
@@ -60808,18 +60947,18 @@ Listens to:
 <context>
     <name>VideosDeMomentos</name>
     <message>
-        <location filename="../src/app/qml/controls/VideosDeMomentos.qml" line="+37"/>
-        <location line="+77"/>
+        <location filename="../src/app/qml/controls/VideosDeMomentos.qml" line="+34"/>
+        <location line="+71"/>
         <source>Momento</source>
         <translation>Moment</translation>
     </message>
     <message>
-        <location line="-76"/>
+        <location line="-70"/>
         <source>Para la familia</source>
         <translation>For the family</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+81"/>
         <source>Listo. Está en la carpeta «Para la familia», al lado de la grabación.</source>
         <translation>Done. It is in the &quot;For the family&quot; folder, next to the recording.</translation>
     </message>
@@ -60829,19 +60968,9 @@ Listens to:
         <translation>Separating…</translation>
     </message>
     <message>
-        <location line="-92"/>
+        <location line="-86"/>
         <source>El final va después del principio.</source>
         <translation>The end comes after the start.</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>No está la grabación de este momento.</source>
-        <translation>The recording of this moment is missing.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>parte %1 de %2</source>
-        <translation>part %1 of %2</translation>
     </message>
     <message>
         <location line="+36"/>
@@ -60854,9 +60983,14 @@ Listens to:
         <translation>Nobody marked a moment. Find it in the recording and type below the minute it starts and the minute it ends.</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+21"/>
         <source>Mostrar el video</source>
         <translation>Show the video</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Abrir la carpeta</source>
+        <translation>Open the folder</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -60869,12 +61003,7 @@ Listens to:
         <translation>Separate</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>La grabación está partida justo ahí: salen %1 videos seguidos.</source>
-        <translation>The recording is split right there: you get %1 videos in a row.</translation>
-    </message>
-    <message>
-        <location line="+6"/>
+        <location line="+12"/>
         <location line="+17"/>
         <source>Empieza</source>
         <translation>Starts</translation>
@@ -71977,7 +72106,7 @@ Data (from %2): %3</translation>
         <translation>&quot;%1&quot; is a text.</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+170"/>
         <location line="+30"/>
         <location line="+13"/>
         <source>Ese canto ya no está en el cancionero.</source>
@@ -72003,12 +72132,12 @@ Data (from %2): %3</translation>
         <location line="+13"/>
         <location line="+22"/>
         <location line="+9"/>
-        <location line="+125"/>
+        <location line="+101"/>
         <source>Esa parte ya no está en el orden.</source>
         <translation>That part is no longer in the order.</translation>
     </message>
     <message>
-        <location line="-145"/>
+        <location line="-121"/>
         <source>Ponele un título.</source>
         <translation>Give it a title.</translation>
     </message>
@@ -72033,18 +72162,18 @@ Data (from %2): %3</translation>
         <translation>No sign has been written yet: write it in &quot;The room&quot;.</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+8"/>
         <source>Ese momento ya no está.</source>
         <translation>That moment is no longer there.</translation>
     </message>
     <message>
         <location line="+11"/>
-        <location line="+327"/>
+        <location line="+323"/>
         <source>El final va después del principio.</source>
         <translation>The end goes after the start.</translation>
     </message>
     <message>
-        <location line="-293"/>
+        <location line="-289"/>
         <source>Todavía no hay cantos ni lecturas en el orden.</source>
         <translation>There are no songs or readings in the order yet.</translation>
     </message>
@@ -72084,7 +72213,7 @@ Data (from %2): %3</translation>
         <translation>This song has no marked chorus.</translation>
     </message>
     <message>
-        <location line="+242"/>
+        <location line="+238"/>
         <source>Todavía no se grabó nada en esta celebración.</source>
         <translation>Nothing has been recorded in this service yet.</translation>
     </message>
@@ -72140,13 +72269,13 @@ Data (from %2): %3</translation>
         <translation>Permission</translation>
     </message>
     <message>
-        <location line="+172"/>
+        <location line="+162"/>
         <source>El orden de hoy</source>
         <translation>Today&apos;s order</translation>
     </message>
     <message>
-        <location line="-1064"/>
-        <location line="+603"/>
+        <location line="-1025"/>
+        <location line="+578"/>
         <source>Ese texto es demasiado largo.</source>
         <translation>That text is too long.</translation>
     </message>
@@ -73185,7 +73314,7 @@ Data (from %2): %3</translation>
 <context>
     <name>cancionero</name>
     <message>
-        <location filename="../src/app/oficio/Cancionero.cpp" line="+630"/>
+        <location filename="../src/app/oficio/Cancionero.cpp" line="+611"/>
         <source>Fue un toque de más: el canto recién terminó.</source>
         <translation>That was one tap too many: the song has just ended.</translation>
     </message>
@@ -73193,6 +73322,21 @@ Data (from %2): %3</translation>
         <location line="+28"/>
         <source>Hoja del día · %1</source>
         <translation>Today&apos;s sheet · %1</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>la letra</source>
+        <translation>the lyrics</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>el silencio</source>
+        <translation>the silence</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>la pantalla de la sala</source>
+        <translation>the room screen</translation>
     </message>
 </context>
 <context>
@@ -116118,7 +116262,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location filename="../src/app/oficio/Clase.cpp" line="+149"/>
         <location line="+102"/>
         <location line="+13"/>
-        <location filename="../src/app/oficio/Programa.cpp" line="+126"/>
+        <location filename="../src/app/oficio/Programa.cpp" line="+136"/>
         <location line="+3"/>
         <location line="+7"/>
         <source>Falta el título.</source>
@@ -116515,7 +116659,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="-90"/>
         <location line="+105"/>
-        <location filename="../src/app/oficio/Torneo.cpp" line="+1093"/>
+        <location filename="../src/app/oficio/Torneo.cpp" line="+1092"/>
         <source>El día va así: 2026-10-25.</source>
         <translation>The date goes like this: 2026-10-25.</translation>
     </message>
@@ -117586,7 +117730,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>I don&apos;t know the action &quot;%1&quot;. &quot;ver&quot; lists the available ones.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Programa.cpp" line="-72"/>
+        <location filename="../src/app/oficio/Programa.cpp" line="-81"/>
         <source>Escribí la hora así: 21:30.</source>
         <translation>Write the time like this: 21:30.</translation>
     </message>
@@ -117596,7 +117740,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>That time has passed, or is too far away.</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="+84"/>
         <source>No hay ningún tema en curso.</source>
         <translation>There is no topic in progress.</translation>
     </message>
@@ -117606,7 +117750,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Segment %1</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+50"/>
         <source>Poné primero la meta.</source>
         <translation>Set the goal first.</translation>
     </message>
@@ -117957,13 +118101,13 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>the suspension of %1</translation>
     </message>
     <message>
-        <location line="+16"/>
-        <location line="+481"/>
+        <location line="+9"/>
+        <location line="+480"/>
         <source>Final</source>
         <translation>Final</translation>
     </message>
     <message>
-        <location line="-480"/>
+        <location line="-479"/>
         <source>Semifinales</source>
         <translation>Semi-finals</translation>
     </message>
@@ -118023,7 +118167,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Group %1</translation>
     </message>
     <message>
-        <location line="+181"/>
+        <location line="+180"/>
         <source>1T</source>
         <translation>1H</translation>
     </message>
@@ -118083,8 +118227,8 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>S5</translation>
     </message>
     <message>
-        <location line="-353"/>
-        <location line="+386"/>
+        <location line="-352"/>
+        <location line="+385"/>
         <source>Tercer puesto</source>
         <translation>Third place</translation>
     </message>
@@ -118455,7 +118599,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The names</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/ProgramaChat.cpp" line="+137"/>
+        <location filename="../src/app/oficio/ProgramaChat.cpp" line="+176"/>
         <source>Escribí qué se vota.</source>
         <translation>Write what is being voted.</translation>
     </message>
@@ -118475,7 +118619,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Raffle</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+31"/>
         <source>No hay nada abierto.</source>
         <translation>Nothing is open.</translation>
     </message>
@@ -118498,6 +118642,11 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+6"/>
         <source>Esa persona no está anotada.</source>
         <translation>That person is not on the list.</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Prueba</source>
+        <translation>Test</translation>
     </message>
 </context>
 <context>
@@ -126522,7 +126671,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+2468"/>
+        <location line="+2470"/>
         <source>La puerta</source>
         <translation>The door</translation>
     </message>
@@ -128125,7 +128274,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-3104"/>
+        <location line="-3106"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -129874,6 +130023,11 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+2"/>
+        <source>Gracias a</source>
+        <translation>Thanks to</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Mandar una pregunta</source>
         <translation>Send a question</translation>
     </message>
@@ -130708,7 +130862,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Champion</translation>
     </message>
     <message>
-        <location line="-126"/>
+        <location line="-128"/>
         <source>Hoy</source>
         <translation>Today</translation>
     </message>
@@ -130748,7 +130902,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Your vote was counted in &quot;%1&quot;.</translation>
     </message>
     <message>
-        <location line="+276"/>
+        <location line="+278"/>
         <source>vs.</source>
         <translation>vs.</translation>
     </message>
@@ -130988,12 +131142,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The service</translation>
     </message>
     <message>
-        <location line="-498"/>
+        <location line="-500"/>
         <source>Avisos</source>
         <translation>Notices</translation>
     </message>
     <message>
-        <location line="+500"/>
+        <location line="+502"/>
         <source>Horarios</source>
         <translation>Schedule</translation>
     </message>
@@ -131003,7 +131157,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch again</translation>
     </message>
     <message>
-        <location line="-612"/>
+        <location line="-614"/>
         <source>Dónde es</source>
         <translation>Where it is</translation>
     </message>
@@ -131013,7 +131167,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The video</translation>
     </message>
     <message>
-        <location line="+356"/>
+        <location line="+358"/>
         <source>El orden de la celebración</source>
         <translation>The order of the service</translation>
     </message>
@@ -131028,12 +131182,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>How to give</translation>
     </message>
     <message>
-        <location line="-444"/>
+        <location line="-446"/>
         <source>Para volver a ver</source>
         <translation>Watch again</translation>
     </message>
     <message>
-        <location line="+446"/>
+        <location line="+448"/>
         <source>Esta página se actualiza sola. No hace falta volver a cargarla.</source>
         <translation>This page updates by itself. There is no need to reload it.</translation>
     </message>
@@ -131098,12 +131252,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Watch the video from “%1”</translation>
     </message>
     <message>
-        <location line="-534"/>
+        <location line="-536"/>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
     <message>
-        <location line="+536"/>
+        <location line="+538"/>
         <source>Tareas</source>
         <translation>Homework</translation>
     </message>
@@ -131128,12 +131282,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Previous classes</translation>
     </message>
     <message>
-        <location line="-662"/>
+        <location line="-664"/>
         <source>Para tener en cuenta</source>
         <translation>Keep in mind</translation>
     </message>
     <message>
-        <location line="+332"/>
+        <location line="+334"/>
         <source>(en contra)</source>
         <translation>(own goal)</translation>
     </message>
@@ -131168,12 +131322,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Class documents</translation>
     </message>
     <message>
-        <location line="-1916"/>
+        <location line="-1918"/>
         <source>Tratado</source>
         <translation>Done</translation>
     </message>
     <message>
-        <location line="+1926"/>
+        <location line="+1928"/>
         <source>En total, %1.</source>
         <translation>%1 in total.</translation>
     </message>
@@ -131278,12 +131432,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>You&apos;re presenting: %1.</translation>
     </message>
     <message>
-        <location line="-642"/>
+        <location line="-644"/>
         <source>Qué se decidió</source>
         <translation>What was decided</translation>
     </message>
     <message>
-        <location line="+644"/>
+        <location line="+646"/>
         <source>Quién hace qué</source>
         <translation>Who does what</translation>
     </message>
@@ -131343,22 +131497,22 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>This page is for invited people only. Please ask before forwarding it.</translation>
     </message>
     <message>
-        <location line="-652"/>
+        <location line="-654"/>
         <source>Verla en cada plataforma</source>
         <translation>Watch it on each platform</translation>
     </message>
     <message>
-        <location line="+566"/>
+        <location line="+568"/>
         <source>Las preguntas se muestran sin el nombre de quien las hizo.</source>
         <translation>Questions are shown without the name of the person who asked.</translation>
     </message>
     <message>
-        <location line="-494"/>
+        <location line="-496"/>
         <source>Hacer una pregunta</source>
         <translation>Ask a question</translation>
     </message>
     <message>
-        <location line="+496"/>
+        <location line="+498"/>
         <source>Próximas clases</source>
         <translation>Upcoming classes</translation>
     </message>
@@ -131368,7 +131522,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-2260"/>
+        <location line="-2262"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
