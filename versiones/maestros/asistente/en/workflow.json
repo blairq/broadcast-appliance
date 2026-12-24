@@ -548,7 +548,7 @@
             "docente"
           ],
           "pantalla": "Finish",
-          "que": "Send the same link to the families' group. It opens without signing up or installing anything.",
+          "que": "Send the same link to the families' group. It opens without signing up or installing anything, as long as the class computer is on and connected. If you are going to turn it off, send the worksheet and the homework to the group.",
           "toca": "\"Copy the class link\".",
           "resultado": "The family reads the homework by itself, without writing to the teacher at night.",
           "comprueba": "Someone who does not know the program finds the homework in under a minute."

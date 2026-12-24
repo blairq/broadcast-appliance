@@ -6,6 +6,7 @@
 
 #include "arranque/ArchivoConfig.hpp"
 
+#include <QRectF>
 #include <QRegularExpression>
 #include <QSortFilterProxyModel>
 #include <QSaveFile>

@@ -108,7 +108,7 @@ Bloque {
         }
         Item { Layout.fillWidth: true }
         Timer { id: seVacio; interval: 20000 }
-        GlassButton { visible: seVacio.running && !raiz.editando; active: true; text: qsTr("Deshacer"); onClicked: { raiz.ventana.deshacer(); seVacio.stop() } }
+        GlassButton { visible: seVacio.running && !raiz.editando; active: true; text: qsTr("Deshacer"); onClicked: { raiz.ventana.reponer("nuevo"); seVacio.stop() } }
         GlassButton {
             visible: !raiz.editando
             text: qsTr("Otra noche")
@@ -136,7 +136,7 @@ Bloque {
             font { family: Theme.font; pixelSize: 14 }
             Accessible.name: qsTr("Meta del día")
             onEditingFinished: if (text.trim() !== (raiz.meta ? raiz.meta.titulo : ""))
-                raiz.ventana.anotar("meta", { titulo: text, van: raiz.meta ? raiz.meta.van : 0, objetivo: raiz.meta ? raiz.meta.objetivo : 50 })
+                raiz.ventana.anotar("meta", { titulo: text, objetivo: raiz.meta ? raiz.meta.objetivo : 50 })
         }
         Text { visible: !!raiz.meta; text: raiz.meta ? raiz.meta.van + " / " : ""; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }
         TextField {
@@ -151,7 +151,7 @@ Bloque {
             color: Theme.text; font { family: Theme.font; pixelSize: 15 }
             Accessible.name: qsTr("A cuánto querés llegar")
             onEditingFinished: if (raiz.meta && Number(text) !== raiz.meta.objetivo)
-                raiz.ventana.anotar("meta", { titulo: raiz.meta.titulo, van: raiz.meta.van, objetivo: Number(text) })
+                raiz.ventana.anotar("meta", { titulo: raiz.meta.titulo, objetivo: Number(text) })
         }
         GlassButton { visible: !!raiz.meta; text: "+1"; Accessible.name: qsTr("Sumar uno a la meta"); onClicked: raiz.ventana.anotar("sumar_meta", { cuanto: 1 }) }
     }

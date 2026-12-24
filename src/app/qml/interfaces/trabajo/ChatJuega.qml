@@ -9,6 +9,13 @@ import "../../controls"
 Bloque {
     id: raiz
     readonly property var ventana: ApplicationWindow.window
+    /// Lo que ya tiene resultado queda guardado. Un sorteo sin ganador, no: habría que pedirle al chat que se anote de nuevo.
+    function sacar() {
+        const listo = () => ventana.anotar("quitar_juego", {})
+        if (!sorteo || salio || !(juego.total > 0)) { listo(); return }
+        ventana.confirm({ title: qsTr("¿Sacar el sorteo sin sortear?"), text: qsTr("Se pierde la lista de anotados: %1.").arg(juego.total),
+                          accept: qsTr("Sacar igual"), reject: qsTr("Cancelar"), action: listo })
+    }
     readonly property var juego: priv.juego || null
     readonly property bool sorteo: !!juego && juego.tipo === "sorteo"
     readonly property bool abierto: !!juego && juego.estado === "abierto"
@@ -298,7 +305,7 @@ Bloque {
                 onClicked: raiz.ventana.anotar("cerrar_juego", {})
             }
             Item { Layout.fillWidth: true }
-            GlassButton { text: qsTr("Terminar y sacar"); active: !raiz.abierto && !raiz.sorteo; onClicked: raiz.ventana.anotar("quitar_juego", {}) }
+            GlassButton { text: qsTr("Terminar y sacar"); active: !raiz.abierto && !raiz.sorteo; onClicked: raiz.sacar() }
         }
     }
 }

@@ -5,7 +5,7 @@
   "paquete": "OurClass",
   "repositorio": "broadcast-appliance/ourclass",
   "interfaz": "Maestros",
-  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "pruebas", "totems", "twitch"],
+  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "microfonos", "multiview", "personas", "pruebas", "totems", "twitch"],
   "asistente": "elegir",
   "plantillas": ["clase-hibrida", "clase-grabada", "taller", "webinar"]
 }

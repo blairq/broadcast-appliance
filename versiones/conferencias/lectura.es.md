@@ -13,6 +13,10 @@ con cinco ventanas. {{corto}} las junta en una, y el guion te dice qué sigue.
   empiezan las preguntas y si se pasó.
 - **Sumar oradores de cualquier lado.** Abren un enlace en el navegador y entran con cámara y micrófono. Probás a cada
   uno antes, y la lista te dice a quién le falta algo.
+- **Subtítulos para quien mira.** Lo que se dice sale escrito en el vivo, como se habla o traducido en tu computadora. Cambia
+  de idioma solo según la charla. Es automático: puede errar nombres.
+- **Usar los micrófonos Bosch de la mesa.** Si tu sala los tiene, al abrirse uno aparece el nombre y la cámara de quien
+  habla, y siempre podés pasar a mano. Por ahora está probado con un equipo simulado.
 - **Pasar láminas y escenas con un clic.** El orador, la presentación, el invitado a distancia o las preguntas.
   Cada escena es una miniatura, así sabés qué vas a mostrar.
 - **Darle al evento su página.** El programa por sala, qué pasa ahora, la inscripción con cupo, las preguntas y,

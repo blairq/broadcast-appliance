@@ -8,6 +8,7 @@
 //               principal: "avanzar",                       // o "lamina" o "repetir", o una función
 //               enVivo: false,                              // sin «Salir en vivo» en la cabecera
 //               grabar: false,                              // sin «Grabar», mientras no se esté grabando
+//               microfonos: true,                           // arriba de lo que se ve, quién abrió el suyo (FranjaMicrofonos)
 //               teclas: ["Space"],                          // las del botón grande (ver abajo)
 //               escenas: { orden: [...], solo: [...], nunca: [...] },  // qué escenas ofrece la tira, por nombre
 //               renglon: () => qsTr("Punto 3 de 8"),        // lo que dice la cabecera debajo del nombre
@@ -224,7 +225,7 @@ Rectangle {
     readonly property real anchoDerecha: Math.max(260, Math.min(360, width * 0.235))
     /// Los avisos salen sobre la imagen, que no se toca: abajo a la derecha tapaban los botones que nombran.
     readonly property point lugarDeAvisos: Qt.point(24 + ((dato.derecha || []).length > 0 ? anchoDerecha + 20 : 0) + 14,
-                                                    cabecera.height + 20 + (centros.length > 1 ? 54 : 0) + 14)
+                                                    cabecera.height + 20 + (centros.length > 1 ? 54 : 0) + (franja.active ? franja.height + 12 : 0) + 14)
 
     // --- Arriba ----------------------------------------------------------------------------
     Rectangle {
@@ -314,6 +315,14 @@ Rectangle {
                         onClicked: tr.centro = modelData
                     }
                 }
+            }
+            Loader {
+                id: franja
+                objectName: "trabajo:microfonos"
+                Layout.fillWidth: true
+                active: tr.dato.microfonos === true && Studio.modulos.prendidos.microfonos === true && Studio.microfonos.enUso
+                visible: active
+                source: "trabajo/FranjaMicrofonos.qml"
             }
             StackLayout {
                 Layout.fillWidth: true; Layout.fillHeight: true

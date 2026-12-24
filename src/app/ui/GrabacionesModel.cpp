@@ -19,6 +19,7 @@
 
 #include "arranque/RuntimeAire.hpp"
 #include "emision/FotoMotor.hpp"
+#include "emision/SalidasConfig.hpp"
 #include "emision/VentanillaMotor.hpp"
 
 namespace ba::app {
@@ -76,6 +77,23 @@ void GrabacionesModel::refrescar() {
             },
             Qt::QueuedConnection);
     });
+}
+
+QString GrabacionesModel::porQueNoSubir(const QString& archivo) const {
+    const FotoMotor& f = ventanilla_.foto();
+    std::vector<nlohmann::json> cuidados;
+    for (const FotoMotor::Salida& s : f.salidas) cuidados.push_back(s.cuidado);
+    if (!salidas::grabacionDestapada(cuidados)) return {};
+    // Lo grabado acá, y lo que se cortó de ahí (queda en carpetas de al lado). Un video de otro lado, no.
+    std::vector<std::string> carpetas{carpeta_};
+    if (f.configuracion.app) carpetas.push_back(f.configuracion.app->rec.directory);
+    const QString ruta = QDir::cleanPath(QFileInfo(archivo).absoluteFilePath());
+    const bool deAca = std::any_of(carpetas.begin(), carpetas.end(), [&](const std::string& c) {
+        return !c.empty() && ruta.startsWith(QDir::cleanPath(QFileInfo(QString::fromStdString(c)).absoluteFilePath()) + "/");
+    });
+    return deAca ? tr("Este video se grabó con las caras a la vista, y «Ocultar rostros» está prendido: no se sube. Para poder subir los "
+                      "próximos, prendé «Taparlas también en la grabación».")
+                 : QString();
 }
 
 } // namespace ba::app

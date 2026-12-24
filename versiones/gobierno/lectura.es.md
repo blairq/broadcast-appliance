@@ -12,6 +12,8 @@ cada uno. {{corto}} tiene el recinto, el orden del día y la transmisión en la 
   sala se ve en la mesa, en el tablero de la votación y en la página.
 - **Avanzar con el orden del día.** El punto en tratamiento sale en los rótulos de la pantalla y en el informe.
 - **Llevar la lista de oradores.** Le das la palabra al que sigue con un clic.
+- **Usar los micrófonos Bosch de las bancas.** Si tu sala los tiene, al abrirse uno aparece el nombre y la cámara de
+  quien habla. En sesión reservada no muestran a nadie. Por ahora está probado con un equipo simulado.
 - **Votar banca por banca.** Nominal, a mano alzada o secreta, con la mayoría que pide cada punto. Dice si
   alcanza antes de proclamar, no deja seguir si falta un voto y registra quién desempató.
 - **Hacer una pausa sin sustos.** En el cuarto intermedio sale una placa con la hora de vuelta y se corta el sonido. En

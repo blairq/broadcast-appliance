@@ -66,6 +66,8 @@ class VotacionSala {
     void setEnVivo(bool si, Listo listo);
     /// Cómo va (con `historial`, también las cerradas del evento: van al acta).
     void ver(bool historial, Listo listo);
+    /// La sala avisó un cambio de la urna sin que nadie preguntara (un voto): {votacion, …}.
+    void aviso(const nlohmann::json& r) { mirando({})({}, r); }
 
    private:
     std::optional<nlohmann::json> votantes() const;

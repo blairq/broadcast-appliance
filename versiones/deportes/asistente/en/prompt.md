@@ -22,7 +22,7 @@ The teams, the matches, the table and the bracket are there. Start with `{"accio
 - "We play every Saturday": `horarios` with `fechaPorDia` and `cadaDias` set to 7.
 - "Replay it": with the ball out of play, `replay_guardar` and show it; when it ends, go back to the field. In the window it is one press and it returns by itself.
 - "Take that goal back": if it was the last thing entered, `deshacer`; otherwise, `accion: quitar_tanto` with the side.
-- "A team pulled out": with nothing played, `accion: quitar_equipo` (and `accion: sumar_equipos` for the one coming in). Once the tournament has started, `retirar`: what it had left goes to the opponent. `vuelve` takes it back.
+- "A team pulled out": with nothing played, `accion: quitar_equipo` (and `accion: sumar_equipos` for the one coming in). Once the tournament has started, `retirar`: what it had left goes to the opponent, and if the groups are not finished, the next team in its group goes through to the bracket. `vuelve` takes it back.
 - "They've started on the other field": `jugar` with `otraCancha`. The one on the scoreboard stays on screen, and anything about the other one always carries its `id`.
 - "Put the sponsors on": at halftime they take turns with the score by themselves; it is switched on and off with `ajustes` and `carteles`. The person adds the boards in "Halftime".
 - "Let Nati keep score": "Prepare", "Cameras" and "Show the code". Nati scans it with a phone and it is accepted in the window. Do not accept it yourself.
