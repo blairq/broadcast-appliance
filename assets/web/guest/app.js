@@ -289,12 +289,23 @@
   // --- 3) El canal de sala (comun/canal.js) ----------------------------------
   // Vuelve solo si se corta (con su id y su clave, al mismo lugar), con espera
   // creciente y apenas vuelve la red o la pestaña al frente.
+  // Un número inventado acá que se queda en este navegador. No es identidad: sirve para que salir
+  // y volver a entrar no cuente como otra persona en una votación del chat.
+  function marcaDelTelefono() {
+    const nueva = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try {
+      let m = localStorage.getItem("ba.guest.marca");
+      if (!m) { m = nueva(); localStorage.setItem("ba.guest.marca", m); }
+      return m;
+    } catch (_) { return nueva(); }
+  }
+
   function connect() {
     if (state.canal) { state.canal.reabrir(); return; }
     state.canal = BAWs.abrir({
       auth: () => (state.id && state.key
         ? { resume: state.id, key: state.key }
-        : { token: state.token, room: state.room, name: state.name, info: state.info, contact: state.contact }),
+        : { token: state.token, room: state.room, name: state.name, info: state.info, contact: state.contact, marca: marcaDelTelefono() }),
       alEntrar: () => { setConn("ok", t("Conectado")); keepAwake(); },
       alMensaje: onMessage,
       alCaer: () => { teardownPeer(); if (!state.left) setConn("bad", t("Reconectando…")); },
