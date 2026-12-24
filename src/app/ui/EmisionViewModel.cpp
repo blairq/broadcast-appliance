@@ -255,6 +255,13 @@ void EmisionViewModel::exigirParaSalirUi(const QString& falta) {
     });
 }
 
+void EmisionViewModel::exigirParaGrabarUi(const QString& falta) {
+    pedir("exigir_para_grabar", [f = falta.toStdString()](AppRuntime& rt) {
+        rt.reglasAire().exigirParaGrabar(f);
+        return std::string();
+    });
+}
+
 QVariantList EmisionViewModel::destinosUi() const { return listaDe(p_.ventanilla.foto().destinos); }
 
 void EmisionViewModel::guardarDestinoUi(const QVariantMap& d) {
