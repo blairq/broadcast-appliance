@@ -82,8 +82,9 @@ else()
 endif()
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/src/plugins/sdk/" DESTINATION plugins-python/sdk COMPONENT bundle
         PATTERN "__pycache__" EXCLUDE PATTERN "tests" EXCLUDE)
+ba_version_ajenos("${CMAKE_SOURCE_DIR}/assets/plugins" plugin.json _ba_ajenos)
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/assets/plugins/" DESTINATION plugins-python/ejemplos COMPONENT bundle
-        PATTERN "__pycache__" EXCLUDE PATTERN "_libs" EXCLUDE)
+        PATTERN "__pycache__" EXCLUDE PATTERN "_libs" EXCLUDE ${_ba_ajenos})
 # El traductor en vivo (agent/Traductor): corre con este mismo Python.
 install(DIRECTORY "${CMAKE_SOURCE_DIR}/assets/traductor/" DESTINATION traductor COMPONENT bundle
         PATTERN "__pycache__" EXCLUDE)

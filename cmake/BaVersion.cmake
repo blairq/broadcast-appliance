@@ -152,6 +152,24 @@ endif()
 configure_file("${CMAKE_SOURCE_DIR}/cmake/BaPrograma.hpp.in" "${CMAKE_BINARY_DIR}/generado/BaPrograma.hpp" @ONLY)
 message(STATUS "Versión: ${BA_VERSION_ID} («${BA_VERSION_NOMBRE}», ${BA_VERSION_QML})")
 
+# Lo de fábrica que es de un oficio: la ficha (grafico.json, plugin.json) dice «versiones», los ids que
+# lo llevan, y la completa lo lleva siempre. Deja en `salida` los argumentos para que install(DIRECTORY)
+# saltee lo de las otras versiones.
+function(ba_version_ajenos dir ficha salida)
+    set(_r "")
+    file(GLOB _l CONFIGURE_DEPENDS "${dir}/*/${ficha}")
+    foreach(_f IN LISTS _l)
+        file(READ "${_f}" _t)
+        string(JSON _v ERROR_VARIABLE _e GET "${_t}" versiones)
+        if(NOT _e AND NOT BA_VERSION_ID STREQUAL "completa" AND NOT _v MATCHES "\"${BA_VERSION_ID}\"")
+            get_filename_component(_n "${_f}" DIRECTORY)
+            get_filename_component(_n "${_n}" NAME)
+            list(APPEND _r PATTERN "${_n}" EXCLUDE)
+        endif()
+    endforeach()
+    set(${salida} "${_r}" PARENT_SCOPE)
+endfunction()
+
 # Un texto para una cadena L"..." de un .rc, solo con ASCII: cada letra de afuera (ñ, é), como
 # \xNNNN. llvm-rc no acepta otra cosa sin que se le diga la página de códigos, y corta con error.
 function(_ba_rc_texto texto salida)

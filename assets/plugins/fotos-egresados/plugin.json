@@ -1,6 +1,7 @@
 {
   "id": "fotos-egresados",
   "nombre": "Fotos de egresados",
+  "versiones": ["actos"],
   "descripcion": "Al terminar el acto, busca en la grabación los cuadros más nítidos del momento de cada egresado y los guarda como fotos, con su nombre. Deja hasta tres por persona para elegir: mira que no estén movidos ni oscuros, no si alguien cerró los ojos. Quien no tiene permiso de imagen queda afuera.",
   "version": "1.0",
   "categoria": "automatizacion",

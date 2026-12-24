@@ -1934,6 +1934,10 @@
    "consulta": "probar que el aviso llegue"
   },
   {
+   "herramienta": "oficio",
+   "consulta": "cargar los partidos y resultados del torneo"
+  },
+  {
    "herramienta": "operator_ask",
    "consulta": "preguntarle algo al operador"
   },
@@ -3152,6 +3156,10 @@
   {
    "herramienta": "ui_barra",
    "consulta": "barra de navegación lateral"
+  },
+  {
+   "herramienta": "ui_ir",
+   "consulta": "llevar la ventana a la pantalla de trabajo"
   },
   {
    "herramienta": "ui_notify",
