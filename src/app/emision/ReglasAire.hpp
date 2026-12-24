@@ -86,6 +86,11 @@ class ReglasAire {
         debajo_.erase(salida);
     }
 
+    /// La salida de la que una nueva tiene que copiar la placa: una que tapó un oficio ("" = ninguna).
+    std::string salidaTapada() const {
+        const std::lock_guard<std::mutex> l(mu_);
+        return duenos_.empty() ? std::string() : duenos_.begin()->first;
+    }
     /// La placa sigue puesta y es de `quien`, pero ya se puede volver a guardar y a sacar lo de aparte.
     void soltarGuardado(const std::string& quien) {
         const std::lock_guard<std::mutex> l(mu_);

@@ -158,4 +158,5 @@ ColumnLayout {
                               text: qsTr("La carpeta nueva lleva otro código, y hay que firmar otra constancia. La que ya está no se toca, y su constancia firmada sigue valiendo para ella."), action: () => raiz.armar() }) }
         }
     }
+    Item { Layout.fillHeight: true } // lo que sobra de alto, abajo
 }

@@ -1,6 +1,7 @@
 """Recortes verticales: un video 9:16 de cada momento marcado, sacado de lo que se grabó acá.
 
-La ventana le pasa los momentos (``recortar``) y mira cómo va en ``plugin.mostrar``. Corta de a uno, con
+La ventana le pide los momentos (``recortar``) y mira cómo va en ``plugin.mostrar``. De cada pedido vale el ``id``:
+qué pedazo es, y si alguien lo tiene que mirar antes, lo dice el programa, que sabe cuándo se tapó algo. Corta de a uno, con
 la prioridad más baja que da el sistema: puede haber otro programa al aire.
 """
 import os
@@ -55,7 +56,7 @@ def mostrar(estado: str, hechos: int, total: int, fallo: dict | None = None, car
     plugin.mostrar("estado", estado)  # cortando | listo | error
     plugin.mostrar("hechos", hechos)
     plugin.mostrar("total", total)
-    plugin.mostrar("motivo", fallo.get("motivo", ""))  # sin_archivo | sin_grabar | ffmpeg
+    plugin.mostrar("motivo", fallo.get("motivo", ""))  # sin_archivo | sin_grabar | revisar | ajeno | ffmpeg
     plugin.mostrar("cual", fallo.get("titulo", ""))
     plugin.mostrar("error", f"{fallo.get('titulo', '')}: {fallo['por']}".lstrip(": ") if fallo else "")
     plugin.mostrar("carpeta", carpeta)
@@ -95,9 +96,19 @@ def donde_esta(m: dict, antes: float = 0, despues: float = 0) -> tuple[Path, lis
     return origen, lista, partes, all(a for _, a in medidas)
 
 
-def cortar_uno(m: dict, entero: bool = False) -> Path:
+def del_programa(pedidos: list[dict]) -> list[dict | None]:
+    """Los momentos como los tiene el programa ahora, no como los dicta quien pide; None el que no está."""
+    r = plugin.llamar("oficio", {"accion": "ver"})
+    vista = (r.get("vista") or r) if isinstance(r, dict) else {}
+    hay = {str(m.get("id")): m for m in (vista.get("privado") or {}).get("momentos") or []}
+    return [hay.get(str(p.get("id") or "")) for p in pedidos]
+
+
+def cortar_uno(m: dict | None, entero: bool = False) -> Path:
     """Un video de ese momento: el recorte vertical o, con `entero`, la imagen completa tal como salió. El que
     ya estaba cortado igual no se corta de nuevo; si solo cambió el nombre, se renombra."""
+    if m is None:
+        raise NoSalio("ajeno", "no está entre los momentos del programa: sumalo con `oficio` (`marcar`, con `desdeSeg`) y pedilo por su `id`")
     if m.get("cuidado") is True and m.get("revisado") is not True:
         raise NoSalio("revisar", "ahí se tapó algo: primero lo tiene que mirar una persona")
     origen, lista, partes, con_audio = donde_esta(m)
@@ -123,13 +134,13 @@ def cortar(momentos: list[dict]) -> dict:
     """Corta todos y devuelve {carpeta, hechos: [archivo], fallaron: [{titulo, motivo, por}]}."""
     hechos, fallaron, carpeta, rutas = [], [], "", {}
     mostrar("cortando", 0, len(momentos))
-    for n, m in enumerate(momentos, 1):
-        titulo = str(m.get("titulo") or "")
+    for n, (pedido, m) in enumerate(zip(momentos, del_programa(momentos)), 1):
+        titulo = str((m or pedido).get("titulo") or "")
         try:
             salida = cortar_uno(m)
             carpeta = str(salida.parent)
             hechos.append(str(salida))
-            rutas[str(m.get("id") or n)] = str(salida)
+            rutas[str(m["id"])] = str(salida)
         except Exception as e:  # uno que falla no frena a los demás
             plugin.log(f"recorte {n} «{titulo}»: {e}")
             fallaron.append({"titulo": titulo, "motivo": getattr(e, "motivo", "ffmpeg"), "por": str(e)})
@@ -160,8 +171,8 @@ EJEMPLO = {"id": "k1", "titulo": "El salto", "desdeSeg": 754, "dura": 33, "archi
            "camara": [0.02, 0.71, 0.26, 0.26]}
 
 
-@plugin.control("recortar", descripcion="Corta un video vertical de cada momento. Vuelve enseguida: el avance está en el panel.",
-                parametros={"momentos": [EJEMPLO], "idioma": "es"})
+@plugin.control("recortar", descripcion="Corta un video vertical de cada momento del programa, por su id. Vuelve enseguida: el avance está en el panel.",
+                parametros={"momentos": [{"id": "k1"}], "idioma": "es"})
 def recortar(args):
     momentos = [m for m in (args.get("momentos") or []) if isinstance(m, dict)]
     if not momentos:
@@ -172,7 +183,7 @@ def recortar(args):
 
 
 @plugin.control("mencion", descripcion="Un video apaisado de la mención entera, tal como salió, para mandárselo a la marca.",
-                parametros={"momento": EJEMPLO})
+                parametros={"momento": {"id": "k1"}})
 def mencion(args):
     m = args.get("momento")
     if not isinstance(m, dict):
@@ -181,7 +192,7 @@ def mencion(args):
 
     def hacer():
         plugin.mostrar("mencion", {"id": de, "estado": "cortando"})
-        plugin.mostrar("mencion", {"id": de, "estado": "listo", "ruta": str(cortar_uno(m, entero=True))})
+        plugin.mostrar("mencion", {"id": de, "estado": "listo", "ruta": str(cortar_uno(del_programa([m])[0], entero=True))})
 
     aparte(hacer, lambda e: plugin.mostrar("mencion", {"id": de, "estado": "error", "motivo": getattr(e, "motivo", "ffmpeg")}))
     return {"empezo": 1}

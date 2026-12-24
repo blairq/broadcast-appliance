@@ -64,4 +64,5 @@ ColumnLayout {
     }
     AsambleaCampo { visible: !raiz.paso; nombre: qsTr("Lugar"); ejemplo: qsTr("Salón del primer piso"); valor: raiz.m.lugar || ""; onGuardado: (t) => raiz.mesa({ lugar: t }) }
     AsambleaAvisos { error: raiz.error }
+    Item { Layout.fillHeight: true } // lo que sobra de alto, abajo
 }

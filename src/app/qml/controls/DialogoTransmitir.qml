@@ -30,6 +30,8 @@ Popup {
     readonly property string falta: datos.falta || ""
     /// Lo mismo para «Grabar también». Con algo ya grabándose no hace falta.
     readonly property string faltaGrabar: datos.faltaGrabar || ""
+    // Sin eso no se graba: tampoco se muestra tildado.
+    onFaltaGrabarChanged: grabar.checked = datos.grabar === true && faltaGrabar === ""
     /// La escena de espera del oficio (con su cuenta regresiva, su música), en lugar de la placa.
     readonly property string escenaEspera: Array.from(Studio.escenas.nombres).includes(datos.escenaEspera) ? datos.escenaEspera : ""
     /// Mientras se espera con esa escena: adónde volver y qué micrófonos cerró esta ventana.
@@ -169,7 +171,7 @@ Popup {
         espera.checked = datos.conEspera !== false
         textoEspera.text = datos.espera || qsTr("Ya empezamos")
         calla.checked = callaVivo.checked = datos.calla === true
-        grabar.checked = datos.grabar === true
+        grabar.checked = datos.grabar === true && faltaGrabar === ""
         vivos.revisarUi() // quién ve cada vivo y cuál ya terminó
     }
 

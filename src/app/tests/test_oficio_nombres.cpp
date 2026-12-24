@@ -84,9 +84,15 @@ json rotulo(const Resultado& r, const char* que) {
         if (e.contains(que)) return e[que];
     return "";
 }
-json tres() {
+json tresSinDato() {
     json d = vacio();
     hacer(d, "pegar", {{"texto", "6.º A:\nAna Paz\nBruno Sosa\n6.º B:\nCarla Ruiz"}});
+    return d;
+}
+/// Los tres, y la escuela ya dijo que autorizaron.
+json tres() {
+    json d = tresSinDato();
+    hacer(d, "opciones", {{"sinDato", "si"}});
     return d;
 }
 
@@ -275,6 +281,7 @@ void una_plantilla() {
     json d = completar(nombres(), {{"grupos", json::array()},
                                    {"opciones", {{"escenaEntrega", "Egresados"}, {"escenaSinImagen", "Plano general"}}}});
     hacer(d, "pegar", {{"texto", "Ana Paz\nBruno Sosa"}});
+    hacer(d, "opciones", {{"sinDato", "si"}});
     CHECK(rotulo(hacer(d, "siguiente"), "escena") == "Egresados", "va a la escena de la entrega");
     hacer(d, "editar", {{"id", id(d, "Bruno Sosa")}, {"imagen", "no"}});
     CHECK(rotulo(hacer(d, "siguiente"), "escena") == "Plano general", "sin permiso, de lejos");
@@ -362,6 +369,7 @@ void sin_efectos_raros() {
 void el_mural() {
     json d = vacio();
     hacer(d, "pegar", {{"texto", "6.º A:\nAna Paz\nLuis Sosa\n6.º B:\nEva Ruiz"}});
+    hacer(d, "opciones", {{"sinDato", "si"}});
     Momento m;
     m.tema = "gala";
     const auto valores = [&] {
@@ -386,6 +394,7 @@ void el_mural() {
 void el_video_no_muestra_a_quien_no_quiere() {
     json d = vacio();
     hacer(d, "pegar", {{"texto", "Ana Paz\nLuis Sosa\nEva Ruiz"}});
+    hacer(d, "opciones", {{"sinDato", "si"}});
     hacer(d, "editar", {{"id", id(d, "Ana Paz")}, {"imagen", "no"}});
     Momento m;
     m.ahoraMs = 100000, m.grabaDesdeMs = 1, m.grabaArchivo = "acto.mkv";
@@ -407,16 +416,14 @@ void quien_no_tiene_permiso() {
           "el que sigue no trae el primer plano: el de antes todavía está en la tarima");
     CHECK(rotulo(hacer(d, "bajo", {}, {141000, 0, 0}), "escena") == "Cerca", "hasta que bajó");
 
-    json s = tres(); // de quien no contestó
-    CHECK(vista(s)["sinDato"] == 3 && quien(s, "Ana Paz")["cuidar"] == false, "se dice de cuántos no se sabe");
-    CHECK(vista(s)["sinDatoPorElegir"] == true, "y se avisa mientras nadie eligió cómo contarlos");
-    json e = tres();
-    hacer(e, "opciones", {{"sinDato", "si"}});
-    CHECK(vista(e)["sinDatoPorElegir"] == false, "elegir que autorizaron también es elegir");
+    json s = tresSinDato(); // de quien no contestó
+    CHECK(vista(s)["sinDato"] == 3 && vista(s)["sinDatoPorElegir"] == 3, "se dice de cuántos no se sabe");
     hacer(s, "opciones", {{"sinDato", "no"}, {"publicar", "completo"}});
     CHECK(quien(s, "Ana Paz")["cuidar"] == true && afuera(s).dump().find("Ana") == std::string::npos,
           "la escuela puede elegir que sin dato sea que no");
-    CHECK(vista(s)["sinDatoPorElegir"] == false, "y ya no se pregunta");
+    CHECK(vista(s)["sinDatoPorElegir"] == 0, "y ya no se pregunta");
+    hacer(s, "agregar", {{"nombre", "Dana Gil"}});
+    CHECK(quien(s, "Dana Gil")["cuidar"] == true && vista(s)["sinDatoPorElegir"] == 0, "vale también para los que se suman");
     CHECK(archivo(s, "sin_permiso").find("6.º A;1;Ana Paz;Sin dato") != std::string::npos, "la lista para el fotógrafo");
 }
 
@@ -493,6 +500,7 @@ void planillas_sin_titulos() {
 void lo_de_cada_familia() {
     json d = vacio();
     hacer(d, "pegar", {{"texto", "6.º A:\nCamila Benítez\nLuis Sosa\nCamila Benitez"}});
+    hacer(d, "opciones", {{"sinDato", "si"}});
     Momento m;
     const auto a = [&](std::int64_t seg, const char* que, const json& x = json::object()) {
         m.ahoraMs = 1000 + seg * 1000;
@@ -512,6 +520,39 @@ void lo_de_cada_familia() {
     c = vista(d)["cortes"];
     CHECK(c[1]["desde"] == 128 && c[1]["hasta"] == 166 && c[1]["hecho"].is_null(), "una corrección corre a todos y hay que volver a separar");
     CHECK(afuera(d)["grupos"][0]["personas"][1]["seg"] == 88, "también en la página, aunque no se publiquen nombres");
+}
+
+/// Con el recuadro a la vista y sin que nadie haya elegido: con menores, se cae del lado que no expone.
+void empezar_sin_elegir() {
+    json d = tresSinDato();
+    hacer(d, "pegar", {{"texto", "Elena Marsó"}, {"clase", "autoridades"}});
+    CHECK(quien(d, "Elena Marsó")["cuidar"] == false && vista(d)["sinDatoPorElegir"] == 3, "de una autoridad no se pregunta");
+    hacer(d, "opciones", {{"escenaEntrega", "Cerca"}, {"escenaSinImagen", "Lejos"}, {"publicar", "completo"}});
+    Momento m;
+    m.ahoraMs = 100000, m.grabaDesdeMs = 90000, m.grabaArchivo = "acto.mkv";
+    for (int i = 0; i < 3; ++i, m.ahoraMs += 40000) {
+        CHECK(nombres().aplicar(d, "siguiente", json::object(), m).empty(), "se nombra igual");
+        CHECK(rotulo({"", nombres().rotulos(nombres().vista(d, m))}, "escena") == "Lejos", "de lejos");
+    }
+    CHECK(vista(d)["enMural"].empty(), "el mural va sin ninguno");
+    for (const char* n : {"Ana", "Bruno", "Carla"})
+        CHECK(afuera(d).dump().find(n) == std::string::npos, "ni en la página");
+    const json c = vista(d)["cortes"];
+    CHECK(c.size() == 3 && std::all_of(c.begin(), c.end(), [](const json& x) { return x["imagen"] == "no"; }), "ni con carpeta");
+
+    // «Autorizaron» vale para los que estaban, y queda anotado.
+    hacer(d, "opciones", {{"sinDato", "si"}}, {220000, 0, 0});
+    CHECK(vista(d)["sinDatoPorElegir"] == 0 && quien(d, "Ana Paz")["cuidar"] == false && vista(d)["enMural"].size() == 3, "ya eligieron");
+    CHECK(vista(d)["opciones"]["autorizaron"] == json::array({{{"ms", 220000}, {"cuantos", 3}}}), "cuándo y de cuántos");
+    hacer(d, "pegar", {{"texto", "6.º C:\nDana Gil\nEva Luna"}, {"modo", "sumar"}});
+    CHECK(vista(d)["sinDatoPorElegir"] == 2 && quien(d, "Dana Gil")["cuidar"] == true && quien(d, "Ana Paz")["cuidar"] == false,
+          "los que se suman vuelven a preguntar");
+    hacer(d, "editar", {{"id", id(d, "Ana Paz")}, {"imagen", "no"}});
+    hacer(d, "editar", {{"id", id(d, "Ana Paz")}, {"imagen", ""}});
+    CHECK(quien(d, "Ana Paz")["cuidar"] == true, "de quien dijo que no y se borró, también");
+    json viejo = tresSinDato(); // guardado cuando sin dato era que sí
+    viejo["opciones"]["sinDato"] = "si";
+    CHECK(vista(viejo)["sinDatoPorElegir"] == 3 && quien(viejo, "Ana Paz")["cuidar"] == true, "un evento viejo pregunta");
 }
 
 void el_mural_cuida_los_nombres() {
@@ -594,6 +635,7 @@ int main() {
     llegar_tarde();
     planillas_sin_titulos();
     lo_de_cada_familia();
+    empezar_sin_elegir();
     el_mural_cuida_los_nombres();
     el_mural();
     el_video_no_muestra_a_quien_no_quiere();

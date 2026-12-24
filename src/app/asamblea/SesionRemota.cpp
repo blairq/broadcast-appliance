@@ -135,7 +135,20 @@ std::string SesionRemota::bancaDe(const std::string& id) const {
     return i.is_object() ? i.value("banca", std::string()) : std::string();
 }
 
+bool SesionRemota::esReservado(const std::string& que, const std::string& id) {
+    const bool ahora = reservada_ && reservada_();
+    if (que == "palabra") {
+        if (ahora) hablaronEnReserva_.insert(id);
+        else hablaronEnReserva_.erase(id);
+    }
+    // El turno de la reserva puede terminar cuando la sesión ya volvió a ser pública.
+    if (que == "fin_palabra") return hablaronEnReserva_.erase(id) > 0;
+    if (que == "voto") return ahora || vot_.reservada;
+    return ahora && (que == "palabra" || que == "pidio_palabra" || que == "cancelo_pedido" || que == "ptt");
+}
+
 void SesionRemota::anotar(const std::string& que, const std::string& id, const json& extra) {
+    if (esReservado(que, id)) return;
     json e{{"ms", ahoraMs()}, {"que", que}, {"id", id}};
     const json i = integrante(id);
     if (i.is_object()) {
@@ -904,7 +917,8 @@ std::string SesionRemota::abrirVotacion(int numero, const std::string& tema, con
     vot_.opciones = opciones;
     vot_.abiertaMs = ahoraMs();
     vot_.hastaMs = segundos > 0 ? vot_.abiertaMs + segundos * 1000LL : 0;
-    anotar("votacion_abierta", "", {{"votacion", numero}, {"tema", tema}, {"origen", origen}});
+    vot_.reservada = reservada_ && reservada_();
+    anotar("votacion_abierta", "", {{"votacion", numero}, {"tema", vot_.reservada ? std::string() : tema}, {"origen", origen}});
     mandarVotacion();
     avisarCambio();
     return {};

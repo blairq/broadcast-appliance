@@ -15,6 +15,11 @@
 #include "asamblea/Quorum.hpp"
 #include "asamblea/Votaciones.hpp"
 #include "control/BusEventos.hpp"
+#include "evento/CierreEvento.hpp"
+#include "evento/FotosConfig.hpp"
+#include "evento/Historico.hpp"
+#include "persist/ArchivoConfig.hpp"
+#include "persist/Escritor.hpp"
 #include "asamblea/VotacionUnificada.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "plugins/Plugins.hpp"
@@ -322,6 +327,14 @@ int main(int argc, char** argv) {
         asamblea::ConferenciaDcn dcn({}, bus, r);
         asamblea::Quorum quorum(r, [] { return 2; }, [] { return 2; });
         quorum.setReservada([&] { return reservada; });
+        remota.setReservada([&] { return reservada; });
+        for (const std::string& id : {ana, juan}) {
+            remota.evento({{"tipo", "conexion"}, {"id", id}, {"conectado", true}, {"lugar", "sala"}});
+            remota.habilitar(id, true, "presidencia");
+        }
+        const auto votar = [&](int numero, const std::string& op) {
+            remota.evento({{"tipo", "entrada"}, {"id", ana}, {"msg", {{"type", "voto"}, {"votacion", numero}, {"opcion", op}}}});
+        };
         asamblea::Votaciones votaciones(remota, dcn, quorum, bus);
         asamblea::OrdenDelDia orden(r, bus);
         int n = 0;
@@ -334,17 +347,61 @@ int main(int argc, char** argv) {
         orden.editar(0, {{"titulo", "SECRETO sobre tablas"}});
         orden.punto(3, "en_tratamiento", "SECRETO resultado");
         remota.abrirVotacion(1, "SECRETO asunto", asamblea::SesionRemota::opcionesDeMenu("si_no_abstencion"), 60, "app");
+        votar(1, "negativo");
+        CHECK(remota.votacion()["totales"]["negativo"] == 1, "reserva: el voto del celular cuenta");
         remota.cerrarVotacion();
+        remota.darPalabra(juan, true, 60);
         const json oficial = votaciones.cargarOficial({{"asunto", "SECRETO asunto"}, {"afirmativos", 1}, {"negativos", 1},
                                                        {"nominal", json::array({{{"nombre", "SECRETO Ana"}, {"voto", "afirmativo"}}})}});
         CHECK(oficial.value("reservada", false) && quorum.publicos().size() == 1, "bus: lo que se carga en reserva queda reservado, venga de donde venga");
         reservada = false;
         orden.reservar(false);
+        remota.darPalabra(juan, false, 0);
         emit remota.cambio();
         CHECK(oido.find("SECRETO") == std::string::npos && bus.temas("").dump().find("SECRETO") == std::string::npos,
               "bus: ni el asunto, ni los votos, ni el tema agregado, tampoco al volver a pública");
         orden.siguiente();
         CHECK(bus.ultimo("sesion/punto")["valor"]["titulo"] == "Otro", "bus: el punto que sigue, a la vista, se publica");
+
+        // Tampoco sale por lo que se entrega: el acta, el registro, las fotos de la configuración y la copia para llevar.
+        const auto textoDe = [&](const char* que) {
+            std::string t;
+            for (const auto& e : remota.registro())
+                if (e.value("que", std::string()) == que) t += e.dump() + "\n";
+            return t;
+        };
+        CHECK(textoDe("voto").empty() && textoDe("palabra").empty() && textoDe("fin_palabra").empty(), "registro: ni quién votó ni quién habló en reserva");
+        CHECK(textoDe("votacion_abierta").find("\"votacion\":1") != std::string::npos, "registro: que hubo una votación, sí");
+        remota.abrirVotacion(2, "A la vista", asamblea::SesionRemota::opcionesDeMenu("si_no_abstencion"), 60, "app");
+        votar(2, "afirmativo");
+        remota.cerrarVotacion();
+        remota.darPalabra(juan, true, 60);
+        remota.darPalabra(juan, false, 0);
+        CHECK(!textoDe("voto").empty() && !textoDe("palabra").empty() && !textoDe("fin_palabra").empty(), "registro: en público sigue como siempre");
+
+        const std::filesystem::path cfg = r / "Config", objetos = r / "Eventos" / ".objetos", ev = r / "Eventos" / "ev";
+        ba::persist::escribir(cfg / "sesion-cuerpo.json",
+                              R"({"votacion": {"asunto": "SECRETO"}, "registro": [{"que": "abre"}, {"que": "reservada"}, {"que": "nota", "detalle": "SECRETO nota"}]})");
+        ba::evento::FotosConfig fotos(cfg, objetos);
+        const json f = fotos.foto(1000);
+        CHECK(f["archivos"].contains("orden-del-dia.json") && f["archivos"].contains("votaciones-oficiales.json"), "la foto trae los archivos de la sesión");
+        ba::evento::FotosConfig::guardar(ev / "config" / "ultima.json", f);
+        ba::evento::CierreEvento::copiarAsamblea(cfg, ev);
+        ba::evento::CierreEvento::recortarRegistros(r / "Logs", 1, 0, ev / "registro");
+        std::filesystem::path copia;
+        CHECK(ba::evento::Historico::exportar(ev, objetos, r / "llevar", false, &copia).empty(), "la copia para llevar sale");
+        std::string todo = remota.anexoActa() + remota.registro().dump();
+        int archivos = 0;
+        for (const auto& raiz : {copia, ev, objetos})
+            for (const auto& e : std::filesystem::recursive_directory_iterator(raiz)) {
+                if (!e.is_regular_file()) continue;
+                std::string t;
+                ba::persist::leerArchivo(e.path(), t);
+                todo += t;
+                ++archivos;
+            }
+        CHECK(archivos > 8 && todo.find("A la vista") != std::string::npos, "se miró lo que se entrega");
+        CHECK(todo.find("SECRETO") == std::string::npos, "nada de lo reservado en el acta, el registro, las fotos ni la copia");
     }
 
     std::printf(g_fallas ? "\n%d fallas\n" : "\ntodo ok\n", g_fallas);
