@@ -210,6 +210,8 @@ const std::set<std::string>& Roles::juegoDelAsistente() {
         // La central de conferencia del recinto (micrófonos de banca): las que
         // abren o cierran micrófonos pasan por las guardas de aire.
         "conferencia",
+        // Los micrófonos de mesa: de quién es cada uno y a quién le toca la palabra.
+        "microfonos",
         // La banca virtual (integrantes desde el navegador, en la sala o afuera).
         "sesion",
         // La asamblea (revisar que esté lista, sus escenas), las configuraciones con

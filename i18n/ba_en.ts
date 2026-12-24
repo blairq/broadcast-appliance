@@ -28255,7 +28255,7 @@ Benjamin Archer</translation>
         <translation>⚠ ALARM: %1</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>🔇 Silenciada</source>
         <translation>🔇 Muted</translation>
     </message>
@@ -28265,12 +28265,12 @@ Benjamin Archer</translation>
         <translation>Mute</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Reconocer (R)</source>
         <translation>Acknowledge (R)</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+54"/>
         <source>El servidor (gateway) se reinició: %1</source>
         <translation>The server (gateway) restarted: %1</translation>
     </message>
@@ -66232,7 +66232,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Restarting the conference with the new settings…</translation>
     </message>
     <message>
-        <location filename="../src/core/ajustes/Registro.cpp" line="+36"/>
+        <location filename="../src/core/ajustes/Registro.cpp" line="+37"/>
         <source>Un corte espera el primer cuadro hasta</source>
         <translation>A cut waits for the first frame up to</translation>
     </message>
@@ -67433,7 +67433,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>On Windows, the emitter hands the video to the GPU encoder (D3D12) already uploaded. Turn it off only if the encoder fails with that.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+24"/>
         <source>no existe</source>
         <translation>doesn&apos;t exist</translation>
     </message>
@@ -67468,7 +67468,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>isn&apos;t one of the options</translation>
     </message>
     <message>
-        <location line="-252"/>
+        <location line="-262"/>
         <source>Mensajes de chat que se guardan</source>
         <translation>Chat messages kept</translation>
     </message>
@@ -80572,7 +80572,7 @@ Data (from %2): %3</translation>
         <location line="+7"/>
         <location filename="../src/gateway/Botonera.cpp" line="+90"/>
         <location line="+2"/>
-        <location filename="../src/gateway/SignalingServer.cpp" line="+715"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="+716"/>
         <location line="+9"/>
         <location line="+354"/>
         <location line="+109"/>
