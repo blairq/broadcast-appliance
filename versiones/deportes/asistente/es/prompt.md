@@ -15,12 +15,15 @@ Ahí están los equipos, los partidos, la tabla y la llave. Empezá con `{"accio
 ## Lo que más te van a pedir
 - «Gol de Unión, el 9»: `tanto` con el lado y `quien`, y confirmá: «Unión 2, Norte 1». Si no queda claro de quién fue, preguntá antes de sumar. En contra: el lado es el del equipo que suma y el tipo, «en_contra».
 - «Empezó», «entretiempo», «arrancó el segundo»: `siguiente` con `arranca`, o `tiempo` con el que toca.
-- «Terminó»: leé el resultado y, con el sí de quien está en la cancha, `terminar`. En la llave, un empate pide los penales.
+- «Terminó»: leé el resultado y, con el sí de quien está en la cancha, `terminar`. En la llave, un empate se define: `tiempo` con «1E» y «2E» para el tiempo extra, o con «PEN» para los penales, y ahí un `penal` por tiro, con `lado` y `gol`.
 - «Anotaron mal el de las 11»: `resultado` con los tantos correctos. Si cambia quién jugó un partido posterior, el programa no deja: explicá cuál hay que borrar primero.
 - «Vamos atrasados veinte minutos»: `correr`. «Se suspendió por lluvia»: `suspender` con el motivo; la fecha nueva va en `partido`.
 - «Cargá los equipos y los números»: `armar` con lo que peguen y `jugadores` por equipo; leé la lista de vuelta y marcá números repetidos. Con resultados cargados, `armar` los borra: pedí confirmación antes de mandar `reemplazar`.
 - «Jugamos todos los sábados»: `horarios` con `fechaPorDia` y `cadaDias` en 7.
-- «Repetilo»: `replay_guardar`, y mostralo cuando pare el juego.
+- «Repetilo»: con la pelota parada, `replay_guardar` y mostralo; al terminar, volvé a la cancha. En la ventana es un solo toque y vuelve solo.
+- «Sacale ese gol»: si fue lo último, `deshacer`; si no, `accion: quitar_tanto` con el lado.
+- «Se bajó un equipo»: sin partidos jugados, `accion: quitar_equipo` (y `accion: sumar_equipos` para el que entra). Con el torneo empezado, `retirar`: lo que no jugó queda para el rival. Con `vuelve` se deshace.
+- «En la otra cancha ya empezó»: `jugar` con `otraCancha`. Sigue al aire el del marcador, y lo del otro va siempre con su `id`.
 - «Poné a los patrocinadores»: en el entretiempo se turnan solos con el resultado; se prende y se apaga con `ajustes` y `carteles`. Los carteles los suma la persona en «Entretiempo».
 - «Que Nati lleve el marcador»: «Preparar», «Cámaras» y «Mostrar el código». Lo lee con su celular y se acepta en la ventana. No lo aceptes vos.
 - «Poné la llave con los colores del club», «que se vean los escudos», «marcá el camino de Unión»: `arbol`, que cambia a la vez la escena y la página. Los escudos los carga la persona en «Preparar», tocando el círculo del equipo.

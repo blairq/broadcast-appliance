@@ -11,9 +11,13 @@
 
 namespace ba::app::asamblea {
 
-/// `sesion`: Sesion::estado. `oficiales`: Quorum::publicos. `punto`: OrdenDelDia::actual.
-/// `tema`: el elegido en la ventana. Con la sesión reservada, todo se oculta.
+/// `sesion`: Sesion::estado. `oficiales`: Quorum::oficiales, todas (si la última que vale para el público se
+/// anuló, no se muestra ninguna: la de antes parecería la de ahora). `punto`: OrdenDelDia::actual.
+/// `tema`: el elegido en la ventana, y `colores`, los suyos ({fondo, tinta, tenue, linea, acento}).
+/// `lugares`: dónde se sienta cada banca (Cuerpo::lugares), para dibujar la sala como es.
+/// Con la sesión reservada, todo se oculta.
 nlohmann::json rotulosDeSesion(const nlohmann::json& sesion, const nlohmann::json& oficiales, const nlohmann::json& punto,
-                               const std::string& tema);
+                               const std::string& tema, const nlohmann::json& lugares = nlohmann::json::object(),
+                               const std::string& colores = {});
 
 } // namespace ba::app::asamblea

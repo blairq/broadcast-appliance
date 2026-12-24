@@ -1,47 +1,47 @@
 {
-  "nombre": "Zócalo con cámara",
+  "nombre": "Lower third with camera",
   "categoria": "General",
-  "descripcion": "Nombre y cargo con la cámara de quien habla, en vivo, en un recuadro a la izquierda que entra y se va con el zócalo.",
+  "descripcion": "Name and role with the speaker's live camera, in a box on the left that comes and goes with the lower third.",
   "ancho": 1100,
   "alto": 240,
   "seVa": "queda",
   "parametros": [
     {
       "clave": "nombre",
-      "titulo": "Nombre",
+      "titulo": "Name",
       "tipo": "texto",
-      "porDefecto": "Nombre Apellido",
-      "ayuda": "Quien habla."
+      "porDefecto": "First Last",
+      "ayuda": "Who is speaking."
     },
     {
       "clave": "cargo",
-      "titulo": "Cargo",
+      "titulo": "Role",
       "tipo": "texto",
-      "porDefecto": "Cargo o función",
-      "ayuda": "Lo que va abajo del nombre. Puede ir vacío."
+      "porDefecto": "Role or position",
+      "ayuda": "What goes below the name. Can be empty."
     },
     {
       "clave": "camara",
-      "titulo": "Cámara",
+      "titulo": "Camera",
       "tipo": "fuente",
-      "porDefecto": "Cámara",
-      "ayuda": "La fuente de video del recuadro (la cámara del orador, un invitado). Si ya está en la escena se mueve esa y, cuando el zócalo se va, vuelve a su lugar; si no, se suma sola mientras dure. Vacía: sale sin video."
+      "porDefecto": "Camera",
+      "ayuda": "The video source for the box (the speaker's camera, a guest). If it is already in the scene, that one moves and returns to its place when the lower third leaves; if not, it is added for as long as it lasts. Empty: no video."
     },
     {
       "clave": "acento",
-      "titulo": "Color de acento",
+      "titulo": "Accent color",
       "tipo": "color",
       "porDefecto": "#1f6fb2",
-      "ayuda": "El marco del recuadro."
+      "ayuda": "The frame around the box."
     },
     {
       "clave": "salidaEn",
-      "titulo": "Cuándo se va",
+      "titulo": "When it leaves",
       "tipo": "ms",
       "porDefecto": 0,
       "minimo": 0,
       "maximo": 60000,
-      "ayuda": "Milisegundos desde que apareció. 0 = se queda hasta que lo saquen."
+      "ayuda": "Milliseconds since it appeared. 0 = stays until taken off."
     }
   ],
   "declarativo": {
@@ -103,12 +103,28 @@
         "donde": "arriba",
         "ajuste": "cubrir",
         "claves": [
-          {"ms": 0, "x": -170, "y": 60, "ancho": 170, "alto": 150, "alfa": 0},
-          {"ms": 450, "x": 12, "alfa": 1}
+          {
+            "ms": 0,
+            "x": -170,
+            "y": 60,
+            "ancho": 170,
+            "alto": 150,
+            "alfa": 0
+          },
+          {
+            "ms": 450,
+            "x": 12,
+            "alfa": 1
+          }
         ],
         "salida": [
-          {"ms": 0},
-          {"ms": 320, "alfa": 0}
+          {
+            "ms": 0
+          },
+          {
+            "ms": 320,
+            "alfa": 0
+          }
         ]
       }
     ]
@@ -116,8 +132,8 @@
   "acciones": [
     {
       "icono": "◉",
-      "titulo": "Con la cámara de quien habla",
-      "prompt": "Sacá este zócalo con el nombre y el cargo de quien está hablando y, en el recuadro, la cámara que lo está tomando (grafico_mostrar con `video`)."
+      "titulo": "With the speaker's camera",
+      "prompt": "Show this lower third with the name and role of whoever is speaking and, in the box, the camera covering them (grafico_mostrar with `video`)."
     }
   ]
 }

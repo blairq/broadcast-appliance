@@ -1,0 +1,26 @@
+{
+ "nombre": "‹Reunión de trabajo›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Directorio, equipo o comité con parte en la sala y parte remota; presentaciones y documentos.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b1-r",
+   "nombre": "La reunión",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c1-r",
+     "tipo": "nota",
+     "texto": "La reunión está en marcha. Los temas se llevan en «Trabajo».",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

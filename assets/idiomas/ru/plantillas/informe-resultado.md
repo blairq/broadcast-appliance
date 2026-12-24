@@ -1,7 +1,11 @@
-# Итоги заседания — {{cuerpo}}
+# {{titulo}} — {{cuerpo}}
 
 **{{evento}}** · {{fecha}} {{hora}}
 
+{{#acta}}
+{{.}}
+{{/acta}}
+{{^acta}}
 ## Кворум
 
 **{{quorum.estado}}**: присутствуют {{quorum.presentes}}, требуется {{quorum.necesarios}} (членов: {{quorum.miembros}}).
@@ -9,11 +13,11 @@
 ## Повестка дня
 
 {{#puntos.0}}
-| № | Документ | Вопрос | Статус | Результат |
-|---|---|---|---|---|
+| № | Вопрос | Статус | Результат |
+|---|---|---|---|
 {{/puntos.0}}
 {{#puntos}}
-| {{n}} | {{expediente}} | {{titulo}} | {{estado}} | {{resultado}} |
+| {{n}} | {{#expediente}}{{expediente}}: {{/expediente}}{{titulo}} | {{estado}} | {{resultado}} |
 {{/puntos}}
 {{^puntos}}
 Повестка дня не загружена.
@@ -39,6 +43,7 @@
 {{^palabra}}
 Выступления не зарегистрированы.
 {{/palabra}}
+{{/acta}}
 
 ---
 

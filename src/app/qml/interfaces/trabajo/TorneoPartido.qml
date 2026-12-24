@@ -16,20 +16,21 @@ Bloque {
     property var porNombrar: null
     /// Se pregunta acá si terminó: porque lo pidieron antes de tiempo, o porque faltan los penales.
     property bool terminoAntes: false
-    readonly property bool porTerminar: juega && (terminoAntes || (d.empatadoEnLlave && d.tramo === d.tramos.length - 1))
+    readonly property bool porTerminar: juega && !d.enPenales && (terminoAntes || (d.empatadoEnLlave && d.tramo === d.tramos.length - 1))
+    /// Se pregunta antes de suspender: corta el partido y lo saca del marcador.
+    property bool porSuspender: false
     dato: d.partidos.length > 0 ? qsTr("%1 de %2 jugados").arg(d.jugados).arg(d.partidos.length) : ""
-    onPChanged: if (!juega) { porNombrar = null; porTarjeta = null; terminoAntes = false }
+    onPChanged: if (!juega) { porNombrar = null; porTarjeta = null; terminoAntes = false; porSuspender = false }
     /// La última tarjeta, mientras falta decir a quién: {lado, color}.
     property var porTarjeta: null
 
     function preguntarSiTermino() { porNombrar = null; porTarjeta = null; terminoAntes = true }
     function sumar(lado, cuanto) {
         if (porTarjeta) quien.es({}) // quedó sin decir para quién fue: igual se anota
-        if (d.pedir("tanto", { lado: lado, vale: cuanto })) { porTarjeta = null; porNombrar = { lado: lado } }
+        if (d.pedir("tanto", { lado: lado, vale: cuanto })) { porTarjeta = null; porNombrar = d.porSets ? null : { lado: lado } }
     }
-    function terminar(penales) {
-        if (d.terminar(penales)) terminoAntes = false
-    }
+    function terminar() { if (d.terminar(null)) terminoAntes = false }
+    function definir(tiempo) { if (d.pedir("tiempo", { tiempo: tiempo })) terminoAntes = false }
 
     Vacio {
         visible: !raiz.p
@@ -59,7 +60,7 @@ Bloque {
             }
             Text {
                 Layout.alignment: Qt.AlignHCenter; Layout.fillHeight: true; verticalAlignment: Text.AlignVCenter
-                text: raiz.juega ? d.tantos(raiz.p, eq.lado) : "–"
+                text: !raiz.juega ? "–" : d.porSets ? d.puntos(raiz.p, eq.lado) : d.tantos(raiz.p, eq.lado)
                 color: eq.letra; font { family: Theme.letraTitulo; pixelSize: raiz.height < 560 ? 46 : 68; weight: Font.Bold }
             }
             RowLayout {
@@ -71,11 +72,21 @@ Bloque {
                         required property int modelData
                         Layout.fillWidth: true; implicitHeight: 46; radius: Theme.redondeo(14); letra: 17; aire: 8
                         active: true; activeColor: eq.letra // se lee sobre cualquier camiseta
-                        enabled: raiz.juega
-                        text: d.sumas.length > 1 ? "+" + modelData : qsTr("Gol")
+                        enabled: raiz.juega && !d.enPenales
+                        text: d.porSets ? qsTr("Punto") : d.sumas.length > 1 ? "+" + modelData : qsTr("Gol")
                         Accessible.name: qsTr("Sumar %1 a %2").arg(modelData).arg(raiz.p ? d.nombre(raiz.p, eq.lado) : "")
                         onClicked: raiz.sumar(eq.lado, modelData)
                     }
+                }
+                // El último de este equipo, aunque después se haya cargado otra cosa.
+                GlassButton {
+                    visible: raiz.juega && !d.enPenales && (d.porSets ? d.puntos(raiz.p, eq.lado) : d.tantos(raiz.p, eq.lado)) > 0
+                    implicitWidth: 38; implicitHeight: 46; radius: Theme.redondeo(14); letra: 20; aire: 4
+                    active: true; activeColor: eq.letra
+                    text: "−"
+                    Accessible.name: qsTr("Quitarle el último a %1").arg(raiz.p ? d.nombre(raiz.p, eq.lado) : "")
+                    ToolTip.visible: hovered; ToolTip.text: d.porSets || d.sumas.length > 1 ? qsTr("Quitar lo último que sumó") : qsTr("Quitar el último gol")
+                    onClicked: { quien.cerrar(); d.pedir("quitar_tanto", { lado: eq.lado }) }
                 }
             }
         }
@@ -100,7 +111,7 @@ Bloque {
                 visible: !!raiz.p
                 Layout.fillWidth: true
                 elide: Text.ElideRight
-                text: raiz.p ? (raiz.juega ? [d.conReloj && !raiz.descanso ? d.nombreDelTramo(d.tramo) : "", raiz.p.donde, raiz.p.lugar] : [qsTr("Sigue"), raiz.p.donde, d.variosDias ? d.dia(raiz.p.dia) : "", raiz.p.hora, raiz.p.lugar]).filter(x => x).join(" · ") : ""
+                text: raiz.p ? (raiz.juega ? [d.conReloj && !raiz.descanso && !d.enPenales ? d.nombreDelTramo(d.tramo) : "", d.porSets ? qsTr("Sets: %1").arg(d.cuenta(raiz.p)) : "", raiz.p.donde, raiz.p.lugar] : [qsTr("Sigue"), raiz.p.donde, d.variosDias ? d.dia(raiz.p.dia) : "", raiz.p.hora, raiz.p.lugar]).filter(x => x).join(" · ") : ""
                 color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
             }
             RowLayout {
@@ -113,7 +124,7 @@ Bloque {
 
             // El reloj.
             RowLayout {
-                visible: raiz.juega && !raiz.terminoAntes
+                visible: raiz.juega && !raiz.terminoAntes && !d.enPenales
                 Layout.fillWidth: true
                 spacing: 8
                 Text {
@@ -141,6 +152,8 @@ Bloque {
                 readonly property var equipo: visible ? d.equipo(raiz.p[de.lado]) : null
                 readonly property var jugadores: equipo && d.mio.jugadores ? Array.from(d.mio.jugadores[equipo.id] || []) : []
                 function es(datos) {
+                    const repite = tarjeta && de.color === "amarilla" && datos.quien && Array.from(raiz.p.tarjetas || []).some(x => x.lado === de.lado && x.color === "amarilla" && x.quien === datos.quien)
+                    if (repite) Studio.notify(qsTr("Es la segunda amarilla de %1: si el árbitro lo echó, cargá también la roja.").arg(datos.quien), "aviso")
                     if (tarjeta ? d.pedir("tarjeta", Object.assign({ lado: de.lado, color: de.color }, datos)) : d.pedir("quien", datos)) cerrar()
                 }
                 function cerrar() { raiz.porNombrar = null; raiz.porTarjeta = null }
@@ -178,7 +191,7 @@ Bloque {
 
             // Tarjetas y deshacer.
             RowLayout {
-                visible: raiz.juega && !quien.visible && !raiz.terminoAntes
+                visible: raiz.juega && !quien.visible && !raiz.terminoAntes && !d.enPenales
                 Layout.fillWidth: true
                 spacing: 8
                 component Tarjeta: Rectangle {
@@ -208,11 +221,58 @@ Bloque {
                 visible: d.mio.puedeDeshacer === true && !raiz.terminoAntes
                 Layout.fillWidth: true
                 icon: "↶"
-                text: qsTr("Deshacer lo último")
+                text: d.queDeshace
                 onClicked: { quien.cerrar(); d.pedir("deshacer") }
             }
 
-            // Terminar: se confirma acá mismo, con el resultado a la vista; en la llave, un empate pide los penales.
+            // La tanda: un toque por penal, y la imagen y la página lo muestran.
+            Rectangle {
+                visible: raiz.juega && d.enPenales
+                Layout.fillWidth: true
+                implicitHeight: tanda.implicitHeight + 28
+                radius: Theme.redondeo(16)
+                color: Theme.panel
+                border.color: Theme.glassBorder
+                ColumnLayout {
+                    id: tanda
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+                    spacing: 10
+                    readonly property var tiros: Array.from(d.vivo.tanda || [])
+                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap
+                           text: !d.vivo.definida ? qsTr("Penales: %1 a %2").arg(tanda.tiros.filter(x => x.lado === "local" && x.gol).length).arg(tanda.tiros.filter(x => x.lado === "visitante" && x.gol).length)
+                                                  : qsTr("Ya está definido. Terminá el partido con el botón grande.")
+                           color: Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold } }
+                    Repeater {
+                        model: ["local", "visitante"]
+                        delegate: ColumnLayout {
+                            id: suya
+                            required property string modelData
+                            readonly property var tiros: tanda.tiros.filter(x => x.lado === modelData)
+                            Layout.fillWidth: true
+                            spacing: 4
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Text { Layout.preferredWidth: 46; text: raiz.p ? d.corto(raiz.p, suya.modelData) : ""; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }
+                                Repeater {
+                                    model: Math.max(5, suya.tiros.length)
+                                    delegate: Text { required property int index; readonly property var tiro: suya.tiros[index]
+                                        text: !tiro ? "○" : tiro.gol ? "●" : "✕"; color: tiro && tiro.gol ? Theme.text : Theme.textDim; font { family: Theme.font; pixelSize: 17 } }
+                                }
+                                Item { Layout.fillWidth: true }
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+                                GlassButton { Layout.fillWidth: true; implicitHeight: 42; active: true; activeColor: Theme.destacado; enabled: !d.vivo.definida; text: qsTr("Gol"); Accessible.name: qsTr("Penal convertido de %1").arg(raiz.p ? d.nombre(raiz.p, suya.modelData) : ""); onClicked: d.pedir("penal", { lado: suya.modelData, gol: true }) }
+                                GlassButton { Layout.fillWidth: true; implicitHeight: 42; enabled: !d.vivo.definida; text: qsTr("Erró"); Accessible.name: qsTr("Penal errado de %1").arg(raiz.p ? d.nombre(raiz.p, suya.modelData) : ""); onClicked: d.pedir("penal", { lado: suya.modelData, gol: false }) }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Terminar: se confirma acá mismo, con el resultado a la vista; en la llave, un empate se define.
             Rectangle {
                 visible: raiz.porTerminar && raiz.juega
                 Layout.fillWidth: true
@@ -226,7 +286,7 @@ Bloque {
                     spacing: 10
                     Text {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap
-                        text: !raiz.juega ? "" : d.empatadoEnLlave ? qsTr("Si termina así, uno tiene que pasar. ¿Cómo salieron los penales?")
+                        text: !raiz.juega ? "" : d.empatadoEnLlave ? qsTr("Van empatados y uno tiene que pasar. ¿Cómo se define?")
                               : qsTr("¿Terminó %1?").arg(d.corto(raiz.p, "local") + " " + d.cuenta(raiz.p) + " " + d.corto(raiz.p, "visitante"))
                         color: Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold }
                     }
@@ -234,32 +294,51 @@ Bloque {
                         visible: d.empatadoEnLlave
                         Layout.fillWidth: true
                         spacing: 8
-                        Text { text: raiz.p ? d.corto(raiz.p, "local") : ""; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }
-                        SpinBox { id: pl; Layout.fillWidth: true; from: 0; to: 30; editable: true }
-                        SpinBox { id: pv; Layout.fillWidth: true; from: 0; to: 30; editable: true }
-                        Text { text: raiz.p ? d.corto(raiz.p, "visitante") : ""; color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.Bold } }
+                        GlassButton { visible: !!d.vivo.extra; Layout.fillWidth: true; implicitHeight: 44; active: true; activeColor: Theme.destacado; text: qsTr("Tiempo extra"); onClicked: raiz.definir(d.vivo.extra) }
+                        GlassButton { Layout.fillWidth: true; implicitHeight: 44; active: true; activeColor: Theme.destacado; text: qsTr("Penales"); onClicked: raiz.definir("PEN") }
                     }
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
                         GlassButton { visible: raiz.terminoAntes; Layout.fillWidth: true; implicitHeight: 44; text: qsTr("Todavía no"); onClicked: raiz.terminoAntes = false }
                         GlassButton {
+                            visible: !d.empatadoEnLlave
                             Layout.fillWidth: true; implicitHeight: 44; active: true; activeColor: Theme.destacado
-                            enabled: !d.empatadoEnLlave || pl.value !== pv.value
                             text: qsTr("Sí, terminó")
-                            onClicked: raiz.terminar(d.empatadoEnLlave ? { penalesLocal: pl.value, penalesVisitante: pv.value } : null)
+                            onClicked: raiz.terminar()
                         }
+                    }
+                }
+            }
+            Rectangle {
+                visible: raiz.porSuspender && raiz.juega
+                Layout.fillWidth: true
+                implicitHeight: corta.implicitHeight + 28
+                radius: Theme.redondeo(16)
+                color: Theme.panel
+                border.color: Theme.glassBorder
+                ColumnLayout {
+                    id: corta
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+                    spacing: 10
+                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("¿Se suspende el partido? Lo jugado queda guardado y se sigue otro día."); color: Theme.text; font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold } }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        GlassButton { Layout.fillWidth: true; implicitHeight: 44; text: qsTr("No, sigue"); onClicked: raiz.porSuspender = false }
+                        GlassButton { Layout.fillWidth: true; implicitHeight: 44; active: true; activeColor: Theme.destacado; text: qsTr("Sí, se suspende")
+                                      onClicked: { if (d.pedir("suspender", {})) Studio.notify(qsTr("Suspendido. Lo jugado queda guardado: en «Resultados» le ponés día y hora."), "ok"); raiz.porSuspender = false } }
                     }
                 }
             }
             TorneoRepeticion { visible: raiz.juega && !raiz.terminoAntes }
             // Lo que no es lo de siempre: terminó antes (un set de más, un abandono) o hubo que parar.
             RowLayout {
-                visible: raiz.juega && !raiz.terminoAntes
+                visible: raiz.juega && !raiz.terminoAntes && !raiz.porSuspender
                 Layout.fillWidth: true
                 spacing: 8
                 GlassButton { visible: d.tramo < d.tramos.length - 1; Layout.fillWidth: true; compact: true; text: qsTr("Terminó antes"); onClicked: raiz.preguntarSiTermino() }
-                GlassButton { Layout.fillWidth: true; compact: true; text: qsTr("Se suspendió"); onClicked: { if (d.pedir("suspender", {})) Studio.notify(qsTr("Suspendido. Lo jugado queda guardado: en «Resultados» le ponés día y hora."), "ok") } }
+                GlassButton { Layout.fillWidth: true; compact: true; text: qsTr("Se suspendió"); onClicked: raiz.porSuspender = true }
             }
             RowLayout {
                 visible: !!raiz.p
@@ -270,6 +349,6 @@ Bloque {
             }
         }
     }
-    GlassButton { visible: !raiz.p && d.mio.puedeDeshacer === true; Layout.fillWidth: true; icon: "↶"; text: qsTr("Deshacer lo último"); onClicked: d.pedir("deshacer") }
+    GlassButton { visible: !raiz.p && d.mio.puedeDeshacer === true; Layout.fillWidth: true; icon: "↶"; text: d.queDeshace; onClicked: d.pedir("deshacer") }
     Item { visible: !raiz.p; Layout.fillHeight: true }
 }

@@ -16,10 +16,12 @@ Item {
     property int golesVisitante: 0
     property string tiempo: "1T"
     property color acento: "#2563eb"
+    property color panel: "#0a1a3a"
+    property color texto: "#ffffff"
+    property color acento2: "#facc15"
+    property color sobreAcento2: "#111111"
     property int salidaEn: 0
 
-    readonly property color panel: "#0a1a3a"
-    readonly property color acento2: "#facc15"
     readonly property string familiaTitulo: "Rubik"
 
     component Equipo: Rectangle {
@@ -30,7 +32,7 @@ Item {
         width: 260; height: 78; color: raiz.panel
         Rectangle { x: eq.derecha ? parent.width - 14 : 0; width: 14; height: parent.height; color: eq.tono; border { width: 1; color: "#66ffffff" } }
         Text { anchors { fill: parent; leftMargin: 22; rightMargin: 22 } horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-               text: eq.nombre; color: "#ffffff"; fontSizeMode: Text.Fit; minimumPixelSize: 18
+               text: eq.nombre; color: raiz.texto; fontSizeMode: Text.Fit; minimumPixelSize: 18
                font { family: raiz.familiaTitulo; pixelSize: 42; weight: Font.Black; capitalization: Font.AllUppercase } renderType: Text.QtRendering }
     }
     Item {
@@ -40,11 +42,11 @@ Item {
             y: 4
             Equipo { nombre: raiz.local; tono: raiz.colorLocal }
             Rectangle { width: 180; height: 78; color: raiz.acento2
-                        Text { anchors.centerIn: parent; text: raiz.golesLocal + " - " + raiz.golesVisitante; color: "#111111"; font { family: raiz.familiaTitulo; pixelSize: 50; weight: Font.Black } renderType: Text.QtRendering } }
+                        Text { anchors.centerIn: parent; text: raiz.golesLocal + " - " + raiz.golesVisitante; color: raiz.sobreAcento2; font { family: raiz.familiaTitulo; pixelSize: 50; weight: Font.Black } renderType: Text.QtRendering } }
             Equipo { nombre: raiz.visitante; tono: raiz.colorVisitante; derecha: true }
         }
-        Rectangle { visible: raiz.tiempo !== ""; x: 260; y: 82; width: 180; height: 32; color: raiz.panel
-                    Text { anchors.centerIn: parent; text: raiz.tiempo; color: "#ffffff"; font { family: raiz.familiaTitulo; pixelSize: 21; weight: Font.Bold } renderType: Text.QtRendering } }
+        Rectangle { visible: raiz.tiempo !== ""; x: 350 - width / 2; y: 82; width: Math.max(180, reloj.implicitWidth + 28); height: 32; color: raiz.panel
+                    Text { id: reloj; anchors.centerIn: parent; text: raiz.tiempo; color: raiz.texto; font { family: raiz.familiaTitulo; pixelSize: 21; weight: Font.Bold } renderType: Text.QtRendering } }
     }
     SequentialAnimation {
         running: raiz.salidaEn > 0

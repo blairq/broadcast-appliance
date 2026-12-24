@@ -60,6 +60,8 @@ class ConferenciaDcn : public QObject {
 
     json estado() const { return estado_; }
     bool conectada() const { return estado_.value("enlace", std::string()) == "ok"; }
+    /// La central es la de mentira (para probar sin equipo).
+    bool simulada() const { return config_.value("transporte", std::string()) == "simulador"; }
     /// La banca tiene unidad de la central asignada.
     bool tieneUnidad(const std::string& banca) const;
 

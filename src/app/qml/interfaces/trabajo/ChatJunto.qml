@@ -49,6 +49,27 @@ Bloque {
         respuesta.clear()
     }
 
+    // Uno por vez, y se saca solo: con el juego en la mano nadie vuelve a buscarlo en la lista.
+    readonly property int segundosEnPantalla: 15
+    property string mostrado: ""
+    function mostrar(clave) {
+        for (let i = 0; i < mensajes.count; ++i)
+            if (mensajes.get(i).destacado && mensajes.get(i).key !== clave) Studio.sala.quitarDestacadoChatUi(mensajes.get(i).key)
+        if (mostrado !== "" && mostrado !== clave) Studio.sala.quitarDestacadoChatUi(mostrado)
+        mostrado = clave !== "" && Studio.sala.destacarChatUi(clave) ? clave : ""
+        if (mostrado !== "") seSaca.restart(); else seSaca.stop()
+        traer()
+    }
+    Timer { id: seSaca; interval: raiz.segundosEnPantalla * 1000; onTriggered: raiz.sacar() }
+    function sacar() {
+        if (mostrado !== "") Studio.sala.quitarDestacadoChatUi(mostrado)
+        mostrado = ""
+        seSaca.stop()
+        traer()
+    }
+    /// Quien ganó el sorteo: se marca lo que escribe, para ver si contestó.
+    readonly property var gano: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.salio || null : null
+
     ListModel { id: mensajes }
     Timer { interval: 1000; repeat: true; triggeredOnStart: true; running: raiz.visible; onTriggered: raiz.traer() }
 
@@ -76,6 +97,7 @@ Bloque {
                 required property string author
                 required property string texto
                 required property bool destacado
+                readonly property bool deQuienGano: !!raiz.gano && raiz.gano.fuente === source && raiz.gano.nombre === author
                 width: ListView.view.width
                 height: Math.max(40, renglon.implicitHeight + 14)
                 radius: Theme.redondeo(10)
@@ -91,8 +113,8 @@ Bloque {
                     anchors { left: parent.left; leftMargin: 19; right: botones.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                     wrapMode: Text.Wrap
                     textFormat: Text.PlainText // lo escribe cualquiera
-                    text: msj.author + ": " + msj.texto
-                    color: Theme.text; font { family: Theme.font; pixelSize: 14 }
+                    text: (msj.deQuienGano ? "🏆 " : "") + msj.author + ": " + msj.texto
+                    color: Theme.text; font { family: Theme.font; pixelSize: 14; weight: msj.deQuienGano ? Font.Bold : Font.Normal }
                     Accessible.name: (raiz.nombres[msj.source] || "") + ". " + text
                 }
                 Row {
@@ -110,8 +132,8 @@ Bloque {
                         Accessible.name: msj.destacado ? qsTr("Sacar de la pantalla") : qsTr("Mostrar en pantalla")
                         ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: Accessible.name
                         onClicked: {
-                            if (msj.destacado) Studio.sala.quitarDestacadoChatUi(msj.key)
-                            else Studio.sala.destacarChatUi(msj.key)
+                            if (!msj.destacado) { raiz.mostrar(msj.key); return }
+                            Studio.sala.quitarDestacadoChatUi(msj.key)
                             raiz.traer()
                         }
                     }
@@ -126,6 +148,7 @@ Bloque {
             onClicked: { raiz.leyendo = false; raiz.nuevos = 0; lista.positionViewAtEnd() }
         }
     }
+    GlassButton { Layout.fillWidth: true; visible: raiz.mostrado !== ""; text: qsTr("Sacar el mensaje de la pantalla"); onClicked: raiz.sacar() }
     RowLayout {
         Layout.fillWidth: true
         visible: raiz.deYoutube || raiz.deTwitch

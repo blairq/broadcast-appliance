@@ -210,6 +210,7 @@ void AireDurable::restaurarAire() {
     // Lo que pide la línea de comandos (--record, --stream-server) es parte de volver como
     // estaba: se pide acá, y lo que dice el documento no lo vuelve a pedir (pedidos_).
     if (rt_.cfg_.record) rt_.startRecording();
+    const salidas::ReglasAire::Retoma retoma(rt_.reglasAire());
     if (rt_.cfg_.stream) rt_.startStreaming();
     // VOLVER COMO ESTABA lo que salía: un cierre ordenado deja el documento en «nada al
     // aire» (stop()). Si dice que se transmitía o grababa, la corrida anterior terminó
@@ -244,6 +245,7 @@ bool AireDurable::restaurarPlacas(const salidas::AlAire& aire) {
 
 void AireDurable::restoreOutputs(bool deEstaCorrida) {
     const TurnoMotor::Guarda turno(rt_.motorPropio().turno());
+    const salidas::ReglasAire::Retoma retoma(rt_.reglasAire());
     const salidas::AlAire& aire = aireAnterior_;
     if (aire.cerrado || aire.salidas.empty()) return; // se cerró en orden: nada al aire
     // La escena sí; las salidas de una corrida anterior, nunca con --test (salvo el banco de

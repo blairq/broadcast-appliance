@@ -1,10 +1,17 @@
 {
   "id": "fotos-egresados",
-  "nombre": "Fotos de egresados",
-  "descripcion": "Al terminar el acto, busca en la grabación los cuadros más nítidos del momento de cada egresado y los guarda como fotos, con su nombre. Deja hasta tres por persona para elegir: mira que no estén movidos ni oscuros, no si alguien cerró los ojos. Quien no tiene permiso de imagen queda afuera.",
-  "version": "1.0",
+  "nombre": "Videos y fotos de egresados",
+  "versiones": [
+    "actos"
+  ],
+  "descripcion": "Al terminar el acto, separa de la grabación el momento de cada egresado: una carpeta por persona con su video en MP4 y hasta tres fotos, los cuadros más nítidos de lo que salió al aire. No separa a quien no tiene permiso de imagen, pero esa persona puede aparecer en lo de otra: lo de quienes pasaron justo antes o después queda aparte, en «Para mirar». No mira si alguien cerró los ojos: las fotos se eligen a mano.",
+  "version": "2.0",
   "categoria": "automatizacion",
   "principal": "plugin.py",
-  "dependencias": ["numpy"],
-  "herramientas": ["oficio"]
+  "dependencias": [
+    "numpy"
+  ],
+  "herramientas": [
+    "oficio"
+  ]
 }

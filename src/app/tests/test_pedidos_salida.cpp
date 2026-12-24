@@ -13,6 +13,7 @@
 // la GPU no retoma lo que cerró el corte de luz.
 // ============================================================================
 #include "emision/PedidosSalida.hpp"
+#include "emision/ReglasAire.hpp"
 
 #include <cstdio>
 
@@ -31,7 +32,43 @@ int fallas = 0;
     } while (0)
 } // namespace
 
+/// Lo que un oficio pone como condición (emision/ReglasAire).
+static void reglas() {
+    using ba::app::salidas::ReglasAire;
+    ReglasAire r;
+    CHECK(r.placaTomada("principal", "").empty(), "sin dueño, la placa la toca cualquiera");
+    r.tomarPlaca("principal", {"sesion", "La sesión está reservada"});
+    CHECK(r.placaTomada("principal", "") == "La sesión está reservada" && !r.placaTomada("principal", "oficio").empty(),
+          "con dueño, a los demás se les dice por qué no");
+    CHECK(r.placaTomada("principal", "sesion").empty() && r.placaTomada("sala-2", "").empty(), "el dueño sí, y es de esa salida");
+    r.tomarPlaca("principal", {});
+    CHECK(r.placaTomada("principal", "").empty() && r.duenoDePlaca("principal").quien.empty(), "soltada, vuelve a ser de cualquiera");
+
+    CHECK(r.faltaParaSalir().empty(), "de fábrica no falta nada");
+    r.exigirParaSalir("Falta confirmar");
+    CHECK(r.faltaParaSalir() == "Falta confirmar", "lo que falta frena la salida");
+    {
+        const ReglasAire::Retoma retoma(r);
+        CHECK(r.faltaParaSalir().empty(), "volver a lo que salía antes del corte no pregunta");
+    }
+    CHECK(!r.faltaParaSalir().empty(), "y después vuelve a preguntar");
+}
+
 int main() {
+    reglas();
+    {
+        Pedidos t;
+        CHECK(!t.transmiteAlgo(), "nada pedido");
+        const auto o = t.pedir("principal", false);
+        CHECK(t.transmiteAlgo(), "la principal pedida ya cuenta, aunque el motor no haya dicho");
+        t.resultado("principal", false, o, false);
+        t.pedir("principal", true);
+        CHECK(!t.transmiteAlgo(), "si no arrancó, no; y grabar no es transmitir");
+        t.ponerDestino("principal", "youtube-1");
+        CHECK(t.transmiteAlgo(), "un destino adicional también cuenta");
+        t.sacarDestino("todos");
+        CHECK(!t.transmiteAlgo(), "cortados todos, no sale nada");
+    }
     Pedidos p;
     // 1. Pedida: pendiente (cuenta como pedida: un corte ahora la retoma).
     const auto o1 = p.pedir("principal", true);

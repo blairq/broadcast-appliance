@@ -1,7 +1,11 @@
 {
-  "nombre": "Tablero de la votación",
-  "categoria": "Asamblea",
-  "descripcion": "Qué se vota, cómo votó cada uno y cómo salió: hemiciclo, lista con nombres, barras o una franja abajo. Se llena solo con la sesión o la urna. Mientras se vota muestra quiénes ya votaron, no qué votaron. Sigue el tema de la ventana o uno propio.",
+  "nombre": "Voting board",
+  "versiones": [
+    "gobierno",
+    "asambleas"
+  ],
+  "categoria": "Assembly",
+  "descripcion": "What is being voted on, how each person voted and the result: hemicycle, list of names, bars or a strip at the bottom. It fills itself in from the session or the ballot box. During the vote it shows who has voted, not what they voted. It follows the window's theme or its own.",
   "ancho": 1920,
   "alto": 1080,
   "cambio": {
@@ -10,31 +14,31 @@
   "parametros": [
     {
       "clave": "asunto",
-      "titulo": "Asunto",
+      "titulo": "Motion",
       "tipo": "texto",
-      "porDefecto": "Asunto que se vota",
-      "ayuda": "Lo pone el programa solo, con la sesión o la urna."
+      "porDefecto": "Motion being voted on",
+      "ayuda": "The program fills this in by itself, from the session or the ballot box."
     },
     {
       "clave": "mayoria",
-      "titulo": "Mayoría",
+      "titulo": "Majority",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "La que hace falta, ya escrita. Lo pone el programa solo, con la sesión o la urna."
+      "ayuda": "The one required, already written out. The program fills this in by itself, from the session or the ballot box."
     },
     {
       "clave": "resultado",
-      "titulo": "Resultado",
+      "titulo": "Result",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "Vacío mientras se vota. Lo pone el programa solo, con la sesión o la urna."
+      "ayuda": "Empty during the vote. The program fills this in by itself, from the session or the ballot box."
     },
     {
       "clave": "aprobado",
-      "titulo": "Aprobado",
+      "titulo": "Passed",
       "tipo": "opcion",
       "porDefecto": "",
-      "ayuda": "De acá sale el color: si, no, o vacío para una elección o un empate.",
+      "ayuda": "This sets the color: si (yes), no, or empty for an election or a tie.",
       "opciones": [
         "",
         "si",
@@ -43,66 +47,66 @@
     },
     {
       "clave": "afirmativos",
-      "titulo": "A favor",
+      "titulo": "In favor",
       "tipo": "texto",
       "porDefecto": "0",
-      "ayuda": "Lo pone el programa solo, con la sesión o la urna."
+      "ayuda": "The program fills this in by itself, from the session or the ballot box."
     },
     {
       "clave": "negativos",
-      "titulo": "En contra",
+      "titulo": "Against",
       "tipo": "texto",
       "porDefecto": "0",
-      "ayuda": "Lo pone el programa solo, con la sesión o la urna."
+      "ayuda": "The program fills this in by itself, from the session or the ballot box."
     },
     {
       "clave": "abstenciones",
-      "titulo": "Abstenciones",
+      "titulo": "Abstentions",
       "tipo": "texto",
       "porDefecto": "0",
-      "ayuda": "Lo pone el programa solo, con la sesión o la urna."
+      "ayuda": "The program fills this in by itself, from the session or the ballot box."
     },
     {
       "clave": "noParticipan",
-      "titulo": "No votan",
+      "titulo": "Not voting",
       "tipo": "texto",
       "porDefecto": "0",
-      "ayuda": "Lo pone el programa solo, con la sesión o la urna."
+      "ayuda": "The program fills this in by itself, from the session or the ballot box."
     },
     {
       "clave": "votos",
-      "titulo": "Voto de cada uno",
+      "titulo": "Each person's vote",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "JSON: [{nombre, grupo, banca, voto}], con voto en afirmativo, negativo, abstencion, no_participa o vacío. Sin esto salen los totales."
+      "ayuda": "JSON: [{nombre, grupo, banca, voto, x, y}], with voto as afirmativo, negativo, abstencion, no_participa or empty; x, y: where the seat is in the room. Without this, only totals are shown."
     },
     {
       "clave": "opciones",
-      "titulo": "Opciones",
+      "titulo": "Options",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "JSON: [{opcion, votos, peso}], de 2 a 8. Si viene, manda sobre a favor y en contra; con peso, el peso decide la barra."
+      "ayuda": "JSON: [{opcion, votos, peso}], from 2 to 8. If present, it overrides in favor and against; with peso, the weight sets the bar."
     },
     {
       "clave": "votaron",
-      "titulo": "Cuántos votaron",
+      "titulo": "How many voted",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "Vacío: los de la lista."
+      "ayuda": "Empty: those on the list."
     },
     {
       "clave": "habilitados",
-      "titulo": "Cuántos pueden votar",
+      "titulo": "How many can vote",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "Vacío: los de la lista."
+      "ayuda": "Empty: those on the list."
     },
     {
       "clave": "forma",
-      "titulo": "Forma",
+      "titulo": "Layout",
       "tipo": "opcion",
       "porDefecto": "auto",
-      "ayuda": "auto: hemiciclo si se sabe el voto de cada uno, y totales si no. franja: abajo, con la sala a la vista.",
+      "ayuda": "auto: the room as it is (or a hemicycle) if each person's vote is known, otherwise totals. franja: at the bottom, with the room in view.",
       "opciones": [
         "auto",
         "hemiciclo",
@@ -113,10 +117,10 @@
     },
     {
       "clave": "parcial",
-      "titulo": "Mostrar cómo va",
+      "titulo": "Show the running count",
       "tipo": "opcion",
       "porDefecto": "no",
-      "ayuda": "Con «no», hasta proclamar solo se ve cuántos votaron: un voto mal cargado no sale al aire.",
+      "ayuda": "With “no”, only how many have voted is shown until the result is declared: a mistyped vote does not go on air.",
       "opciones": [
         "no",
         "si"
@@ -124,10 +128,10 @@
     },
     {
       "clave": "tema",
-      "titulo": "Tema",
+      "titulo": "Theme",
       "tipo": "opcion",
       "porDefecto": "version",
-      "ayuda": "version: el mismo de la ventana.",
+      "ayuda": "version: the same as the window.",
       "opciones": [
         "version",
         "recinto",
@@ -139,31 +143,38 @@
     },
     {
       "clave": "temaVersion",
-      "titulo": "Tema de la ventana",
+      "titulo": "Window theme",
       "tipo": "texto",
       "porDefecto": "recinto",
-      "ayuda": "Lo pone el programa."
+      "ayuda": "The program fills this in."
+    },
+    {
+      "clave": "coloresVersion",
+      "titulo": "Window colors",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The app fills it in."
     },
     {
       "clave": "colores",
-      "titulo": "Colores propios",
+      "titulo": "Custom colors",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "JSON con los que se cambian: {fondo, tinta, tenue, linea, acento, si, no, abstencion}. Por ejemplo {\"acento\": \"#7a1f2b\"}."
+      "ayuda": "JSON with the ones you change: {fondo, tinta, tenue, linea, acento, si, no, abstencion}. For example {\"acento\": \"#7a1f2b\"}."
     },
     {
       "clave": "textos",
-      "titulo": "Textos",
+      "titulo": "Texts",
       "tipo": "texto",
       "porDefecto": "",
-      "ayuda": "JSON con los que se cambian: {votacion, si, no, abstencion, noVotan, votaron, votos, decimal}. Lo pone el programa en el idioma del evento."
+      "ayuda": "JSON with the ones you change: {votacion, si, no, abstencion, noVotan, votaron, votos, decimal}. The program fills this in, in the event's language."
     },
     {
       "clave": "salidaEn",
-      "titulo": "Cuándo se va",
+      "titulo": "When it leaves",
       "tipo": "ms",
       "porDefecto": 0,
-      "ayuda": "0: queda hasta que se cambie de escena.",
+      "ayuda": "0: stays until the scene changes.",
       "minimo": 0,
       "maximo": 60000
     }
@@ -171,18 +182,18 @@
   "acciones": [
     {
       "icono": "▭",
-      "titulo": "En una franja",
-      "prompt": "Cambiá el tablero de la votación a la forma «franja», para que se vea la sala."
+      "titulo": "As a strip",
+      "prompt": "Switch the voting board to the “franja” layout, so the room can be seen."
     },
     {
       "icono": "≣",
-      "titulo": "Con los nombres",
-      "prompt": "Mostrá el tablero de la votación con la lista de nombres."
+      "titulo": "With the names",
+      "prompt": "Show the voting board with the list of names."
     },
     {
       "icono": "◐",
-      "titulo": "Los colores del cuerpo",
-      "prompt": "Poné en el tablero de la votación los colores que te diga, y revisá que la letra se lea sobre el fondo."
+      "titulo": "The body's colors",
+      "prompt": "Set the voting board to the colors I tell you, and check that the text is readable on the background."
     }
   ]
 }

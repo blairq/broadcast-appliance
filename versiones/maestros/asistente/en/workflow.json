@@ -106,7 +106,7 @@
             "docente"
           ],
           "pantalla": "Prepare",
-          "que": "The school confirms which families allowed their children to be on camera and whether the class may be recorded or streamed. If a permission is missing, the camera shows only the teacher and the board, and the student who asks is not shown.",
+          "que": "The school confirms which families allowed their children to be on camera and whether the class may be recorded or streamed. If a permission is missing, the camera shows only the teacher and the board, and the student who asks is not shown. If the class goes out on YouTube, the faces can be covered too.",
           "toca": "Nothing in the program: it is a written agreement at the school.",
           "resultado": "Before starting, the teacher knows who must not be shown.",
           "comprueba": "The school has put it in writing. The program does not ask for or check permissions."
@@ -165,6 +165,18 @@
           "toca": "\"Copy the link\" in \"Is everything ready?\".",
           "resultado": "The student taps the link and joins from the phone browser, without installing anything.",
           "comprueba": "Try it with your phone on mobile data, off the school wifi: you appear under \"At home\"."
+        },
+        {
+          "id": "caras",
+          "nombre": "Cover the faces, if the class is streamed",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "If you stream",
+          "que": "Only if you stream and a permission is missing. The program covers every face in what goes out on YouTube, and you choose which camera stays uncovered, for example the one that shows only you. In the room, and for those who join by link, everything looks the same as always.",
+          "toca": "\"Cover the faces in the stream\" and, below, your camera. If you want, \"Cover them in the recording too\".",
+          "resultado": "YouTube receives the class with the children's faces covered.",
+          "comprueba": "In \"This is what viewers see\", the faces are covered: ask one student to stand at the back and another to turn sideways. It is not infallible and does not replace permission. If a distant face is still visible, turn on \"Look for distant faces too\"; if it still shows, show only the teacher and the board."
         },
         {
           "id": "transmision_prueba",
@@ -234,6 +246,18 @@
           "toca": "\"Next slide\", or the thumbnail of the scene.",
           "resultado": "The group follows the topic and the teacher sees which one is next.",
           "comprueba": "The current topic is highlighted under \"Topics\". Ask one of the students at home whether the smallest text can be read."
+        },
+        {
+          "id": "pizarron",
+          "nombre": "Keep what is on the board",
+          "quien": [
+            "docente"
+          ],
+          "pantalla": "Work",
+          "que": "Before wiping it, take a photo with the classroom camera. It takes about five seconds: whoever moves in front of it does not appear. The first time you mark the corners, and they are kept for the next ones.",
+          "toca": "\"Board photo\", \"Take the photo\" and, if it reads well, \"Add it to the class\".",
+          "resultado": "The board, straight and evenly lit, in the topic being taught. The student who missed it sees it on the page.",
+          "comprueba": "It says that the group can see it and in which topic. Check that no student is visible: someone who stands still does appear."
         },
         {
           "id": "palabra",
@@ -325,7 +349,7 @@
           ],
           "pantalla": "Go live",
           "que": "Only if you stream. Look at the button whenever you change topic. If there is a helper, they watch the phone. The teacher does not read the YouTube chat: questions come in through the class.",
-          "toca": "The \"Live\" button, which shows the destination.",
+          "toca": "The \"Live\" button, which shows the destination. The switch \"Cover the faces in the stream\" is right there.",
           "resultado": "A problem is seen before a family reports it.",
           "comprueba": "The button is red, not yellow, and the destination says \"live\"."
         }
@@ -474,11 +498,11 @@
             "falto"
           ],
           "pantalla": "Finish",
-          "que": "Check which materials are visible and send the link. The student who missed it opens the page on the phone, reads the topics, downloads the worksheet and sees the homework. If you send the video, send the minutes of each topic too: that way they watch only what they missed. If the class went out on YouTube, they tap a topic on the page and the video opens at that minute.",
-          "toca": "\"Copy the class link\" and \"Copy the minutes of each topic\".",
+          "que": "Check which materials are visible and send the link. The student who missed it opens the page on the phone, reads the topics, downloads the worksheet and sees the homework. If you send the video, split it by topic and send only the one they missed. If the class went out on YouTube, they tap a topic on the page and the video opens at that minute.",
+          "toca": "\"Copy the class link\" and, for the video, \"Split the videos\".",
           "resultado": "The student who missed it has the topics, the materials and the homework in one place.",
           "comprueba": "Open the link on your phone, on mobile data: the topics show and the materials download. No student's name appears. Whatever you wrote yourself in a title or a file does show.",
-          "falta": "The page online with the computer off: today it works while the teacher's computer is on. And one video file per topic: today it is a single file, with the minute of each one."
+          "falta": "The page online with the computer off: today it works while the teacher's computer is on."
         },
         {
           "id": "familia",
@@ -513,11 +537,10 @@
             "docente"
           ],
           "pantalla": "Prepare",
-          "que": "Copy the class, open the copy and change the list. Before sending the link, delete what belongs to the other group from the copy: recordings, questions and attendance.",
-          "toca": "\"Repeat for another group\" and \"Create the copy\". In the copy, \"Attendance\" and \"Start over\".",
+          "que": "Copy the class and open the copy. Topics, materials and homework go along; recordings, questions and who attended stay in the original. For another group choose \"No students\"; for the same one, \"With the same list\".",
+          "toca": "\"Repeat for another group\" and \"Create the copy\". In the copy, paste the group's list in \"Attendance\".",
           "resultado": "The same class, with its topics and materials, ready for the other group.",
-          "comprueba": "In the copy, attendance says \"0 of…\", the topics go back to the first one and the page shows no old questions.",
-          "falta": "A copy for another group that leaves out the recordings, the questions and the list by itself: today everything is copied."
+          "comprueba": "In the copy, \"Attendance\" asks for the list, the topics go back to the first one and the page shows no old questions."
         }
       ]
     }

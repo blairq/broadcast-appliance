@@ -56,6 +56,13 @@ main > .lo-tuyo { background: var(--c); }
 .temas b { font-size: 1.1rem; }
 .temas div span, .temas-total { color: var(--t2); font-size: 16px; }
 .temas .hecho b, .temas .hecho .tema-hora { font-weight: 400; color: var(--t2); }
+.temas .a_medias .tema-hora { font-weight: 400; }
+#vacia > div { grid-column: 1 / -1; font-size: 1.15rem; }
+.anterior { border-top: 1px solid var(--l); }
+.anterior:first-child { border-top: 0; }
+.anterior summary { padding: 14px 0; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+.anterior h3 { margin: 6px 0; }
+.anterior ul { margin-bottom: 18px; }
 .temas-total { padding-top: 14px; border-top: 1px solid var(--l); }
 .lugar, .fechas li:first-child { margin-top: 0; }
 #lugar .boton { justify-self: start; }

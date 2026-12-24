@@ -7,7 +7,7 @@ Item {
     width: 518
     height: 320
 
-    /// Lo que se muestra, en JSON (oficio/ProgramaChat.hpp, `vista`). Vacío, un ejemplo.
+    /// Lo que se muestra, en JSON (oficio/ProgramaChat.hpp, `vista`). Vacío no se ve nada: un ejemplo podría salir al aire.
     property string datos: ""
     property color acento: "#ff4d8d"
     property color fondo: "#101218"
@@ -15,16 +15,19 @@ Item {
     property real redondeo: 14
 
     readonly property var v: {
-        try { return JSON.parse(datos) } catch (e) {
-            return { tipo: "votacion", estado: "abierto", titulo: "¿Qué jugamos?", total: 12,
-                     opciones: [{ titulo: "Carreras", parte: 67, gana: true }, { titulo: "Terror", parte: 33, gana: false }] }
-        }
+        try { return JSON.parse(datos) } catch (e) { return {} }
     }
+    readonly property bool hay: !!v.tipo
     readonly property bool sorteo: v.tipo === "sorteo"
     readonly property bool abierto: v.estado === "abierto"
     readonly property var opciones: v.opciones || []
+    readonly property var plataformas: ({ youtube: "YouTube", twitch: "Twitch", facebook: "Facebook" })
+    /// Cuánto falta para que cierre, "" si no tiene hora. Lo manda el programa de a cinco segundos.
+    readonly property string falta: abierto && v.faltan >= 0 ? Math.floor(v.faltan / 60) + ":" + String(v.faltan % 60).padStart(2, "0") : ""
     /// Entran siempre todas, aunque sean seis y la pregunta lleve dos renglones.
     readonly property real alto: Math.min(42, (height - 32 - pregunta.height - pie.height - cuerpo.spacing * (opciones.length + 1)) / Math.max(1, opciones.length))
+
+    visible: hay
 
     Rectangle {
         width: parent.width
@@ -41,7 +44,7 @@ Item {
         Text {
             id: pregunta
             width: parent.width
-            text: raiz.v.titulo
+            text: raiz.v.titulo || ""
             textFormat: Text.PlainText
             color: raiz.tinta
             wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
@@ -109,6 +112,10 @@ Item {
             text: raiz.v.ganador ? raiz.v.ganador : raiz.v.palabra || ""
             textFormat: Text.PlainText
             elide: Text.ElideRight
+            // Un apodo largo se achica antes de cortarse.
+            height: 56
+            verticalAlignment: Text.AlignVCenter
+            fontSizeMode: Text.Fit; minimumPixelSize: 22
             color: raiz.tinta
             font { family: "Rubik"; pixelSize: 46; weight: Font.Bold }
             renderType: Text.QtRendering
@@ -116,14 +123,23 @@ Item {
         Rectangle { visible: raiz.sorteo; width: parent.width; height: 6; radius: 3; color: raiz.acento }
         Text {
             id: pie
-            width: parent.width
-            text: raiz.sorteo ? (raiz.v.ganador ? "¡Ganaste! Escribí en el chat" : raiz.abierto ? "Escribilo en el chat para participar" : "Ya no se puede anotar nadie")
-                              : raiz.abierto ? "Votá escribiendo el número en el chat" : "Votos: %1".arg(raiz.v.total)
+            width: parent.width - queda.width - 10
+            text: raiz.sorteo ? (raiz.v.ganador ? "¡Ganaste en %1! Escribí en el chat".arg(raiz.plataformas[raiz.v.fuente] || raiz.v.fuente || "") : raiz.abierto ? "Escribilo en el chat para participar" : "Ya no se puede anotar nadie")
+                              : raiz.abierto ? "Votá escribiendo el número en el chat" : (raiz.v.empate ? "Empate · " : "") + "Votos: %1".arg(raiz.v.total)
             elide: Text.ElideRight
             color: raiz.tinta
             opacity: 0.85
-            font { family: "Rubik"; pixelSize: 20 }
+            font { family: "Rubik"; pixelSize: 19 }
             renderType: Text.QtRendering
+            Text {
+                id: queda
+                x: cuerpo.width - width
+                anchors.baseline: parent.baseline
+                text: raiz.falta
+                color: raiz.tinta
+                font { family: "Rubik"; pixelSize: 22; weight: Font.Bold }
+                renderType: Text.QtRendering
+            }
         }
     }
 }

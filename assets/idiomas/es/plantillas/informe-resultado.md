@@ -1,7 +1,11 @@
-# Resultado de la sesión — {{cuerpo}}
+# {{titulo}} — {{cuerpo}}
 
 **{{evento}}** · {{fecha}} {{hora}}
 
+{{#acta}}
+{{.}}
+{{/acta}}
+{{^acta}}
 ## Quórum
 
 **{{quorum.estado}}**: {{quorum.presentes}} presentes, {{quorum.necesarios}} necesarios ({{quorum.miembros}} miembros).
@@ -9,11 +13,11 @@
 ## Orden del día
 
 {{#puntos.0}}
-| N.º | Expediente | Asunto | Estado | Resultado |
-|---|---|---|---|---|
+| N.º | Asunto | Estado | Resultado |
+|---|---|---|---|
 {{/puntos.0}}
 {{#puntos}}
-| {{n}} | {{expediente}} | {{titulo}} | {{estado}} | {{resultado}} |
+| {{n}} | {{#expediente}}{{expediente}}: {{/expediente}}{{titulo}} | {{estado}} | {{resultado}} |
 {{/puntos}}
 {{^puntos}}
 No se cargó el orden del día.
@@ -39,6 +43,7 @@ No hay votaciones oficiales cargadas.
 {{^palabra}}
 Sin registro del uso de la palabra.
 {{/palabra}}
+{{/acta}}
 
 ---
 

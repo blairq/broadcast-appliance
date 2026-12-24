@@ -121,6 +121,14 @@ void Bancas::sumarTiempo(int segundos) {
     emit cambio();
 }
 
+void Bancas::subir(const QString& clave) {
+    const auto it = std::find(cola_.begin(), cola_.end(), quien(clave.toStdString()).value("id", clave.toStdString()));
+    if (it == cola_.end() || it == cola_.begin()) return;
+    std::iter_swap(it, it - 1);
+    avisarFila();
+    emit cambio();
+}
+
 void Bancas::quitar(const QString& clave) {
     const json i = quien(clave.toStdString());
     const std::string id = i.value("id", clave.toStdString());
