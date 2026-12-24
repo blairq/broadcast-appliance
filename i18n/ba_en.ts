@@ -118873,23 +118873,23 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+2"/>
-        <location line="+145"/>
+        <location line="+154"/>
         <source>Esa mayoría no existe.</source>
         <translation>There is no such majority.</translation>
     </message>
     <message>
-        <location line="-137"/>
+        <location line="-146"/>
         <source>El porcentaje tiene que ser un número.</source>
         <translation>The percentage has to be a number.</translation>
     </message>
     <message>
         <location line="+23"/>
-        <location line="+366"/>
+        <location line="+375"/>
         <source>La asamblea ya está constituida.</source>
         <translation>The assembly is already in session.</translation>
     </message>
     <message>
-        <location line="-361"/>
+        <location line="-370"/>
         <source>Todavía no hay quórum: están %1 de %2 (%3 %).</source>
         <translation>There is no quorum yet: %1 of %2 are here (%3%).</translation>
     </message>
@@ -118899,7 +118899,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>If it starts anyway, confirm it: it goes into the minutes.</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+63"/>
         <source>En blanco</source>
         <translation>Blank</translation>
     </message>
@@ -119009,12 +119009,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+19"/>
         <location line="+88"/>
-        <location line="+83"/>
+        <location line="+87"/>
         <source>La asamblea ya terminó.</source>
         <translation>The assembly has ended.</translation>
     </message>
     <message>
-        <location line="-138"/>
+        <location line="-142"/>
         <source>Elegí a la persona que figura primero en la lista.</source>
         <translation>Choose the person who comes first on the list.</translation>
     </message>
@@ -119035,14 +119035,14 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+1"/>
-        <location line="+85"/>
+        <location line="+89"/>
         <location line="+59"/>
-        <location line="+456"/>
+        <location line="+463"/>
         <source>Se está votando: cerrá la votación primero.</source>
         <translation>A vote is open: close it first.</translation>
     </message>
     <message>
-        <location line="-592"/>
+        <location line="-603"/>
         <source>La asamblea no está terminada.</source>
         <translation>The assembly hasn&apos;t ended.</translation>
     </message>
@@ -119067,7 +119067,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The rehearsal already has votes: it is best to end it with &quot;Clear the rehearsal arrivals&quot; and start clean. If it really was the assembly, confirm it: the minutes will say what was voted and what changed while it was a rehearsal.</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+77"/>
         <source>No hay ninguna votación para volver a anotar.</source>
         <translation>There is no vote to record again.</translation>
     </message>
@@ -119122,7 +119122,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The stored result of &quot;%1&quot; is not what its vote gives: the file was changed after the vote closed.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
+        <source>«%1» no se pudo contar: la urna no pudo leer los votos. Hay que repetir la votación.</source>
+        <translation>&quot;%1&quot; couldn&apos;t be counted: the ballot box couldn&apos;t read the votes. The vote has to be repeated.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>La votación «%1», que cerró la urna, no entró al acta: %2</source>
         <translation>The vote &quot;%1&quot;, closed by the ballot box, did not go into the minutes: %2</translation>
     </message>
@@ -119132,7 +119137,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The quorum asks for 67%: with that, 2 out of 3 is not enough. If the bylaws say two thirds, choose &quot;Two thirds&quot; again in &quot;Rules&quot;.</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
+        <source>Faltan votaciones guardadas en este evento: la número %1 ya no está en la urna.</source>
+        <translation>Saved votes are missing from this event: number %1 is no longer in the ballot box.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>El archivo de esta asamblea se tocó por afuera: el registro de una votación ya no coincide con su huella.</source>
         <translation>This assembly&apos;s file was changed from outside: the record of a vote no longer matches its fingerprint.</translation>
     </message>
@@ -119208,13 +119218,13 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>A vote can&apos;t be undone: it is voided with a reason.</translation>
     </message>
     <message>
-        <location line="-778"/>
+        <location line="-789"/>
         <location line="+20"/>
         <source>Ese asunto no está empatado.</source>
         <translation>That item is not tied.</translation>
     </message>
     <message>
-        <location line="-755"/>
+        <location line="-764"/>
         <source>%1 representa a %2 y el máximo es %3: sobran %4. Sacale poderes en «La puerta» antes de empezar o votar.</source>
         <translation>%1 represents %2 and the maximum is %3: %4 too many. Remove proxies in &quot;The door&quot; before starting or voting.</translation>
     </message>
@@ -119229,7 +119239,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>A vote is open: the list doesn&apos;t change until the vote closes.</translation>
     </message>
     <message>
-        <location line="+723"/>
+        <location line="+736"/>
         <source>Escribí por qué se anula: va al acta.</source>
         <translation>Write why it is void: it goes in the minutes.</translation>
     </message>
@@ -119280,18 +119290,18 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+66"/>
-        <location line="+142"/>
+        <location line="+149"/>
         <source>Aprobado</source>
         <translation>Passed</translation>
     </message>
     <message>
-        <location line="-141"/>
-        <location line="+142"/>
+        <location line="-148"/>
+        <location line="+149"/>
         <source>Rechazado</source>
         <translation>Rejected</translation>
     </message>
     <message>
-        <location line="-141"/>
+        <location line="-148"/>
         <source>Empate</source>
         <translation>Tie</translation>
     </message>
@@ -119331,7 +119341,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 owe and the rules don&apos;t say whether they vote: for now, they do.</translation>
     </message>
     <message>
-        <location line="+90"/>
+        <location line="+97"/>
         <source>borrar todas las llegadas y los resultados</source>
         <translation>clear all arrivals and results</translation>
     </message>
@@ -119456,7 +119466,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The quorum was lost: check whether you can go on voting.</translation>
     </message>
     <message>
-        <location line="-1098"/>
+        <location line="-1118"/>
         <source>Ese asunto ya se votó y no se cambia. Si algo estuvo mal, anulá la votación con un motivo y voten de nuevo.</source>
         <translation>That item was already voted and doesn&apos;t change. If something was wrong, void the vote with a reason and vote again.</translation>
     </message>
@@ -119466,19 +119476,19 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The assembly has started: the list can&apos;t be replaced. Correct each person in &quot;The door&quot;; it stays in the minutes.</translation>
     </message>
     <message>
-        <location line="+287"/>
-        <location line="+959"/>
+        <location line="+296"/>
+        <location line="+970"/>
         <source>A favor</source>
         <translation>In favor</translation>
     </message>
     <message>
-        <location line="-959"/>
-        <location line="+959"/>
+        <location line="-970"/>
+        <location line="+970"/>
         <source>En contra</source>
         <translation>Against</translation>
     </message>
     <message>
-        <location line="-959"/>
+        <location line="-970"/>
         <source>Abstención</source>
         <translation>Abstain</translation>
     </message>
@@ -120572,7 +120582,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>sold out</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Acreditacion.cpp" line="+594"/>
+        <location filename="../src/app/oficio/Acreditacion.cpp" line="+605"/>
         <location filename="../src/app/oficio/Cartelera.cpp" line="+2"/>
         <source>quitar «%1»</source>
         <translation>remove “%1”</translation>
@@ -128803,7 +128813,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>The sign-in expired. Try again.</translation>
     </message>
     <message>
-        <location filename="../src/gateway/Votacion.cpp" line="+319"/>
+        <location filename="../src/gateway/Votacion.cpp" line="+316"/>
         <source>la votación no está abierta</source>
         <translation>the vote is not open</translation>
     </message>
