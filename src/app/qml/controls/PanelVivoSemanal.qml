@@ -286,6 +286,17 @@ Flickable {
             text: qsTr("Facebook no deja el vivo programado con la fecha: armalo el mismo día.")
         }
 
+        // Chicos, o alguien que pidió no salir. El renglón prende y dice cómo va; abierto, muestra cómo queda.
+        Loader {
+            id: caras
+            property bool abierto: false
+            Layout.fillWidth: true; Layout.topMargin: 6
+            Layout.preferredHeight: abierto ? 600 : item ? item.implicitHeight : 0
+            Component.onCompleted: setSource("../interfaces/trabajo/Rostros.qml", { compacto: true })
+            onAbiertoChanged: if (item) item.compacto = !abierto
+        }
+        GlassButton { text: caras.abierto ? qsTr("Listo") : qsTr("Ver cómo queda y elegir cámaras"); onClicked: caras.abierto = !caras.abierto }
+
         RowLayout {
             visible: !pv.conectada
             Layout.fillWidth: true; spacing: 10

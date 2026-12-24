@@ -254,6 +254,11 @@ QStringList clavesConNombre(const QStringList& claves, const std::vector<QString
     for (const auto& v : salidas) out << "program:" + v.toObject().value("id").toString() << "armada:" + v.toObject().value("id").toString();
     return out;
 }
+
+/// «program:<id>», «armada:<id>» y «publico:<id>» (lo que se transmite: con «Ocultar rostros», tapado).
+bool esDeSalida(const QString& k) {
+    return k.startsWith(QLatin1String("program:")) || k.startsWith(QLatin1String("armada:")) || k.startsWith(QLatin1String("publico:"));
+}
 } // namespace
 
 FrameService::FrameService(ApiMotor& engine, Encargar encargar, int guests, QObject* parent)
@@ -357,6 +362,7 @@ QString FrameService::clavePropia(const QString& key) {
     static const QString po = QString::fromLatin1(ApiMotor::kSalidaPorOmision);
     if (key == "program:" + po) return QStringLiteral("program");
     if (key == "armada:" + po) return QStringLiteral("armada");
+    if (key == QLatin1String("publico:")) return "publico:" + po;
     return key;
 }
 
@@ -503,12 +509,12 @@ std::vector<std::wstring> FrameService::channelsOf(const QString& key) {
 bool FrameService::ultimo(const QString& clave, QImage& out, std::uint64_t& serial, std::int64_t intervaloUs) const {
     // Lo llaman todas las vistas de video en cada vuelta con cuadros nuevos (120 celdas de
     // la sala, 60 veces por segundo): sin armar cadenas ni leer el reloj de más.
-    const bool deSalida = clave.startsWith(QLatin1String("program:")) || clave.startsWith(QLatin1String("armada:"));
+    const bool deSalida = esDeSalida(clave);
     const QString key = deSalida ? clavePropia(clave) : clave;
     const std::int64_t ahora = ahoraUs();
     leidoUs_ = ahora;
     // La vista de otra salida se pide sola mientras alguien la lea (ver poll).
-    if (deSalida && (key.startsWith(QLatin1String("program:")) || key.startsWith(QLatin1String("armada:"))))
+    if (deSalida && esDeSalida(key))
         salidasPedidas_[key] = ahora;
     auto it = slots_.find(key);
     if (it != slots_.end()) {
@@ -538,7 +544,7 @@ std::map<QString, std::shared_ptr<ba::diag::RitmoCuadros>> FrameService::ritmos(
 }
 
 std::int64_t FrameService::origenUs(const QString& key) const {
-    const bool deSalida = key.startsWith(QLatin1String("program:")) || key.startsWith(QLatin1String("armada:"));
+    const bool deSalida = esDeSalida(key);
     const auto it = slots_.find(deSalida ? clavePropia(key) : key);
     return it != slots_.end() ? it->second.origenUs : 0;
 }
@@ -627,7 +633,7 @@ void FrameService::tomarTodo(bool hayPrograma) {
         // Recién pedida, o se cayó (salida borrada, motor rearmado): de nuevo, una vez por segundo.
         if (engine_.scenePreviewName(canal).empty() && (slots_.count(key) == 0 || vueltas_ % 30 == 0)) {
             slots_[key];
-            encargar_([canal, bus = std::string(key.startsWith("program:") ? "programa" : "preview"),
+            encargar_([canal, bus = std::string(key.startsWith("program:") ? "programa" : key.startsWith("publico:") ? "publico" : "preview"),
                        salida = key.section(':', 1).toStdString()](ApiMotor& m) { m.enableSalidaPreview(canal, bus, salida, 960); });
         }
         if (engine_.renderScenePreview(canal, c, slots_[key].serieMotor)) tomar(key);

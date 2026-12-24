@@ -78,7 +78,7 @@ Flickable {
           falla: qsTr("Si dudás en el medio de la celebración, tocá «Silencio» y no cambies de cámara.") },
         { id: "caras", titulo: qsTr("Sabés a quién no mostrar"), mano: true,
           que: qsTr("Preguntá si hay chicos u otras personas que no quieren salir, y dónde se sientan."),
-          falla: qsTr("Ante la duda, dejá la cámara del frente.") },
+          falla: qsTr("Ante la duda, dejá la cámara del frente. En «El vivo» también podés tapar las caras de lo que se transmite.") },
         { id: "computadora", titulo: qsTr("La computadora y tu celular no van a sonar"), mano: true,
           que: qsTr("Cerrá el correo y los mensajes. Dejá el celular en silencio y la notebook enchufada."),
           falla: qsTr("Bajá el volumen de los parlantes de la computadora: a la transmisión no le cambia nada.") },

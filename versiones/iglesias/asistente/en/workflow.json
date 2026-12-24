@@ -262,6 +262,19 @@
           "comprueba": "Each scene shows the camera it says, without anyone who asked not to appear."
         },
         {
+          "id": "caras",
+          "nombre": "Cover the faces, if someone cannot appear",
+          "quien": [
+            "voluntario",
+            "familia"
+          ],
+          "pantalla": "The stream",
+          "que": "If there are children without permission, or someone asked not to appear and choosing the camera is not enough, the program covers every face on the stream. Leave uncovered only a camera that always shows the leader of the service. It helps, but a face far away or sideways can slip through: it does not replace permission.",
+          "toca": "In \"The stream\", \"Cover the faces in the stream\" and \"See how it looks and choose cameras\". If the recorded video will be shared, \"Cover them in the recording too\".",
+          "resultado": "The service is streamed without showing anyone who does not want to appear.",
+          "comprueba": "In \"This is what viewers see\" the faces are covered. In the room and on the computer everything looks as usual."
+        },
+        {
           "id": "ultimo_cambio",
           "nombre": "Confirm last-minute changes",
           "quien": [

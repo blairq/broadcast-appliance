@@ -153,4 +153,9 @@ ColumnLayout {
         }
     }
     Rotulo { text: qsTr("El minuto se cuenta desde que empezó la grabación. Antes de mandarlo, mirá que no se vea a nadie que pidió no salir. Si el video no entra en un mensaje, pasalo en un pendrive o subilo a YouTube como «No listado».") }
+    Rotulo {
+        readonly property var cuidado: (Array.from(Studio.salidas.filasLista || []).find(s => s.id === "principal") || {}).cuidado || ({})
+        visible: cuidado.modo === "tapar" && cuidado.grabacion !== true
+        text: qsTr("En la transmisión las caras salieron tapadas, pero en este video se ven: sale de la grabación, que quedó sin tapar.")
+    }
 }

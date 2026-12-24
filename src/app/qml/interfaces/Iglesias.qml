@@ -41,7 +41,7 @@ Guiada {
         // Lo de todas las semanas suele ser público y no hace falta preguntar cada domingo.
         avisoPublico: semanal.publicoDeSiempre ? "" : qsTr("Cualquiera va a poder ver la celebración. Si es un casamiento o una despedida, preguntale antes a la familia."),
         titulo: semanal.nombre, descripcion: semanal.descripcion,
-        espera: qsTr("Ya empezamos"), conEspera: true, calla: true, grabar: true
+        espera: qsTr("Ya empezamos"), conEspera: true, calla: true, caras: true, grabar: true
     })
 
     /// El botón grande pasa las letras de hoy y dice qué viene. Sin cantos cargados, sigue el guion.

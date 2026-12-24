@@ -1,6 +1,7 @@
 """Del texto que escribe la agenda a lo que dibuja el QML. Sin el SDK: se prueba solo."""
 import json
 import re
+from pathlib import Path
 
 # Los mismos cuatro de la ventana (Conferencias.qml, `temas`): una prueba mira que no se separen.
 TEMAS = {
@@ -62,6 +63,16 @@ def cuantos(valores: dict) -> int:
         return max(2, min(10, int(float(valores.get("cuantas") or 7))))
     except (TypeError, ValueError):
         return 7
+
+
+def logos(texto: str, tope: int = 8) -> list:
+    """Uno por línea, como los escribe la agenda; los que ya no están se saltean."""
+    salen = []
+    for linea in str(texto or "").splitlines():
+        p = Path(linea.strip())
+        if linea.strip() and p.is_file():
+            salen.append(p.resolve().as_uri())
+    return salen[:tope]
 
 
 def armar(plantilla: str, datos: dict) -> str:

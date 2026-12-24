@@ -14,6 +14,8 @@ beforehand, and during the service one large button that says what comes next is
 - **Protect the silences.** Mark the moments of prayer: the screen stays clear and nothing comes up by mistake.
 - **Cover what is not streamed.** A private while is covered for people at home, picture and sound, and in the room
   everything goes on.
+- **Look after anyone who does not want to appear.** Faces can be covered on the stream. It helps, and does not replace
+  asking for permission.
 - **Print today's sheet.** The order, the readings and who reads each one, on a sheet to hand out.
 - **Settle the weekly stream.** Enter your schedule once, and the stream for the next service is set up on YouTube
   or Facebook. Going live is up to you.

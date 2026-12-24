@@ -262,6 +262,19 @@
           "comprueba": "Cada escena muestra la cámara que dice, sin nadie de los que pidieron no salir."
         },
         {
+          "id": "caras",
+          "nombre": "Tapar las caras, si alguien no puede salir",
+          "quien": [
+            "voluntario",
+            "familia"
+          ],
+          "pantalla": "El vivo",
+          "que": "Si hay chicos sin permiso, o alguien que pidió no aparecer y no alcanza con elegir la cámara, el programa tapa todas las caras en la transmisión. Dejar sin tapar solo una cámara que muestre siempre a quien preside. Ayuda, pero se le puede escapar una cara lejana o de costado: no reemplaza el permiso.",
+          "toca": "En «El vivo», «Tapar las caras en la transmisión» y «Ver cómo queda y elegir cámaras». Si el video de la grabación se va a compartir, «Taparlas también en la grabación».",
+          "resultado": "La celebración se transmite sin mostrar a quien no quiere.",
+          "comprueba": "En «Así se ve afuera» las caras salen tapadas. En la sala y en la computadora se ven igual que siempre."
+        },
+        {
           "id": "ultimo_cambio",
           "nombre": "Confirmar los cambios de último momento",
           "quien": [

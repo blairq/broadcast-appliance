@@ -34,8 +34,16 @@ def test_un_valor_raro_no_rompe():
     assert dp.cuantos({"cuantas": "muchas"}) == 7 and dp.cuantos({"cuantas": 99}) == 10
 
 
-def test_los_datos_entran_en_los_dos_dibujos():
+def test_los_logos_que_ya_no_estan_se_saltean(tmp_path):
+    for n in ("uno.png", "dos á.svg"):
+        (tmp_path / n).write_bytes(b"x")
+    r = dp.logos(f"{tmp_path / 'uno.png'}\n\n/no/esta.png\n{tmp_path / 'dos á.svg'}")
+    assert len(r) == 2 and all(x.startswith("file:///") for x in r) and "%C3%A1" in r[1]
+    assert len(dp.logos("\n".join([str(tmp_path / "uno.png")] * 20))) == 8
+
+
+def test_los_datos_entran_en_los_dibujos():
     malo = {"titulo": 'Comillas "\\ y </script> ({}) /*DATOS*/', "renglones": []}
-    for archivo in ("programa.qml", "ahora.qml"):
+    for archivo in ("programa.qml", "ahora.qml", "auspiciantes.qml"):
         qml = dp.armar((AQUI / archivo).read_text("utf-8"), malo)
         assert json.loads(re.search(r"var d: \((.*)\)\n", qml)[1]) == malo

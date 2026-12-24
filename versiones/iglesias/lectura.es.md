@@ -13,6 +13,7 @@ durante la celebración alcanza con un botón grande que dice qué viene.
   Al final, la lista de lo que se cantó sale lista para el informe de derechos.
 - **Cuidar los silencios.** Marcás los momentos de oración: la pantalla queda limpia y no sale nada por error.
 - **Tapar lo que no se transmite.** Un rato privado se tapa para las casas, imagen y sonido, y en la sala todo sigue.
+- **Cuidar a quien no quiere salir.** Las caras se pueden tapar en la transmisión. Ayuda, y no reemplaza pedir permiso.
 - **Imprimir la hoja del día.** El orden, las lecturas y quién lee cada una, en una hoja para repartir.
 - **Dejar resuelto el vivo de cada semana.** Cargás los horarios una vez, y el de la próxima celebración queda
   armado en YouTube o en Facebook. Salir en vivo lo decidís vos.
