@@ -12413,7 +12413,19 @@ Share the link and the PIN (Access panel).</translation>
         <translation>Copy configuration</translation>
     </message>
     <message>
-        <location line="-186"/>
+        <location line="+65"/>
+        <source>Dejalo vacío para generar uno al azar.
+El PIN anterior y los ingresos que se pidieron con él dejan de servir.</source>
+        <translation>Leave it empty to generate a random one.
+The previous PIN and the entries requested with it stop working.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Desconectar también a los que ya están adentro</source>
+        <translation>Also disconnect those already inside</translation>
+    </message>
+    <message>
+        <location line="-253"/>
         <source>Los invitados entran por Cloudflare o por la red local.</source>
         <translation>Guests join via Cloudflare or the local network.</translation>
     </message>
@@ -12545,14 +12557,7 @@ Share the link and the PIN (Access panel).</translation>
         <translation>New PIN</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Dejalo vacío para generar uno al azar.
-El PIN anterior deja de servir para entrar.</source>
-        <translation>Leave it empty to generate a random one.
-The previous PIN stops working for joining.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+7"/>
         <source>4 a 32 caracteres (opcional)</source>
         <translation>4 to 32 characters (optional)</translation>
     </message>
@@ -12632,12 +12637,17 @@ The previous PIN stops working for joining.</translation>
         <translation>The %1 who were waiting got in</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+16"/>
+        <source>PIN nuevo: %1. Se desconectó a %2: para volver necesitan el PIN nuevo.</source>
+        <translation>New PIN: %1. %2 were disconnected: they need the new PIN to come back.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>PIN nuevo: %1</source>
         <translation>New PIN: %1</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>No se pudo desbloquear (¿la conferencia está conectada?)</source>
         <translation>Couldn&apos;t unlock (is the conference connected?)</translation>
     </message>
@@ -81213,7 +81223,7 @@ Data (from %2): %3</translation>
         <translation>couldn&apos;t read the image: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/CierreEvento.cpp" line="+236"/>
+        <location filename="../src/app/evento/CierreEvento.cpp" line="+239"/>
         <source>el evento no tiene sellos.json (no se cerró, o se está sellando)</source>
         <translation>the event has no sellos.json (it wasn&apos;t closed, or it&apos;s being sealed)</translation>
     </message>
@@ -82163,12 +82173,12 @@ Data (from %2): %3</translation>
         <translation>invalid scene channel</translation>
     </message>
     <message>
-        <location line="+442"/>
+        <location line="+447"/>
         <source>control: la app no lee sus eventos; se le corta el flujo (vuelve a entrar con la foto)</source>
         <translation>control: the app isn&apos;t reading its events; cutting its stream (it comes back in with the snapshot)</translation>
     </message>
     <message>
-        <location line="-434"/>
+        <location line="-439"/>
         <source>La conferencia esta cerrada: abrila para poder mandarle el programa a una pantalla.</source>
         <translation>The conference is closed: open it to send the program to a screen.</translation>
     </message>
@@ -82183,7 +82193,7 @@ Data (from %2): %3</translation>
         <translation>unknown level</translation>
     </message>
     <message>
-        <location line="+132"/>
+        <location line="+137"/>
         <source>ese participante no está mandando medios</source>
         <translation>that participant isn&apos;t sending media</translation>
     </message>
@@ -88564,7 +88574,7 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>stops the recording</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpRoomTools.cpp" line="+347"/>
+        <location filename="../src/app/mcp/McpRoomTools.cpp" line="+351"/>
         <source>saca a un invitado de la conferencia</source>
         <translation>removes a guest from the conference</translation>
     </message>
@@ -91717,7 +91727,7 @@ You&apos;re the `%1` role: this is your WHOLE toolset. What isn&apos;t here you 
         <translation> (session %1)</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+25"/>
         <source>%1%2 FALLO (%3 ms) %4 -&gt; %5</source>
         <translation>%1%2 FAILED (%3 ms) %4 -&gt; %5</translation>
     </message>
@@ -95485,7 +95495,7 @@ With this repertoire you build a graphic WITHOUT writing code: it is what you sh
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../src/app/mcp/McpRoomTools.cpp" line="-872"/>
+        <location filename="../src/app/mcp/McpRoomTools.cpp" line="-876"/>
         <source>Conferencia (videollamada con invitados)</source>
         <translation>Conference (video call with guests)</translation>
     </message>
@@ -99261,7 +99271,7 @@ There is ONE at a time. With a formal vote open, no other one opens (not even a 
         <location line="+12"/>
         <location filename="../src/app/mcp/McpRoomTools.cpp" line="+16"/>
         <location line="+35"/>
-        <location line="+81"/>
+        <location line="+85"/>
         <source>La conferencia respondio: %1</source>
         <translation>The conference replied: %1</translation>
     </message>
@@ -101553,7 +101563,7 @@ After writing one, `ext_listar` again: `problema` says if something is missing, 
         <translation>Marker set.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpRoomTools.cpp" line="-485"/>
+        <location filename="../src/app/mcp/McpRoomTools.cpp" line="-489"/>
         <source>&apos;%1&apos; coincide con varias personas: %2. Usa el id.</source>
         <translation>&apos;%1&apos; matches several people: %2. Use the id.</translation>
     </message>
@@ -101632,8 +101642,8 @@ After writing one, `ext_listar` again: `problema` says if something is missing, 
     </message>
     <message>
         <location line="+4"/>
-        <source>PIN nuevo para entrar a la conferencia (sin `pin`: se genera uno). El anterior deja de servir.</source>
-        <translation>New PIN to join the conference (without `pin`: one is generated). The previous one stops working.</translation>
+        <source>PIN nuevo para entrar a la conferencia (sin `pin`: se genera uno). El anterior y los ingresos pedidos con él dejan de servir. `sacar_a_todos`: también desconecta a los que ya están (preguntale antes a la persona).</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+3"/>
@@ -101642,6 +101652,11 @@ After writing one, `ext_listar` again: `problema` says if something is missing, 
     </message>
     <message>
         <location line="+3"/>
+        <source>desconectar a todos los de la conferencia</source>
+        <translation>disconnect everyone in the conference</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>PIN nuevo: %1</source>
         <translation>New PIN: %1</translation>
     </message>
@@ -106443,7 +106458,8 @@ THE BACK: types with `dorso: true` (the DNI and `mrz-td1`) can also be read from
         <translation>MCP trace open</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+59"/>
+        <location line="+13"/>
         <source>(no se pudo resumir: %1)</source>
         <translation>(couldn&apos;t summarize: %1)</translation>
     </message>
@@ -116678,7 +116694,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>metricas</name>
     <message>
-        <location filename="../src/app/mcp/McpCore.cpp" line="-701"/>
+        <location filename="../src/app/mcp/McpCore.cpp" line="-703"/>
         <source>Pedidos MCP que la interfaz no tomó a tiempo (no se hicieron)</source>
         <translation>MCP requests the UI didn&apos;t take in time (not done)</translation>
     </message>
@@ -116693,7 +116709,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>MCP control requests that didn&apos;t get the engine&apos;s turn in time (not done)</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="+77"/>
         <source>Lo que tardó cada herramienta MCP, ms</source>
         <translation>How long each MCP tool took, ms</translation>
     </message>
@@ -119257,7 +119273,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <message>
         <location line="+20"/>
         <location filename="../src/app/oficio/Agenda.cpp" line="+222"/>
-        <location line="+737"/>
+        <location line="+753"/>
         <location filename="../src/app/oficio/Clase.cpp" line="+159"/>
         <location line="+137"/>
         <location line="+13"/>
@@ -120029,7 +120045,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>You&apos;re already on the first one.</translation>
     </message>
     <message>
-        <location filename="../src/app/oficio/Agenda.cpp" line="-651"/>
+        <location filename="../src/app/oficio/Agenda.cpp" line="-667"/>
         <source>«%1» tiene que ser un texto.</source>
         <translation>“%1” has to be text.</translation>
     </message>
@@ -120050,12 +120066,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+1"/>
-        <location line="+200"/>
+        <location line="+216"/>
         <source>El día va como 2026-05-14.</source>
         <translation>Write the day as 2026-05-14.</translation>
     </message>
     <message>
-        <location line="-199"/>
+        <location line="-215"/>
         <source>La hora va como 09:30.</source>
         <translation>Write the time as 09:30.</translation>
     </message>
@@ -120075,7 +120091,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Slides are falta, recibida, probada or sin.</translation>
     </message>
     <message>
-        <location line="+176"/>
+        <location line="+192"/>
         <source>Línea %1: «%2» no es una fecha que exista.</source>
         <translation>Line %1: «%2» is not a date that exists.</translation>
     </message>
@@ -126326,7 +126342,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>log: the disk couldn&apos;t keep up; %1 bytes of output were lost</translation>
     </message>
     <message>
-        <location filename="../src/gateway/AdminApi.cpp" line="-125"/>
+        <location filename="../src/gateway/AdminApi.cpp" line="-130"/>
         <source>nivel cambiado a %1 desde la API de control</source>
         <translation>level changed to %1 from the control API</translation>
     </message>
@@ -126739,7 +126755,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>there&apos;s nothing to change</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+41"/>
         <source>el mensaje está vacío</source>
         <translation>the message is empty</translation>
     </message>
