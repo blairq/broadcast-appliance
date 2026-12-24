@@ -899,25 +899,78 @@ void YouTubeClient::chatMessages(const QString& liveChatId, const QString& pageT
     if (!pageToken.isEmpty()) q.addQueryItem("pageToken", pageToken);
     api("GET", "/liveChat/messages", q, {}, [done](bool ok, const QJsonObject& d, const QString& e) {
         if (!ok) return done(false, {}, e);
-        QJsonArray out;
+        QJsonArray out, borrados, suspendidos;
         for (const QJsonValue& v : d.value("items").toArray()) {
             const QJsonObject m = v.toObject();
             const QJsonObject sn = m.value("snippet").toObject();
-            const QJsonObject a = m.value("authorDetails").toObject();
-            out.append(QJsonObject{{"id", m.value("id")},
-                                   {"author", a.value("displayName")},
-                                   {"text", sn.value("displayMessage")},
-                                   {"publishedAt", sn.value("publishedAt")},
-                                   {"owner", a.value("isChatOwner")},
-                                   {"moderator", a.value("isChatModerator")},
-                                   {"member", a.value("isChatSponsor")}});
+            const QString tipo = sn.value("type").toString();
+            if (tipo == "tombstone") borrados.append(m.value("id"));
+            else if (tipo == "messageDeletedEvent")
+                borrados.append(sn.value("messageDeletedDetails").toObject().value("deletedMessageId"));
+            else if (tipo == "userBannedEvent")
+                suspendidos.append(sn.value("userBannedDetails").toObject().value("bannedUserDetails").toObject().value("channelId"));
+            else if (const QJsonObject x = mensajeDe(m); !x.isEmpty())
+                out.append(x);
         }
         done(true,
              QJsonObject{{"items", out},
+                         {"borrados", borrados},
+                         {"suspendidos", suspendidos},
                          {"nextPageToken", d.value("nextPageToken")},
                          {"pollingIntervalMillis", d.value("pollingIntervalMillis")}},
              {});
     });
+}
+
+QJsonObject YouTubeClient::mensajeDe(const QJsonObject& m) {
+    const QJsonObject sn = m.value("snippet").toObject(), a = m.value("authorDetails").toObject();
+    const QString clase = sn.value("type").toString();
+    QString tipo, monto, texto = sn.value("displayMessage").toString();
+    int cantidad = 0;
+    if (clase == "superChatEvent" || clase == "superStickerEvent") {
+        const QJsonObject x = sn.value(clase == "superChatEvent" ? "superChatDetails" : "superStickerDetails").toObject();
+        tipo = "superchat";
+        monto = x.value("amountDisplayString").toString();
+        // Lo que escribió, sin el «$5 de Ana:» que le agrega YouTube: el monto va aparte.
+        if (const QString dijo = x.value("userComment").toString(); !dijo.isEmpty()) texto = dijo;
+    } else if (clase == "newSponsorEvent") {
+        tipo = "miembro", cantidad = 1;
+    } else if (clase == "memberMilestoneChatEvent") {
+        const QJsonObject x = sn.value("memberMilestoneChatDetails").toObject();
+        tipo = "miembro", cantidad = x.value("memberMonth").toInt();
+        if (const QString dijo = x.value("userComment").toString(); !dijo.isEmpty()) texto = dijo;
+    } else if (clase == "membershipGiftingEvent") {
+        tipo = "regalo", cantidad = sn.value("membershipGiftingDetails").toObject().value("giftMembershipsCount").toInt();
+    }
+    if (texto.isEmpty() && tipo.isEmpty()) return {}; // una encuesta, el fin del chat…
+    return {{"id", m.value("id")},
+            {"author", a.value("displayName")},
+            {"cuenta", a.value("channelId")},
+            {"text", texto},
+            {"publishedAt", sn.value("publishedAt")},
+            {"owner", a.value("isChatOwner")},
+            {"moderator", a.value("isChatModerator")},
+            {"member", a.value("isChatSponsor")},
+            {"tipo", tipo},
+            {"cantidad", cantidad},
+            {"monto", monto}};
+}
+
+void YouTubeClient::chatBorrar(const QString& mensaje, Done done) {
+    QUrlQuery q;
+    q.addQueryItem("id", mensaje);
+    api("DELETE", "/liveChat/messages", q, {}, done);
+}
+
+void YouTubeClient::chatSuspender(const QString& liveChatId, const QString& cuenta, int segundos, Done done) {
+    if (cuenta.isEmpty()) return done(false, {}, tr("No se sabe de qué cuenta es ese mensaje."));
+    QUrlQuery q;
+    q.addQueryItem("part", "snippet");
+    QJsonObject sn{{"liveChatId", liveChatId},
+                   {"type", segundos > 0 ? "temporary" : "permanent"},
+                   {"bannedUserDetails", QJsonObject{{"channelId", cuenta}}}};
+    if (segundos > 0) sn["banDurationSeconds"] = QString::number(segundos);
+    api("POST", "/liveChat/bans", q, QJsonObject{{"snippet", sn}}, done);
 }
 
 void YouTubeClient::chatSend(const QString& liveChatId, const QString& text, Done done) {

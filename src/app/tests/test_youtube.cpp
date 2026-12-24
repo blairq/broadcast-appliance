@@ -445,6 +445,21 @@ int main(int argc, char** argv) {
         if (res.status != 200) std::printf("   https: %d %s\n", res.status, res.error.c_str());
     }
 
+    {
+        const auto de = [](const char* tipo, QJsonObject sn) {
+            sn["type"] = tipo;
+            return YouTubeClient::mensajeDe({{"id", "x"}, {"snippet", sn}, {"authorDetails", QJsonObject{{"displayName", "Ana"}, {"channelId", "UC1"}}}});
+        };
+        const QJsonObject sc = de("superChatEvent", {{"displayMessage", "$5.00 from Ana: \"hola\""},
+                                                     {"superChatDetails", QJsonObject{{"amountDisplayString", "$5.00"}, {"userComment", "hola"}}}});
+        CHECK(sc.value("tipo") == "superchat" && sc.value("monto") == "$5.00" && sc.value("text") == "hola" && sc.value("cuenta") == "UC1", "un Super Chat");
+        const QJsonObject r = de("membershipGiftingEvent", {{"membershipGiftingDetails", QJsonObject{{"giftMembershipsCount", 5}}}});
+        CHECK(r.value("tipo") == "regalo" && r.value("cantidad") == 5, "membresías regaladas");
+        CHECK(de("newSponsorEvent", {{"displayMessage", "Ana se hizo miembro"}}).value("tipo") == "miembro", "miembro nuevo");
+        CHECK(de("textMessageEvent", {{"displayMessage", "hola"}}).value("tipo") == "", "un mensaje");
+        CHECK(de("pollEvent", {}).isEmpty(), "lo que no dice nada no es un mensaje");
+    }
+
     if (g_failures == 0) {
         std::printf("test_youtube: OK\n");
         return 0;

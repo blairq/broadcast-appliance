@@ -103,8 +103,13 @@ class TwitchClient : public QObject {
     void stopChat();
     bool chatRunning() const { return chatThread_.joinable(); }
     void sendChat(const QString& text);
-    /// Mensajes recibidos (del mas viejo al mas nuevo): {id, author, color,
-    /// text, atMs, broadcaster, moderator, subscriber}
+    /// Borra un mensaje del chat (de las últimas 6 horas y que no sea de un moderador).
+    void borrarMensaje(const QString& id, Done done);
+    /// Deja sin escribir a una cuenta. `segundos` 0 = hasta que se lo levante.
+    void suspender(const QString& cuenta, int segundos, Done done);
+    /// Mensajes recibidos (del mas viejo al mas nuevo): {id, author, cuenta, color, text, atMs,
+    /// broadcaster, moderator, subscriber}. Los avisos del canal llegan como uno más, con `tipo`
+    /// (suscripcion | regalo | raid | bits; "" = un mensaje), `cantidad` y `monto`.
     const QJsonArray& chatMessages() const { return chat_; }
 
     static QString explain(int status, const QByteArray& body);
@@ -124,6 +129,8 @@ class TwitchClient : public QObject {
     void loadUser(Done done);
     void chatLoop(QString token, QString login);
     void onChatLine(const QJsonObject& msg);
+    /// Lo que borró un moderador: un mensaje, los de una cuenta o todos.
+    void sacarDelChat(const QString& id, const QString& cuenta, bool todos);
 
     QString configDir_;
     QByteArray tokenCred_; ///< la credencial con el token de esta cuenta

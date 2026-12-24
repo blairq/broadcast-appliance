@@ -309,6 +309,7 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         .conAire = [this]() { return aire_->streaming() || aire_->recording(); },
         .evento = [this]() { return evento_.get(); },
         .chat = [this]() { return chatOverlay_.get(); },
+        .plataforma = [this](const QString& cual) { return cuentas_ ? cuentas_->plataforma(cual) : nullptr; },
         .enElCuerpo = [this](const std::string& nombre) {
             return asamblea_ ? asamblea_->cuerpo().cuerpo().buscar(nombre) : nlohmann::json::object();
         }});
@@ -1503,7 +1504,9 @@ void StudioViewModel::pasarChatAlOficio(bool contar) {
         hay.insert(m.key);
         if (!chatVisto_.contains(m.key))
             nuevos.push_back({{"source", m.source.toStdString()}, {"author", m.author.toStdString()},
-                              {"text", m.text.toStdString()}, {"role", m.role.toStdString()}, {"ms", m.atMs}});
+                              {"text", m.text.toStdString()}, {"role", m.role.toStdString()}, {"ms", m.atMs},
+                              {"cuenta", m.cuenta.toStdString()}, {"tipo", m.tipo.toStdString()}, {"cantidad", m.cantidad},
+                              {"monto", m.monto.toStdString()}});
     }
     chatVisto_ = std::move(hay);
     if (contar && !nuevos.empty()) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});
