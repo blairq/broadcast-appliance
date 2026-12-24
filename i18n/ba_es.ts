@@ -1026,7 +1026,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+254"/>
+        <location line="+255"/>
         <source>Se llenó: entran %n desde su casa y hay otros esperando. Agrandá el cupo en «Probar», en «¿Está todo listo?».</source>
         <translation>
             <numerusform>Se llenó: entran %n desde su casa y hay otros esperando. Agrandá el cupo en «Probar», en «¿Está todo listo?».</numerusform>
