@@ -448,6 +448,7 @@ void EmisionViewModel::muestrearSalud(control::BusEventos& bus) {
                           {"perdidos_red", perdidos},
                           {"perdidos_enc", saltados},
                           {"congestion", std::round(o.value("congestion", 0.0) * 100) / 100},
+                          {"retardo", activo ? o.value("retardo", nlohmann::json()) : nlohmann::json()},
                           {"reconectando", rec},
                           {"reconexiones", s.reconexiones},
                           {"ultima_reconexion_ms", s.reconexionMs},
