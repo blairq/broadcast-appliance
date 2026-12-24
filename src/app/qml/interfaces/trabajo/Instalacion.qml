@@ -143,16 +143,28 @@ BloqueCartelera {
             id: pide
             required property var modelData
             Layout.fillWidth: true
-            implicitHeight: 62
+            implicitHeight: Math.max(62, queEs.implicitHeight + 24)
             radius: Theme.redondeo(14)
             color: Theme.destacado
             RowLayout {
                 anchors { fill: parent; leftMargin: 16; rightMargin: 12 }
                 spacing: 8
-                Text {
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
-                    text: qsTr("«%1» quiere entrar (%2).").arg(pide.modelData.nombre || "?").arg(pide.modelData.ip || "?")
-                    color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
+                ColumnLayout {
+                    id: queEs
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                        text: qsTr("«%1» quiere entrar (%2).").arg(pide.modelData.nombre || "?").arg(pide.modelData.ip || "?")
+                        color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 16; weight: Font.Bold }
+                    }
+                    // Lo que va a poder hacer, dicho por la propia página (control/mostrador/permisos.json).
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        visible: !!pide.modelData.dice
+                        text: pide.modelData.dice || ""
+                        color: Theme.sobre(Theme.destacado); font { family: Theme.font; pixelSize: 14 }
+                    }
                 }
                 GlassButton { implicitHeight: 42; letra: 14; active: true; activeColor: Theme.bg; text: qsTr("No es de acá"); onClicked: Studio.controlWeb.aprobarUi(pide.modelData.id, false, "") }
                 GlassButton { implicitHeight: 42; letra: 14; active: true; activeColor: Theme.bg; text: qsTr("Aprobar"); onClicked: Studio.controlWeb.aprobarUi(pide.modelData.id, true, "oficio") }
