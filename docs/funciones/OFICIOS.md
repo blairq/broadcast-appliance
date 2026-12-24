@@ -29,13 +29,20 @@ Un documento JSON y funciones puras, sin Qt (`Oficio.hpp`). Un archivo por tipo 
 | `acciones()` | `{accion: "qué hace y qué campos lleva"}`, para el asistente |
 | `compartido` | la clave que comparten todos los eventos de la instalación (la biblioteca de cantos), o `""` |
 | `archivo(d, cual, m)` | opcional: `{nombre, texto}` para guardar en la carpeta del evento |
+| `paraAfuera(vista)` | opcional: la vista para el asistente y los teléfonos, sin lo que solo se ve en la ventana |
+| `noVuelve(ahora, antes, m)` | opcional: por qué «deshacer» no puede volver hasta ahí (una votación secreta), o `""` |
+| `dice(accion, a, antes, despues)` | opcional: qué se hizo, para «Deshacer: …». Sin esto se nombra solo lo que cambió |
+| `teclas()` | opcional: `[{accion, nombre, datos?, id?}]`, lo que se puede hacer con una tecla aunque el programa esté atrás |
 
 `Momento` trae la hora, el día, desde cuándo se graba y se transmite, qué archivo se graba, un número para sortear y la medianoche de un día en el huso del evento. Ningún tipo mira el reloj por su cuenta.
 
 - `rotulos` devuelve siempre el estado completo, no el cambio: el programa manda solo lo que es distinto de lo último.
 - Un gráfico se escribe en todas las escenas que lo tienen, así ya está bien cuando la escena sale. Con `soloAlAire: true` se escribe solo en la que se ve (un zócalo que otra escena usa para otra cosa), con `fuente` solo en esa fuente, y con `avisar: true` la ventana dice si no está.
 - La vista se vuelve a calcular cada segundo. La parte pública no lleva segundos: lleva a qué hora empezó o termina algo (`empezoMs`, `hastaMs`), y la página cuenta.
-- «Deshacer» es común (`Mesa`): ningún tipo lo escribe. Tampoco «ver».
+- En `rotulos`, `{vaciar: grafico}` borra lo escrito sin ocultarlo, y `{escena, para}` vuelve a pedir la misma escena cuando cambia `para` (otra persona).
+- «Deshacer» es común (`Mesa`): ningún tipo lo escribe. Tampoco «ver». Saca un solo paso y deja lo que se hizo después (`Vuelta.hpp`); con `{paso: id}`, uno de los de `privado.pasos` (`[{id, accion, que, ms}]`). Una acción con `sinDeshacer: true` no cuenta como paso; con `sinVuelta: true` olvida los pasos, y lo hecho ya no se deshace. Se guardan en `Config/oficio-pasos.json` durante 12 horas.
+- La tecla de fábrica de una acción va en `Config/atajos.json` de cada plantilla, como `oficio_<id o accion>`. Al apretarla con otro programa adelante, un aviso chico dice qué hizo.
+- Lo que se graba puede quedar en pedazos (`comun/Tramos.hpp`): el segundo de un momento se cuenta desde el primero, y `Cortador` los une al separar un video.
 - Un texto que ve el operador pasa por `traducir("oficio", …)`; uno que ve el público, por `traducirEvento`.
 - Una lista de JSON con un solo renglón se escribe `json({{…}})` o con `push_back`: `insert(pos, {{…}})` mete los campos sueltos.
 
@@ -54,4 +61,5 @@ Un documento JSON y funciones puras, sin Qt (`Oficio.hpp`). Un archivo por tipo 
 | `Config/oficio.json` | los documentos del evento, por tipo |
 | `Config/oficio-equipo.json`, en la raíz | lo compartido por todos los eventos |
 | `estado.oficio` de la página del evento | `{tipo, v, datos}`, apenas cambia la parte pública; `null` si no se cargó nada |
+| `control/<página>/permisos.json` de la versión | qué acciones puede hacer el teléfono que abre esa página, qué se le dice al operador al habilitarlo (`dice`) y cuándo vence (`vence`). Sin el archivo bien escrito, no se empareja |
 | herramienta MCP `oficio` | las mismas acciones, y `ver` |

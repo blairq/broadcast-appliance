@@ -14,6 +14,7 @@ Bloque {
     readonly property var conf: Studio.conference
     readonly property int adentro: Math.max(0, conf.maxGuests - conf.slotsFree)
     dato: adentro > 0 ? String(adentro) : ""
+    EnlaceDeInvitacion { id: invitacion }
 
     Repeater {
         model: raiz.conEspera ? raiz.conf.waiting : null
@@ -28,8 +29,8 @@ Bloque {
     Vacio {
         visible: raiz.adentro === 0
         texto: qsTr("Todavía no entró nadie. Pasales el enlace: entran desde el navegador, sin instalar nada.")
-        accion: raiz.conf.guestUrl !== "" ? qsTr("Copiar el enlace") : ""
-        onPedido: { Studio.copiar(raiz.conf.guestUrl); Studio.notify(qsTr("Enlace copiado"), "ok") }
+        accion: invitacion.enlace !== "" ? qsTr("Copiar el enlace") : ""
+        onPedido: invitacion.copiar()
     }
     Flickable {
         Layout.fillWidth: true; Layout.fillHeight: true

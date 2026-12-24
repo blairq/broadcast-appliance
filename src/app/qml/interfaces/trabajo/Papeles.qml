@@ -57,7 +57,7 @@ Bloque {
 
     PluginPropio {
         id: hacedor
-        plugin: "credenciales"
+        plugin: "credenciales"; nombre: qsTr("El armado de credenciales")
         // El pedido contesta enseguida; cómo va y cómo terminó llega en `trabajo`.
         onContesto: (control, texto, ok) => { if (!ok) { raiz.pedido = 0; raiz.resultado = qsTr("No salieron: %1").arg(texto) } }
     }
@@ -93,7 +93,7 @@ Bloque {
         function onOcupadoChanged() { if (!hacedor.ocupado && !hacedor.corriendo) raiz.pedido = 0 }
         function onCorriendoChanged() { if (!hacedor.ocupado && !hacedor.corriendo) raiz.pedido = 0 }
     }
-    Vacio { visible: !hacedor.disponible; texto: qsTr("Esta instalación no trae las credenciales.") }
+    Vacio { visible: hacedor.problema !== ""; texto: hacedor.problema }
     ColumnLayout {
         Layout.fillWidth: true
         visible: hacedor.disponible

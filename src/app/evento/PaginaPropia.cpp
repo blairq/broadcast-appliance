@@ -152,6 +152,17 @@ bool hayPaginaPropia() {
     return !carpetaRef().empty() && fs::is_regular_file(carpetaRef() / "portada.html", ec);
 }
 
+bool ocultaEnLaPagina(const std::string& ruta) {
+    std::string error;
+    const json r = reglasPropias(&error);
+    if (!error.empty()) return true;
+    const json ocultar = r.value("ocultar", json::array());
+    return std::any_of(ocultar.begin(), ocultar.end(), [&](const json& x) {
+        const std::string o = x.is_string() ? x.get<std::string>() : std::string();
+        return !o.empty() && (ruta == o || ruta.rfind(o + ".", 0) == 0);
+    });
+}
+
 json reglasPropias(std::string* error) {
     if (!hayPaginaPropia()) return json::object();
     std::string texto;

@@ -9,6 +9,8 @@
 #include <QKeySequence>
 #include <QVariant>
 
+#include <QPointer>
+
 #include <algorithm>
 #include <set>
 #include <fstream>
@@ -112,10 +114,24 @@ json Acciones::catalogo() const {
             if (g_.oficioTiene(accion)) c.push_back(herr("oficio_" + accion, nombre, oficio, "oficio", {{"accion", accion}}));
         // Las que hace su ventana (la escena de pausa, los micrófonos): no son un cambio para deshacer.
         for (const auto& [accion, nombre] : {std::pair<std::string, std::string>{"pausa", traducir("acciones", "Pausa, o volver")},
-                                             {"repetir", traducir("acciones", "Repetir lo último")},
+                                             {"repetir", g_.oficioTiene("estribillo") ? traducir("acciones", "Repetir la estrofa") : traducir("acciones", "Repetir lo último")},
                                              {"microfono", traducir("acciones", "Cerrar o abrir los micrófonos")}})
             if (g_.oficioTiene(accion))
                 c.push_back(herr("oficio_" + accion, nombre, oficio, "oficio", {{"accion", accion}, {"datos", {{"sinDeshacer", true}}}}));
+    }
+    if (g_.oficioTeclas) {
+        const std::string oficio = traducir("acciones", "La herramienta de esta versión");
+        const json teclas = g_.oficioTeclas();
+        for (const auto& t : teclas) {
+            const std::string accion = t.value("accion", std::string()), id = "oficio_" + t.value("id", accion);
+            json args{{"accion", accion}};
+            if (t.contains("datos")) args["datos"] = t["datos"];
+            json una = herr(id, t.value("nombre", accion), oficio, "oficio", args);
+            // La que ya está arriba, con el nombre y los datos que le pone su oficio.
+            const auto ya = std::find_if(c.begin(), c.end(), [&](const json& x) { return x.value("id", std::string()) == id; });
+            if (ya != c.end()) *ya = std::move(una);
+            else c.push_back(std::move(una));
+        }
     }
     for (int capa = 1; capa <= 4; ++capa)
         c.push_back({{"id", "dsk:" + std::to_string(capa)},
@@ -272,8 +288,23 @@ std::string Acciones::tecla(const std::string& t) {
     const std::string c = canonica(t);
     if (g_.pulso) g_.pulso("tecla:" + c);
     for (const auto& a : atajos_)
-        if (a.value("tecla", std::string()) == c) return ejecutar(a.value("accion", std::string()));
+        if (a.value("tecla", std::string()) == c) {
+            const std::string accion = a.value("accion", std::string());
+            const QString nombre = QString::fromStdString(nombreDe(accion));
+            const std::string e = ejecutar(accion, [yo = QPointer<Acciones>(this), nombre](bool ok, const std::string& texto) {
+                if (yo) emit yo->respondio(nombre, ok ? QString() : QString::fromStdString(texto.empty() ? traducir("acciones", "no se pudo") : texto));
+            });
+            if (!e.empty()) emit respondio(nombre, QString::fromStdString(e));
+            return e;
+        }
     return {};
+}
+
+std::string Acciones::nombreDe(const std::string& id) const {
+    const json todas = catalogo();
+    for (const auto& a : todas)
+        if (a.value("id", std::string()) == id) return a.value("nombre", id);
+    return id;
 }
 
 void Acciones::seguirEscenas(const escenas::TablaEscenas& t) {

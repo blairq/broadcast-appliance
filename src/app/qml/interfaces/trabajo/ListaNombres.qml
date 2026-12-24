@@ -161,7 +161,7 @@ Item {
                 GlassButton { text: qsTr("Agregar a alguien"); active: raiz.modo === "agregar"; onClicked: raiz.modo = "agregar" }
                 GlassButton { text: qsTr("Pegar la lista"); active: raiz.modo === "pegar"; onClicked: raiz.modo = "pegar" }
                 GlassButton { text: qsTr("Opciones"); active: raiz.modo === "opciones"; onClicked: raiz.modo = "opciones" }
-                GlassButton { text: qsTr("Deshacer"); enabled: Studio.oficio.puedeDeshacer && !raiz.ultimaAlAire; onClicked: Studio.oficio.deshacer() }
+                BotonDeshacer { enabled: Studio.oficio.puedeDeshacer && !raiz.ultimaAlAire }
             }
             Flow {
                 Layout.fillWidth: true

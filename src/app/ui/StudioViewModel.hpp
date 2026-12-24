@@ -1023,6 +1023,7 @@ class StudioViewModel : public QObject {
     std::unique_ptr<ChatOverlayRenderer> chatOverlay_;
     /// Le pasa a la votación o al sorteo abierto los mensajes nuevos; sin `contar`, solo los da por vistos.
     void pasarChatAlOficio(bool contar);
+    bool llegoUnaAlerta() const;
     QSet<QString> chatVisto_; ///< las `key` de collect() ya pasadas
     bool chatPendiente_ = false;
     std::unique_ptr<FuenteQrPintor> fuenteQr_; ///< pinta las fuentes «Código QR» de las escenas

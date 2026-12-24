@@ -84,7 +84,7 @@ Guiada {
           piezas: [
             [ { que: "trabajo:CargarMusica", titulo: qsTr("Cargar"), alto: 1 },
               { que: "control:PanelPlaylist", titulo: qsTr("Música"), alto: 4 } ],
-            { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
+            { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 1 } ] },
         { titulo: qsTr("Pantallas"),
           ayuda: qsTr("Elegí qué se ve en cada pantalla del salón y armá la página de las familias."),
           piezas: [

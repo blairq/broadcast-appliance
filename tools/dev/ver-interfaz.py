@@ -85,7 +85,7 @@ def main():
     p.add_argument("--salida", type=pathlib.Path, default=pathlib.Path("capturas-interfaz"))
     p.add_argument("--ancho", type=int, default=1360)
     p.add_argument("--alto", type=int, default=820)
-    p.add_argument("--ejecutar", default="", help="JavaScript que corre sobre la ventana antes de la captura: confirm({title: '¿Cortar?'})")
+    p.add_argument("--ejecutar", default="", help="JavaScript que corre sobre la ventana antes de la captura (si devuelve algo, se escribe): confirm({title: '¿Cortar?'})")
     p.add_argument("--idioma", default="", help="en, pt o fr: con los textos de i18n/ (lo que falta sale en español)")
     p.add_argument("--textos", type=pathlib.Path, help='textos que todavía no están en i18n/: [{"contexto": "…", "es": "…", "en": "…"}]')
     a = p.parse_args()
@@ -98,10 +98,14 @@ def main():
     from PySide6.QtQml import QJSValue, QQmlApplicationEngine, QQmlExpression, qmlRegisterSingletonType, qmlRegisterType
 
     avisos = {}
-    qInstallMessageHandler(lambda tipo, ctx, texto: avisos.setdefault(texto, len(avisos)))
     QQuickStyle.setStyle("Forma")
     QQuickStyle.setFallbackStyle("Basic")
     app = QGuiApplication(sys.argv[:1])
+    # QtMultimedia avisa algo al cargarse. Si lo carga el hilo que lee los QML, el aviso espera a Python, que está
+    # esperando a ese hilo: se carga antes de escuchar los avisos.
+    previo = QQmlApplicationEngine()
+    previo.loadData(b"import QtQuick\nimport QtMultimedia\nItem { MediaPlayer {} }")
+    qInstallMessageHandler(lambda tipo, ctx, texto: avisos.setdefault(texto, len(avisos)))
     for f in (RAIZ / "data/fonts").rglob("*.?tf"):
         QFontDatabase.addApplicationFont(str(f))
     a.salida.mkdir(parents=True, exist_ok=True)
@@ -166,8 +170,8 @@ def main():
             if hay := js(f"irA('{donde}')"):
                 print(f"no hay una pantalla «{donde}»: {hay}", file=sys.stderr)
                 return 1
-            if a.ejecutar:
-                js(a.ejecutar)
+            if a.ejecutar and (v := js(a.ejecutar)) is not None:
+                print("→", v)
             esperar(500)
             nombre = a.salida / f"{a.interfaz}-{tema}-{donde}.png"
             win.grabWindow().save(str(nombre))

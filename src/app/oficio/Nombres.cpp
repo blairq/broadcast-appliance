@@ -1844,7 +1844,7 @@ json rotulos(const json& v) {
             // Sin permiso de imagen se ve el plano general mientras pasa, y hasta que baja.
             const bool lejos = si(p, "cuidar") || si(pr, "esperando");
             const std::string escena = txt(pr["opciones"], lejos ? "escenaSinImagen" : "escenaEntrega");
-            if (!escena.empty()) r.push_back({{"escena", escena}});
+            if (!escena.empty()) r.push_back({{"escena", escena}, {"para", txt(p, "id") + (lejos ? " lejos" : "")}});
         }
         r.push_back({{"grafico", "zocalo"}, {"valores", {{"nombre", visto["nombre"]}, {"cargo", abajo}}}});
     } else {

@@ -26,7 +26,7 @@ Bloque {
 
     PluginPropio {
         id: cartelera
-        plugin: "cartelera"
+        plugin: "cartelera"; nombre: qsTr("El programa en la imagen")
         onContesto: (control, texto, ok) => {
             if (!ok) Studio.notify(texto, "error")
             else if (control === "escena_programa") {
@@ -40,7 +40,7 @@ Bloque {
         }
     }
     Vacio { visible: (raiz.agenda.charlas || []).length === 0; texto: qsTr("Cargá el programa en «Preparar» y desde acá lo ponés en una escena.") }
-    Vacio { visible: !cartelera.disponible; texto: qsTr("Esta instalación no trae la cartelera.") }
+    Vacio { visible: cartelera.problema !== ""; texto: cartelera.problema }
     ColumnLayout {
         Layout.fillWidth: true
         visible: cartelera.disponible && (raiz.agenda.charlas || []).length > 0
