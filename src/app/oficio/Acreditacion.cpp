@@ -394,6 +394,32 @@ json evaluar(const std::string& mayoria, const std::string& voto, bool eleccion,
     return r;
 }
 
+/// Sobre qué coeficiente se dan los porcentajes de una votación: el mismo con que decide su mayoría
+/// (ver baseTexto). Con «_miembros», el de los miembros (o todos, deban o no); si no, el de los presentes o
+/// representados. La ventana, el tablero, la página y el acta usan este, y dicen cuál es.
+struct BasePeso {
+    double peso = 0;
+    std::string de; // "presentes", "miembros" o "todos"
+};
+BasePeso basePeso(const json& v) {
+    if (texto(v, "mayoria").find("_miembros") == std::string::npos) return {decimal(v, "presentesPeso"), "presentes"};
+    const json r = v.value("regla", json::object());
+    return {r.contains("miembrosPeso") ? decimal(r, "miembrosPeso") : decimal(v, "podianPeso"), texto(r, "base") == "todos" ? "todos" : "miembros"};
+}
+std::string baseDelPesoTexto(const std::string& de) {
+    return de == "todos"      ? traducirEvento("oficio", "del coeficiente de todos los miembros, deban o no")
+           : de == "miembros" ? traducirEvento("oficio", "del coeficiente de los miembros que pueden votar")
+                              : traducirEvento("oficio", "del coeficiente de los presentes o representados");
+}
+/// Los porcentajes de una votación por coeficiente, sobre su base. Nada si no pesa o si es reservado.
+json porcentajesDe(const json& v) {
+    const BasePeso b = basePeso(v);
+    if (!logico(v, "ponderada") || logico(v, "pesoReservado") || logico(v, "repartoReservado") || b.peso <= 0) return nullptr;
+    const json os = v.value("resultado", json::array());
+    const auto de = [&](std::size_t i) { return i < os.size() ? redondear(decimal(os[i], "peso") * 100 / b.peso) : 0.0; };
+    return {{"si", de(0)}, {"no", de(1)}, {"abstenciones", de(2)}, {"sobre", b.de}};
+}
+
 /// El registro de la urna es el que cerró: su huella todavía da lo mismo.
 bool intacto(const json& registro) { return !texto(registro, "huella").empty() && ba::votos::huella(registro) == texto(registro, "huella"); }
 
@@ -844,9 +870,7 @@ void anotarVotacion(json& d, json& x, json v, const std::string& may, const std:
         const auto cuantos = [&](std::size_t i, const char* k) { return i < os.size() ? decimal(os[i], k) : 0.0; };
         x["votos"] = {{"si", static_cast<int>(cuantos(0, "votos"))}, {"no", static_cast<int>(cuantos(1, "votos"))},
                       {"abstenciones", static_cast<int>(cuantos(2, "votos"))}};
-        if (const double p = decimal(v, "podianPeso"); logico(v, "ponderada") && !logico(v, "pesoReservado") && p > 0)
-            x["votos"]["porcentajes"] = {{"si", redondear(cuantos(0, "peso") * 100 / p)}, {"no", redondear(cuantos(1, "peso") * 100 / p)},
-                                         {"abstenciones", redondear(cuantos(2, "peso") * 100 / p)}};
+        if (const json pc = porcentajesDe(v); pc.is_object()) x["votos"]["porcentajes"] = pc;
     }
     // Lo contado a mano no trae la huella de la urna: lleva la suya, con lo que se decidió, para que el
     // acta note si alguien lo cambió en el archivo.
@@ -1240,6 +1264,10 @@ std::string aplicarUna(json& d, const std::string& accion, const json& a, const 
         }
         return {};
     }
+    if (accion == "nombres_al_aire") { // el tablero dice quién salió elegido: se ve en la transmisión
+        d["nombresAlAire"] = logico(a, "si");
+        return {};
+    }
     if (accion == "aviso_graba") { // antes de grabar se dice en voz alta: queda en el acta, con la hora
         d["avisoGraba"] = {{"ms", m.ahoraMs}, {"hora", m.hora}};
         return {};
@@ -1399,6 +1427,7 @@ bool decideUnaPersona(const json& d, const std::string& accion, const json& a) {
     const bool resuelve = accion == "a_mano" || (accion == "asunto" && (a.contains("resultado") || a.contains("si") || a.contains("no")));
     if (conGente.count(accion) > 0) return hayGente(d) || !d["constituida"].is_null();
     if (accion == "aviso_graba") return true; // lo sabe quien está en la sala
+    if (accion == "nombres_al_aire" && logico(a, "si")) return true; // publicar nombres lo decide una persona
     // Cuánto pesa un voto, o si alguien vota, no se cambia desde un teléfono sin que lo vea la mesa.
     if (accion == "corregir" && empezada(d) && (a.contains("coeficiente") || a.contains("invitado"))) return true;
     // Sumar a alguien con la asamblea empezada: cuenta y vota, así que lo confirma la ventana antes. Marcar
@@ -1650,6 +1679,7 @@ json pedidoTexto(const json& d) {
                             : accion == "constituir"     ? traducir("oficio", "empezar la asamblea")
                             : accion == "convocatoria"   ? traducir("oficio", "cambiar de convocatoria")
                             : accion == "aviso_graba"    ? traducir("oficio", "anotar que ya se avisó en la sala que se graba")
+                            : accion == "nombres_al_aire" ? traducir("oficio", "mostrar al aire, en el tablero, los candidatos y quién salió elegido")
                             : accion == "cargar" && logico(p["datos"], "sumar")
                                 ? llenar(traducir("oficio", "sumar %1 a la lista de miembros y cambiar el coeficiente de %2"), {std::to_string(entero(p, "suma")), std::to_string(entero(p, "coeficientes"))})
                             : accion == "cargar"         ? traducir("oficio", "reemplazar la lista de miembros")
@@ -1702,6 +1732,13 @@ json vista(const json& d, const Momento& m) {
         const std::string may = mayoriaDe(d, x);
         // De la votación salen los comprobantes, sin a quién son: con eso cada uno busca el suyo.
         const json& vot = x["votacion"];
+        // Los porcentajes, sobre la base de su mayoría (también los guardados antes, sobre todos los que podían).
+        if (x["votos"].is_object() && vot.is_object())
+            if (const json pc = porcentajesDe(vot); pc.is_object()) x["votos"]["porcentajes"] = pc;
+        if (vot.is_object() && logico(vot, "ponderada")) {
+            const BasePeso b = basePeso(vot);
+            x["basePeso"] = {{"peso", b.peso}, {"sobre", b.de}};
+        }
         publicos.push_back({{"id", x["id"]}, {"titulo", x["titulo"]}, {"estado", x["estado"]}, {"veredicto", x["veredicto"]},
                             {"tipo", x["tipo"]}, {"secreta", logico(x, "secreta")}, {"aprueba", texto(x, "tipo") == "propuesta" ? mayoriaTexto(may) : std::string()},
                             {"resultado", resultadoTexto(x, false)}, {"votos", x["votos"]},
@@ -1754,6 +1791,7 @@ json vista(const json& d, const Momento& m) {
               {"mesa", d["mesa"]},
               {"respaldo", d["respaldo"]},
               {"avisoGraba", d["avisoGraba"]},
+              {"nombresAlAire", logico(d, "nombresAlAire")},
               {"constituida", d["constituida"]},
               {"cerrada", d["cerrada"]},
               {"avisos", avisos(c, q)},
@@ -1848,7 +1886,7 @@ json tablero(const json& v) {
     if (x == nullptr) x = &sinAsuntos;
     const bool propuesta = texto(*x, "tipo") != "eleccion";
     json t{{"asunto", (*x)["titulo"]}, {"mayoria", propuesta ? llenar(traducirEvento("oficio", "Para aprobar: %1"), {mayoriaTexto(texto(*x, "mayoria"))}) : std::string()},
-           {"resultado", ""}, {"aprobado", ""}, {"afirmativos", ""}, {"negativos", ""}, {"abstenciones", ""}, {"opciones", ""}, {"votos", ""}, {"sobre", ""},
+           {"resultado", ""}, {"aprobado", ""}, {"afirmativos", ""}, {"negativos", ""}, {"abstenciones", ""}, {"opciones", ""}, {"votos", ""}, {"sobre", ""}, {"reservado", ""},
            {"votaron", abierto.empty() ? 0 : entero(votando, "votaron")}, {"habilitados", abierto.empty() ? 0 : entero(votando, "presentes")},
            {"temaVersion", texto(priv, "tema")}, {"colores", coloresDelTablero(texto(priv, "tema"))},
            {"textos", {{"votacion", traducirEvento("oficio", "Votación")}, {"si", traducirEvento("oficio", "A favor")}, {"no", traducirEvento("oficio", "En contra")},
@@ -1868,12 +1906,28 @@ json tablero(const json& v) {
         t["aprobado"] = veredicto == "aprobado" ? "si" : veredicto == "rechazado" ? "no" : "";
         t["habilitados"] = entero(cerrada, "presentes"), t["votaron"] = entero(cerrada, "votaron");
         // Las barras, sobre los que podían votar: así se ve cuánto faltó, igual que en la ventana.
-        const double sobre = logico(cerrada, "ponderada") && !logico(cerrada, "pesoReservado") ? decimal(cerrada, "podianPeso") : entero(cerrada, "presentes");
+        // y el coeficiente, sobre la misma base con que decidió su mayoría (la que dicen la ventana y el acta).
+        const bool pesa = logico(cerrada, "ponderada") && !logico(cerrada, "pesoReservado") && !logico(cerrada, "repartoReservado");
+        const double sobre = pesa ? basePeso(cerrada).peso : entero(cerrada, "presentes");
         if (sobre > 0) t["sobre"] = sobre;
+        if (pesa && sobre > 0) {
+            const std::string de = llenar(traducirEvento("oficio", "Porcentajes %1"), {baseDelPesoTexto(basePeso(cerrada).de)});
+            t["mayoria"] = texto(t, "mayoria").empty() ? de : texto(t, "mayoria") + "  ·  " + de;
+        }
         if (propuesta && !logico(cerrada, "ponderada") && (*x)["votos"].is_object())
             t["afirmativos"] = (*x)["votos"]["si"], t["negativos"] = (*x)["votos"]["no"], t["abstenciones"] = (*x)["votos"]["abstenciones"];
         else // con el peso, que es lo que decide; sin él en una secreta
             t["opciones"] = logico(cerrada, "repartoReservado") ? json("") : cerrada.value("resultado", json::array());
+        // Una elección, sin nombres de personas salvo que se elija mostrarlos: como la página, que también se ve
+        // de afuera. En la sala y en el resumen para los miembros, los nombres siguen.
+        if (!propuesta && !logico(priv, "nombresAlAire")) {
+            if (veredicto == "elegido") t["resultado"] = traducirEvento("oficio", "Elección hecha: el nombre está en el resumen para los miembros");
+            t["opciones"] = "";
+            t["reservado"] = traducirEvento("oficio", "Los nombres no salen al aire: están en el resumen para los miembros.");
+        }
+        // Sin el reparto no van barras: vacías se leían como «A favor 0, En contra 0» al aire.
+        else if (logico(cerrada, "repartoReservado"))
+            t["reservado"] = traducirEvento("oficio", "Fue secreta y votaron muy pocos: no se dice cuántos votos tuvo cada opción.");
     }
     return {{"grafico", "tablero-votacion"}, {"valores", t}};
 }
@@ -1960,7 +2014,10 @@ std::string pagina(const std::string& titulo, const std::string& cuerpo) {
 std::string baseTexto(const json& v) {
     const std::string may = texto(v, "mayoria");
     const bool todos = may.find("_miembros") != std::string::npos;
-    if (may == "simple" || may.empty()) return {};
+    if (may == "simple" || may.empty()) // no hace falta un mínimo, pero los porcentajes tienen una base
+        return logico(v, "ponderada") && !logico(v, "pesoReservado")
+                   ? T("El coeficiente se midió sobre %1, el de los presentes o representados.", {num(decimal(v, "presentesPeso"))})
+                   : std::string();
     const json r = v.value("regla", json::object());
     const auto faltan = [&may](double de) {
         const auto x = static_cast<std::int64_t>(std::llround(de));
@@ -1997,8 +2054,10 @@ std::string unaVotacion(const json& v, bool eleccion) {
     if (!eleccion) o += p(baseTexto(v));
     if (reparto) {
         o += "<table><thead>" + (pesa ? fila({T("Opción"), T("Votos"), T("Coeficiente")}, "th") : fila({T("Opción"), T("Votos")}, "th")) + "</thead>\n";
+        const double base = basePeso(v).peso; // el mismo porcentaje que la ventana y el tablero
         for (const json& r : v.value("resultado", json::array()))
-            o += pesa ? fila({texto(r, "opcion"), std::to_string(entero(r, "votos")), num(decimal(r, "peso"))})
+            o += pesa ? fila({texto(r, "opcion"), std::to_string(entero(r, "votos")),
+                              base > 0 ? num(decimal(r, "peso")) + " (" + num(redondear(decimal(r, "peso") * 100 / base)) + " %)" : num(decimal(r, "peso"))})
                       : fila({texto(r, "opcion"), std::to_string(entero(r, "votos"))});
         o += "</table>\n";
     } else {
@@ -2302,6 +2361,7 @@ json acciones() {
                        "cada opción en una secreta por coeficiente: con eso se sabe quién votó qué); mayoria; maxPoderes (0 = sin tope); primera y segunda: {hora, porcentaje, masUno, cantidad}"},
             {"mesa", "entidad, tipo, lugar, convocatoria, preside, secretaria, firmantes (uno por línea), observaciones: van al acta; fecha: AAAA-MM-DD, para la convocatoria; logo: ruta de una imagen, para la constancia del respaldo"},
             {"convocatoria", "segunda: true | false"},
+            {"nombres_al_aire", "si: el tablero muestra los candidatos y quién salió elegido (se ve en la transmisión; lo confirma una persona en la ventana). Sin esto, no salen nombres"},
             {"aviso_graba", "ya se avisó en la sala que se graba: sin esto no se puede grabar; lo confirma una persona en la ventana"},
             {"constituir", "deja asentado que hay quórum y a qué hora empezó"},
             {"asunto", "id (para cambiarlo), titulo, texto, notas, tipo: propuesta | eleccion | informe, mayoria, secreta, opciones "

@@ -2,6 +2,7 @@
 // src/app/ui/ConferenceViewModel.cpp — ver el header
 // ============================================================================
 
+#include "ui/NombreVisto.hpp"
 #include "ui/ConferenceViewModel.hpp"
 
 #include <QMetaObject>
@@ -664,6 +665,22 @@ void ConferenceViewModel::rehacerLugares() {
     QJsonArray items;
     for (const QJsonObject& f : filas) items.append(f);
     lugares_->setItems(items); // avisa solo las filas y los roles que cambiaron
+}
+
+QVariantMap ConferenceViewModel::nombresVistos() const {
+    std::vector<std::string> l;
+    for (const QString& x : slotNames()) l.push_back(x.toStdString());
+    QVariantMap m;
+    const auto poner = [&](const std::string& n) {
+        const std::string v = ba::app::nombreVisto(n, l);
+        if (v != n) m.insert(QString::fromStdString(n), QString::fromStdString(v));
+    };
+    const int hasta = std::max(32, static_cast<int>(l.size()));
+    for (int i = 1; i <= hasta; ++i)
+        for (const char* resto : {"", " (audio)", " — pantalla"}) poner("Invitado " + std::to_string(i) + resto);
+    for (const char* n : {"", " 2"})
+        for (const char* resto : {"", " (audio)", " — contenido"}) poner(std::string("Remoto con la palabra") + n + resto);
+    return m;
 }
 
 QStringList ConferenceViewModel::slotNames() const {

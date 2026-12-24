@@ -575,6 +575,18 @@ int main() {
     hay(s10, "siguiente"), hay(s10, "siguiente");
     CHECK(enCasas(s10) == "dos a", "y el botón grande sigue como antes");
 
+    // «Anterior» en la primera estrofa hace como «siguiente» al final: limpia y después vuelve al de antes.
+    CHECK(enCasas(s10) == "dos a" && vista(s10)["atras"] == true,
+          "en la primera estrofa con un canto antes, «Anterior» está");
+    CHECK(hay(s10, "anterior") && enCasas(s10).empty() && vista(s10)["viene"]["titulo"] == "Dos",
+          "el primer toque deja la pantalla limpia, parado antes de ese canto");
+    CHECK(hay(s10, "anterior") && enCasas(s10) == "uno b",
+          "el segundo vuelve a la última estrofa del anterior");
+    hay(s10, "mostrar", {{"item", s10["orden"][0]["id"]}});
+    CHECK(enCasas(s10) == "uno a" && vista(s10)["atras"] == false && !hay(s10, "anterior") &&
+              enCasas(s10) == "uno a",
+          "en la primera estrofa del primer canto, «Anterior» queda apagado y no hace nada");
+
     // 8. Corregir la letra en vivo conserva la estrofa por su texto.
     json s8 = vacio();
     hay(s8, "ponerCanto", {{"titulo", "C"}, {"letra", "a1\n\nb1\n\nc1\n\nd1"}, {"agregar", true}});

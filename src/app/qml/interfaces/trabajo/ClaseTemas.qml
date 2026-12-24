@@ -16,6 +16,14 @@ Bloque {
     readonly property int total: temas.reduce((s, b) => s + minutosDe(b), 0)
 
     function minutosDe(b) { return Math.round((b.duracionSeg || 0) / 60) }
+    // Lo que cambia la lista se hace desde acá y no desde la fila: la fila se destruye en el medio y lo
+    // que sigue (guardar) ya no se encuentra.
+    function cambiar(hacer) { hacer(); guionVm.guardar() }
+    function quitarTema(i) {
+        quitado = { nombre: temas[i].nombre, minutos: minutosDe(temas[i]) }
+        guionVm.quitarBloque(i)
+        guionVm.guardar()
+    }
     /// Los minutos de un tema van en uno de sus pasos: el resto queda sin duración, para que sumen eso.
     function ponerMinutos(i, minutos) {
         const pasos = Array.from(temas[i].cues || [])
@@ -99,13 +107,13 @@ Bloque {
                     placeholderText: "–"
                     validator: IntValidator { bottom: 0; top: 600 }
                     Accessible.name: qsTr("Minutos de «%1»").arg(tema.b.nombre || "")
-                    onEditingFinished: if (+text !== raiz.minutosDe(tema.b)) { raiz.ponerMinutos(tema.index, +text); raiz.guionVm.guardar() }
+                    onEditingFinished: if (+text !== raiz.minutosDe(tema.b)) raiz.cambiar(() => raiz.ponerMinutos(tema.index, +text))
                 }
                 Text { text: qsTr("min"); color: Theme.textDim; font { family: Theme.font; pixelSize: 12 } }
                 GlassButton { implicitWidth: 28; compact: true; text: "↑"; enabled: !tema.fijo && tema.index - 1 > raiz.enCurso; Accessible.name: qsTr("Subir «%1»").arg(tema.b.nombre || "")
-                              onClicked: { raiz.guionVm.moverBloque(tema.index, tema.index - 1); raiz.guionVm.guardar() } }
+                              onClicked: { const i = tema.index; raiz.cambiar(() => raiz.guionVm.moverBloque(i, i - 1)) } }
                 GlassButton { implicitWidth: 28; compact: true; text: "✕"; enabled: !tema.fijo; Accessible.name: qsTr("Quitar «%1»").arg(tema.b.nombre || "")
-                              onClicked: { raiz.quitado = { nombre: tema.b.nombre, minutos: raiz.minutosDe(tema.b) }; raiz.guionVm.quitarBloque(tema.index); raiz.guionVm.guardar() } }
+                              onClicked: raiz.quitarTema(tema.index) }
             }
         }
     }
