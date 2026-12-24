@@ -862,7 +862,7 @@ std::string Motor::ponerPistasYa(const std::string& id, const std::vector<int>& 
 std::function<Composicion::Espera(const std::string&, const std::string&)> Motor::Interno::esperaDeCapas(Motor& m) {
     // El TAKE no saca al aire una capa con la placa de una entrada cuya señal está llegando
     // (se rearmó al volver a usarse), ni una escena interna con capas así: se esperan como
-    // una sin cuadro. Una entrada sin video (un micrófono en la escena) no se espera. Lo
+    // una sin cuadro. Una sin video (un micrófono) o un gráfico que nadie lanzó no se espera. Lo
     // llama Composicion::tic, en el hilo del motor y con su candado (canales_, vEscenas_).
     using Espera = Composicion::Espera;
     return [&m](const std::string& id, const std::string& productor) -> Espera {
@@ -877,7 +877,7 @@ std::function<Composicion::Espera(const std::string&, const std::string&)> Motor
         if (!productor.empty() && productor != id + ":video") return Espera::Normal;
         auto it = m.canales_.find(id);
         if (it == m.canales_.end() || !it->second.entrada) return Espera::Normal;
-        if (it->second.entrada->sinVideo()) return Espera::NoEsperar;
+        if (it->second.entrada->sinVideo() || it->second.entrada->sinEstrenar()) return Espera::NoEsperar;
         return it->second.entrada->esperandoSenal() ? Espera::Esperar : Espera::Normal;
     };
 }

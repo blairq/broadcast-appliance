@@ -197,6 +197,9 @@ class Entrada {
     /// No da video (un micrófono, un tono): su capa en una escena nunca va a tener cuadro y
     /// el TAKE no la espera. Sin candado.
     bool sinVideo() const { return !daVideoSinCandado_.load(); }
+    /// tipo=app con «espera»: false, a la que todavía no se le empujó nada (un zócalo que nadie
+    /// lanzó): no se ve y puede no dar cuadros nunca, así que el TAKE no la espera. Sin candado.
+    bool sinEstrenar() const { return opcional_.load() && !estrenada_.load(); }
     static constexpr std::int64_t kEsperaSenalUs = 10'000'000;
     /// Lo que dura al aire un cuadro de la placa (sale a 1 cps) y un margen para la composición.
     static constexpr std::int64_t kPlacaCuadroUs = 1'100'000;
@@ -323,6 +326,8 @@ class Entrada {
     bool deApp_ = false;   ///< tipo=app: los cuadros los empuja la app
     bool estatica_ = false; ///< color, imagen, texto, app: no se caen (sin placa «sin señal»)
     bool fija_ = false;     ///< color, imagen, texto: la imagen no cambia (los cps no importan)
+    std::atomic<bool> opcional_{false};  ///< tipo=app con «espera»: false (sinEstrenar)
+    std::atomic<bool> estrenada_{false}; ///< tipo=app: ya recibió un cuadro (sinEstrenar)
     int appAncho_ = 0, appAlto_ = 0;
     std::string firma_; ///< lo que obliga a rearmar
 
