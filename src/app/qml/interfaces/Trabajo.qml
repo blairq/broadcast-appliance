@@ -103,7 +103,12 @@ Rectangle {
         const p = principal
         if (p.activo === false || !p.hace || !tomarToque()) return
         if (!p.confirmar) { p.hace(); return }
-        ventana.confirm({ title: p.texto, text: p.confirmar, accept: p.texto, reject: qsTr("Cancelar"), action: p.hace, peligro: p.peligro !== false })
+        // Si mientras se pregunta el botón pasa a otra cosa (la charla se terminó desde el teléfono de la
+        // sala, por ejemplo), la pregunta se cierra sola: aceptarla haría lo que ya no corresponde.
+        const clave = (q) => q ? q.texto + "|" + String(q.confirmar || "").split("?")[0] : ""
+        const era = clave(p)
+        ventana.confirm({ title: p.texto, text: p.confirmar, accept: p.texto, reject: qsTr("Cancelar"), action: p.hace, peligro: p.peligro !== false,
+                          vigente: () => clave(tr.principal) === era })
     }
     /// Con el foco en un campo o en un botón, las teclas son de ellos.
     readonly property bool teclasLibres: {

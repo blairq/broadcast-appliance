@@ -4,6 +4,8 @@
 // `espera` (segundos): para lo que no tiene vuelta atrás fácil, el botón de
 // aceptar recién se habilita después de esa cuenta (se ve en el botón).
 // `peligro: false`: seguir con lo que toca (abrir, proclamar), sin el botón en rojo.
+// `vigente`: una función que dice si la pregunta sigue teniendo sentido (la charla no se terminó
+// desde otro lado, por ejemplo). Cuando deja de tenerlo, la pregunta se cierra sola, como un «no».
 // Botones propios: los standardButtons salen en ingles (no hay QTranslator).
 import QtQuick
 import QtQuick.Controls
@@ -19,6 +21,7 @@ Dialog {
     property var action: null
     property var cancelar: null ///< si se dice que no (también con Esc)
     property bool peligro: true
+    property var vigente: null
     property int restante: 0 // segundos que faltan para poder aceptar (opción `espera`)
 
     /// Pregunta. Si ya habia una pregunta abierta, esta la reemplaza y la
@@ -34,6 +37,7 @@ Dialog {
         cancelar = opts.cancelar || null
         peligro = opts.peligro !== false
         restante = Math.max(0, opts.espera || 0)
+        vigente = opts.vigente || null
         cuenta.restart()
         open()
         if (antes) antes()
@@ -42,7 +46,7 @@ Dialog {
     }
     function finish(ok) {
         const run = ok ? action : cancelar
-        action = null; cancelar = null
+        action = null; cancelar = null; vigente = null
         close()
         if (run) run()
     }
@@ -54,7 +58,11 @@ Dialog {
     leftPadding: 18; rightPadding: 18
     focus: true
     onOpened: rejectBtn.forceActiveFocus()
-    onClosed: { const no = cancelar; action = null; cancelar = null; cuenta.stop(); if (no) no() } // Esc o clic afuera: es un "no"
+    onClosed: { const no = cancelar; action = null; cancelar = null; vigente = null; cuenta.stop(); if (no) no() } // Esc o clic afuera: es un "no"
+    Timer {
+        interval: 500; repeat: true; running: dlg.opened && dlg.vigente !== null
+        onTriggered: { let sigue = true; try { sigue = !!dlg.vigente() } catch (e) {} if (!sigue) dlg.finish(false) }
+    }
     Timer { id: cuenta; interval: 1000; repeat: true; running: false; onTriggered: if (--dlg.restante <= 0) stop() }
 
     // Boton con foco de teclado (GlassButton no lo tiene): Espacio lo maneja
