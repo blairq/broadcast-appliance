@@ -35,6 +35,14 @@ BloqueCartelera {
             }
         }
         GlassButton { height: 40; letra: 14; text: "+"; Accessible.name: qsTr("Agregar un lugar"); onClicked: hoja.abrir(null) }
+        GlassButton { height: 40; letra: 14; text: "⋯"; Accessible.name: qsTr("Más de los turnos"); onClicked: mas.popup() }
+        Menu {
+            id: mas
+            MenuItem { text: qsTr("Llamar un número…"); onTriggered: numero.open() }
+            MenuItem { text: qsTr("Empezar de nuevo desde 1"); onTriggered: reiniciar.open() }
+            MenuItem { text: qsTr("Los números del rollo…"); onTriggered: rollo.abrir() }
+            MenuItem { text: qsTr("Cambiar este lugar…"); enabled: raiz.puesto !== ""; onTriggered: hoja.abrir(raiz.puestos.find(p => p.id === raiz.puesto) || null) }
+        }
     }
     Rectangle {
         visible: raiz.puestos.length > 0
@@ -67,14 +75,6 @@ BloqueCartelera {
         spacing: 6
         GlassButton { text: qsTr("Llamar otra vez"); enabled: !!raiz.turno; onClicked: raiz.hacer("turno_repetir") }
         GlassButton { text: qsTr("Volver uno atrás"); enabled: !!raiz.turno; onClicked: raiz.hacer("turno_anterior") }
-        GlassButton { text: "⋯"; Accessible.name: qsTr("Más de los turnos"); onClicked: mas.popup() }
-        Menu {
-            id: mas
-            MenuItem { text: qsTr("Llamar un número…"); onTriggered: numero.open() }
-            MenuItem { text: qsTr("Empezar de nuevo desde 1"); onTriggered: reiniciar.open() }
-            MenuItem { text: qsTr("Los números del rollo…"); onTriggered: rollo.abrir() }
-            MenuItem { text: qsTr("Cambiar este lugar…"); enabled: raiz.puesto !== ""; onTriggered: hoja.abrir(raiz.puestos.find(p => p.id === raiz.puesto) || null) }
-        }
     }
     Item { Layout.fillHeight: true }
 
