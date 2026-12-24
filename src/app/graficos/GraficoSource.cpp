@@ -152,6 +152,20 @@ bool setGrafico(std::uint64_t id, const std::string& grafico) {
     return true;
 }
 
+bool fijarValor(std::uint64_t id, const std::string& clave, const std::string& valor) {
+    fuentes::Instancia f;
+    if (!viva(id, &f)) return false;
+    // El cambio lo hace el dueño y tarda en verse acá: lo pedido recién se junta con lo que ya hay, o el
+    // segundo de dos seguidos pisaría al primero. Solo desde la interfaz.
+    static std::map<std::uint64_t, nlohmann::json> pedidos;
+    nlohmann::json& v = pedidos[id];
+    if (!v.is_object()) v = f.ajustes.contains("valores") && f.ajustes["valores"].is_object() ? f.ajustes["valores"] : nlohmann::json::object();
+    if (v.value(clave, nlohmann::json()) == valor) return true;
+    v[clave] = valor;
+    fuentes::cambiarAjustes(f.nombre, nlohmann::json{{"valores", v}});
+    return true;
+}
+
 bool reproducir(std::uint64_t id, std::vector<QImage> cuadros, int fps, bool repetir, bool llegando,
                 std::function<void(std::int64_t)> alEmpezar) {
     if (cuadros.empty() || fps <= 0 || !viva(id)) return false;

@@ -28,7 +28,7 @@ Bloque {
             escenas.poner(qsTr("Tablero de la reunión"), { grafico: grafico, ancho: 1920, alto: 1080 }, Qt.rect(0, 0, 1, 1))
             return
         }
-        for (const c in cambios) Studio.rotulador.setValor(puesto.id, c, cambios[c])
+        for (const c in cambios) Studio.rotulador.fijarValor(puesto.id, c, cambios[c])
         Studio.rotulador.disparar(puesto.id, false)
         buscar()
     }

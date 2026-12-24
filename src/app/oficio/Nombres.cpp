@@ -1294,7 +1294,7 @@ json rotulos(const json& v) {
             si(p, "seLlama")
                 ? txt(pr["opciones"], txt(p, "imagen") == "no" ? "escenaSinImagen" : "escenaEntrega")
                 : "";
-        if (!escena.empty()) r.push_back({{"escena", escena}});
+        if (!escena.empty()) r.push_back({{"escena", escena}, {"para", p["id"]}});
         r.push_back({{"grafico", "zocalo"}, {"valores", {{"nombre", p["nombre"]}, {"cargo", abajo}}}});
     } else {
         r.push_back({{"ocultar", "zocalo"}});

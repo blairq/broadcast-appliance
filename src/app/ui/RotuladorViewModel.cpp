@@ -59,6 +59,14 @@ RotuladorViewModel::RotuladorViewModel(VentanillaMotor& ventanilla, graficos::Em
                                        QObject* parent)
     : QObject(parent), d_(std::make_unique<Impl>(ventanilla, emisor, sala)) {
     connect(&emisor, &graficos::Emisor::cambio, this, &RotuladorViewModel::cambio);
+    // Lo que se había escrito en la tarjeta no le gana a lo que otro pidió después: la próxima vez que
+    // salga (un oficio que cambia un dato), sigue desde ahí.
+    connect(&emisor, &graficos::Emisor::pedido, this, [this](quint64 fuente, const QJsonObject& valores) {
+        const auto it = d_->valores.find(fuente);
+        if (it == d_->valores.end()) return;
+        for (auto v = valores.begin(); v != valores.end(); ++v)
+            if (it->second.contains(v.key())) it->second[v.key()] = v.value().toVariant();
+    });
     d_->sincro.setSingleShot(true);
     d_->sincro.setInterval(150);
     connect(&d_->sincro, &QTimer::timeout, this, [this]() { sincronizar(); });
@@ -132,6 +140,8 @@ QVariantList RotuladorViewModel::fuentes() const {
             if (clave.isEmpty()) continue;
             if (ultimos.contains(clave))
                 valores[clave] = ultimos.value(clave).toVariant();
+            else if (const auto g = i.valores.find(clave.toStdString()); grafico.toStdString() == i.grafico && g != i.valores.end())
+                valores[clave] = QString::fromStdString(g->is_string() ? g->get<std::string>() : g->dump()); // lo fijado
             else
                 valores[clave] = v.toObject().value("porDefecto").toVariant();
         }
@@ -217,6 +227,16 @@ void RotuladorViewModel::setValor(qulonglong fuente, const QString& clave, const
     d_->valores[fuente][clave] = valor;
     // Sin `cambio`: el que escribe ya tiene el texto en pantalla, y refrescar
     // la lista en cada tecla le movería el cursor.
+}
+
+void RotuladorViewModel::fijarValor(qulonglong fuente, const QString& clave, const QString& valor) {
+    if (clave.isEmpty()) return;
+    setValor(fuente, clave, valor);
+    graficos::fijarValor(fuente, clave.toStdString(), valor.toStdString());
+}
+
+void RotuladorViewModel::delOficio(qulonglong fuente, const QString& grafico, const QVariantMap& valores) {
+    d_->em.delOficio(fuente, grafico, QJsonObject::fromVariantMap(valores));
 }
 
 QString RotuladorViewModel::disparar(qulonglong fuente, bool repetir) {

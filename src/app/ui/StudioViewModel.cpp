@@ -1226,7 +1226,14 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
                 if (!yo || !yo->emisor_) return;
                 for (const auto& g : graficos::instancias()) {
                     if (g.id != id || !g.reproduciendo) continue;
-                    const QJsonObject v = QJsonDocument::fromJson(QByteArray::fromStdString(g.valores.dump())).object();
+                    // Sobre lo que ya muestra (lo que llena un oficio no está en los ajustes); si no cambia
+                    // nada de lo que se ve, no se vuelve a dibujar.
+                    const bool elMismo = yo->emisor_->ultimoGrafico(id) == QString::fromStdString(g.grafico);
+                    const QJsonObject visto = elMismo ? yo->emisor_->ultimosValores(id) : QJsonObject();
+                    QJsonObject v = visto;
+                    const QJsonObject puestos = QJsonDocument::fromJson(QByteArray::fromStdString(g.valores.dump())).object();
+                    for (auto it = puestos.begin(); it != puestos.end(); ++it) v[it.key()] = it.value();
+                    if (elMismo && v == visto) continue;
                     const QString e = yo->emisor_->mostrarOCambiar(QString::fromStdString(g.grafico), v, g.id, g.bucle);
                     if (!e.isEmpty()) emit yo->notify(e, "error");
                 }
