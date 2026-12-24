@@ -67,6 +67,7 @@ PedidoRepeticion repeticionDe(const json& j) {
     r.kbps = valor(j, "kbps", r.kbps);
     r.guardarSeq = valor(j, "guardar_seq", r.guardarSeq);
     r.guardarEn = valor(j, "guardar_en", r.guardarEn);
+    r.descartarSeq = valor(j, "descartar_seq", r.descartarSeq);
     return r;
 }
 
@@ -151,7 +152,8 @@ json aJson(const Pedido& p) {
                            {"carpeta", p.repeticion->carpeta},
                            {"kbps", p.repeticion->kbps},
                            {"guardar_seq", p.repeticion->guardarSeq},
-                           {"guardar_en", p.repeticion->guardarEn}};
+                           {"guardar_en", p.repeticion->guardarEn},
+                           {"descartar_seq", p.repeticion->descartarSeq}};
     if (p.limpio) {
         json l = json::object();
         if (p.limpio->transmision) l["transmision"] = aJson(*p.limpio->transmision);

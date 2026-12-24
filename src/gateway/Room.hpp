@@ -91,6 +91,10 @@ class Room {
         std::string ip;
         State state = State::Waiting;
         int slot = 0;          ///< 1..maxGuests cuando esta admitido
+        /// Sin modo oradores: dónde estaba antes de que le dieran la palabra (vuelve ahí al terminar).
+        int slotAntes = 0;
+        /// Sin modo oradores: le dejó su lugar al que tiene la palabra; vuelve a `devolverA` al terminar.
+        int devolverA = 0;
         int lobbySlot = 0;     ///< 1..lobbySlots mientras espera (su camara la ve el operador)
         int backstageSlot = 0; ///< 1..backstageSlots en la fila de oradores (preview del operador)
         bool talk = false;     ///< el operador le esta hablando (conversacion privada del lobby)

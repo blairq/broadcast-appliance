@@ -298,6 +298,9 @@ class Repeticion {
     std::string iniciar(const Fuentes& f);
     /// Junta lo que hay (hasta `segundos`) en `destino`. Bloquea. "" o el error.
     std::string guardar(const std::string& destino);
+    /// Lo guardado hasta ahora ya no se repite (incluido el tramo que se está escribiendo): se
+    /// tapó algo, y repetir no puede volver a mostrar lo de antes del tapado.
+    void descartar();
     bool andando() const;
     void tic();
     int segundos() const { return segundos_; }
@@ -310,6 +313,8 @@ class Repeticion {
     std::string carpeta_;
     int segundos_ = 30;
     std::unique_ptr<Grabacion> grab_;
+    std::mutex descartadosMu_;
+    std::set<std::string> descartados_; ///< tramos de antes de un tapado (bajo descartadosMu_)
 };
 
 } // namespace ba::motor
