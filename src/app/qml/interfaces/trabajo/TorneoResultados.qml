@@ -15,7 +15,9 @@ Bloque {
     /// Quiénes jugaban el partido abierto, por nombre. Si cambia (se armó otro torneo, que repite los ids), se cierra.
     property string abiertoCon: ""
     readonly property bool sigueAbierto: { const p = d.partidos.find(x => x.id === abierto); return !!p && (d.nombre(p, "local") + "|" + d.nombre(p, "visitante")) === abiertoCon }
-    onSigueAbiertoChanged: if (!sigueAbierto) abierto = ""
+    // Después, no en el acto: cerrarlo cambia `abierto`, de lo que sale `sigueAbierto`.
+    onSigueAbiertoChanged: if (!sigueAbierto) Qt.callLater(cerrarElViejo)
+    function cerrarElViejo() { if (!sigueAbierto) abierto = "" }
     readonly property var direccion: Studio.direcciones && Studio.direcciones.porId ? Studio.direcciones.porId.evento : null
     readonly property string enlace: direccion ? direccion.remoto || "" : ""
     function copiar(texto, aviso) { Studio.copiar(texto); Studio.notify(aviso, "ok") }
