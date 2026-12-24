@@ -415,6 +415,18 @@ bool LineaViewModel::fotoVieja(const std::string& escena, int64_t ahora) {
 void LineaViewModel::fotosPedidas(int64_t ahora) {
     if (fotoEnCurso_) return;
     static const QString kFoto = QStringLiteral("foto:");
+    // Al abrir faltan todas: primero la que está al aire, después en el orden de la tira.
+    const FotoMotor& motor = ventanilla_.foto();
+    const FotoMotor::Salida* sale = motor.salida({});
+    const auto turno = [&motor, sale](const std::string& escena) {
+        if (sale != nullptr && escena == sale->alAire) return -1;
+        int n = 0;
+        for (const FotoMotor::Escena& e : motor.escenas) {
+            if (e.nombre == escena) break;
+            ++n;
+        }
+        return n;
+    };
     std::string cual;
     int64_t masVieja = 0;
     for (const QString& que : miran_.usados()) {
@@ -426,7 +438,7 @@ void LineaViewModel::fotosPedidas(int64_t ahora) {
         if (!fotoVieja(escena, ahora)) continue;
         const auto ya = fotoMs_.find(escena);
         const int64_t de = ya != fotoMs_.end() ? ya->second : 0;
-        if (cual.empty() || de < masVieja || (de == masVieja && escena < cual)) {
+        if (cual.empty() || de < masVieja || (de == masVieja && turno(escena) < turno(cual))) {
             cual = escena;
             masVieja = de;
         }
@@ -477,6 +489,7 @@ void LineaViewModel::tomarFoto(const std::string& escena) {
                     }
                     yo->fotos_[QString::fromStdString(escena)] = img;
                     emit yo->fotosChanged();
+                    yo->fotosPedidas(ahoraMs()); // la que sigue, sin esperar al próximo segundo
                 },
                 Qt::QueuedConnection);
         }, true);
