@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b585-g",
+   "id": "b584-g",
    "nombre": "Inicio",
    "nota": "",
    "cues": [
     {
-     "id": "c581-g",
+     "id": "c580-g",
      "tipo": "escena",
      "texto": "Al aire: Espera",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c582-g",
+     "id": "c581-g",
      "tipo": "espera",
      "texto": "Arrancá la transmisión",
      "datos": {},
@@ -31,7 +31,7 @@
      "automatico": false
     },
     {
-     "id": "c583-g",
+     "id": "c582-g",
      "tipo": "escena",
      "texto": "Al aire: Solo cámara",
      "datos": {
@@ -41,7 +41,7 @@
      "automatico": false
     },
     {
-     "id": "c584-g",
+     "id": "c583-g",
      "tipo": "nota",
      "texto": "Saludá y contá de qué va hoy",
      "datos": {},
@@ -51,12 +51,12 @@
    ]
   },
   {
-   "id": "b589-g",
+   "id": "b588-g",
    "nombre": "Charla",
    "nota": "",
    "cues": [
     {
-     "id": "c586-g",
+     "id": "c585-g",
      "tipo": "escena",
      "texto": "Al aire: Charla",
      "datos": {
@@ -66,7 +66,7 @@
      "automatico": false
     },
     {
-     "id": "c587-g",
+     "id": "c586-g",
      "tipo": "nota",
      "texto": "‹Tema 1›",
      "datos": {},
@@ -74,7 +74,7 @@
      "automatico": false
     },
     {
-     "id": "c588-g",
+     "id": "c587-g",
      "tipo": "nota",
      "texto": "Preguntas del chat",
      "datos": {},
@@ -84,12 +84,12 @@
    ]
   },
   {
-   "id": "b592-g",
+   "id": "b591-g",
    "nombre": "Miramos algo",
    "nota": "",
    "cues": [
     {
-     "id": "c590-g",
+     "id": "c589-g",
      "tipo": "escena",
      "texto": "Al aire: Mirando algo",
      "datos": {
@@ -99,7 +99,7 @@
      "automatico": false
     },
     {
-     "id": "c591-g",
+     "id": "c590-g",
      "tipo": "nota",
      "texto": "‹Video o página›",
      "datos": {},
@@ -109,12 +109,12 @@
    ]
   },
   {
-   "id": "b596-g",
+   "id": "b595-g",
    "nombre": "Cierre",
    "nota": "",
    "cues": [
     {
-     "id": "c593-g",
+     "id": "c592-g",
      "tipo": "escena",
      "texto": "Al aire: Charla",
      "datos": {
@@ -124,7 +124,7 @@
      "automatico": false
     },
     {
-     "id": "c594-g",
+     "id": "c593-g",
      "tipo": "nota",
      "texto": "Agradecé y avisá cuándo es la próxima",
      "datos": {},
@@ -132,7 +132,7 @@
      "automatico": false
     },
     {
-     "id": "c595-g",
+     "id": "c594-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {

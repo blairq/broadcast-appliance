@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b661-g",
+   "id": "b659-g",
    "nombre": "Atendiendo",
    "nota": "",
    "cues": [
     {
-     "id": "c657-g",
+     "id": "c655-g",
      "tipo": "escena",
      "texto": "Al aire: Turno",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c658-g",
+     "id": "c656-g",
      "tipo": "grafico",
      "texto": "Llamar: ‹turno›",
      "datos": {
@@ -39,7 +39,7 @@
      "automatico": false
     },
     {
-     "id": "c659-g",
+     "id": "c657-g",
      "tipo": "escena",
      "texto": "Al aire: Avisos",
      "datos": {
@@ -49,7 +49,7 @@
      "automatico": false
     },
     {
-     "id": "c660-g",
+     "id": "c658-g",
      "tipo": "nota",
      "texto": "Entre turnos, un video (cargalo en la escena Video)",
      "datos": {},
@@ -59,12 +59,12 @@
    ]
   },
   {
-   "id": "b663-g",
+   "id": "b661-g",
    "nombre": "Cerrado",
    "nota": "",
    "cues": [
     {
-     "id": "c662-g",
+     "id": "c660-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {

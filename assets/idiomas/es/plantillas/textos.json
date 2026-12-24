@@ -770,5 +770,20 @@
  "Que se vaya solo": "Que se vaya solo",
  "Sacalo al aire y que se vaya solo a los 6 segundos.": "Sacalo al aire y que se vaya solo a los 6 segundos.",
  "Corregir el cargo": "Corregir el cargo",
+<<<<<<< HEAD
  "El cargo que tiene puesto está mal o quedó largo: acortalo a menos de 40 caracteres sin que pierda sentido, y volvé a sacarlo al aire.": "El cargo que tiene puesto está mal o quedó largo: acortalo a menos de 40 caracteres sin que pierda sentido, y volvé a sacarlo al aire."
+=======
+ "El cargo que tiene puesto está mal o quedó largo: acortalo a menos de 40 caracteres sin que pierda sentido, y volvé a sacarlo al aire.": "El cargo que tiene puesto está mal o quedó largo: acortalo a menos de 40 caracteres sin que pierda sentido, y volvé a sacarlo al aire.",
+ "Bienvenida. Quien conduce, a la derecha: «Autoridades», «Mostrar»": "Bienvenida. Quien conduce, a la derecha: «Autoridades», «Mostrar»",
+ "Todos los nombres, de a una hoja": "Todos los nombres, de a una hoja",
+ "Con música. Las hojas pasan solas": "Con música. Las hojas pasan solas",
+ "Discursos. El nombre, a la derecha: «Autoridades», «Mostrar»": "Discursos. El nombre, a la derecha: «Autoridades», «Mostrar»",
+ "Acto": "Acto",
+ "Colación de grado": "Colación de grado",
+ "Empezamos en un momento": "Empezamos en un momento",
+ "nombrados: se van sumando. todos: los que faltan, apagados hasta que termina la entrega.": "nombrados: se van sumando. todos: los que faltan, apagados hasta que termina la entrega.",
+ "0 = las que hagan falta. Si no entran todos, pasa solo de hoja en hoja.": "0 = las que hagan falta. Si no entran todos, pasa solo de hoja en hoja.",
+ "Terminó la entrega": "Terminó la entrega",
+ "Lo escribe la lista del acto: si = todos encendidos.": "Lo escribe la lista del acto: si = todos encendidos."
+>>>>>>> f1715c546e044a30598af9dd2f6937b46bd4697a
 }

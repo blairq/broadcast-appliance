@@ -8,12 +8,12 @@
  "autoAceptar": [],
  "bloques": [
   {
-   "id": "b530-g",
+   "id": "b529-g",
    "nombre": "Apertura",
    "nota": "",
    "cues": [
     {
-     "id": "c523-g",
+     "id": "c522-g",
      "tipo": "escena",
      "texto": "Placa de espera con la hora de inicio",
      "datos": {
@@ -23,7 +23,7 @@
      "automatico": false
     },
     {
-     "id": "c524-g",
+     "id": "c523-g",
      "tipo": "espera",
      "texto": "Confirmá que está todo listo para empezar",
      "datos": {},
@@ -31,7 +31,7 @@
      "automatico": false
     },
     {
-     "id": "c525-g",
+     "id": "c524-g",
      "tipo": "escena",
      "texto": "Al aire: Conducción",
      "datos": {
@@ -41,7 +41,7 @@
      "automatico": false
     },
     {
-     "id": "c526-g",
+     "id": "c525-g",
      "tipo": "grafico",
      "texto": "Placa: ‹Reunión de directorio›",
      "datos": {
@@ -57,7 +57,7 @@
      "automatico": false
     },
     {
-     "id": "c527-g",
+     "id": "c526-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: la apertura",
      "datos": {
@@ -68,7 +68,7 @@
      "automatico": false
     },
     {
-     "id": "c528-g",
+     "id": "c527-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Quien conduce›",
      "datos": {
@@ -85,7 +85,7 @@
      "automatico": false
     },
     {
-     "id": "c529-g",
+     "id": "c528-g",
      "tipo": "nota",
      "texto": "Bienvenida y presentación del evento",
      "datos": {},
@@ -95,12 +95,12 @@
    ]
   },
   {
-   "id": "b533-g",
+   "id": "b532-g",
    "nombre": "Acta anterior",
    "nota": "",
    "cues": [
     {
-     "id": "c531-g",
+     "id": "c530-g",
      "tipo": "escena",
      "texto": "El acta anterior en pantalla",
      "datos": {
@@ -110,7 +110,7 @@
      "automatico": false
     },
     {
-     "id": "c532-g",
+     "id": "c531-g",
      "tipo": "nota",
      "texto": "Aprobación del acta anterior",
      "datos": {},
@@ -120,12 +120,12 @@
    ]
   },
   {
-   "id": "b538-g",
+   "id": "b537-g",
    "nombre": "Informe de gestión",
    "nota": "",
    "cues": [
     {
-     "id": "c534-g",
+     "id": "c533-g",
      "tipo": "escena",
      "texto": "Al aire: Mesa",
      "datos": {
@@ -135,7 +135,7 @@
      "automatico": false
     },
     {
-     "id": "c535-g",
+     "id": "c534-g",
      "tipo": "grafico",
      "texto": "Zócalo: ‹Gerencia›",
      "datos": {
@@ -152,7 +152,7 @@
      "automatico": false
     },
     {
-     "id": "c536-g",
+     "id": "c535-g",
      "tipo": "escena",
      "texto": "Los números del período",
      "datos": {
@@ -162,7 +162,7 @@
      "automatico": false
     },
     {
-     "id": "c537-g",
+     "id": "c536-g",
      "tipo": "nota",
      "texto": "Preguntas",
      "datos": {},
@@ -172,12 +172,12 @@
    ]
   },
   {
-   "id": "b544-g",
+   "id": "b543-g",
    "nombre": "Temas a decidir",
    "nota": "",
    "cues": [
     {
-     "id": "c539-g",
+     "id": "c538-g",
      "tipo": "escena",
      "texto": "Al aire: Mesa",
      "datos": {
@@ -187,7 +187,7 @@
      "automatico": false
     },
     {
-     "id": "c540-g",
+     "id": "c539-g",
      "tipo": "grafico",
      "texto": "Placa: ‹Tema 1›",
      "datos": {
@@ -203,7 +203,7 @@
      "automatico": false
     },
     {
-     "id": "c541-g",
+     "id": "c540-g",
      "tipo": "nota",
      "texto": "‹Tema 1›: discusión y decisión",
      "datos": {},
@@ -211,7 +211,7 @@
      "automatico": false
     },
     {
-     "id": "c542-g",
+     "id": "c541-g",
      "tipo": "grafico",
      "texto": "Placa: ‹Tema 2›",
      "datos": {
@@ -227,7 +227,7 @@
      "automatico": false
     },
     {
-     "id": "c543-g",
+     "id": "c542-g",
      "tipo": "nota",
      "texto": "‹Tema 2›: discusión y decisión",
      "datos": {},
@@ -237,12 +237,12 @@
    ]
   },
   {
-   "id": "b547-g",
+   "id": "b546-g",
    "nombre": "Responsables y fechas",
    "nota": "",
    "cues": [
     {
-     "id": "c545-g",
+     "id": "c544-g",
      "tipo": "escena",
      "texto": "Al aire: Mosaico",
      "datos": {
@@ -252,7 +252,7 @@
      "automatico": false
     },
     {
-     "id": "c546-g",
+     "id": "c545-g",
      "tipo": "nota",
      "texto": "Quién hace qué y para cuándo (va a la minuta)",
      "datos": {},
@@ -262,12 +262,12 @@
    ]
   },
   {
-   "id": "b553-g",
+   "id": "b552-g",
    "nombre": "Cierre",
    "nota": "",
    "cues": [
     {
-     "id": "c548-g",
+     "id": "c547-g",
      "tipo": "escena",
      "texto": "Al aire: Conducción",
      "datos": {
@@ -277,7 +277,7 @@
      "automatico": false
     },
     {
-     "id": "c549-g",
+     "id": "c548-g",
      "tipo": "teleprompter",
      "texto": "Teleprompter: el cierre",
      "datos": {
@@ -288,7 +288,7 @@
      "automatico": false
     },
     {
-     "id": "c550-g",
+     "id": "c549-g",
      "tipo": "nota",
      "texto": "Agradecimientos y cierre",
      "datos": {},
@@ -296,7 +296,7 @@
      "automatico": false
     },
     {
-     "id": "c551-g",
+     "id": "c550-g",
      "tipo": "escena",
      "texto": "Al aire: Cierre",
      "datos": {
@@ -306,7 +306,7 @@
      "automatico": false
     },
     {
-     "id": "c552-g",
+     "id": "c551-g",
      "tipo": "grafico",
      "texto": "Placa de cierre: dónde ver la grabación",
      "datos": {
