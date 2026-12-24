@@ -64,8 +64,9 @@ QtObject {
     readonly property int tramo: actual ? tramos.indexOf(actual.tiempo) : -1
     function esDescanso(i) { return tramos[i] === "ET" }
     /// «Primer tiempo», «Entretiempo», «Tercer cuarto»: como se dice, no como se abrevia en el marcador.
-    function nombreDelTramo(i) {
-        const c = tramos[i] || "", n = Number(c[0]) - 1
+    function nombreDelTramo(i) { return nombreDelTiempo(tramos[i] || "") }
+    function nombreDelTiempo(c) {
+        const n = Number(c[0]) - 1
         if (c === "ET") return qsTr("Entretiempo")
         if (c === "PEN") return qsTr("Penales")
         if (c.endsWith("E")) return [qsTr("Primer tiempo extra"), qsTr("Segundo tiempo extra")][n] || qsTr("Tiempo extra %1").arg(n + 1)

@@ -138,7 +138,7 @@ Bloque {
                     Nombre { Layout.fillWidth: true; Layout.preferredWidth: 100; lado: "visitante" }
                     Text {
                         Layout.preferredWidth: 160; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
-                        text: fila.enJuego ? qsTr("Ahora · %1").arg(fila.p.minuto ? fila.p.minuto + "'" : fila.esElDelMarcador ? d.nombreDelTramo(d.tramo) : fila.p.tiempo) : fila.p.penales ? qsTr("%1 - %2 en penales").arg(fila.p.penales.local).arg(fila.p.penales.visitante) : d.global(fila.p) || fila.p.motivo || fila.p.donde || ""
+                        text: fila.enJuego ? qsTr("Ahora · %1").arg(fila.p.minuto ? fila.p.minuto + "'" : d.nombreDelTiempo(fila.p.tiempo)) : fila.p.penales ? qsTr("%1 - %2 en penales").arg(fila.p.penales.local).arg(fila.p.penales.visitante) : d.global(fila.p) || fila.p.motivo || fila.p.donde || ""
                         color: fila.enJuego ? Theme.live : Theme.textDim; font { family: Theme.font; pixelSize: 13; weight: fila.enJuego ? Font.Bold : Font.Normal }
                     }
                 }
