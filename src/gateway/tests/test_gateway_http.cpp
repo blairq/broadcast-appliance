@@ -687,7 +687,18 @@ int main() {
 
     // --- 12) PIN de la sala ----------------------------------
     {
-        const json pin = jsonBody(httpReq(aport, "POST", "/api/v1/pin", bearer, R"({"pin":"4455"})"));
+        const std::string viejo = extractToken(httpPost(port, "/api/join", "{\"room\":\"sala-test\",\"pin\":\"9182\"}"));
+        Guest adentro = joinGuest(port, "Adentro");
+        const json pin = jsonBody(httpReq(aport, "POST", "/api/v1/pin", bearer, R"({"pin":"4455","sacar_a_todos":true})"));
+        CHECK(pin.value("sacados", 0) >= 1 && waitWsType(adentro.fd, "kicked").is_object(), "y, si se pide, afuera los que estaban");
+        closeTestFd(adentro.fd);
+        CHECK(statusLine(httpPost(port, "/api/join", "{\"room\":\"sala-test\",\"pin\":\"9182\"}")).find("200") == std::string::npos,
+              "el PIN viejo ya no entra");
+        {
+            const TestFd fd = openWs(port, "", {{"token", viejo}, {"room", "sala-test"}, {"name", "Viejo"}});
+            CHECK(fd == kFdInvalid || !waitWsType(fd, "hello").is_object(), "ni el permiso que se sacó con él");
+            if (fd != kFdInvalid) closeTestFd(fd);
+        }
         CHECK(pin.value("pin", "") == "4455", "cambiar el PIN");
         CHECK(statusLine(httpPost(port, "/api/join", "{\"room\":\"sala-test\",\"pin\":\"4455\"}"))
                       .find("200") != std::string::npos,

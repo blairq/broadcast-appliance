@@ -277,7 +277,8 @@ class ConferenceViewModel : public QObject {
     Q_INVOKABLE void setLobby(bool on);
     Q_INVOKABLE void setLocked(bool on);
     /// PIN nuevo (vacio = generar uno).
-    Q_INVOKABLE void newPin(const QString& pin = {});
+    /// `sacarATodos`: también desconecta a los que ya están (el PIN se cambia porque entró quien no debía).
+    Q_INVOKABLE void newPin(const QString& pin = {}, bool sacarATodos = false);
     /// Pide a la sala quién está bloqueado por PIN mal (actualiza bloqueosPin).
     void pinBloqueos();
     /// Levanta los bloqueos: los de esa IP, o (vacío) todos, el global incluido.
