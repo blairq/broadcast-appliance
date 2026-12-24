@@ -543,10 +543,11 @@ void SalidasViewModel::ftbUi(bool activar, int ms, const QString& audio) {
     });
 }
 
-void SalidasViewModel::placaUi(bool activar, const QString& texto, const QString& imagen, int ms) {
+void SalidasViewModel::placaUi(bool activar, const QString& texto, const QString& imagen, int ms, const QString& audio) {
     pedir("aire_placa",
-          [&sa = *seguridadAire_, activar, t = texto.toStdString(), i = imagen.toStdString(), ms, salida = activaId()](AppRuntime&) {
-              return sa.placa(activar, t, i, ms, salida);
+          [&sa = *seguridadAire_, activar, t = texto.toStdString(), i = imagen.toStdString(), ms, a = audio.toStdString(),
+           salida = activaId()](AppRuntime&) {
+              return sa.placa(activar, t, i, ms, salida, a);
           });
 }
 

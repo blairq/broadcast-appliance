@@ -469,7 +469,7 @@ def escenarios():
         cierre()], gente(8, "participante", prefijo="Participante"))
     E["comision"] = p("‹Reunión de la Comisión de ...›", [
         escena("Presidencia", [camara(), zocalo("zocalo-integrante")]),
-        escena("Votación", [fondo(), grafico("Votación", "votacion")])], [
+        escena("Votación", [fondo(), grafico("Votación", "tablero-votacion")])], [
         apertura("‹Comisión›"),
         bloque("Orden del día", [c_escena("Presidencia"), c_nota("Lectura del orden del día y verificación de quórum", 180),
                                  c_escena("PDF", "El expediente en pantalla"), c_nota("‹Expediente 1›: tratamiento", 1200)]),
@@ -479,7 +479,7 @@ def escenarios():
         cierre()], gente(7, "integrante", vota=True))
     E["asamblea-votacion"] = p("‹Asamblea General›", [
         escena("Mesa", [camara(), zocalo()]),
-        escena("Votación", [fondo(), grafico("Votación", "votacion")]),
+        escena("Votación", [fondo(), grafico("Votación", "tablero-votacion")]),
         escena("Quórum", [fondo(), grafico("Quórum", "quorum", (0.64, 0.05))])], [
         apertura("‹Asamblea General›"),
         bloque("Quórum y orden del día", [c_escena("Quórum"), c_nota("Acreditación y verificación del quórum", 600),
@@ -491,7 +491,7 @@ def escenarios():
         cierre()], gente(40, "integrante", vota=True, prefijo="Asociado"))
     E["asamblea-remota"] = p("‹Asamblea›", [
         escena("Mesa", [camara(), zocalo()]),
-        escena("Votación", [fondo(), grafico("Votación", "votacion")]),
+        escena("Votación", [fondo(), grafico("Votación", "tablero-votacion")]),
         escena("Remotos", [fondo(), sala("remoto", 1, "Remoto con la palabra", (0, 0, 0.5, 1)),
                            sala("remoto", 2, "Remoto con la palabra 2", (0.5, 0, 0.5, 1))])], [
         apertura("‹Asamblea›"),
@@ -501,7 +501,7 @@ def escenarios():
         cierre()], gente(20, "integrante", vota=True))
     E["consorcio"] = p("‹Asamblea de propietarios›", [
         escena("Mesa", [camara(), zocalo()]),
-        escena("Votación", [fondo(), grafico("Votación", "votacion")])], [
+        escena("Votación", [fondo(), grafico("Votación", "tablero-votacion")])], [
         apertura("‹Asamblea de propietarios›"),
         bloque("Constitución", [c_escena("Mesa"), c_nota("Presentes, poderes y quórum", 600)]),
         bloque("Balance", [c_placa("Balance del ejercicio"), c_escena("PDF", "El balance en pantalla"),
@@ -1075,6 +1075,10 @@ def retocar_demo(meta):
         shutil.move(os.path.join(tmp, "Graficos", cual), os.path.join(dest, "Graficos", cual))
     shutil.rmtree(tmp)
     copiar_medios(dest)
+    # Los de fábrica que llegaron después de armarla a mano.
+    for cual in os.listdir(GRAFICOS):
+        if not os.path.isdir(os.path.join(dest, "Graficos", cual)) and cual == "tablero-votacion":
+            shutil.copytree(os.path.join(GRAFICOS, cual), os.path.join(dest, "Graficos", cual))
     # «Cuándo se va» de los de fábrica, en sus copias (la demo no se regenera entera).
     for cual in os.listdir(GRAFICOS):
         fab, suya = os.path.join(GRAFICOS, cual, "grafico.json"), os.path.join(dest, "Graficos", cual, "grafico.json")
@@ -1086,7 +1090,10 @@ def retocar_demo(meta):
             j["seVa"] = sv
             json.dump(j, open(suya, "w"), ensure_ascii=False, indent=2)
     app = json.load(open(os.path.join(dest, "Config", "app.json")))
-    app["scenes"] = con_bandera([e for e in app["scenes"] if e.get("name") != "Logo"])
+    # La votación, con cada voto (el tablero se llena solo con la sesión).
+    tablero = "Asamblea · Votación" if IDIOMA == "es" else T("Votación")
+    app["scenes"] = con_bandera([e for e in app["scenes"] if e.get("name") not in ("Logo", tablero)]
+                                + [escena(tablero, [fondo(), grafico(T("Votación"), "tablero-votacion")])])
     json.dump(app, open(os.path.join(dest, "Config", "app.json"), "w"), ensure_ascii=False, indent=2)  # su formato
     for ev in os.listdir(os.path.join(dest, "Eventos")):
         f = os.path.join(dest, "Eventos", ev, "evento.json")

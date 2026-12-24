@@ -48,6 +48,9 @@ int main(int argc, char** argv) {
     CHECK(r["afirmativos"] == 2 && r["negativos"] == 1 && r["abstenciones"] == 1 && r["nominal"].size() == 5, "CSV nominal");
     CHECK(r["aprobado"] == false, "2 de 18 necesarios: rechazado");
     CHECK(q.cargarOficial({{"asunto", "x"}, {"csv", "basura"}}).contains("error"), "CSV sin votos");
+    CHECK(Quorum::necesarios("absoluta_miembros", 20, 25, 27) == 14 && Quorum::necesarios("tres_cuartos_presentes", 20, 25, 27) == 19 &&
+              Quorum::necesarios("tres_cuartos_miembros", 20, 25, 27) == 21,
+          "sobre los miembros y tres cuartos");
     const std::string a = q.anexoActa();
     CHECK(a.find("## Quórum") != std::string::npos && a.find("Ley A") != std::string::npos &&
               a.find("APROBADO") != std::string::npos && a.find("| Ana | afirmativo |") != std::string::npos,
@@ -55,6 +58,18 @@ int main(int argc, char** argv) {
     {
         Quorum otra(dir.path().toStdString(), [&]() { return presentes; });
         CHECK(otra.oficiales().size() == 3 && otra.regla()["miembros"] == 27, "queda guardado");
+    }
+    {
+        QTemporaryDir d2;
+        Quorum o(d2.path().toStdString(), [] { return 11; });
+        json e = o.cargarOficial({{"asunto", "Empate"}, {"afirmativos", 5}, {"negativos", 5}, {"desempate", "afirmativo"}});
+        CHECK(e["aprobado"] == true && e["desempate"] == "afirmativo", "empate: decide quien preside");
+        e = o.cargarOficial({{"asunto", "Sin empate"}, {"afirmativos", 4}, {"negativos", 6}, {"desempate", "afirmativo"}});
+        CHECK(e["aprobado"] == false && !e.contains("desempate"), "sin empate, el desempate no cuenta");
+        o.cargarOficial({{"asunto", "Reservada"}, {"afirmativos", 9}, {"reservada", true}});
+        CHECK(!o.anular(1, "").empty() && o.anular(1, "se contó mal").empty() && !o.anular(1, "otra").empty(), "anular, con motivo y una vez");
+        CHECK(o.oficiales().size() == 3 && o.publicos().size() == 1, "la anulada queda; se publica solo la que vale");
+        CHECK(o.anexoActa().find("se contó mal") != std::string::npos, "la anulada, en el acta con su motivo");
     }
     {
         // Sin miembros fijados, los del padrón con voto (y cambian con él).

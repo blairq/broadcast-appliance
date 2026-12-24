@@ -85,7 +85,8 @@ class EscenasYFuentes {
 
     // --- Las capas encima del programa (CapasPrograma.cpp) --------------------------------
     bool ftb(bool activar, int ms, bool bajarAudio, const std::string& salida);
-    bool placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida);
+    bool placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida,
+               bool bajarAudio);
     nlohmann::json estadoPlaca(const std::string& salida) const;
     bool dskArmar(int capa, const std::vector<std::string>& contenido, const nlohmann::json& recuadro, const std::string& salida);
     bool dskMostrar(int capa, bool visible, int ms, const std::string& salida);

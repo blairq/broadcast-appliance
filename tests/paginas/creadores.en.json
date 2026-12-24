@@ -153,6 +153,33 @@
     "titulo": "New subscribers",
     "van": 34,
     "objetivo": 50
+   },
+   "juego": {
+    "tipo": "votacion",
+    "titulo": "What do we play next?",
+    "estado": "abierto",
+    "hastaMs": 0,
+    "total": 148,
+    "opciones": [
+     {
+      "titulo": "Racing",
+      "votos": 75,
+      "parte": 51,
+      "gana": true
+     },
+     {
+      "titulo": "Horror",
+      "votos": 49,
+      "parte": 33,
+      "gana": false
+     },
+     {
+      "titulo": "Rematch with Lu",
+      "votos": 24,
+      "parte": 16,
+      "gana": false
+     }
+    ]
    }
   }
  }

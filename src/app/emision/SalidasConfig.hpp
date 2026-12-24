@@ -17,7 +17,7 @@
 //                         aire. Lo de siempre (streaming, recording, escena, cerrado)
 //                         es de la por omisión, y `salidas` trae cada una:
 //                         {"salidas": {"<id>": {escena, streaming, recording, destinos,
-//                         placa: {ftb, ftb_audio, placa, placa_texto, placa_imagen}}}}
+//                         placa: {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio}}}}
 //                         (`destinos`: los ids de destinos.json que transmitían) y
 //                         `linea`: la parte viva de la línea de tiempo (el paso de la
 //                         corrida, los HOLD; Corrida::aJsonVivo con `evento`). Un
@@ -118,6 +118,7 @@ struct Placa {
     bool ftb = false;
     bool ftbAudio = false; ///< el audio bajó con el negro
     bool placa = false;
+    bool placaAudio = false; ///< el audio bajó con la placa
     std::string texto, imagen;
     bool puesta() const { return ftb || placa; }
 };

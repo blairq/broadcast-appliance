@@ -1,0 +1,65 @@
+/* La planilla en el celular: botones para el pulgar, a pleno sol y con una mano. Los materiales son
+   los del tema de las consolas (/comun/neuro/temas.css); propio es solo el tamaño y la camiseta. */
+.solapas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 16px 0; max-width: 560px; margin: 0 auto; }
+.planilla { display: flex; flex-direction: column; gap: 16px; padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+
+.planilla button, .solapas button { font: inherit; font-weight: 650; color: var(--texto); background: var(--superficie); box-shadow: var(--relieve);
+  border: 1px solid var(--borde); border-radius: var(--radio-chico); min-height: 48px; padding: 10px 14px; cursor: pointer; touch-action: manipulation; }
+.planilla button:active { box-shadow: var(--hundido-suave); }
+.planilla button:focus-visible, .solapas button:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.planilla button:disabled { opacity: .45; cursor: default; }
+.solapas button[aria-pressed="true"], .planilla button.fuerte { background: var(--acento); color: var(--acento-texto); }
+.planilla button.fuerte { min-height: 62px; font-size: 19px; }
+
+.donde { margin: 0; text-align: center; color: var(--texto-suave); }
+.lados { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.equipo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px 10px; border-radius: var(--radio);
+  background: var(--camiseta); color: var(--sobre); border: 1px solid var(--borde); box-shadow: var(--relieve); min-width: 0; }
+.equipo .nombre { font-weight: 700; text-align: center; line-height: 1.2; min-height: 2.4em; display: grid; place-items: center; overflow-wrap: anywhere; }
+.equipo .cuenta { font-size: 76px; line-height: 1; font-weight: 750; font-variant-numeric: tabular-nums; }
+.equipo .sumar { display: flex; gap: 6px; width: 100%; }
+.planilla .equipo .sumar button { flex: 1; min-height: 76px; padding: 4px; font-size: 22px; background: var(--sobre); color: var(--camiseta-letra); box-shadow: none; }
+
+.reloj { display: flex; align-items: center; gap: 10px; }
+.reloj .hora { flex: 1; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tarjetas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tarjetas > div { display: flex; gap: 10px; justify-content: center; }
+.planilla .tarjetas button { flex: 1; max-width: 72px; min-height: 54px; box-shadow: none; }
+.planilla .amarilla { background: #ffd23f; color: #1d1a05; }
+.planilla .roja { background: #d4212c; color: #fff; }
+
+.pregunta { display: flex; flex-direction: column; gap: 14px; }
+.pregunta h2 { font-size: 19px; }
+.planteles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.planilla .planteles button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; min-width: 0; }
+.planteles b { font-size: 22px; }
+.planteles span { font-size: 13px; color: var(--texto-suave); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pregunta form { display: flex; gap: 10px; }
+.pregunta input { flex: 1; min-width: 0; }
+
+.contador { display: flex; align-items: center; gap: 10px; }
+.contador .quien { flex: 1; font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
+.contador output { min-width: 1.6em; text-align: center; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.planilla .contador button { width: 56px; min-height: 52px; font-size: 24px; padding: 0; }
+
+.partidos { display: flex; flex-direction: column; gap: 10px; }
+.partidos h2 { margin-top: 8px; color: var(--texto-suave); }
+.planilla .partidos button { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); gap: 4px 12px; align-items: center; width: 100%; font-weight: 500; }
+.partidos .de { text-align: right; overflow-wrap: anywhere; }
+.partidos .a { text-align: left; overflow-wrap: anywhere; }
+.partidos .gano { font-weight: 750; }
+.partidos .va { text-align: center; font-weight: 750; font-variant-numeric: tabular-nums; }
+.partidos .mas { grid-column: 1 / -1; font-size: 13px; color: var(--texto-suave); text-align: center; }
+.partidos .ahora { box-shadow: var(--relieve), 0 0 0 2px var(--aire); }
+.nada { text-align: center; color: var(--texto-suave); padding: 40px 12px; }
+
+/* Acostado: los dos equipos a la izquierda y lo demás a la derecha, sin deslizar. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .barra { position: static; padding-top: 6px; padding-bottom: 6px; }
+  .solapas, .planilla { max-width: 960px; }
+  .planilla.juega { display: grid; grid-template-columns: 1.2fr 1fr; align-items: start; }
+  .planilla.juega .donde { grid-column: 1 / -1; }
+  .planilla.juega .lados { grid-row: span 5; }
+  .equipo .cuenta { font-size: 56px; }
+}

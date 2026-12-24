@@ -189,6 +189,7 @@ por categoría, con un id sugerido, y `plugin_listar` los da en ese mismo orden 
 | `ejemplo-automatizacion` | «Cuando pasa X, hacé Y»: escucha `aire/escena` y `salida/stream`, lleva la minuta de lo que salió al aire, recuerda al operador cuánto lleva y le manda el resumen; `"herramientas": ["operator_message"]`; control `simular` para probarlo |
 | `ejemplo-equipo-red` | Un aparato con protocolo de texto por TCP: conexión con reconexión, órdenes con respuesta, avisos del equipo como eventos y acciones (`al_boton`), panel, y un simulador del aparato adentro (`modo: simulador`) |
 | `ejemplo-basico` | Todo lo que puede un plugin: tarjeta de video, filtro de audio, entrada propia, panel, control y evento |
+| `arbol-resultados` | La llave de un torneo como gráfico: con un torneo cargado la escribe el programa; si no, se pegan los partidos. El dibujo (`arbol.qml`) es el mismo de OurMatch: `tools/generar/arbol.py` lo copia a su ventana y a sus plantillas |
 | `documento-aamva` | Un tipo de documento de identidad (la licencia de conducir de EE.UU. y Canadá, PDF417 AAMVA), categoría `documentos`: molde para cualquier documento con un código parseable |
 
 El camino completo de una tarjeta de video: `plugin_desde_ejemplo` (o la página) → `plugin_probar` →

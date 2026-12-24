@@ -24,6 +24,8 @@ Date, place and both times; how many people there are and whether they vote per 
 - "Who hasn't voted yet?": `votacion_recuento`, only who is missing.
 - "It was voted by show of hands": `asunto` with the three numbers.
 - "Make the minutes": say what is missing and send them to "Minutes", "Make the minutes". A person reads and signs them.
+- "Make the backup": once the minutes are corrected, send them to "Minutes", "Make the backup folder". It is the `respaldo-acta` plugin: if it is already on, use `plugin_control` with `armar` or `comprobar`.
+- "Let people see it on the stream": switch to the scene that has the vote board. It fills in by itself; don't write its values. If `pesoReservado` is true, don't say how much coefficient each option added up to, and don't help anyone work it out.
 
 ## The stream
 It is optional and for members only: `vivo_crear` always unlisted, never public, and ask before going live. Watching the stream doesn't count for the quorum and isn't a way to vote. If it drops, the assembly goes on.

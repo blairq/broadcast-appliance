@@ -32,10 +32,11 @@ class SeguridadAire {
 
     /// `audio`: "bajar" (el audio baja con el negro) o "mantener". "" o el error.
     std::string ftb(bool activar, int ms, const std::string& audio, const std::string& salida = {});
-    /// La placa con `texto` (y una imagen opcional). "" o el error.
+    /// La placa con `texto` (y una imagen opcional). `audio`: "mantener" (la música de espera
+    /// se sigue oyendo) o "bajar" (no sale nada de la sala). "" o el error.
     std::string placa(bool activar, const std::string& texto, const std::string& imagen, int ms,
-                      const std::string& salida = {});
-    /// {ftb, ftb_audio, placa, placa_texto, placa_imagen}, de la salida.
+                      const std::string& salida = {}, const std::string& audio = "mantener");
+    /// {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio}, de la salida.
     nlohmann::json estado(const std::string& salida = {}) const;
 
    private:

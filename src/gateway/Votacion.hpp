@@ -243,6 +243,9 @@ class Votacion {
     /// Cifra (y descifra) el recuento de una secreta para la foto.
     std::string cifrar(const std::string& texto, const std::string& sal) const;
     nlohmann::json recuentoSinLock() const;
+    /// Una secreta por coeficiente con muy pocos votos en alguna opción: el peso diría quién fue, porque
+    /// los coeficientes los conocen todos. Ese peso decide, pero no se muestra.
+    bool elPesoDelataSinLock() const;
     nlohmann::json estadoSinLock() const;
 };
 

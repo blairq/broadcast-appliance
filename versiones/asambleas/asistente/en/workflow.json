@@ -214,6 +214,19 @@
           "comprueba": "There is one slip per person, not per unit, and nobody sees someone else's."
         },
         {
+          "id": "telefono_puerta",
+          "nombre": "Add a phone at the door",
+          "quien": [
+            "secretaria",
+            "puerta"
+          ],
+          "pantalla": "Members",
+          "que": "If someone else is at the door, give them the list on their phone: they search, mark arrivals and see the code, but don't open or close anything. With eighty people, have two at the door.",
+          "toca": "\"Add a phone at the door\", scan the QR code and \"Approve\".",
+          "resultado": "The door and the desk work on the same list.",
+          "comprueba": "What is marked on the phone shows on the computer within two seconds."
+        },
+        {
           "id": "transmision_prueba",
           "nombre": "Test before there is an audience",
           "quien": [
@@ -233,7 +246,7 @@
             "socio"
           ],
           "pantalla": "Work",
-          "que": "Search by surname or unit, mark the arrival, take the proxies they bring and give them their code. If they owed and paid at the door, fix it there. Whoever isn't listed waits for the secretary to decide.",
+          "que": "Search by surname or unit, mark the arrival, take the proxies they bring and give them their code. If they owed and paid at the door, fix it there. If you marked the wrong one, \"It wasn't this person\" undoes it. Whoever isn't listed waits for the secretary to decide.",
           "toca": "Type in the search box and tap \"Arrived\". \"⋯\" for a proxy or a debt.",
           "resultado": "The quorum goes up by itself, and each person knows the code they vote with.",
           "comprueba": "The code shows in large type at the top, with who they vote for. On the left, how many are here and how many are needed."
@@ -342,8 +355,8 @@
             "observador"
           ],
           "pantalla": "Work",
-          "que": "Name those still missing, warn that it is closing, close it and read out the result with the numbers. If it is a tie, the chair decides, if the bylaws allow it. The observer can check the count on screen.",
-          "toca": "\"Close the vote\". In a tie, \"Approve\" or \"Reject\".",
+          "que": "Name those still missing, warn that it is closing, close it and read out the result with the numbers. If it is a tie, the chair decides, if the bylaws allow it. The observer can check the count on screen. In a secret vote by coefficient, if an option got fewer than five votes, how much it added up to is not shown: people would know who voted.",
+          "toca": "\"Close the vote\". \"Show the board\" if some follow it on the live stream, and then \"Back to the room\". In a tie, \"Approve\" or \"Reject\".",
           "resultado": "The result worked out with the item's rule, on screen, on the page and in the minutes.",
           "comprueba": "\"Approved\" or \"Rejected\" shows in large type, with how many voted out of how many and the time."
         },
@@ -541,15 +554,16 @@
         },
         {
           "id": "archivar",
-          "nombre": "Keep the evidence",
+          "nombre": "Keep the evidence in one folder",
           "quien": [
-            "secretaria"
+            "secretaria",
+            "observador"
           ],
           "pantalla": "Minutes",
-          "que": "Keep together the signed minutes, the attendance record, the paper proxies, the proof of notice and the recording, with a copy somewhere else.",
-          "toca": "\"Attendance record\", and the assembly's folder.",
-          "resultado": "If someone contests it six months later, it is all there.",
-          "comprueba": "Open each file from the copy."
+          "que": "With the minutes corrected and the signed scans in the same folder, make the backup: it gathers the minutes, the attendance, the summary and the recordings, and takes a fingerprint of each file. Print the record and sign it together with the minutes. The paper proxies and the proof of notice go with it.",
+          "toca": "In \"In case someone disputes them\", \"Make the backup folder\" and \"Open the record\". Then copy the folder somewhere else.",
+          "resultado": "If someone contests it six months later, it is all there, and you can prove it is what was there that day.",
+          "comprueba": "\"Check that nothing changed\" says everything is the same. On another computer, comprobar.html says so too. If something changed, go back to the copy that matches the signed code."
         },
         {
           "id": "transmision_revisar",

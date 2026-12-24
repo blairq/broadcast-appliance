@@ -116,7 +116,9 @@ class ApiMotor {
     /// Fundido a negro de la salida; con `bajarAudio`, el audio del programa baja con él.
     virtual bool ftb(bool activar, int ms, bool bajarAudio, const std::string& salida = "") = 0;
     /// La placa ("Cuarto intermedio", "Volvemos enseguida"…): fondo, texto e imagen opcional.
-    virtual bool placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida = "") = 0;
+    /// Con `bajarAudio`, el audio del programa baja con ella y vuelve al sacarla.
+    virtual bool placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida = "",
+                       bool bajarAudio = false) = 0;
     // --- DSK: capas globales encima del programa (1..4) ------------------------
     /// Arma el contenido de la capa `capa` (1..4): escenas o fuentes, por nombre,
     /// apiladas en ese orden. `recuadro` (opcional): {posicion, tamano, margen}.
@@ -177,7 +179,7 @@ class ApiMotor {
     virtual void quitarVideoDeGrafico(const std::string& grafico) = 0;
     /// Un rótulo de texto con nombre (fuera de las escenas, para una capa DSK).
     virtual bool textoGlobal(const std::string& nombre, const std::string& texto) = 0;
-    /// {ftb, ftb_audio, placa, placa_texto, placa_imagen}.
+    /// {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio}.
     virtual nlohmann::json estadoPlaca(const std::string& salida = "") const = 0;
     /// DESDE CUALQUIER HILO (el vigía de las alarmas en el plano de control, F3-03): el
     /// pico del programa de la por omisión (dBFS, los dos canales) desde la última vez

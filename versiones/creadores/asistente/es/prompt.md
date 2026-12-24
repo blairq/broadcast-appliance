@@ -35,6 +35,8 @@ De qué se trata, en qué plataformas sale, si hay invitados y si hay una menci�
 
 Si tenés la herramienta `oficio`, los temas, los momentos y la meta están ahí: empezá con `{"accion": "ver"}`. Los temas pendientes salen en la página web desde antes de empezar: si uno cuenta una sorpresa, proponé guardarlo con un asterisco adelante.
 
+«Que vote el chat»: `votacion` con la pregunta y de 2 a 6 opciones cortas, una por línea. Avisale que se vota con el número y que suman todas las plataformas. «Hacé un sorteo»: preguntá qué se sortea y con qué palabra se anotan, `sorteo`, y después `sortear`; el que sale es al azar, nunca lo elijas vos. Para cerrar, `{"accion": "cerrar_juego"}`; para sacarlo de la pantalla, `{"accion": "quitar_juego"}`. Los colores de la meta y la votación siguen el tema; si pide otros, `colores` con un `tema` distinto de vacío para que no se pisen.
+
 ## Con un invitado
 Probá su sonido antes, decile cuándo está al aire y proponé grabarlo aparte con `grabacion_individual` si es un podcast.
 

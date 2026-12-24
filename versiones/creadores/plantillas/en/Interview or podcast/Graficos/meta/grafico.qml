@@ -11,13 +11,16 @@ Item {
     property string van: "0"
     property string objetivo: "100"
     property color acento: "#ff4d8d"
+    property color fondo: "#101218"
+    property color tinta: "#ffffff"
+    property real redondeo: 14
 
     readonly property real parte: Math.max(0, Math.min(1, (parseFloat(van) || 0) / Math.max(1, parseFloat(objetivo) || 1)))
 
     Rectangle {
         anchors.fill: parent
-        radius: 14
-        color: "#101218"
+        radius: raiz.redondeo
+        color: raiz.fondo
         opacity: 0.9
     }
     Text {
@@ -25,7 +28,7 @@ Item {
         y: 12
         width: raiz.width - cuenta.implicitWidth - 56
         text: raiz.titulo
-        color: "#ffffff"
+        color: raiz.tinta
         elide: Text.ElideRight
         font { family: "Rubik"; pixelSize: 28; weight: Font.DemiBold }
         renderType: Text.QtRendering
@@ -35,7 +38,7 @@ Item {
         anchors { right: parent.right; rightMargin: 20 }
         y: 12
         text: raiz.van + " / " + raiz.objetivo
-        color: "#ffffff"
+        color: raiz.tinta
         font { family: "Rubik"; pixelSize: 28; weight: Font.Bold }
         renderType: Text.QtRendering
     }
@@ -45,12 +48,12 @@ Item {
         y: 62
         width: raiz.width - 40
         height: 18
-        radius: 9
-        color: "#333846"
+        radius: Math.min(9, raiz.redondeo)
+        color: Qt.rgba(raiz.tinta.r, raiz.tinta.g, raiz.tinta.b, 0.18)
         Rectangle {
             width: raiz.parte > 0 ? Math.max(height, riel.width * raiz.parte) : 0
             height: riel.height
-            radius: 9
+            radius: riel.radius
             color: raiz.acento
         }
     }

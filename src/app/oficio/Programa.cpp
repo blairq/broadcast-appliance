@@ -3,6 +3,7 @@
 // Un momento tiene dos minutos distintos: `desdeSeg`, en la grabación de esta máquina (de ahí se
 // corta), y `vivoSeg`, en el video de la plataforma (de ahí salen los capítulos y los enlaces de la
 // página). Se graba y se transmite desde momentos distintos, así que casi nunca coinciden.
+#include "oficio/ProgramaChat.hpp"
 #include "oficio/Oficio.hpp"
 
 #include "i18n/I18nTexto.hpp"
@@ -18,7 +19,7 @@ using ba::i18n::traducir;
 constexpr int kDespues = 8; ///< el recorte sigue hasta un rato después de marcarlo
 
 json vacio() {
-    return {{"temas", json::array()}, {"momentos", json::array()}, {"meta", nullptr}, {"vivoDesdeMs", 0}};
+    return {{"temas", json::array()}, {"momentos", json::array()}, {"meta", nullptr}, {"vivoDesdeMs", 0}, {"juego", nullptr}, {"colores", nullptr}};
 }
 
 /// En qué segundo del vivo cae una hora; -1 si no se estaba transmitiendo.
@@ -40,6 +41,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     std::string e;
     // Queda anotado: los capítulos se arman después de cortar, cuando ya no se transmite.
     if (m.transmiteDesdeMs > 0) d["vivoDesdeMs"] = m.transmiteDesdeMs;
+    if (const auto deChat = chat::aplicar(d, accion, a, m)) return *deChat;
     if (accion == "temas") {
         json n = json::array();
         json antes = d["temas"];
@@ -140,6 +142,7 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
         for (auto& o : d["temas"])
             o["estado"] = "pendiente", o["empezoMs"] = 0, o["terminoMs"] = 0;
         d["momentos"] = json::array();
+        d["juego"] = nullptr;
         d["vivoDesdeMs"] = m.transmiteDesdeMs;
         return {};
     }
@@ -212,8 +215,10 @@ json vista(const json& d, const Momento& m) {
     return {{"temas", temas},
             {"momentos", momentos},
             {"meta", d["meta"]},
+            {"juego", chat::vista(d, m)},
             {"privado",
              {{"temas", todos},
+              {"colores", d["colores"]},
               {"momentos", d["momentos"]},
               {"empezo", empezo},
               {"capitulos", capitulos(d)},
@@ -222,17 +227,20 @@ json vista(const json& d, const Momento& m) {
 
 json rotulos(const json& v) {
     json out = json::array();
-    if (v["meta"].is_object())
-        out.push_back({{"grafico", "meta"},
-                       {"valores",
-                        {{"titulo", v["meta"]["titulo"]},
-                         {"van", v["meta"]["van"]},
-                         {"objetivo", v["meta"]["objetivo"]}}}});
+    const json& colores = v["privado"]["colores"];
+    if (v["meta"].is_object()) {
+        json valores = {{"titulo", v["meta"]["titulo"]}, {"van", v["meta"]["van"]}, {"objetivo", v["meta"]["objetivo"]}};
+        if (colores.is_object())
+            for (const char* k : {"acento", "fondo", "tinta", "redondeo"})
+                if (colores.contains(k)) valores[k] = colores[k];
+        out.push_back({{"grafico", "meta"}, {"valores", valores}});
+    }
+    out.push_back(chat::rotulo(v["juego"], colores));
     return out;
 }
 
 json acciones() {
-    return {{"temas", "texto: uno por línea (reemplaza; los que ya estaban conservan su hora). Con * adelante es una sorpresa: la página no lo muestra hasta que se hable de él"},
+    json todas = {{"temas", "texto: uno por línea (reemplaza; los que ya estaban conservan su hora). Con * adelante es una sorpresa: la página no lo muestra hasta que se hable de él"},
             {"tema", "id (para cambiarlo), titulo (con * adelante, sorpresa)"},
             {"hablar", "id: el tema del que se habla ahora"},
             {"siguiente", ""},
@@ -246,6 +254,8 @@ json acciones() {
             {"reiniciar", ""},
             {"mover", "id, lugares"},
             {"quitar", "id"}};
+    todas.update(chat::acciones());
+    return todas;
 }
 } // namespace
 Oficio programa() { return {"programa", vacio, aplicar, vista, rotulos, acciones, ""}; }

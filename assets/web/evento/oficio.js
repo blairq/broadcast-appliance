@@ -255,6 +255,8 @@
       const s = document.getElementById(a.getAttribute("href").slice(1));
       a.hidden = !s || s.hidden || !!s.closest("[hidden]");
     }
+    // Un menú con un solo enlace no lleva a ningún lado que no se vea ya.
+    for (const m of document.querySelectorAll(".indice")) m.hidden = m.querySelectorAll("a:not([hidden])").length < 2;
     if (al) al(e, d);
     quedan(e);
     relojes();

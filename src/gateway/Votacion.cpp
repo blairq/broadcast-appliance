@@ -19,6 +19,8 @@
 
 namespace ba::gateway {
 namespace {
+/// Con menos votos que estos en una opción secreta, su peso no se muestra (elPesoDelataSinLock).
+constexpr int kVotosParaMostrarPeso = 5;
 
 using nlohmann::json;
 
@@ -384,6 +386,14 @@ json Votacion::recuentoSinLock() const {
     return conteo;
 }
 
+bool Votacion::elPesoDelataSinLock() const {
+    if (!secreta_ || !ponderada_) return false;
+    std::vector<int> votos;
+    std::vector<std::int64_t> pesos;
+    contarSinLock(votos, pesos);
+    return std::any_of(votos.begin(), votos.end(), [](int n) { return n > 0 && n < kVotosParaMostrarPeso; });
+}
+
 json Votacion::estado() const {
     std::lock_guard<std::mutex> g(m_);
     return estadoSinLock();
@@ -415,6 +425,7 @@ json Votacion::estadoSinLock() const {
             e["podianPeso"] = pesoJson(podianPeso_);
             e["presentesPeso"] = pesoJson(presentesPeso_);
             e["votaronPeso"] = pesoJson(pesoVotadoSinLock());
+            if (!abierta_ && elPesoDelataSinLock()) e["pesoReservado"] = true;
         }
         json quienes = json::array();
         for (const auto& [clave, opcion] : votos_) {
@@ -650,7 +661,13 @@ json Votacion::estadoPublico(const std::string& quien, const std::string& codigo
     // El resultado mientras esta abierta solo si se dejo. En una votacion
     // formal suele NO quererse: ver que va perdiendo cambia lo que vota el que
     // todavia no voto. En una secreta, nunca.
-    if (!abierta_ || (enVivo_ && recuentoALaVistaSinLock())) e["resultado"] = recuentoSinLock();
+    if (!abierta_ || (enVivo_ && recuentoALaVistaSinLock())) {
+        e["resultado"] = recuentoSinLock();
+        if (elPesoDelataSinLock()) {
+            for (json& o : e["resultado"]) o.erase("peso");
+            e["pesoReservado"] = true;
+        }
+    }
     return e;
 }
 
