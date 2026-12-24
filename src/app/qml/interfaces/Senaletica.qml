@@ -31,6 +31,14 @@ Guiada {
         const enchufadas = Array.from(cartelera.pantallas).filter(p => p.monitor && conectados.includes(p.monitor)).map(p => ({ que: p.nombre + " · " + p.id + " · ok", ip: qsTr("esta computadora") }))
         Studio.oficio.hacer("teles", { superficies: s.map(x => ({ que: x.que, ip: x.ip })).concat(enchufadas), abrioMs: abrio, sinDeshacer: true })
     }
+    /// De qué lugar son estos datos: en la misma computadora puede haber varios, y una tele no toma los de otro.
+    function decirLugar() {
+        if (!cartelera || !Studio.configuraciones) return
+        const c = Array.from(Studio.configuraciones.lista), a = c.find(x => x.activa)
+        if (a && cartelera.privado.lugar !== a.nombre)
+            Studio.oficio.hacer("lugar", { nombre: a.nombre, otros: c.concat(Array.from(Studio.configuraciones.plantillas || [])).filter(x => !x.activa).map(x => x.nombre), sinDeshacer: true })
+    }
+    Connections { target: Studio.configuraciones; ignoreUnknownSignals: true; function onCambio() { lugar.decirLugar() } }
     /// Cómo estaba cada tele y la planilla la última vez que se miró, para avisar solo lo que cambia.
     property var antes: ({})
     readonly property var teles: cartelera ? cartelera.privado.teles : null
@@ -56,6 +64,7 @@ Guiada {
     // Al cerrar el lugar, o al abrir otro, las teles se quedan con lo último: se dice, porque un cambio ya no les llega.
     property bool habiaTeles: false
     onCarteleraChanged: {
+        Qt.callLater(decirLugar)
         if (cartelera) habiaTeles = Object.values(cartelera.privado.teles).some(t => t.estado === "anda")
         else if (habiaTeles) { habiaTeles = false; Studio.notify(qsTr("Cerraste el lugar con teles andando. Siguen con los últimos precios y no reciben cambios hasta que lo abras de nuevo."), "warn") }
     }
