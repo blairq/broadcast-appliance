@@ -181,6 +181,18 @@
           "comprueba": "Una persona lo prueba días antes y ve la página con su código puesto."
         },
         {
+          "id": "microfonos_mesa",
+          "nombre": "Preparar los micrófonos de la mesa",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Vivo",
+          "que": "Solo si la sala tiene micrófonos Bosch con botón; si no, saltearlo. Conectar el equipo, decir de quién es cada micrófono y qué cámara lo toma, y elegir qué pasa cuando alguien abre el suyo: nada, un aviso, o que tenga la palabra solo. Las personas salen de la lista de miembros. La dirección del equipo la sabe quien lo instaló. Sin el equipo cerca se puede practicar con uno de ejemplo.",
+          "toca": "«Micrófonos de la mesa»: «Conectar los micrófonos…». Después, el nombre de cada persona y el botón de su micrófono, y «Probar».",
+          "resultado": "Al abrir su micrófono, quien habla aparece con su nombre y su cámara. En una pausa o con una placa puesta, un micrófono abierto no cambia nada de lo que se ve.",
+          "comprueba": "Con «Probar» puesto, cada uno aprieta su botón: aparece su nombre y dice qué haría, sin cambiar lo que se ve."
+        },
+        {
           "id": "ensayo",
           "nombre": "Ensayar con tres personas",
           "quien": [
@@ -514,6 +526,19 @@
           "toca": "Nada al principio. Si hay que explicar, la placa «Dificultades técnicas» en «Salir en vivo».",
           "resultado": "La transmisión vuelve al mismo enlace y no se pierde nada de la grabación.",
           "comprueba": "El botón vuelve a rojo y en el teléfono se ve otra vez."
+        },
+        {
+          "id": "microfonos_fallan",
+          "nombre": "Los micrófonos de la mesa muestran a otro, o se desconectan",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Aparece quien no habla, o se avisa que se cortó la conexión con los micrófonos.",
+          "que": "Pasar a mano y elegir a quien habla. El sonido de la sala no depende del programa: sigue aunque se corte la conexión.",
+          "toca": "Arriba de «La asamblea»: «Pasar a mano», y el nombre de quien habla. La cámara, en «Lo que se ve».",
+          "resultado": "Lo que se ve lo decide una persona hasta que se vuelva a elegir otra cosa en «Micrófonos de la mesa».",
+          "comprueba": "Se abre otro micrófono y nada cambia solo."
         }
       ]
     },

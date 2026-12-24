@@ -15,6 +15,8 @@ speaking, the document and the topic, and keeps the recording for whoever could 
 - **Have the minutes written when you finish.** The full version for everyone and each person's own part. The next
   meeting starts with what is still pending.
 - **Show the document, the group or whoever is speaking.** You switch with one click.
+- **Use the Bosch microphones on the table.** If your room has them, opening one brings up the name and the camera of
+  whoever is speaking, and you can always switch to manual. So far it is tested with simulated equipment.
 - **Keep turns in order.** Raised hands appear in order, and anyone who cannot talk writes in the chat.
 - **Keep the current topic in view.** The topic, until what time and what comes next, inside the picture, with the theme and
   text size you choose.

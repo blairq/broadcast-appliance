@@ -432,22 +432,19 @@ def _cuerpo_cambio(_datos, _de):
 
 
 def leer_mapa() -> None:
-    """El mapa unidad↔banca y los nombres, del Cuerpo (dcn_unidad de cada integrante)."""
+    """El mapa unidad↔banca y los nombres, de los asientos de la mesa (en todas las versiones que traen los micrófonos)."""
     try:
-        r = plugin.llamar("cuerpo_listar", {}, timeout=10)
+        r = plugin.llamar("microfonos_estado", {}, timeout=10)
     except RuntimeError:
         return
     u2b, nom = {}, {}
-    for i in (r or {}).get("integrantes", []):
+    for i in (r or {}).get("asientos", []):
         b = str(i.get("banca", "")).strip()
         if not b:
             continue
         nom[b] = i.get("nombre", "")
-        try:
-            if i.get("dcn_unidad") not in (None, ""):
-                u2b[int(i["dcn_unidad"])] = b
-        except (TypeError, ValueError):
-            pass
+        if i.get("unidad"):
+            u2b[int(i["unidad"])] = b
     if u2b != mapa_u2b or nom != nombres:
         mapa_u2b.clear()
         mapa_u2b.update(u2b)
@@ -471,16 +468,8 @@ def asignar_aprendida(u: int) -> None:
 
 
 def asignar(banca: str, u: int) -> None:
-    r = plugin.llamar("integrante_ver", {"clave": banca}, timeout=10) or {}
-    if not r.get("id"):
-        raise RuntimeError(f"no hay nadie con la banca {banca} en el Cuerpo")
-    # La unidad es de UNA banca: si otra la tenía, se la saca.
-    vieja = mapa_u2b.get(u)
-    if vieja and vieja != banca:
-        rv = plugin.llamar("integrante_ver", {"clave": vieja}, timeout=10) or {}
-        if rv.get("id"):
-            plugin.llamar("integrante_editar", {"id": rv["id"], "dcn_unidad": ""}, timeout=10)
-    plugin.llamar("integrante_editar", {"id": r["id"], "dcn_unidad": str(u)}, timeout=10)
+    # La unidad es de UNA banca: si otra la tenía, la app se la saca.
+    plugin.llamar("microfonos_asignar", {"banca": banca, "unidad": u}, timeout=10)
     registrar(f"unidad {u} asignada a la banca {banca}")
     leer_mapa()
 

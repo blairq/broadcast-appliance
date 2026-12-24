@@ -453,7 +453,8 @@ if(BA_APP_QT_OK)
     ba_biblioteca(ba_app_asamblea NIVEL 2
         DEPENDE ba_app_base ba_app_comun ba_core Qt6::Core Qt6::Gui Qt6::Network
         FUENTES asamblea/Bancas.cpp asamblea/ConferenciaDcn.cpp asamblea/CuerpoViewModel.cpp
-                asamblea/Debate.cpp asamblea/Decisiones.cpp asamblea/Tablero.cpp asamblea/InformesResultado.cpp asamblea/OrdenDelDia.cpp
+                asamblea/Debate.cpp asamblea/Decisiones.cpp asamblea/Tablero.cpp asamblea/InformesResultado.cpp
+                asamblea/MicrofonosReglas.cpp asamblea/MicrofonosSala.cpp asamblea/OrdenDelDia.cpp
                 asamblea/Presidencia.cpp asamblea/PruebaAsambleaReglas.cpp asamblea/Quorum.cpp
                 asamblea/RecintoModel.cpp asamblea/SeguirMicrofono.cpp asamblea/Sesion.cpp asamblea/SesionRemota.cpp
                 asamblea/Votaciones.cpp asamblea/VotacionUnificada.cpp)
@@ -752,7 +753,7 @@ if(BA_APP_QT_OK)
                 mcp/McpFacebookTools.cpp mcp/McpFoto.cpp mcp/McpFuentesTools.cpp mcp/McpGrabacionTools.cpp
                 mcp/McpGraficoTools.cpp mcp/McpGrillaTools.cpp mcp/McpHelp.cpp mcp/McpHttp.cpp
                 mcp/McpImageTools.cpp mcp/McpIndice.cpp mcp/McpInformesTools.cpp mcp/McpInputTools.cpp
-                mcp/McpLaminaTools.cpp mcp/McpLineaTools.cpp mcp/McpMando.cpp mcp/McpMatrizTools.cpp
+                mcp/McpLaminaTools.cpp mcp/McpLineaTools.cpp mcp/McpMando.cpp mcp/McpMatrizTools.cpp mcp/McpMicrofonosTools.cpp
                 mcp/McpMediaTools.cpp mcp/McpMezclaTools.cpp mcp/McpModeloTools.cpp mcp/McpModulosTools.cpp mcp/McpOperatorTools.cpp
                 mcp/McpPantallaTools.cpp mcp/McpPlataformas.cpp mcp/McpPluginTools.cpp
                 mcp/McpOficioTools.cpp mcp/McpPreguntaTools.cpp mcp/McpProcedimientoTools.cpp mcp/McpPrompterTools.cpp
@@ -2108,6 +2109,12 @@ endif()
     target_link_libraries(test_seguir_microfono PRIVATE ba_app_control ba_app_asamblea ba_app_sala ba_core Qt6::Core)
     set_target_properties(test_seguir_microfono PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_seguir_microfono COMMAND test_seguir_microfono)
+    # Los micrófonos de mesa: las reglas y la vista común, con un equipo de mentira.
+    add_executable(test_microfonos tests/test_microfonos.cpp)
+    target_include_directories(test_microfonos PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_microfonos PRIVATE ba_app_control ba_app_asamblea ba_app_sala ba_core Qt6::Core)
+    set_target_properties(test_microfonos PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_microfonos COMMAND test_microfonos)
     # qrcodegen: el de ba_core (src/core/CMakeLists.txt), no una copia compilada acá.
     add_executable(test_sesion_remota tests/test_sesion_remota.cpp)
     target_include_directories(test_sesion_remota PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/third_party/qrcodegen")

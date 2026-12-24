@@ -693,6 +693,9 @@ McpService::McpService(AppRuntime& rt, InterfazMcp& vm, QObject* parent)
     registerSesionTools();
 #endif
     registerAsambleaTools();
+#if BA_CON_MICROFONOS
+    registerMicrofonosTools();
+#endif
     registerConfiguracionesTools();
     registerDocumentosTools();
     registerEquiposTools();

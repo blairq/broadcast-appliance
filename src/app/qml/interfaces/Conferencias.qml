@@ -265,7 +265,7 @@ Guiada {
     trabajo: ({
         izquierda: ["Agenda"], centro: ["Programa", "Votacion", "Auspiciantes"], abajo: "Escenas", derecha: ["LaminasCharla", "Preguntas"],
         titulos: { Agenda: qsTr("Agenda"), LaminasCharla: qsTr("Láminas"), Votacion: qsTr("Encuesta"), Auspiciantes: qsTr("Auspiciantes"), Preguntas: qsTr("Preguntas del público") },
-        empezar: qsTr("Empezar el evento"), seguir: qsTr("Siguiente"), principal: ventana.botonPrincipal,
+        empezar: qsTr("Empezar el evento"), seguir: qsTr("Siguiente"), principal: ventana.botonPrincipal, microfonos: true,
         pedido: qsTr("Avisale al orador que le quedan 5 minutos")
     })
     pasos: [
@@ -284,8 +284,9 @@ Guiada {
           ayuda: qsTr("Probá a cada uno antes de que le toque: cámara, sonido y láminas. Los que hablan a distancia entran con el enlace."),
           piezas: [
             { que: "trabajo:Oradores", titulo: qsTr("Quién está listo"), ancho: 6 },
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 4 },
-              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 4 } ],
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 4, alto: 3 },
+              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 4, alto: 4 },
+              { que: "trabajo:Microfonos", titulo: qsTr("Micrófonos de la mesa"), ancho: 4, alto: 3 } ],
             [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para oradores"), ancho: 6 },
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 6 },
               { que: "trabajo:RelojOrador", titulo: qsTr("Reloj del orador"), ancho: 6, alto: 2 } ] ] },

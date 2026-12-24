@@ -152,6 +152,7 @@ class SesionRemota;
 class Votaciones;
 class Presidencia;
 class SeguirMicrofono;
+class MicrofonosSala;
 class OrdenDelDia;
 class InformesResultado;
 class Quorum;
@@ -360,6 +361,7 @@ class InterfazMcp : public QObject {
     control::SatelliteServidor& satellite();
     Seguidor* seguidorPtz() const;
     asamblea::SeguirMicrofono& seguirMicrofono();
+    asamblea::MicrofonosSala& microfonos();
     sala::SeguridadSala& seguridad();
     emision::SeguridadAire& seguridadAire();
     asamblea::SesionRemota* sesionRemota();

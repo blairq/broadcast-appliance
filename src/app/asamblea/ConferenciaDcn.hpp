@@ -59,17 +59,23 @@ class ConferenciaDcn : public QObject {
                    std::filesystem::path datos, QObject* parent = nullptr);
 
     json estado() const { return estado_; }
+    // Virtual lo que habla con el plugin: los tests ponen un equipo de mentira (tests/test_microfonos.cpp).
+    /// La configuración guardada del plugin.
+    virtual json configJson() const { return config_; }
     bool conectada() const { return estado_.value("enlace", std::string()) == "ok"; }
     /// La central es la de mentira (para probar sin equipo).
-    bool simulada() const { return config_.value("transporte", std::string()) == "simulador"; }
+    bool simulada() const { return configJson().value("transporte", std::string()) == "simulador"; }
     /// La banca tiene unidad de la central asignada.
     bool tieneUnidad(const std::string& banca) const;
 
     /// Le pide un control al plugin (los de plugin.py). Si el plugin no corre, falla con un texto claro.
     /// `votacion` {accion: preparar} sin `numero`: la que sigue a la última de la central.
-    void control(const std::string& nombre, const json& args, Listo listo, int timeoutMs = 15000);
+    virtual void control(const std::string& nombre, const json& args, Listo listo, int timeoutMs = 15000);
     /// Instala el plugin desde el ejemplo si falta, lo prende y conecta con `config` (se guarda).
-    void conectar(const json& config, Listo listo);
+    /// `persona`: lo pidió alguien en la ventana, así que queda aprobado para arrancar también en vivo.
+    void conectar(const json& config, Listo listo, bool persona = false);
+    /// Lo instala si falta y lo prende, sin conectar (para buscar los puertos).
+    virtual void prender(std::function<void(const std::string& error)> listo, bool persona = false);
 
     // --- Fase 2: votación hacia Quórum y presentes ------------------------------
     bool presentesDeLaCentral() const { return presentesCentral_; }
@@ -84,7 +90,7 @@ class ConferenciaDcn : public QObject {
     Q_INVOKABLE QString pasarAQuorumUi();
 
     QVariantMap estadoUi() const;
-    QString pluginUi() const;
+    virtual QString pluginUi() const;
     QVariantMap configUi() const;
 
     // --- Para la interfaz: el resultado llega por `hecho` --------------------------

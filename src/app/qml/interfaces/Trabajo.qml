@@ -8,6 +8,7 @@
 //               principal: "avanzar",                       // o "lamina" o "repetir", o una función
 //               enVivo: false,                              // sin «Salir en vivo» en la cabecera
 //               grabar: false,                              // sin «Grabar», mientras no se esté grabando
+//               microfonos: true,                           // arriba de lo que se ve, quién abrió el suyo (FranjaMicrofonos)
 //               pedido: qsTr("Mostrá otro ejemplo") })      // el ejemplo del asistente
 //
 // `principal` puede ser una función que devuelve {texto, icono, activo, confirmar, hace, anterior}: qué dice
@@ -245,6 +246,13 @@ Rectangle {
                         onClicked: tr.centro = modelData
                     }
                 }
+            }
+            Loader {
+                objectName: "trabajo:microfonos"
+                Layout.fillWidth: true
+                active: tr.dato.microfonos === true && Studio.modulos.prendidos.microfonos === true && Studio.microfonos.enUso
+                visible: active
+                source: "trabajo/FranjaMicrofonos.qml"
             }
             StackLayout {
                 Layout.fillWidth: true; Layout.fillHeight: true

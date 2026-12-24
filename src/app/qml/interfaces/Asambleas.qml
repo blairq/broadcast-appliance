@@ -84,7 +84,7 @@ Guiada {
     trabajo: ({
         izquierda: ["AsambleaCostado"], centro: ["AsambleaSala", "AsambleaPuerta", "Programa"], derecha: ["Palabra", "Remotos"],
         titulos: { AsambleaSala: qsTr("La asamblea"), AsambleaPuerta: qsTr("La puerta"), Remotos: qsTr("A distancia") },
-        empezar: qsTr("Empezar la asamblea"), seguir: qsTr("Siguiente"), principal: win.loQueToca,
+        empezar: qsTr("Empezar la asamblea"), seguir: qsTr("Siguiente"), principal: win.loQueToca, microfonos: true,
         pedido: qsTr("¿Quiénes no votaron todavía?")
     })
     // Lo que se transmite es para los miembros: nunca público por descuido.
@@ -123,7 +123,8 @@ Guiada {
           piezas: [
             { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 3 },
             [ { que: "tarjeta:Outputs", titulo: qsTr("Grabación y transmisión"), ancho: 2 },
-              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera para entrar"), ancho: 2 } ] ] },
+              { que: "tarjeta:Lobby", titulo: qsTr("Quién espera para entrar"), ancho: 2 },
+              { que: "trabajo:Microfonos", titulo: qsTr("Micrófonos de la mesa"), ancho: 2 } ] ] },
         { titulo: qsTr("Acta"),
           ayuda: qsTr("Completá quién presidió y quién firma, y hacé el acta. Se abre para imprimir o en Word."),
           piezas: [
