@@ -358,6 +358,11 @@ class Entrada {
     std::string estadoMedio_ = "none";
     std::int64_t buscarNs_ = -1;
     bool segmentoListo_ = false;
+    /// Un archivo que dice que anda y no entrega: se anota una vez, con lo que hace falta para
+    /// saber por qué (no se rearma solo). Con mu_ tomado, desde tic.
+    void vigilarMedio(std::uint64_t datos);
+    std::uint64_t medioDatos_ = 0, medioQuietoNs_ = 0; ///< lo último visto y desde cuándo no cambia (0: sin contar)
+    bool medioAvisado_ = false;
 
     // Lo que se mide al salir (hilos de GStreamer)
     mutable std::mutex medMu_;
