@@ -99,13 +99,17 @@ def recortar(ident, estado, privada=False):
     publico, reservado = json.loads(json.dumps(estado)), {}
     for ruta in reglas["ocultar"]:
         vaciar(publico, ruta.split("."))
-    for clave in reglas["con_clave"]:
-        if clave in publico:
-            reservado[clave] = publico[clave]
-            vaciar(publico, [clave])
+    entero = json.loads(json.dumps(publico))
+    for regla in reglas["con_clave"]:
+        ruta = regla.split(".") if regla.startswith("oficio.") else regla.split(".")[:1]
+        if ruta[0] in publico:
+            antes = json.dumps(publico[ruta[0]])
+            vaciar(publico, ruta)
+            if len(ruta) == 1 or json.dumps(publico[ruta[0]]) != antes:
+                reservado[ruta[0]] = entero[ruta[0]]
     if privada:
-        for clave in [k for k in publico if k not in TECNICO and k not in reservado]:
-            reservado[clave] = publico[clave]
+        for clave in [k for k in publico if k not in TECNICO]:
+            reservado.setdefault(clave, publico[clave])
             vaciar(publico, [clave])
         publico["privada"] = True
     return publico, reservado
@@ -170,10 +174,12 @@ class Pedido(http.server.BaseHTTPRequestHandler):
             for k in ("info", "oficio", "vivos", "documentos", "preguntas", "secciones", "seccion", "siguiente", "asamblea", "votacion", "aviso"):
                 e[k] = {} if k == "info" else None if k in ("oficio", "seccion", "siguiente", "asamblea", "votacion", "aviso") else []
         publico, reservado = recortar(self.op.version, e, bool(q.get("privada")))
+        reglas = json.loads((RAIZ / "versiones" / self.op.version / "web/reglas.json").read_text(encoding="utf-8"))["con_clave"]
+        parte = bool(reservado) and not q.get("privada") and all(x.startswith("oficio.") for x in reglas)
         if e["participacion"]:
-            (reservado if reservado else publico)["publicoUrl"] = "/publico/#k=" + CLAVE
+            (reservado if reservado and not parte else publico)["publicoUrl"] = "/publico/#k=" + CLAVE
         if reservado:
-            publico["conClave"] = True
+            publico["parteConClave" if parte else "conClave"] = True
         return publico, reservado
 
     def do_POST(self):

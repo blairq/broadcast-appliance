@@ -76,7 +76,9 @@ class AccesoRemoto : public QObject {
     /// «Configurar todo con la API key»: {estado: ""|trabajando|ok|error, texto, host, puerto_tcp, subdominio}
     Q_PROPERTY(QVariantMap cuenta READ cuenta NOTIFY cuentaChanged)
     /// Cómo está saliendo la sala a internet ahora: {activo, via ("pinggy"|"cloudflare"|""),
-    /// estado ("listo"|"conectando"|"error"|"apagado"), url (la pública), texto (para mostrar)}.
+    /// estado ("listo"|"conectando"|"error"|"apagado"), url (la pública), texto (para mostrar),
+    /// provisorio (la dirección anda pero no dura: no sirve para mandarla antes ni imprimirla),
+    /// aviso (por qué, para mostrar; "" si es fija), fija (direccionFija)}.
     Q_PROPERTY(QVariantMap conexion READ conexion NOTIFY estadoChanged)
     /// Las formas de conectar con lo que hay guardado, en el orden en que conviene:
     /// [{id, nombre, detalle}] (ver conectar).
@@ -102,6 +104,8 @@ class AccesoRemoto : public QObject {
 
     Q_INVOKABLE void refrescar();
     QVariantMap conexion() const;
+    /// ¿Hay una dirección propia elegida, que es la misma cada vez? (también con el acceso apagado)
+    bool direccionFija() const;
     QVariantList formasDeConectar() const;
     /// Saca la sala a internet por `id` (uno de formasDeConectar): "pinggy" (el túnel de
     /// la cuenta con su dirección), "pinggy-cuenta" (solo la API key: lo arma todo),
