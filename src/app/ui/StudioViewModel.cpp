@@ -1071,7 +1071,8 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         f.webEvento = [this]() -> QVariantMap {
             if (!evento_) return {};
             return {{"hay", evento_->webVm().web().value("hay").toBool()}, {"evento", evento_->eventoAbierto().carpeta()},
-                    {"conClave", evento::reservaConClave() || evento_->webVm().web().value("sitio").toMap().value("privada").toBool()}};
+                    {"conClave", evento::reservaConClave() || evento_->webVm().web().value("sitio").toMap().value("privada").toBool()},
+                    {"parteConClave", evento::sumaConClave()}};
         };
         f.baWeb = [this]() { return conference_->baWeb(); };
         // La API remota, el Satellite, el control web y los pedidos de cada aparato.
@@ -1465,7 +1466,10 @@ oficio::Momento StudioViewModel::momentoDelOficio() const {
     m.grabaDesdeMs = static_cast<std::int64_t>(aire_->grabaDesdeMs());
     m.transmiteDesdeMs = static_cast<std::int64_t>(aire_->transmiteDesdeMs());
     // Con retardo, lo que pasa ahora queda esos segundos más adelante en el video del vivo.
-    if (m.transmiteDesdeMs != 0) m.transmiteDesdeMs -= ba::ajustes::entero64("stream.retardoS", 0) * 1000;
+    if (m.transmiteDesdeMs != 0) {
+        m.retardoMs = ba::ajustes::entero64("stream.retardoS", 0) * 1000;
+        m.transmiteDesdeMs -= m.retardoMs;
+    }
     m.escena = currentScene().toStdString();
     if (m.grabaDesdeMs != 0)
         if (const FotoMotor::Salida* s = ventanilla_.foto().salida({})) m.grabaArchivo = s->archivo;
@@ -1486,7 +1490,7 @@ void StudioViewModel::pasarChatAlOficio(bool contar) {
         hay.insert(m.key);
         if (!chatVisto_.contains(m.key))
             nuevos.push_back({{"source", m.source.toStdString()}, {"author", m.author.toStdString()},
-                              {"text", m.text.toStdString()}, {"role", m.role.toStdString()}});
+                              {"text", m.text.toStdString()}, {"role", m.role.toStdString()}, {"ms", m.atMs}});
     }
     chatVisto_ = std::move(hay);
     if (contar && !nuevos.empty()) oficio_->aplicar("contar", {{"mensajes", std::move(nuevos)}, {"sinDeshacer", true}});

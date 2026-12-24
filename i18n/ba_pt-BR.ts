@@ -55387,8 +55387,8 @@ Dados (de %2): %3</translation>
     </message>
     <message>
         <location line="+7"/>
-        <source>Generada por Broadcast Appliance el %1.</source>
-        <translation>Gerada pelo Broadcast Appliance em %1.</translation>
+        <source>Generada por %1 el %2.</source>
+        <translation>Gerada pelo %1 em %2.</translation>
     </message>
     <message>
         <location filename="../src/app/evento/Corrida.cpp" line="+970"/>

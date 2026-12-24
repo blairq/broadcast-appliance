@@ -1,5 +1,6 @@
 {
   "nombre": "Mural de egresados",
+  "versiones": ["actos"],
   "categoria": "Actos",
   "descripcion": "Los nombres de quienes ya recibieron su diploma, a pantalla completa. Se llena solo con la lista del acto.",
   "ancho": 1920,

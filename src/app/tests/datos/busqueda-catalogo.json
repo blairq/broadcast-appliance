@@ -1934,6 +1934,10 @@
    "consulta": "probar que el aviso llegue"
   },
   {
+   "herramienta": "oficio",
+   "consulta": "cargar los partidos y resultados del torneo"
+  },
+  {
    "herramienta": "operator_ask",
    "consulta": "preguntarle algo al operador"
   },
@@ -2726,8 +2730,20 @@
    "consulta": "revocar el link de un integrante"
   },
   {
+   "herramienta": "sesion_accion",
+   "consulta": "cuarto intermedio o levantar la sesión del cuerpo"
+  },
+  {
+   "herramienta": "sesion_ver",
+   "consulta": "ver cómo va la sesión del cuerpo"
+  },
+  {
    "herramienta": "sesion_vistas",
    "consulta": "qué ven los remotos en celular"
+  },
+  {
+   "herramienta": "cuerpo_votacion",
+   "consulta": "proclamar la votación nominal del cuerpo"
   },
   {
    "herramienta": "sesion_votacion",
@@ -3152,6 +3168,10 @@
   {
    "herramienta": "ui_barra",
    "consulta": "barra de navegación lateral"
+  },
+  {
+   "herramienta": "ui_ir",
+   "consulta": "llevar la ventana a la pantalla de trabajo"
   },
   {
    "herramienta": "ui_notify",

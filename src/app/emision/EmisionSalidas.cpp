@@ -674,6 +674,7 @@ nlohmann::json EmisionSalidas::saludSalidas() const {
                     {"bytes", st.value("bytes", std::uint64_t{0})},
                     {"perdidos", st.value("perdidos", 0)},
                     {"cuadros", st.value("cuadros", 0)},
+                    {"retardo", st.value("retardo", json())}, // {pedido_s, s, tapado}, o null
                     {"congestion", 0.0}};
     };
     const json f = fotoSalidas();

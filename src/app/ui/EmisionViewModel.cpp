@@ -247,6 +247,14 @@ void EmisionViewModel::stopStreaming() {
     });
 }
 
+void EmisionViewModel::exigirParaSalirUi(const QString& falta) {
+    // Por la misma cola que las órdenes: confirmar y tocar «Empezar» llegan en ese orden.
+    pedir("exigir_para_salir", [f = falta.toStdString()](AppRuntime& rt) {
+        rt.reglasAire().exigirParaSalir(f);
+        return std::string();
+    });
+}
+
 QVariantList EmisionViewModel::destinosUi() const { return listaDe(p_.ventanilla.foto().destinos); }
 
 void EmisionViewModel::guardarDestinoUi(const QVariantMap& d) {
@@ -440,6 +448,7 @@ void EmisionViewModel::muestrearSalud(control::BusEventos& bus) {
                           {"perdidos_red", perdidos},
                           {"perdidos_enc", saltados},
                           {"congestion", std::round(o.value("congestion", 0.0) * 100) / 100},
+                          {"retardo", activo ? o.value("retardo", nlohmann::json()) : nlohmann::json()},
                           {"reconectando", rec},
                           {"reconexiones", s.reconexiones},
                           {"ultima_reconexion_ms", s.reconexionMs},

@@ -10,6 +10,7 @@
 #include "persist/ArchivoConfig.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "platform/Paths.hpp"
+#include "programa/Programa.hpp"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -151,6 +152,25 @@ void sembrar(const fs::path& a) {
         if (fs::is_directory(de, ec))
             fs::copy(de, a / d, fs::copy_options::recursive | fs::copy_options::skip_existing, ec);
     }
+}
+/// La mosca de la bandera va en las plantillas de la completa. En una versión especializada, un proyecto
+/// nuevo arranca sin ella: no es de su oficio y la gente no sabe de dónde salió.
+void sacarBandera(const fs::path& a) {
+    const fs::path app = a / "Config" / "app.json";
+    json j = ba::persist::leerConfig(app);
+    if (!j.is_object() || !j.contains("scenes") || !j["scenes"].is_array()) return;
+    bool saco = false;
+    for (json& e : j["scenes"]) {
+        if (!e.is_object() || !e.contains("sources") || !e["sources"].is_array()) continue;
+        json quedan = json::array();
+        for (const json& f : e["sources"]) {
+            const json aj = f.is_object() ? f.value("settings", json::object()) : json::object();
+            if (aj.is_object() && aj.contains("file") && aj["file"] == "Media/bandera-malvinas.png") saco = true;
+            else quedan.push_back(f);
+        }
+        e["sources"] = std::move(quedan);
+    }
+    if (saco) ba::persist::guardarConfigYa(app, j);
 }
 /// «repetir:<evento>» y «repetir-lista:<evento>»: el evento de donde sale; vacío si no es eso.
 std::string aRepetir(const std::string& desde, bool* conLista = nullptr) {
@@ -504,6 +524,8 @@ std::string Configuraciones::crearEvento(const std::string& nombre, const std::s
         return err;
     }
     sembrar(dst);
+    if (!ba::programa::esLaCompleta() && !de.empty() && aRepetir(origen).empty() && leerJson(de / "configuracion.json").value("plantilla", false))
+        sacarBandera(dst);
     // Su evento en curso: el de la copia (su guion, su web, su padrón…); si no hay uno en
     // curso, el que trae (una plantilla trae su guion sin marcarlo en curso: antes se
     // creaba uno vacío y el guion de la plantilla no llegaba); si no trae ninguno (de

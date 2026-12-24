@@ -10,7 +10,7 @@ html {
   --p: var(--ev-acento, var(--principal)); --sp: var(--ev-acento-texto, var(--sobre-principal));
   --a: var(--ev-acento, var(--acento)); --sa: var(--ev-acento-texto, var(--sobre-acento));
   --c: var(--ev-superficie, var(--tarjeta)); --l: var(--ev-borde, var(--linea)); --k: var(--ev-texto, var(--fuerte));
-  --vivo: #e0281c; --r: var(--ev-radio, 10px); --lado: clamp(18px, 5vw, 72px);
+  --vivo: #e0281c; --r: var(--ev-radio, calc(10px * var(--forma, 1))); --lado: clamp(18px, 5vw, 72px);
   -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 72px; background: var(--f);
 }
 *, *::before, *::after { box-sizing: border-box; }

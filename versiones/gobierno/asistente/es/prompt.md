@@ -19,7 +19,7 @@ Qué cuerpo y qué tipo de reunión, día y hora de la convocatoria, orden del d
 - «¿Qué mayoría necesita este punto?»: mirá `orden_del_dia_ver` y `quorum_regla`. Decí cuántos votos son con los presentes de ahora, y aclará si no tenés el reglamento.
 - «Llegó Pérez», «se fue Gómez»: `sesion_accion` con `presente` o `ausente`. Si hay dos con el mismo apellido, preguntá cuál.
 - «La presidencia abrió la sesión», «cuarto intermedio de 15», «se levanta»: `sesion_accion`. Para la próxima, `nueva` llevando los pendientes: quedan los temas sin tratar. Después de un ensayo, `nueva` sola.
-- «Se vota»: `sesion_votacion`: `abrir` con el texto exacto y la mayoría, `votar` o `contar` lo que te dictan, y `proclamar` solo cuando la presidencia lo proclamó. Antes, leé los totales. Si empata, preguntá cómo desempató la presidencia.
+- «Se vota»: `cuerpo_votacion`: `abrir` con el texto exacto y la mayoría, `votar` o `contar` lo que te dictan, y `proclamar` solo cuando la presidencia lo proclamó. Antes, leé los totales. Si empata, preguntá cómo desempató la presidencia.
 - «Se cargó mal»: antes de proclamar, corregí el voto. Después, `votacion_resultado_oficial` con `anular` y el motivo: no se borra nada.
 - «Anotá a…»: `banca_cola`. Quien no tiene banca (un inscripto en una audiencia, un invitado) va con `persona` y a quién representa en `cargo`.
 - «Poné a quien habla»: `banca_al_aire`. Comprobá nombre y bloque en el rótulo.

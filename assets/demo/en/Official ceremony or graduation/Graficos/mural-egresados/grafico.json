@@ -1,0 +1,72 @@
+{
+  "nombre": "Graduate mural",
+  "versiones": [
+    "actos"
+  ],
+  "categoria": "Ceremonies",
+  "descripcion": "The names of everyone who has received their diploma, full screen. It fills itself in from the ceremony's list.",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionEntradaMs": 650,
+  "cambio": {
+    "duracion": 700
+  },
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Above the names. Empty uses the title of the chosen class."
+    },
+    {
+      "clave": "tema",
+      "titulo": "Theme",
+      "tipo": "texto",
+      "porDefecto": "patio",
+      "ayuda": "patio, otono, primavera or gala."
+    },
+    {
+      "clave": "quienes",
+      "titulo": "Who",
+      "tipo": "texto",
+      "porDefecto": "nombrados",
+      "ayuda": "nombrados: they are added one by one. todos: the rest are dimmed until the diplomas are over."
+    },
+    {
+      "clave": "columnas",
+      "titulo": "Columns",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "0 = as many as needed. If they don't all fit, it turns the pages by itself."
+    },
+    {
+      "clave": "grupo",
+      "titulo": "Class",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Empty, everyone."
+    },
+    {
+      "clave": "personas",
+      "titulo": "People",
+      "tipo": "texto",
+      "porDefecto": "[]",
+      "ayuda": "The ceremony's list writes this: no need to touch it."
+    },
+    {
+      "clave": "termino",
+      "titulo": "The diplomas are over",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Written by the ceremony's list: si = all lit up."
+    },
+    {
+      "clave": "actual",
+      "titulo": "Who is on screen now",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The ceremony's list writes this."
+    }
+  ]
+}

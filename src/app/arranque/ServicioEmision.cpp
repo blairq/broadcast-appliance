@@ -232,6 +232,10 @@ bool ServicioEmision::salirAlAireManual(const std::string& server, const std::st
 bool ServicioEmision::startStreaming(const std::string& server, const std::string& key, bool cambiarEnCaliente,
                                      const std::string& salida, AlResultado listo) {
     AppRuntime::errorDelHilo().clear(); // el de una llamada anterior no es de esta (el resultado real llega en `listo`)
+    if (std::string falta = faltaParaSalir(); !falta.empty()) {
+        AppRuntime::errorDelHilo() = std::move(falta);
+        return false;
+    }
     const AjustesAire a = ajustesAire();
     const std::string id = rt_.motorPropio().idDeSalida(salida);
     if (id.empty()) {
@@ -520,7 +524,13 @@ std::string ServicioEmision::borrarDestino(const std::string& id) {
     return {};
 }
 
+std::string ServicioEmision::faltaParaSalir() const {
+    // Con algo ya saliendo, alguien ya lo confirmó: sumar un destino no vuelve a preguntar.
+    return pedidos_.transmiteAlgo() ? std::string() : rt_.reglasAire().faltaParaSalir();
+}
+
 std::string ServicioEmision::iniciarDestino(const std::string& id) {
+    if (std::string falta = faltaParaSalir(); !falta.empty()) return falta;
     std::string errores;
     bool alguno = false;
     for (const auto& d : leerDestinos()) {
