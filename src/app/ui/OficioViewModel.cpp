@@ -166,15 +166,21 @@ QString OficioViewModel::hacer(const QString& accion, const QVariantMap& datos) 
     return QString::fromStdString(aplicar(accion.toStdString(), deMapa(datos)));
 }
 
-std::string OficioViewModel::aplicar(const std::string& accion, const json& datos) {
+std::string OficioViewModel::aplicar(const std::string& accion, const json& datos, bool deAfuera) {
     if (!mesa_) return tr("Eso no se maneja desde acá.").toStdString();
     const json antes = mesa_->datos();
-    const std::string e = mesa_->hacer(accion, datos, momento());
+    oficio::Momento m = momento();
+    m.deAfuera = deAfuera;
+    const std::string e = mesa_->hacer(accion, datos, m);
     if (!e.empty() || antes == mesa_->datos()) return e;
     guardar();
     calcular();
     emit cambioDatos(QString::fromStdString(accion));
     return {};
+}
+
+json OficioViewModel::vistaDeAfuera() const {
+    return mesa_ && mesa_->oficio().paraAfuera != nullptr ? mesa_->oficio().paraAfuera(vista_) : vista_;
 }
 
 void OficioViewModel::calcular() {

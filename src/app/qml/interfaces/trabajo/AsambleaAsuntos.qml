@@ -19,6 +19,13 @@ Bloque {
         { t: qsTr("Dos tercios de los presentes"), v: "dos_tercios_presentes" }, { t: qsTr("Dos tercios de todos"), v: "dos_tercios_miembros" },
         { t: qsTr("Tres cuartos de los presentes"), v: "tres_cuartos_presentes" }, { t: qsTr("Tres cuartos de todos"), v: "tres_cuartos_miembros" },
         { t: qsTr("Todos los presentes"), v: "unanimidad_presentes" }, { t: qsTr("Todos los miembros"), v: "unanimidad_miembros" } ]
+    /// Al que se está tratando le falta la votación: pasar a otro lo deja sin resolver.
+    readonly property var actual: asuntos.find(a => a.estado === "actual") || null
+    function tratar(a) {
+        if (!actual || actual.id === a.id || actual.tipo === "informe") { if (!actual || actual.id !== a.id) hacer("tratar", { id: a.id }); return }
+        ApplicationWindow.window.confirm({ title: qsTr("«%1» todavía no se votó").arg(actual.titulo), accept: qsTr("Dejarlo para después"), reject: qsTr("Seguir con ese"),
+            text: qsTr("Vuelve a quedar pendiente y se pasa a «%1».").arg(a.titulo), action: () => { hacer("tratar", { id: a.id, dejar: true }) } })
+    }
     function hacer(que, datos) { error = Studio.oficio.hacer(que, datos); return error === "" }
     function comoSale(a) { return a.tipo === "informe" ? qsTr("Se informa, no se vota") : (a.tipo === "eleccion" ? qsTr("Elección") : (mayorias.find(m => m.v === a.mayoria) || mayorias[0]).t) + (a.secreta ? ", " + qsTr("secreta") : "") }
     titulo: qsTr("Asuntos")
@@ -71,7 +78,7 @@ Bloque {
             Keys.onReturnPressed: tocar()
             function tocar() {
                 if (raiz.editar) raiz.abierto = detalle ? "" : a.id
-                else if (a.estado !== "votado") raiz.hacer("tratar", { id: a.id })
+                else if (a.estado !== "votado") raiz.tratar(a)
             }
             MouseArea { width: parent.width; height: cabeza.height + 20; cursorShape: Qt.PointingHandCursor; onClicked: fila.tocar() }
             ColumnLayout {
@@ -103,16 +110,21 @@ Bloque {
             id: d
             property var a: ({})
             spacing: 14
+            /// Lo votado no se cambia: se anula y se vota de nuevo. Lo que se dijo se puede seguir escribiendo.
+            readonly property bool cerrado: !!a.votacion
             function poner(x) { raiz.hacer("asunto", Object.assign({ id: a.id }, x)) }
-            AsambleaCampo { nombre: qsTr("Lo que se vota, como lo van a leer"); valor: d.a.titulo || ""; onGuardado: (t) => { if (t.trim() !== "") d.poner({ titulo: t }) } }
-            AsambleaCampo { nombre: qsTr("Explicación para el acta"); valor: d.a.texto || ""; onGuardado: (t) => d.poner({ texto: t }) }
-            AsambleaElegir { pregunta: qsTr("¿Qué se hace con esto?"); valor: d.a.tipo
+            Text { visible: d.cerrado; Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
+                   text: qsTr("Ya se votó y quedó cerrado. Si algo estuvo mal, anulá la votación con un motivo en la pantalla de la asamblea y voten de nuevo.") }
+            AsambleaCampo { visible: d.cerrado; nombre: qsTr("Lo que se dijo, para el acta"); valor: d.a.notas || ""; onGuardado: (t) => d.poner({ notas: t }) }
+            AsambleaCampo { visible: !d.cerrado; nombre: qsTr("Lo que se vota, como lo van a leer"); valor: d.a.titulo || ""; onGuardado: (t) => { if (t.trim() !== "") d.poner({ titulo: t }) } }
+            AsambleaCampo { visible: !d.cerrado; nombre: qsTr("Explicación para el acta"); valor: d.a.texto || ""; onGuardado: (t) => d.poner({ texto: t }) }
+            AsambleaElegir { visible: !d.cerrado; pregunta: qsTr("¿Qué se hace con esto?"); valor: d.a.tipo
                              opciones: [ { t: qsTr("Se aprueba o no"), v: "propuesta" }, { t: qsTr("Se elige a alguien"), v: "eleccion" }, { t: qsTr("Solo se informa"), v: "informe" } ]
                              onElegido: (v) => d.poner({ tipo: v }) }
-            AsambleaCampo { visible: d.a.tipo === "eleccion"; nombre: qsTr("Candidatos, separados por coma"); valor: d.a.tipo === "eleccion" ? Array.from(d.a.opciones || []).join(", ") : ""
+            AsambleaCampo { visible: !d.cerrado && d.a.tipo === "eleccion"; nombre: qsTr("Candidatos, separados por coma. «En blanco» se agrega solo."); valor: d.a.tipo === "eleccion" ? Array.from(d.a.candidatos || []).join(", ") : ""
                             onGuardado: (t) => d.poner({ opciones: t.split(",").map(x => x.trim()).filter(x => x !== "") }) }
-            AsambleaElegir { visible: d.a.tipo === "propuesta"; pregunta: qsTr("¿Con qué se aprueba?"); valor: d.a.mayoria; opciones: raiz.mayorias; onElegido: (v) => d.poner({ mayoria: v }) }
-            AsambleaElegir { visible: d.a.tipo !== "informe"; pregunta: qsTr("¿Se sabe qué votó cada uno?"); valor: d.a.secreta === true
+            AsambleaElegir { visible: !d.cerrado && d.a.tipo === "propuesta"; pregunta: qsTr("¿Con qué se aprueba?"); valor: d.a.mayoria; opciones: raiz.mayorias; onElegido: (v) => d.poner({ mayoria: v }) }
+            AsambleaElegir { visible: !d.cerrado && d.a.tipo !== "informe"; pregunta: qsTr("¿Se sabe qué votó cada uno?"); valor: d.a.secreta === true
                              opciones: [ { t: qsTr("Sí, va al acta"), v: false }, { t: qsTr("No, es secreta"), v: true } ]
                              nota: d.a.secreta ? qsTr("En el acta queda quién votó, pero no qué.") : ""
                              onElegido: (v) => d.poner({ secreta: v }) }
@@ -120,7 +132,7 @@ Bloque {
                 spacing: 6
                 GlassButton { implicitHeight: 38; text: qsTr("Subir"); onClicked: raiz.hacer("mover", { id: d.a.id, lugares: -1 }) }
                 GlassButton { implicitHeight: 38; text: qsTr("Bajar"); onClicked: raiz.hacer("mover", { id: d.a.id, lugares: 1 }) }
-                GlassButton { implicitHeight: 38; text: qsTr("Quitar"); onClicked: raiz.hacer("quitar", { id: d.a.id }) }
+                GlassButton { implicitHeight: 38; visible: !d.cerrado; text: qsTr("Quitar"); onClicked: raiz.hacer("quitar", { id: d.a.id }) }
             }
         }
     }

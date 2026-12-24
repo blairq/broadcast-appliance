@@ -40,7 +40,7 @@ std::string hacer(const Oficio& o, json& d, const std::string& accion, const jso
 }
 
 std::string Mesa::hacer(const std::string& accion, const json& a, const Momento& m) {
-    if (accion == "deshacer") return deshacer(a.is_object() ? entero(a, "paso") : 0);
+    if (accion == "deshacer") return deshacer(a.is_object() ? entero(a, "paso") : 0, m);
     const json antes = d_;
     const std::string e = oficio::hacer(*o_, d_, accion, a, m);
     if (!e.empty()) return e;
@@ -72,7 +72,18 @@ const Mesa::Paso* Mesa::ultimo() const {
     return it != pasos_.rend() ? &*it : nullptr;
 }
 
-std::string Mesa::deshacer(int id) {
+bool Mesa::puedeDeshacer(const Momento& m) const {
+    if (ultimo() == nullptr) return false;
+    if (o_->noVuelve == nullptr) return true;
+    json antes = d_;
+    for (auto it = pasos_.rbegin(); it != pasos_.rend(); ++it) {
+        antes = antes.patch(it->vuelta);
+        if (!it->solo) break;
+    }
+    return noVuelve(antes, m).empty();
+}
+
+std::string Mesa::deshacer(int id, const Momento& m) {
     const Paso* u = ultimo();
     if (u == nullptr) return ba::i18n::traducir("oficio", "No hay nada para deshacer.");
     const bool elUltimo = id <= 0 || id == u->id;
@@ -86,11 +97,13 @@ std::string Mesa::deshacer(int id) {
     std::optional<json> queda = sinEsePaso(d_, antes, despues);
     if (!queda) {
         if (!elUltimo) return ba::i18n::traducir("oficio", "Después cambiaste algo de lo mismo: deshacé primero eso.");
+        if (const std::string e = noVuelve(antes, m); !e.empty()) return e;
         // Lo único que se hizo después lo hizo la ventana sola: se va con eso.
         d_ = json(antes);
         pasos_.erase(cual, pasos_.end());
         return {};
     }
+    if (const std::string e = noVuelve(*queda, m); !e.empty()) return e;
     // Los pasos que siguen, contados desde un documento sin ese: si alguno no se puede contar así, se
     // olvida lo de más atrás.
     std::vector<Paso> quedan(pasos_.begin(), cual);
@@ -124,8 +137,8 @@ json Mesa::pasos(std::size_t hasta) const {
 
 json Mesa::vista(const Momento& m) const {
     json v = o_->vista(d_, m);
-    v["privado"]["puedeDeshacer"] = puedeDeshacer();
-    v["privado"]["pasos"] = pasos();
+    v["privado"]["puedeDeshacer"] = puedeDeshacer(m);
+    v["privado"]["pasos"] = puedeDeshacer(m) ? pasos() : json::array();
     return v;
 }
 

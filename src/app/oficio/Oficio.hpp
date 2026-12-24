@@ -55,6 +55,8 @@ struct Momento {
     std::string hora;                  ///< «HH:mm»
     int diaSemana = 0;                 ///< 1 = lunes … 7 = domingo
     unsigned azar = 0;                 ///< para sortear
+    /// La acción viene del asistente o de un teléfono, y no de la ventana: hay cosas que decide una persona.
+    bool deAfuera = false;
     /// La medianoche de un día «YYYY-MM-DD» en el huso del evento, en ms de época. Puede faltar.
     std::function<std::int64_t(const std::string& dia)> medianoche;
     std::string tema;       ///< el tema elegido para la interfaz de esta versión, o ""
@@ -74,6 +76,10 @@ struct Oficio {
     const char* compartido;
     /// Un texto para llevar: {nombre: «minuta.txt», texto}; null si no hay nada que guardar.
     json (*archivo)(const json& d, const std::string& cual, const Momento& m) = nullptr;
+    /// La vista entera para el asistente y los teléfonos, sin lo que solo se ve en la ventana. Sin esto, va igual.
+    json (*paraAfuera)(json vista) = nullptr;
+    /// Por qué «deshacer» no puede volver de `ahora` a `antes`; "" si puede. Sin esto, siempre puede.
+    std::string (*noVuelve)(const json& ahora, const json& antes, const Momento& m) = nullptr;
     /// (Opcional) Qué se hizo, en pocas palabras, para «Deshacer: …» («el gol de Pérez», «el precio de la
     /// milanesa»). Sin esto, o si da "", se nombra sola la cosa que cambió (Vuelta.hpp).
     std::string (*dice)(const std::string& accion, const json& a, const json& antes, const json& despues) = nullptr;
@@ -105,7 +111,8 @@ class Mesa {
     ///   `sinDeshacer`  no cuenta para deshacer (lo que la ventana hace sola);
     ///   `sinVuelta`    y además se olvida todo lo anterior (se borraron los datos de alguien).
     std::string hacer(const std::string& accion, const json& a, const Momento& m);
-    bool puedeDeshacer() const { return ultimo() != nullptr; }
+    /// ¿Hay algo para deshacer, y se puede (`Oficio::noVuelve`)?
+    bool puedeDeshacer(const Momento& m) const;
     /// Lo que se puede deshacer, lo último primero: [{id, accion, que, ms}]. `que` puede ser "".
     json pasos(std::size_t hasta = 8) const;
     /// La vista del tipo, con `privado.puedeDeshacer` y `privado.pasos`.
@@ -129,7 +136,8 @@ class Mesa {
         bool solo = false; ///< lo hizo la ventana sola: no se ofrece, pero la cadena lo necesita
     };
     const Paso* ultimo() const;
-    std::string deshacer(int id);
+    std::string deshacer(int id, const Momento& m);
+    std::string noVuelve(const json& antes, const Momento& m) const { return o_->noVuelve != nullptr ? o_->noVuelve(d_, antes, m) : std::string(); }
     void anotar(Paso p);
 
     const Oficio* o_;

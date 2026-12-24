@@ -36,7 +36,7 @@ void loRaro() {
 void deshacer() {
     Mesa mesa(*buscar("nombres"));
     const Momento m;
-    CHECK(!mesa.puedeDeshacer() && !mesa.hacer("deshacer", {}, m).empty(), "de entrada no hay nada");
+    CHECK(!mesa.puedeDeshacer(m) && !mesa.hacer("deshacer", {}, m).empty(), "de entrada no hay nada");
     CHECK(mesa.hacer("pegar", {{"texto", "Ana\nBeto"}}, m).empty() && mesa.hacer("siguiente", {}, m).empty(),
           "dos pasos");
     CHECK(!mesa.hacer("quitar", {{"id", "zz"}}, m).empty(), "uno que falla no cuenta");
@@ -96,15 +96,15 @@ void deshacerPorSeparado() {
     CHECK(otra.hacer("deshacer", {}, m).empty() && otra.datos()["cosas"].size() == 1, "y el de antes");
     Mesa distinta(prueba);
     distinta.retomar(g, m.ahoraMs);
-    CHECK(!distinta.puedeDeshacer(), "con otro documento, no");
+    CHECK(!distinta.puedeDeshacer(m), "con otro documento, no");
     Mesa vieja(prueba, t.datos());
     vieja.retomar(g, m.ahoraMs + 24LL * 3600 * 1000);
-    CHECK(!vieja.puedeDeshacer(), "de ayer, no");
+    CHECK(!vieja.puedeDeshacer(m), "de ayer, no");
     json roto = g;
     roto["pasos"][0]["vuelta"] = json::array({{{"op", "remove"}, {"path", "/no/hay"}}});
     Mesa conRoto(prueba, t.datos());
     conRoto.retomar(roto, m.ahoraMs);
-    CHECK(!conRoto.puedeDeshacer(), "un archivo tocado a mano no rompe nada");
+    CHECK(!conRoto.puedeDeshacer(m), "un archivo tocado a mano no rompe nada");
     // Lo que choca se dice y no cambia nada.
     t.hacer("precio", {{"id", "a"}, {"precio", 20}}, m), t.hacer("precio", {{"id", "a"}, {"precio", 30}}, m);
     const json antes = t.datos();
@@ -119,9 +119,9 @@ void deshacerPorSeparado() {
     CHECK(t.hacer("deshacer", {{"paso", t.pasos()[1]["id"]}}, m).empty() && t.datos()["sueltas"] == json::array({"dos"}), "sin id, por lo que dice");
     // Se borró a alguien: no queda copia en los pasos.
     t.hacer("quitar", {{"id", "b"}, {"sinVuelta", true}}, m);
-    CHECK(!t.puedeDeshacer() && t.paraGuardar().dump().find("Flan") == std::string::npos, "se olvida lo anterior");
+    CHECK(!t.puedeDeshacer(m) && t.paraGuardar().dump().find("Flan") == std::string::npos, "se olvida lo anterior");
     for (int i = 0; i < 200; ++i) t.hacer(i % 3 ? "turno" : "contar", i % 3 ? json::object() : solo, m);
-    CHECK(t.paraGuardar()["pasos"].size() <= 60 && t.puedeDeshacer(), "con tope");
+    CHECK(t.paraGuardar()["pasos"].size() <= 60 && t.puedeDeshacer(m), "con tope");
 }
 /// Un chico sin permiso de imagen detrás de otro: la misma escena, aunque en el medio alguien puso otra.
 void laEscenaQuePide() {

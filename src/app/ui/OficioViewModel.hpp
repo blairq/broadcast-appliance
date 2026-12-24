@@ -68,7 +68,7 @@ class OficioViewModel : public QObject {
     QString tipo() const { return QString::fromStdString(tipo_); }
     QStringList disponibles() const;
     QVariantMap vista() const;
-    bool puedeDeshacer() const { return mesa_ && mesa_->puedeDeshacer(); }
+    bool puedeDeshacer() const { return mesa_ && mesa_->puedeDeshacer(momento()); }
     QString aviso() const { return aviso_; }
 
     Q_INVOKABLE void elegir(const QString& tipo);
@@ -80,7 +80,10 @@ class OficioViewModel : public QObject {
     Q_INVOKABLE QString guardarArchivo(const QString& cual);
 
     // --- Desde C++ (el asistente, la página del evento, la asamblea) ---------------------------
-    std::string aplicar(const std::string& accion, const nlohmann::json& datos);
+    /// `deAfuera`: lo pide el asistente o un teléfono, no la ventana (oficio::Momento).
+    std::string aplicar(const std::string& accion, const nlohmann::json& datos, bool deAfuera = false);
+    /// La vista entera para el asistente y los teléfonos (oficio::Oficio::paraAfuera).
+    nlohmann::json vistaDeAfuera() const;
     /// El documento entero.
     const nlohmann::json& datos() const;
     /// Lo calculado, como lo ve la ventana.
