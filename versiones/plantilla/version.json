@@ -5,6 +5,6 @@
   "paquete": "BroadcastAppliance-Prueba",
   "repositorio": "blairq/broadcast-appliance",
   "interfaz": "interfaz/Prueba.qml",
-  "excluir": ["agentes", "asamblea", "atencion", "pruebas", "totems"],
+  "excluir": ["agentes", "asamblea", "atencion", "microfonos", "pruebas", "totems"],
   "plantillas": ["clase-hibrida", "webinar"]
 }

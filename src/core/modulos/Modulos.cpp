@@ -84,6 +84,11 @@ const std::vector<Modulo>& catalogo() {
         {"plugins", QT_TRANSLATE_NOOP("modulos", "Plugins de Python"),
          QT_TRANSLATE_NOOP("modulos", "Los programas en Python para equipos, tarjetas y automatizaciones."),
          QT_TRANSLATE_NOOP("modulos", "un proceso de Python por plugin"), {}, {"plugins"}, {}, {"plugin_"}},
+        // Sin página: la vista es de las interfaces de trabajo (qml/interfaces/trabajo/Microfonos.qml).
+        // Los controles del equipo uno por uno (dcn_*) son de la asamblea.
+        {"microfonos", QT_TRANSLATE_NOOP("modulos", "Micrófonos de mesa"),
+         QT_TRANSLATE_NOOP("modulos", "Que el micrófono que se abre en la mesa (sistema Bosch) dé la palabra, ponga el nombre y elija la cámara."),
+         QT_TRANSLATE_NOOP("modulos", "el seguimiento de los micrófonos de la sala"), {"plugins"}, {}, {}, {"microfonos_"}},
         {"carruseles", QT_TRANSLATE_NOOP("modulos", "Carruseles"), QT_TRANSLATE_NOOP("modulos", "Las láminas que pasan solas y su tarjeta."),
          QT_TRANSLATE_NOOP("modulos", "el seguimiento del carrusel de la escena"), {}, {}, {"carrusel"}, {"carrusel_", "carruseles_", "laminas_"}},
         {"qr", QT_TRANSLATE_NOOP("modulos", "Códigos QR"),
@@ -194,10 +199,10 @@ const std::vector<Perfil>& perfiles() {
             {"completa", QT_TRANSLATE_NOOP("modulos", "Completa"), QT_TRANSLATE_NOOP("modulos", "Todo prendido, como viene de fábrica."), {}},
             {"conferencia", QT_TRANSLATE_NOOP("modulos", "Conferencia"),
              QT_TRANSLATE_NOOP("modulos", "Una charla o entrevista con invitados, público y redes; sin asamblea, asistente ni plugins."),
-             {"agentes", "asamblea", "asistente", "atencion", "personas", "plugins", "pruebas", "totems"}},
+             {"agentes", "asamblea", "asistente", "atencion", "microfonos", "personas", "plugins", "pruebas", "totems"}},
             {"asamblea", QT_TRANSLATE_NOOP("modulos", "Asamblea"),
              QT_TRANSLATE_NOOP("modulos", "Una sesión con central de conferencia, votación y pantallas; sin asistente, tótems ni plugins."),
-             {"agentes", "asistente", "atencion", "carruseles", "facebook", "plugins", "pruebas", "totems", "twitch"}},
+             {"agentes", "asistente", "atencion", "carruseles", "facebook", "microfonos", "plugins", "pruebas", "totems", "twitch"}},
             {"switcher", QT_TRANSLATE_NOOP("modulos", "Switcher"),
              QT_TRANSLATE_NOOP("modulos", "Solo mezclar, grabar y transmitir: cámaras, escenas, audio e invitados."), todos},
         };

@@ -121,7 +121,7 @@ Guiada {
     trabajo: ({
         izquierda: ["Temas", "GenteReunion"], centro: ["Programa"], abajo: "Escenas", derecha: ["Acuerdos"],
         titulos: { Temas: qsTr("Temas"), GenteReunion: qsTr("A distancia"), Acuerdos: qsTr("Lo que se acuerda") },
-        empezar: qsTr("Empezar la reunión"), seguir: qsTr("Siguiente"), principal: () => reunion.loQueToca(), enVivo: false,
+        empezar: qsTr("Empezar la reunión"), seguir: qsTr("Siguiente"), principal: () => reunion.loQueToca(), enVivo: false, microfonos: true,
         pedido: qsTr("Anotá que Laura manda el presupuesto el viernes")
     })
     pasos: [
@@ -142,7 +142,8 @@ Guiada {
             [ { que: "programa", titulo: qsTr("Lo que ven los de afuera"), ancho: 3, alto: 3 },
               { que: "trabajo:Lectura", titulo: qsTr("Subtítulos"), ancho: 3, alto: 2 } ],
             [ { que: "tarjeta:Sources", titulo: qsTr("Cámaras y fuentes"), ancho: 2 },
-              { que: "trabajo:SonidoReunion", titulo: qsTr("Sonido"), ancho: 2 } ] ] },
+              { que: "trabajo:SonidoReunion", titulo: qsTr("Sonido"), ancho: 2 },
+              { que: "trabajo:Microfonos", titulo: qsTr("Micrófonos de la mesa"), ancho: 2 } ] ] },
         { titulo: qsTr("Mostrar"),
           ayuda: qsTr("Poné a la vista el tema de ahora y tapá lo que no tiene que salir de tu pantalla, en la escena que quieras y sin mostrársela a nadie."),
           piezas: [
