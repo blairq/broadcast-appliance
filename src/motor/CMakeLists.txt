@@ -243,6 +243,13 @@ if(BUILD_TESTING OR TRUE)
     target_include_directories(test_retardo PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME test_retardo COMMAND test_retardo)
     set_tests_properties(test_retardo PROPERTIES TIMEOUT 30)
+    # Lo mismo con GStreamer: el corte que ve la red al tapar y destapar.
+    add_executable(test_retardo_salida tests/test_retardo_salida.cpp)
+    target_link_libraries(test_retardo_salida PRIVATE ba_motor)
+    ba_gst_rpath(test_retardo_salida "")
+    target_compile_definitions(test_retardo_salida PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}")
+    add_test(NAME test_retardo_salida COMMAND test_retardo_salida)
+    set_tests_properties(test_retardo_salida PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
 
     # Las salidas que se rearman solas: el tee (un codificador para todas), el
     # codificador que falla en el aire, el disco que falla, el respaldo de ingest.

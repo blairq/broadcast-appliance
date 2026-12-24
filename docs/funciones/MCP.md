@@ -39,7 +39,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 
 <!-- registro: lo genera tools/docs/mcp-inventario.py --desde-codigo; no se edita a mano -->
 
-**867 herramientas** en 57 categorías: 289 de lectura, 508 de escritura, 51 de aire y 19 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
+**870 herramientas** en 57 categorías: 290 de lectura, 509 de escritura, 52 de aire y 19 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
 
 | Categoría | Herramientas | Lectura | Escritura | Aire | Interfaz |
 |---|---:|---:|---:|---:|---:|
@@ -78,7 +78,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 | Medios (imágenes, videos, música) (`medios`) | 8 | 4 | 4 | 0 | 0 |
 | La herramienta de esta versión (`oficio`) | 1 | 0 | 1 | 0 | 0 |
 | Hablar con el operador (`operador`) | 5 | 2 | 3 | 0 | 0 |
-| Modo oradores (`oradores`) | 29 | 6 | 21 | 2 | 0 |
+| Modo oradores (`oradores`) | 32 | 7 | 22 | 3 | 0 |
 | La gente del evento (`padron`) | 7 | 2 | 5 | 0 | 0 |
 | Pantallas externas (`pantallas`) | 23 | 7 | 14 | 0 | 2 |
 | Plugins de Python (`plugins`) | 18 | 7 | 10 | 0 | 1 |
@@ -147,6 +147,7 @@ Las de **aire** (con la transmisión o la grabación andando, si las pide algo a
 | `scene_cut` | siempre | corta la armada al aire |
 | `scene_delete` | siempre | borra una escena |
 | `scene_switch` | siempre | cambia la escena al aire |
+| `sesion_accion` | siempre | abre, tapa o destapa la sesion que sale al aire |
 | `settings_set` | ajustes que cortan | cambia ajustes (los de video reinician el motor y los de gateway la conferencia: cortan) |
 | `source_remove` | siempre | borra una fuente (puede estar al aire) |
 | `speaker_on_air` | sacar del aire | pone o saca oradores del aire |

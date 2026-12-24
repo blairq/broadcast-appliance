@@ -110,6 +110,13 @@ class Pedidos {
         const std::lock_guard<std::mutex> l(mu_);
         return cortados_.count(destino) != 0;
     }
+    /// ¿Se pidió transmitir algo, por la salida que sea?
+    bool transmiteAlgo() const {
+        const std::lock_guard<std::mutex> l(mu_);
+        for (const auto& [id, p] : salidas_)
+            if (p.transmitePedida() || !p.destinos.empty()) return true;
+        return false;
+    }
     /// El corte de luz cierra su grabación: deja de grabar pero SIGUE PEDIDA hasta que
     /// vuelva la energía, en un solo paso (nadie lee «no graba» en el medio: el documento
     /// de aire se escribe con lo pedido).

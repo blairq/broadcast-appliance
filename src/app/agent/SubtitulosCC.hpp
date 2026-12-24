@@ -44,7 +44,8 @@ class SubtitulosCC : public QObject {
                  QObject* parent = nullptr);
     ~SubtitulosCC() override;
 
-    /// {activo, flujo, metodo, url_youtube(tiene), enviadas, ultimas[]}.
+    /// {activo, flujo, metodo, url_youtube(tiene), llega, enviadas, ultimas[]}. `llega`: si lo que se
+    /// escribe le puede llegar a quien mira. Con «608» no: el motor todavía no los mete en el video.
     QVariantMap estado() const;
     /// {flujo, metodo: 608|youtube_http|ambos, url?}. El error va por la señal del modelo.
     Q_INVOKABLE void activar(const QVariantMap& cfg);

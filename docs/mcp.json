@@ -8,11 +8,11 @@
     "«hay acople» llegue a audio_set sin que nadie nombre la herramienta."
   ],
   "fuente": "codigo",
-  "cuantas": 867,
+  "cuantas": 870,
   "por_clase": {
-    "lectura": 289,
-    "escritura": 508,
-    "aire": 51,
+    "lectura": 290,
+    "escritura": 509,
+    "aire": 52,
     "ui": 19
   },
   "categorias": [
@@ -733,6 +733,7 @@
         "banca_al_aire",
         "banca_cola",
         "banca_tiempo",
+        "cuerpo_votacion",
         "debate_config",
         "debate_estado",
         "debate_iniciar",
@@ -752,6 +753,8 @@
         "remotos_fila_ver",
         "seguir_microfono",
         "seguir_microfono_estado",
+        "sesion_accion",
+        "sesion_ver",
         "speaker_move",
         "speaker_next",
         "speaker_on_air",
@@ -14007,7 +14010,7 @@
       "nombre": "aire_placa",
       "titulo": "Placa de seguridad",
       "categoria": "escenas",
-      "descripcion": "Una placa encima de todo lo que sale (\"Cuarto intermedio\", \"Volvemos enseguida\", \"Minuto de silencio\"…), con `texto`, una `imagen` opcional (ruta) y `ms` de fundido (600). No depende de las escenas. Activarla al aire pide confirmación si la pide algo automático; sacarla, no. Sobrevive a una caída de la app. Cada salida tiene su placa (`salida`).",
+      "descripcion": "Una placa encima de todo lo que sale (\"Cuarto intermedio\", \"Volvemos enseguida\", \"Minuto de silencio\"…), con `texto`, una `imagen` opcional (ruta) y `ms` de fundido (600). Con `audio`: \"bajar\" tampoco se oye nada (de fabrica, \"mantener\"); al sacarla vuelve. No depende de las escenas. Activarla al aire pide confirmación si la pide algo automático; sacarla, no. Sobrevive a una caída de la app. Cada salida tiene su placa (`salida`). Si la puso el oficio (sesión reservada, cuarto intermedio…), no se saca ni se cambia desde acá: da error y dice por qué (`placa_porque`).",
       "esquema": {
         "type": "object",
         "required": [
@@ -14022,6 +14025,13 @@
           },
           "imagen": {
             "type": "string"
+          },
+          "audio": {
+            "type": "string",
+            "enum": [
+              "mantener",
+              "bajar"
+            ]
           },
           "ms": {
             "type": "integer",
@@ -14083,7 +14093,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1238
+        "linea": 1239
       },
       "roles": [
         "asistente",
@@ -14167,7 +14177,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1258
+        "linea": 1259
       },
       "roles": [
         "asistente",
@@ -14266,7 +14276,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 200
+        "linea": 204
       },
       "roles": [
         "asistente",
@@ -14383,7 +14393,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 156
+        "linea": 160
       },
       "roles": [
         "asistente",
@@ -14695,7 +14705,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 127
+        "linea": 131
       },
       "roles": [
         "asistente",
@@ -14814,7 +14824,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 95
+        "linea": 99
       },
       "roles": [
         "asistente",
@@ -14863,7 +14873,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 177
+        "linea": 181
       },
       "roles": [
         "asistente",
@@ -14962,7 +14972,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1273
+        "linea": 1274
       },
       "roles": [
         "asistente",
@@ -15028,7 +15038,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1203
+        "linea": 1204
       },
       "roles": [
         "asistente",
@@ -15112,7 +15122,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1294
+        "linea": 1295
       },
       "roles": [
         "asistente",
@@ -23117,7 +23127,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 393
+        "linea": 401
       },
       "roles": [
         "asistente",
@@ -23133,11 +23143,17 @@
       "nombre": "banca_cola",
       "titulo": "Sumar o sacar una banca de la fila",
       "categoria": "oradores",
-      "descripcion": "Suma (`agregar`) o saca (`quitar`) una banca de la fila de oradores presenciales: por número de banca, id o nombre del integrante.",
+      "descripcion": "Suma (`agregar`) o saca (`quitar`) una banca de la fila de oradores presenciales: por número de banca, id o nombre del integrante. Con `persona`, a alguien sin banca (un inscripto en una audiencia); `cargo`: a quien representa, para el rotulo.",
       "esquema": {
         "type": "object",
         "properties": {
           "agregar": {
+            "type": "string"
+          },
+          "persona": {
+            "type": "string"
+          },
+          "cargo": {
             "type": "string"
           },
           "quitar": {
@@ -23156,7 +23172,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 373
+        "linea": 374
       },
       "roles": [
         "asistente",
@@ -23192,7 +23208,105 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 430
+        "linea": 438
+      },
+      "roles": [
+        "asistente",
+        "recepcion",
+        "vigilante"
+      ]
+    },
+    {
+      "nombre": "cuerpo_votacion",
+      "titulo": "La votación del cuerpo",
+      "categoria": "oradores",
+      "descripcion": "La votacion de los integrantes, la que vale: `abrir` ({asunto, punto, mayoria, metodo: nominal, mano o secreta}, cuando la presidencia la puso a votacion), `votar` ({integrante, voto}), `contar` ({afirmativos, negativos, abstenciones, no_participan}, a mano o secreta), `proclamar` (carga el resultado oficial; no deja si falta un voto o la cuenta no da los presentes; con `desempate` si empato) y `anular` (con `motivo`). Los votos los dice la sala: nunca se suponen.",
+      "esquema": {
+        "type": "object",
+        "required": [
+          "accion"
+        ],
+        "properties": {
+          "accion": {
+            "type": "string",
+            "enum": [
+              "abrir",
+              "votar",
+              "contar",
+              "proclamar",
+              "anular"
+            ]
+          },
+          "asunto": {
+            "type": "string"
+          },
+          "punto": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mayoria": {
+            "type": "string"
+          },
+          "metodo": {
+            "type": "string",
+            "enum": [
+              "nominal",
+              "mano",
+              "secreta"
+            ]
+          },
+          "integrante": {
+            "type": "string"
+          },
+          "voto": {
+            "type": "string",
+            "enum": [
+              "afirmativo",
+              "negativo",
+              "abstencion",
+              "no_participa"
+            ]
+          },
+          "afirmativos": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "negativos": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "abstenciones": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "no_participan": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "desempate": {
+            "type": "string",
+            "enum": [
+              "afirmativo",
+              "negativo"
+            ]
+          },
+          "motivo": {
+            "type": "string"
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "votacion nominal mano alzada secreta proclamar desempate votar concejal",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpTransmisionTools.cpp",
+        "linea": 623
       },
       "roles": [
         "asistente",
@@ -23507,7 +23621,7 @@
       "nombre": "orden_del_dia_cargar",
       "titulo": "Cargar el orden del día",
       "categoria": "oradores",
-      "descripcion": "Carga los puntos de la sesion desde `texto`: una linea por punto («1. Expte. 123/24 – Titulo», «2) Titulo») o CSV («n;expediente;titulo»). Reemplaza los que habia (el uso de la palabra sigue). Con `limpiar`: true empieza una sesion nueva (borra puntos y tiempos).",
+      "descripcion": "Carga los puntos de la sesion desde `texto`: una linea por punto («1. Expte. 123/24 – Titulo», «2) Titulo») o CSV («n;expediente;titulo;autor;comision;mayoria;resumen», de titulo en adelante son opcionales). Reemplaza los que habia (el uso de la palabra sigue). Con `limpiar`: true empieza una sesion nueva (borra puntos y tiempos).",
       "esquema": {
         "type": "object",
         "properties": {
@@ -23530,7 +23644,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 493
+        "linea": 501
       },
       "roles": [
         "asistente",
@@ -23542,7 +23656,7 @@
       "nombre": "orden_del_dia_punto",
       "titulo": "Cambiar el estado de un punto",
       "categoria": "oradores",
-      "descripcion": "El punto `n` pasa a `estado` (en_tratamiento: cierra el anterior, pone «Punto N: …» en {punto} para los zocalos y lo marca para el acta y los capitulos), con `resultado` opcional («aprobado por unanimidad»). Con `siguiente`: true, el proximo pendiente pasa a tratamiento.",
+      "descripcion": "El punto `n` pasa a `estado` (en_tratamiento: cierra el anterior, pone «Punto N: …» en {punto} para los zocalos y lo marca para el acta y los capitulos), con `resultado` opcional («aprobado por unanimidad»). Con `siguiente`: true, el proximo pendiente pasa a tratamiento. Con `datos` cambia titulo, expediente, autor, comision, mayoria o resumen; sin `n`, agrega un punto al final (entra sobre tablas).",
       "esquema": {
         "type": "object",
         "properties": {
@@ -23555,10 +23669,34 @@
             "enum": [
               "pendiente",
               "en_tratamiento",
+              "tratado",
               "votado",
               "comision",
               "retirado"
             ]
+          },
+          "datos": {
+            "type": "object",
+            "properties": {
+              "titulo": {
+                "type": "string"
+              },
+              "expediente": {
+                "type": "string"
+              },
+              "autor": {
+                "type": "string"
+              },
+              "comision": {
+                "type": "string"
+              },
+              "mayoria": {
+                "type": "string"
+              },
+              "resumen": {
+                "type": "string"
+              }
+            }
           },
           "resultado": {
             "type": "string"
@@ -23579,7 +23717,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 533
+        "linea": 544
       },
       "roles": [
         "asistente",
@@ -23591,7 +23729,7 @@
       "nombre": "orden_del_dia_ver",
       "titulo": "Orden del día",
       "categoria": "oradores",
-      "descripcion": "Los puntos con su estado (pendiente, en_tratamiento, votado, comision, retirado), cuando se trataron y el resultado; el punto actual; el uso de la palabra por orador (y por punto); y, si se esta grabando, los capitulos por punto para pegar en YouTube.",
+      "descripcion": "Los puntos con su estado (pendiente, en_tratamiento, tratado, votado, comision, retirado), cuando se trataron y el resultado; el punto actual; el uso de la palabra por orador (y por punto); y, si se esta grabando, los capitulos por punto para pegar en YouTube.",
       "esquema": {
         "type": "object",
         "properties": {}
@@ -23607,7 +23745,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 515
+        "linea": 526
       },
       "roles": [
         "asistente",
@@ -23737,7 +23875,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 362
+        "linea": 363
       },
       "roles": [
         "asistente",
@@ -23872,7 +24010,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 459
+        "linea": 467
       },
       "roles": [
         "asistente",
@@ -23900,7 +24038,100 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 448
+        "linea": 456
+      },
+      "roles": [
+        "asistente",
+        "recepcion",
+        "vigilante"
+      ]
+    },
+    {
+      "nombre": "sesion_accion",
+      "titulo": "Abrir, pausar o levantar la sesión",
+      "categoria": "oradores",
+      "descripcion": "Lo que ordena la presidencia, y SOLO cuando lo ordeno: `abrir` (pide quorum; con `motivo` abre en minoria y va al acta), `cuarto_intermedio` (tapa y calla todas las salidas; `minutos` pone la hora de vuelta), `reservar` (ademas frena grabaciones y transcripcion; pide `motivo`), `reanudar` (vuelve a salir al aire), `levantar`, `nueva` (con `con_pendientes`, el orden del dia queda con lo que no se trato). Con la sesion levantada, `publicar` deja lo decidido en la pagina para buscarlo despues y `retirar` lo saca. `presente` y `ausente` marcan a `integrante` (su id, de sesion_ver) en su banca.",
+      "esquema": {
+        "type": "object",
+        "required": [
+          "accion"
+        ],
+        "properties": {
+          "accion": {
+            "type": "string",
+            "enum": [
+              "abrir",
+              "cuarto_intermedio",
+              "reservar",
+              "reanudar",
+              "levantar",
+              "nueva",
+              "publicar",
+              "retirar",
+              "presente",
+              "ausente"
+            ]
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "minutos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "con_pendientes": {
+            "type": "boolean"
+          },
+          "integrante": {
+            "type": "string"
+          }
+        }
+      },
+      "clase": "aire",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "sesion abrir cuarto intermedio receso reservada secreta reanudar levantar asistencia presente ausente",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpTransmisionTools.cpp",
+        "linea": 595
+      },
+      "roles": [
+        "asistente",
+        "recepcion",
+        "vigilante"
+      ],
+      "aire": {
+        "cuando": "siempre",
+        "por_que": "abre, tapa o destapa la sesion que sale al aire"
+      }
+    },
+    {
+      "nombre": "sesion_ver",
+      "titulo": "En qué está la sesión",
+      "categoria": "oradores",
+      "descripcion": "La sesion del cuerpo: si esta sin abrir, abierta, en cuarto intermedio, reservada o levantada; quien esta en su banca; la votacion en curso con cuantos votos hay y quienes faltan; y lo que fue pasando, con su hora.",
+      "esquema": {
+        "type": "object",
+        "properties": {}
+      },
+      "clase": "lectura",
+      "hilo": "interfaz",
+      "soloLectura": true,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "sesion concejo estado presentes bancas votacion en curso faltan votar",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpTransmisionTools.cpp",
+        "linea": 583
       },
       "roles": [
         "asistente",
@@ -24736,7 +24967,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 609
+        "linea": 610
       },
       "roles": [
         "asistente"
@@ -24781,7 +25012,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 712
+        "linea": 713
       },
       "roles": [
         "asistente"
@@ -24807,7 +25038,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 671
+        "linea": 672
       },
       "roles": [
         "asistente"
@@ -24841,7 +25072,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 758
+        "linea": 759
       },
       "roles": [
         "asistente"
@@ -25219,7 +25450,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 982
+        "linea": 983
       },
       "roles": [
         "asistente"
@@ -25253,7 +25484,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 1048
+        "linea": 1049
       },
       "roles": [
         "asistente"
@@ -25287,7 +25518,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 1014
+        "linea": 1015
       },
       "roles": [
         "asistente"
@@ -25313,7 +25544,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 1068
+        "linea": 1069
       },
       "roles": [
         "asistente"
@@ -25449,7 +25680,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 850
+        "linea": 851
       },
       "roles": [
         "asistente"
@@ -25710,7 +25941,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 921
+        "linea": 922
       },
       "roles": [
         "asistente"
@@ -25736,7 +25967,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 824
+        "linea": 825
       },
       "roles": [
         "asistente"
@@ -25805,7 +26036,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPantallaTools.cpp",
-        "linea": 550
+        "linea": 551
       },
       "roles": [
         "asistente"
@@ -26506,7 +26737,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 236
+        "linea": 249
       },
       "roles": [
         "asistente",
@@ -26540,7 +26771,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 462
+        "linea": 475
       },
       "roles": [
         "asistente",
@@ -26567,7 +26798,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 356
+        "linea": 369
       },
       "roles": [
         "asistente",
@@ -26734,7 +26965,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 521
+        "linea": 534
       },
       "roles": [
         "asistente",
@@ -26761,7 +26992,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 194
+        "linea": 196
       },
       "roles": [
         "asistente",
@@ -26775,7 +27006,7 @@
       "nombre": "quorum_regla",
       "titulo": "Reglas de quórum y mayoría",
       "categoria": "preguntas",
-      "descripcion": "Las reglas del cuerpo: `miembros` (cuantos lo integran; 0 = los del padron con voto), `minimo` para sesionar (\"mitad_mas_uno\" o un numero) y la `mayoria` de fabrica para aprobar (simple, absoluta, dos_tercios_presentes, dos_tercios_miembros). Sin argumentos, las muestra.",
+      "descripcion": "Las reglas del cuerpo: `miembros` (cuantos lo integran; 0 = los del padron con voto), `minimo` para sesionar (\"mitad_mas_uno\" o un numero) y la `mayoria` de fabrica para aprobar (simple, absoluta, absoluta_miembros, dos_tercios_presentes, dos_tercios_miembros, tres_cuartos_presentes, tres_cuartos_miembros). Sin argumentos, las muestra.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -26791,8 +27022,11 @@
             "enum": [
               "simple",
               "absoluta",
+              "absoluta_miembros",
               "dos_tercios_presentes",
-              "dos_tercios_miembros"
+              "dos_tercios_miembros",
+              "tres_cuartos_presentes",
+              "tres_cuartos_miembros"
             ]
           }
         }
@@ -26869,7 +27103,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 253
+        "linea": 266
       },
       "roles": [
         "asistente",
@@ -26908,7 +27142,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 312
+        "linea": 325
       },
       "roles": [
         "asistente",
@@ -26922,15 +27156,26 @@
       "nombre": "votacion_resultado_oficial",
       "titulo": "Cargar el resultado oficial de una votación",
       "categoria": "preguntas",
-      "descripcion": "El resultado OFICIAL (el del tablero del recinto o el que lee Secretaria), que es el que va al acta: `asunto`, `afirmativos`, `negativos`, `abstenciones` (o `csv` nominal «nombre;voto» por linea), `mayoria` (si no, la de quorum_regla) y `punto` del orden del dia. Calcula si se aprobo y lo publica en el bus (sesion/votacion). La urna del publico es otra cosa (consulta).",
+      "descripcion": "El resultado OFICIAL (el del tablero del recinto o el que lee Secretaria), que es el que va al acta: `asunto`, `afirmativos`, `negativos`, `abstenciones` (o `csv` nominal «nombre;voto» por linea), `mayoria` (si no, la de quorum_regla) y `punto` del orden del dia. Calcula si se aprobo y lo publica en el bus (sesion/votacion). `desempate`: el voto de quien preside si empato. Con `anular` (1 = la primera) y `motivo` deja sin efecto una mal cargada: queda en el acta con su motivo. La urna del publico es otra cosa (consulta).",
       "esquema": {
         "type": "object",
-        "required": [
-          "asunto"
-        ],
         "properties": {
           "asunto": {
             "type": "string"
+          },
+          "anular": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "desempate": {
+            "type": "string",
+            "enum": [
+              "afirmativo",
+              "negativo"
+            ]
           },
           "afirmativos": {
             "type": "integer",
@@ -26956,8 +27201,11 @@
             "enum": [
               "simple",
               "absoluta",
+              "absoluta_miembros",
               "dos_tercios_presentes",
-              "dos_tercios_miembros"
+              "dos_tercios_miembros",
+              "tres_cuartos_presentes",
+              "tres_cuartos_miembros"
             ]
           },
           "punto": {
@@ -26977,7 +27225,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpPreguntaTools.cpp",
-        "linea": 204
+        "linea": 206
       },
       "roles": [
         "asistente",
@@ -27434,7 +27682,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpQrTools.cpp",
-        "linea": 357
+        "linea": 359
       },
       "roles": [
         "asistente",
@@ -27478,7 +27726,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpQrTools.cpp",
-        "linea": 375
+        "linea": 377
       },
       "roles": [
         "asistente",
@@ -31138,7 +31386,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 322
+        "linea": 328
       },
       "roles": [
         "asistente"
@@ -31170,7 +31418,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 358
+        "linea": 364
       },
       "roles": [
         "asistente"
@@ -31826,7 +32074,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 233
+        "linea": 237
       },
       "roles": [
         "asistente"
@@ -31865,7 +32113,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpMando.cpp",
-        "linea": 295
+        "linea": 301
       },
       "roles": [
         "asistente"
@@ -34123,7 +34371,7 @@
       "nombre": "cc_activar",
       "titulo": "Prender los subtitulos ocultos",
       "categoria": "traduccion",
-      "descripcion": "`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: 608 (de fabrica: CEA-608 dentro del video de la transmision y de cada destino), youtube_http (la API de subtitulos de YouTube: `url` de ingesta del evento) o ambos.",
+      "descripcion": "`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: youtube_http (la API de subtitulos de YouTube: `url` de ingesta del evento; es el unico que hoy le llega a quien mira), 608 (de fabrica: dentro del video; TODAVIA NO SALE, solo queda escrito aca) o ambos. En la respuesta, `llega` dice si alguien los va a ver: si es false, no prometas subtitulos en el vivo.",
       "esquema": {
         "type": "object",
         "required": [
@@ -34183,7 +34431,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 218
+        "linea": 219
       },
       "roles": [
         "asistente"
@@ -34242,7 +34490,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 232
+        "linea": 233
       },
       "roles": [
         "asistente"
@@ -34873,7 +35121,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 247
+        "linea": 248
       },
       "roles": [
         "asistente"
@@ -34918,7 +35166,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 264
+        "linea": 265
       },
       "roles": [
         "asistente"
@@ -34951,7 +35199,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 315
+        "linea": 316
       },
       "roles": [
         "asistente"
@@ -34984,7 +35232,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 299
+        "linea": 300
       },
       "roles": [
         "asistente"
@@ -35673,7 +35921,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpTransmisionTools.cpp",
-        "linea": 332
+        "linea": 333
       },
       "roles": [
         "asistente"
