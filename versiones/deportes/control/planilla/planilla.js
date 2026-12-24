@@ -176,7 +176,7 @@
       }
       if (carga) Object.assign(datos, { tantosLocal: x.l, tantosVisitante: x.v });
       if (empata()) Object.assign(datos, { penalesLocal: x.pl, penalesVisitante: x.pv });
-      if (await pedir(carga ? "resultado" : "terminar", datos)) cerrar();
+      if (carga ? await pedir("resultado", datos) : await pedir("terminar", datos)) cerrar();
     });
     const empata = () => (carga ? hayQueDesempatar(p, x.l, x.v) : false);
     const pen = caja("pregunta", el("p", "suave", t("Empataron y uno tiene que pasar. ¿Cómo salieron los penales?")),
