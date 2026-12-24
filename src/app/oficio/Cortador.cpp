@@ -6,6 +6,7 @@
 #include "persist/Escritor.hpp"
 
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -24,15 +25,25 @@ QString parcial(const QString& salida) {
     return f.dir().filePath(f.completeBaseName() + ".parcial." + f.suffix()); // ffmpeg elige el formato por la extensión
 }
 
+/// Corre ffmpeg y lo espera, siempre en el hilo del disco (`fondo_`). Falso si no arrancó, pasó `topeMs`
+/// (0: sin tope) o ya no hace falta (`dejar`).
+bool correr(QProcess& p, const QString& ffmpeg, const QStringList& a, const std::atomic<bool>& dejar, qint64 topeMs = 0) {
+    QElapsedTimer t;
+    t.start();
+    p.start(ffmpeg, a);
+    while (!p.waitForFinished(200) && p.state() != QProcess::NotRunning)
+        if (dejar || (topeMs > 0 && t.elapsed() > topeMs)) p.kill();
+    return p.error() != QProcess::FailedToStart && p.exitStatus() == QProcess::NormalExit;
+}
+
 /// Cuánto dura un video, en segundos; 0 si no lo dice (se cortó la luz mientras se escribía).
 ///
 /// Un tramo puede empezar de cero o seguir con el reloj de la grabación entera («start: 900»). En el segundo
 /// caso, unos escriben como duración el largo y otros la hora en que termina: si es bastante más que el
 /// comienzo, es la hora. (Los tramos son todos del mismo largo: el largo de uno nunca pasa su comienzo.)
-double dura(const QString& ffmpeg, const QString& archivo) {
+double dura(const QString& ffmpeg, const QString& archivo, const std::atomic<bool>& dejar) {
     QProcess p;
-    p.start(ffmpeg, {"-nostdin", "-hide_banner", "-i", archivo});
-    if (!p.waitForFinished(20000)) return 0;
+    if (!correr(p, ffmpeg, {"-nostdin", "-hide_banner", "-i", archivo}, dejar, 20000)) return 0;
     static const QRegularExpression re(QStringLiteral("Duration: (\\d+):(\\d+):(\\d+\\.\\d+)(?:, start: (\\d+\\.\\d+))?"));
     const auto m = re.match(QString::fromUtf8(p.readAllStandardError()));
     if (!m.hasMatch()) return 0;
@@ -46,14 +57,14 @@ struct Entrada {
     QString archivo, lista; ///< `lista`: el contenido, si son varios
     qint64 desde = 0, hasta = 0;
 };
-Entrada entradaPara(const QString& ffmpeg, const QStringList& tramos, qint64 desde, qint64 hasta) {
+Entrada entradaPara(const QString& ffmpeg, const QStringList& tramos, qint64 desde, qint64 hasta, const std::atomic<bool>& dejar) {
     if (tramos.size() == 1) return {tramos[0], {}, desde, hasta};
     QStringList lineas;
     double ini = 0, corrido = 0;
     QString primero;
     for (qsizetype i = 0; i < tramos.size(); ++i) {
         const bool ultimo = i + 1 == tramos.size();
-        const double d = dura(ffmpeg, tramos[i]);
+        const double d = dura(ffmpeg, tramos[i], dejar);
         const double fin = ini + d;
         if (fin > desde - Cortador::kMargenSeg || ultimo) {
             if (lineas.isEmpty()) corrido = ini, primero = tramos[i], lineas << "ffconcat version 1.0";
@@ -85,10 +96,8 @@ QStringList emparejar(const QString& ffmpeg, Entrada& e, const QString& salida, 
         const QString copia = parcial(salida) + "." + QString::number(copias.size()) + ".mkv";
         copias << copia;
         QProcess p;
-        p.start(ffmpeg, {"-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", a, "-map", "0:v?", "-map", "0:a?", "-c", "copy", copia});
-        while (!p.waitForFinished(200) && p.state() != QProcess::NotRunning)
-            if (dejar) p.kill();
-        if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0 || p.error() == QProcess::FailedToStart) {
+        if (!correr(p, ffmpeg, {"-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", a, "-map", "0:v?", "-map", "0:a?", "-c", "copy", copia}, dejar) ||
+            p.exitCode() != 0) {
             error = true;
             break;
         }
@@ -221,7 +230,7 @@ void Cortador::seguir() {
         QStringList prestados;
         const QStringList tramos = tramosDe(archivo);
         if (tramos.isEmpty()) error = decir(traducir("oficio", "No está la grabación: fijate si se movió o si el disco está conectado."));
-        else if (e = entradaPara(ffmpeg, tramos, desde, hasta); e.archivo.isEmpty()) error = decir(traducir("oficio", "La grabación termina antes de esa parte."));
+        else if (e = entradaPara(ffmpeg, tramos, desde, hasta, dejar_); e.archivo.isEmpty()) error = decir(traducir("oficio", "La grabación termina antes de esa parte."));
         else if (!carpeta.mkpath(".")) error = decir(traducir("oficio", "No se puede escribir en la carpeta de la grabación."));
         else {
             const QString nombre = nombreDeArchivo(titulo);
