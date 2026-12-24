@@ -33,6 +33,8 @@ Item {
     property string opciones: ""
     /// Sobre cuánto se mide (los votos o el coeficiente de los que podían): llena la barra. Vacío: la que más sacó.
     property string sobre: ""
+    /// Una secreta con muy pocos votos: no se dice el reparto. Si viene, no hay barras y se dice esto.
+    property string reservado: ""
     property string votaron: ""
     property string habilitados: ""
     property string forma: "auto"
@@ -86,6 +88,7 @@ Item {
     readonly property string cual: forma !== "auto" && (forma === "totales" || forma === "franja" || lista.length > 0) ? forma
                                    : propias.length > 0 || lista.length === 0 || lista.length > 120 ? "totales" : "hemiciclo"
     readonly property var barras: {
+        if (reservado !== "") return []
         if (propias.length > 0) {
             // Sin verde ni rojo: ninguna opción es «la buena». La que va primera, con el color del tema.
             const cuanto = o => o.peso !== undefined && o.peso !== null && o.peso !== "" ? Number(o.peso) : Number(o.votos) || 0
@@ -289,7 +292,10 @@ Item {
             readonly property bool solo: raiz.cual === "totales"
             x: solo ? 260 : 1230; y: 330
             width: solo ? 1400 : 580; height: 640
-            Barras { visible: raiz.seVe; width: parent.width; height: parent.height - 190; letra: parent.solo ? (raiz.barras.length > 5 ? 28 : 40) : 32 }
+            Barras { visible: raiz.seVe && raiz.reservado === ""; width: parent.width; height: parent.height - 190; letra: parent.solo ? (raiz.barras.length > 5 ? 28 : 40) : 32 }
+            Letra { visible: raiz.seVe && raiz.reservado !== ""; width: parent.width; height: parent.height - 190; text: raiz.reservado; color: raiz.c.tenue
+                    wrapMode: Text.WordWrap; verticalAlignment: Text.AlignVCenter; horizontalAlignment: parent.solo ? Text.AlignHCenter : Text.AlignLeft
+                    fontSizeMode: Text.Fit; minimumPixelSize: 24; font { pixelSize: parent.solo ? 44 : 34; weight: Font.DemiBold } }
             Resultado { width: parent.width; height: parent.solo ? 130 : 150; y: raiz.seVe ? parent.height - height : (parent.height - height) / 2 }
         }
     }

@@ -4624,6 +4624,11 @@
         <translation>votes out of %1</translation>
     </message>
     <message>
+        <location line="+0"/>
+        <source>voto de %1</source>
+        <translation>vote of %1</translation>
+    </message>
+    <message>
         <location line="+8"/>
         <source>Ya votaron todos.</source>
         <translation>Everyone has voted.</translation>
@@ -4704,7 +4709,12 @@
         <translation>If your bylaws let the chair decide it:</translation>
     </message>
     <message>
-        <location line="-51"/>
+        <location line="+38"/>
+        <source>En lo que se ve sale el resultado, sin decir quién votó qué.</source>
+        <translation>What&apos;s on screen shows the result, without saying who voted what.</translation>
+    </message>
+    <message>
+        <location line="-89"/>
         <source>Anotar</source>
         <translation>Record it</translation>
     </message>
@@ -4805,11 +4815,6 @@
         <location line="+1"/>
         <source>En lo que se ve sale cuántos votaron, no qué votaron.</source>
         <translation>Viewers see how many have voted, not what they voted.</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>En lo que se ve sale el resultado, sin nombres.</source>
-        <translation>Viewers see the result, without names.</translation>
     </message>
 </context>
 <context>
@@ -13119,7 +13124,7 @@ The previous PIN and the entries requested with it stop working.</translation>
 <context>
     <name>Configuraciones</name>
     <message>
-        <location filename="../src/app/arranque/Configuraciones.cpp" line="+608"/>
+        <location filename="../src/app/arranque/Configuraciones.cpp" line="+611"/>
         <source>ya hay un evento «%1»</source>
         <translation>there&apos;s already an event “%1”</translation>
     </message>
@@ -76846,7 +76851,7 @@ Data (from %2): %3</translation>
         <translation>%1: schema %2 → %3</translation>
     </message>
     <message>
-        <location filename="../src/core/persist/ArchivoConfig.cpp" line="+222"/>
+        <location filename="../src/core/persist/ArchivoConfig.cpp" line="+223"/>
         <source>%1: lo escribió una versión más nueva (esta escribe el esquema %2): no se pisa, el cambio queda sin guardar</source>
         <translation>%1: written by a newer version (this one writes schema %2): it isn&apos;t overwritten, the change stays unsaved</translation>
     </message>
@@ -76879,21 +76884,21 @@ Data (from %2): %3</translation>
 <context>
     <name>configuraciones</name>
     <message>
-        <location filename="../src/app/arranque/Configuraciones.cpp" line="-978"/>
-        <location line="+83"/>
+        <location filename="../src/app/arranque/Configuraciones.cpp" line="-981"/>
+        <location line="+84"/>
         <location line="+53"/>
         <source>no se pudo copiar %1: %2</source>
         <translation>couldn&apos;t copy %1: %2</translation>
     </message>
     <message>
         <location line="-22"/>
-        <location line="+202"/>
+        <location line="+204"/>
         <location line="+82"/>
         <source>no se pudo crear %1: %2</source>
         <translation>couldn&apos;t create %1: %2</translation>
     </message>
     <message>
-        <location line="-280"/>
+        <location line="-282"/>
         <source>no se pudo copiar: %1</source>
         <translation>couldn&apos;t copy: %1</translation>
     </message>
@@ -76903,7 +76908,7 @@ Data (from %2): %3</translation>
         <translation>couldn&apos;t walk %1: %2</translation>
     </message>
     <message>
-        <location line="+96"/>
+        <location line="+98"/>
         <source>el nombre tiene que tener entre 1 y 60 letras</source>
         <translation>the name must be between 1 and 60 characters</translation>
     </message>
@@ -119822,7 +119827,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Nobody voted.</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+17"/>
+        <source>Fue secreta y votaron muy pocos: no se dice cuántos votos tuvo cada opción.</source>
+        <translation>It was secret and very few voted: how many votes each option got is not shown.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Todavía no alcanza para decidir</source>
         <translation>Not enough yet to decide</translation>
     </message>
@@ -119852,7 +119862,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>NO QUORUM</translation>
     </message>
     <message>
-        <location line="-298"/>
+        <location line="-301"/>
         <source>Se perdió el quórum: fijate si pueden seguir votando.</source>
         <translation>The quorum was lost: check whether you can go on voting.</translation>
     </message>
