@@ -27,4 +27,5 @@ button:active { transform: scale(.97); }
 :is(button, input):focus-visible { outline: 3px solid var(--fuerte); outline-offset: 2px; }
 #anotar { width: 100%; min-height: 58px; font-size: 18px; margin-bottom: 14px; }
 #nota, #mas { margin: 10px 4px 16px; color: var(--tenue); }
+#lleno { margin: 0 0 14px; padding: 12px 16px; border: 2px solid var(--aviso); border-radius: 14px; background: var(--tarjeta); font-weight: 700; }
 .cubre { background: var(--fondo); }

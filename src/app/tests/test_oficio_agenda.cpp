@@ -7,7 +7,8 @@
 //   4. Empezar, terminar, volver, sumar, recuperar, mover y cancelar.
 //   5. Lo público no trae nada privado.
 //   6. Los auspiciantes: veces y tiempo en pantalla.
-//   7. Lo que ve el programa: la vista, el nombre en pantalla y dónde quedó cada charla en la grabación.
+//   7. El programa pegado de una planilla, dos salas en una computadora, volver atrás y los paneles.
+//   8. Lo que ve el programa: la vista, el nombre en pantalla y dónde quedó cada charla en la grabación.
 //
 // Puro: el reloj es un número.
 // ============================================================================
@@ -202,19 +203,39 @@ void auspiciantes() {
 /// Con su escena dicha, se cuenta solo: la que ve el público entra y la que no, sale.
 void auspiciantesPorEscena() {
     Agenda g = unDia();
-    g.hacer("auspiciante", {{"nombre", "Molino Sur"}, {"escena", "Marcas"}}, a(14, 8, 0));
+    const auto vivo = [](int h, int mi) {
+        agenda::Momento m = a(14, h, mi);
+        m.transmiteDesdeMs = a(14, 8, 30).ahoraMs;
+        return m;
+    };
+    g.hacer("auspiciante", {{"nombre", "Molino Sur"}, {"escena", "Marcas"}, {"logo", "img/molino.png"}}, a(14, 8, 0));
     g.hacer("auspiciante", {{"nombre", "Banco Ribera"}}, a(14, 8, 0));
     const auto cuenta = [&](int i, int h, int mi) { return agenda::calcular(g.datos, a(14, h, mi))["auspiciantes"][i]; };
-    g.hacer("auspicio", {{"id", "a2"}, {"puesto", true}}, a(14, 9, 0));
-    CHECK(g.hacer("auspicio_escena", {{"escena", "Marcas"}}, a(14, 9, 0)), "sale su escena");
-    g.hacer("auspicio_escena", {{"escena", "Marcas"}}, a(14, 9, 1)); // la misma: no cuenta otra vez
+    g.hacer("auspicio_escena", {{"escena", "Marcas"}}, a(14, 8, 10));
+    CHECK(cuenta(0, 8, 20)["veces"] == 0, "grabar sin transmitir no cuenta");
+    g.hacer("auspicio", {{"id", "a2"}, {"puesto", true}}, vivo(9, 0));
+    CHECK(g.hacer("auspicio_escena", {{"escena", "Marcas"}}, vivo(9, 0)), "sale su escena");
+    g.hacer("auspicio_escena", {{"escena", "Marcas"}}, vivo(9, 1)); // la misma: no cuenta otra vez
     CHECK(cuenta(0, 9, 2)["veces"] == 1 && cuenta(0, 9, 2)["total"] == 120, "una vez, dos minutos");
-    g.hacer("auspicio_escena", {{"escena", "General"}}, a(14, 9, 3));
+    g.hacer("auspicio_escena", {{"escena", "General"}}, vivo(9, 3));
     CHECK(cuenta(0, 9, 30)["total"] == 180, "al cambiar de escena, para");
     CHECK(cuenta(1, 9, 3)["total"] == 180, "el que se cuenta a mano sigue como estaba");
-    g.hacer("auspicio_escena", {{"escena", ""}}, a(14, 9, 4));
+    g.hacer("auspicio_escena", {{"escena", ""}}, vivo(9, 4));
     CHECK(cuenta(0, 9, 30)["veces"] == 1, "sin nadie mirando, nada");
     CHECK(agenda::publico(g.datos, a(14, 9, 30)).dump().find("Marcas") == std::string::npos, "la escena no se publica");
+
+    // El programa se cerró de golpe a las 9:04 y se abre a las 13.
+    g.hacer("auspicio_corte", {{"alAbrir", true}}, a(14, 13, 0));
+    CHECK(cuenta(1, 14, 0)["total"] == 240 && cuenta(1, 14, 0)["desdeMs"] == 0, "al abrir no suma el tiempo apagado");
+    const std::string informe = agenda::archivo(g.datos, "auspiciantes", a(14, 14, 0))["texto"];
+    CHECK(informe.find("2026-05-14  09:00  00:03:00") != std::string::npos, "una fila por aparición, con su hora");
+
+    // En las pausas, la escena del programa con los logos cuenta para los que tienen uno.
+    g.hacer("pantalla", {{"escena", "Programa"}, {"apoyo", true}}, a(14, 15, 0));
+    g.hacer("auspicio_escena", {{"escena", "Programa"}}, vivo(15, 0));
+    g.hacer("auspicio_escena", {{"escena", "General"}}, vivo(15, 5));
+    CHECK(cuenta(0, 16, 0)["total"] == 480 && cuenta(1, 16, 0)["total"] == 240, "cinco minutos más, solo el que tiene logo");
+    CHECK(g.hacer("auspicio_cero", json::object(), a(14, 16, 0)) && cuenta(0, 16, 0)["total"] == 0 && cuenta(0, 16, 0)["veces"] == 0, "en cero");
 }
 
 void enElPrograma() {
@@ -254,6 +275,7 @@ void enElPrograma() {
     CHECK(enCurso()["sala"] == "B" && enCurso()["actual"] == "c4", "y la ventana la sigue");
     CHECK(efectos()[0]["valores"]["cargo"] == "Taller", "sin cargo, la charla");
 
+    CHECK(hacer("al_aire", {{"sala", "A"}}).empty(), "vuelve a transmitirse la primera");
     alas(9, 30);
     CHECK(hacer("empezar", {{"sala", "A"}}).empty(), "la que sigue");
     m.grabaArchivo = "dia1-2.mkv"; // se volvió a grabar en otro archivo
@@ -279,6 +301,7 @@ void enElPrograma() {
     CHECK(hacer("avisar", {{"texto", " Más cerca del micrófono "}, {"sala", "A"}}).empty(), "el mensaje");
     CHECK(ba::app::oficio::publico(o.vista(d, m))["avisos"]["A"] == "Más cerca del micrófono", "lo lee el reloj");
     CHECK(!hacer("avisar", {{"texto", std::string(200, 'x')}, {"sala", "A"}}).empty(), "uno largo no se lee de lejos");
+    hacer("al_aire", {{"sala", "B"}});
     CHECK(hacer("avisar", {{"texto", "Hola"}}).empty() && o.vista(d, m)["avisos"]["B"] == "Hola", "sin sala, la que se transmite");
     CHECK(hacer("avisar", {{"texto", ""}, {"sala", "B"}}).empty() && !o.vista(d, m)["avisos"].contains("B"), "vacío, lo saca");
     CHECK(hacer("terminar", {{"sala", "A"}}).empty() && o.vista(d, m)["avisos"].empty(), "al terminar se va");
@@ -311,6 +334,8 @@ void enLaImagen() {
     CHECK(p["ahora"]["despues"] == "10:10 | Tres | Bruno | ", "y qué viene");
     CHECK(g.hacer("pantalla", {{"tema", "neon"}, {"destacado", "#ff8261"}}, a(14, 9, 50)), "un tema propio");
     CHECK(!g.hacer("pantalla", {{"fondo", "rojo"}}, a(14, 9, 50)), "un color mal escrito no entra");
+    CHECK(!g.hacer("pantalla", {{"fondo", "#FF8261"}}, a(14, 9, 50)), "ni el mismo que el destacado");
+    CHECK(g.hacer("pantalla", {{"cuantas", 40}}, a(14, 9, 50)) && g.datos["pantalla"]["cuantas"] == 10, "cuántas se ven, hasta diez");
     p = agenda::enPantalla(agenda::calcular(g.datos, a(14, 9, 50)));
     CHECK(p["ahora"]["tema"] == "neon" && p["ahora"]["destacado"] == "#ff8261", "le gana al de la ventana");
     CHECK(!agenda::publico(g.datos, a(14, 9, 50)).contains("papeles"), "quién firma no se publica");
@@ -318,18 +343,118 @@ void enLaImagen() {
 
 void capitulosDelDia() {
     Agenda g;
-    CHECK(g.hacer("cargar", {{"texto", "2026-05-14\n09:00; 30; Ana; Uno\n09:30; 30; ; Café\n10:00; 30; Bruno; Tres"}}, a(14, 8, 0)), "carga");
+    CHECK(g.hacer("cargar", {{"texto", "2026-05-14\n09:00; 30; Ana; Uno\n09:30; 30; ; Café\n10:00; 30; Bruno; Tres\n\n2026-05-15\n09:00; 30; Eva; Cuatro\n09:30; 30; Luz; Cinco\n10:00; 30; Sol; Seis"}}, a(14, 8, 0)), "carga");
     const auto en = [](int hora, int minuto) {
         agenda::Momento m = a(14, hora, minuto);
         m.grabaDesdeMs = a(14, 8, 45).ahoraMs;
         m.grabaArchivo = "dia.mkv";
         return m;
     };
-    const auto caps = [&] { return agenda::calcular(g.datos, en(11, 0))["capitulos"].get<std::string>(); };
-    CHECK(caps().empty(), "sin grabar no hay");
-    CHECK(g.hacer("empezar", json::object(), en(9, 0)) && caps().empty(), "con dos no alcanza");
+    const auto caps = [&](const char* dia = "2026-05-14", const char* de = "grabacion") {
+        const json d = agenda::calcular(g.datos, en(11, 0));
+        for (const json& v : d["capitulos"])
+            if (v["dia"] == dia && v["de"] == de) return v;
+        return json{{"marcas", 0}, {"texto", ""}};
+    };
+    CHECK(caps()["marcas"] == 0, "sin grabar no hay");
+    g.hacer("cambiar", {{"id", "c1"}, {"publicarVideo", true}}, a(14, 8, 0));
+    CHECK(g.hacer("empezar", json::object(), en(9, 0)) && caps()["texto"] == "" && caps()["marcas"] == 2, "con dos no alcanza, y se sabe cuántos hay");
     CHECK(g.hacer("empezar", json::object(), en(9, 30)) && g.hacer("empezar", json::object(), en(10, 0)), "todas");
-    CHECK(caps() == "0:00:00 Inicio\n0:15:00 Uno - Ana\n0:45:00 Café\n1:15:00 Tres - Bruno\n", "como los lee YouTube");
+    CHECK(caps()["texto"] == "0:00:00 Inicio\n0:15:00 Uno - Ana\n0:45:00 Café\n1:15:00 Tres\n", "como los lee YouTube, y sin el nombre de quien no dio permiso");
+    CHECK(g.hacer("volver", {{"id", "c3"}}, en(10, 1)) && g.hacer("cancelar", {{"id", "c3"}}, en(10, 2)), "la tercera no se hace");
+    CHECK(agenda::calcular(g.datos, en(11, 0))["capitulos"].dump().find("Tres") == std::string::npos, "y no deja su marca");
+
+    // El segundo día no se lleva los del primero, y los del vivo se cuentan desde que se salió.
+    const auto otroDia = [](int hora, int minuto) {
+        agenda::Momento m = a(15, hora, minuto);
+        m.grabaDesdeMs = a(15, 8, 30).ahoraMs;
+        m.grabaArchivo = hora < 10 ? "dos.mkv" : "dos-002.mkv"; // la misma grabación, en otro archivo
+        m.transmiteDesdeMs = a(15, 8, 50).ahoraMs;
+        return m;
+    };
+    for (const int minuto : {0, 30, 60}) CHECK(g.hacer("empezar", {{"dia", "2026-05-15"}}, otroDia(9 + minuto / 60, minuto % 60)), "el segundo día");
+    CHECK(caps()["marcas"] == 3, "los del primer día siguen");
+    CHECK(caps("2026-05-15")["texto"] == "0:00:00 Inicio\n0:30:00 Cuatro\n1:00:00 Cinco\n1:30:00 Seis\n", "la grabación en dos archivos es una sola cuenta");
+    CHECK(caps("2026-05-15", "vivo")["texto"] == "0:00:00 Inicio\n0:10:00 Cuatro\n0:40:00 Cinco\n1:10:00 Seis\n", "contados desde que empezó el vivo");
+}
+
+/// Lo que se pega de una planilla de verdad.
+void programaPegado() {
+    Agenda g;
+    CHECK(g.hacer("cargar", {{"texto", "2026-05-14\n09:00; 15; ; Apertura\n09:15; 30; Ana; Uno\n09:45; 15; ; Coffee break\n10:00; 30; ; Entrega de premios\n10:30; 60; ; Almuerzo\n18:00; 10; ; Palabras de cierre"}}, a(14, 8, 0)), "carga");
+    const auto tipo = [&](const char* id) { return charla(g.datos, id)["tipo"]; };
+    CHECK(tipo("c1") == "apertura" && tipo("c3") == "pausa" && tipo("c4") == "charla" && tipo("c5") == "pausa" && tipo("c6") == "cierre", "que falte quién habla no la hace una pausa");
+    CHECK(g.ultimo["nota"].get<std::string>().find("Coffee break, Almuerzo") != std::string::npos, "y dice cuáles quedaron como pausa");
+    g.hacer("empezar", json::object(), a(14, 9, 0));
+    CHECK(agenda::enPantalla(agenda::calcular(g.datos, a(14, 9, 1)))["programa"]["titulo"] == "Programa", "en la apertura no dice «Volvemos a las»");
+
+    Agenda h;
+    CHECK(h.hacer("cargar", {{"texto", "Día\tHora\tDuración\tTítulo\tOrador\tPreguntas\tIdioma\tA distancia\tQué es\tNotas\n"
+                                       "2026-05-14\t09:00:00\t40\tUno\tAna\t10\tInglés\tSí\t\tnada\n2026-05-14\t9:40\t20\tVisita a los pósteres\t\t\t\t\tPausa\t"}}, a(14, 8, 0)), "con encabezados, en otro orden");
+    const json una = charla(h.datos, "c1");
+    CHECK(una["hora"] == "09:00" && una["preguntasMin"] == 10 && una["idioma"] == "Inglés" && una["distancia"] == true && una["quien"] == "Ana", "cada columna en su campo");
+    CHECK(charla(h.datos, "c2")["tipo"] == "pausa", "lo que es, si se dice");
+    CHECK(!h.hacer("cargar", {{"texto", "2026-05-14\nhola; 30; Ana; Uno"}}, a(14, 8, 0)), "lo que no se entiende se rechaza");
+}
+
+/// Dos salas en una computadora: lo que se graba y se transmite es de una sola.
+void dosSalas() {
+    Agenda g;
+    g.hacer("cargar", {{"texto", "2026-05-14\n09:00; 60; Ana; Uno; ; Auditorio\n09:00; 60; Eva; Taller; ; Taller\n10:00; 60; Luz; Dos; ; Auditorio"}}, a(14, 8, 0));
+    const auto graba = [](int h, int mi) {
+        agenda::Momento m = a(14, h, mi);
+        m.grabaDesdeMs = a(14, 8, 30).ahoraMs;
+        m.grabaArchivo = "dia.mkv";
+        return m;
+    };
+    g.hacer("al_aire", {{"sala", "Auditorio"}}, graba(8, 40));
+    g.hacer("empezar", {{"sala", "Auditorio"}}, graba(9, 0));
+    g.hacer("empezar", {{"sala", "Taller"}}, graba(9, 5));
+    CHECK(charla(g.datos, "c1")["grabaArchivo"] == "dia.mkv" && charla(g.datos, "c2")["grabaArchivo"] == "", "la otra sala no está en esta grabación");
+    const json v = agenda::calcular(g.datos, graba(9, 10));
+    CHECK(v["enCurso"]["sala"] == "Auditorio" && v["porSala"]["Taller"]["actual"] == "c2", "se puede mirar la otra sin decir que sale");
+    g.hacer("al_aire", {{"sala", "Taller"}}, graba(9, 20));
+    CHECK(charla(g.datos, "c1")["grabaHastaSeg"] == 50 * 60 && charla(g.datos, "c2")["grabaDesdeSeg"] == 50 * 60, "al cambiar de sala, una termina y la otra empieza en el video");
+    g.hacer("terminar", {{"sala", "Taller"}}, graba(9, 30));
+    CHECK(charla(g.datos, "c2")["grabaHastaSeg"] == 60 * 60 && charla(g.datos, "c2")["partida"] == false, "entera");
+
+    // Una sala fija en la cartelera, con algo que quedó de ayer sin marcar.
+    Agenda h;
+    h.hacer("cargar", {{"texto", "2026-05-14\n09:00; 60; Ana; De ayer; ; A\n\n2026-05-15\n09:00; 60; Eva; De hoy; ; A"}}, a(14, 8, 0));
+    h.hacer("pantalla", {{"sala", "A"}}, a(14, 8, 0));
+    CHECK(agenda::enPantalla(agenda::calcular(h.datos, a(15, 8, 0)))["programa"]["programa"].get<std::string>().find("De hoy") != std::string::npos, "se ve lo de hoy");
+    h.hacer("cancelar", {{"id", "c1"}}, a(14, 20, 0));
+    CHECK(agenda::enPantalla(agenda::calcular(h.datos, a(14, 21, 0)))["programa"]["titulo"] == "A, viernes 15", "si es lo de mañana, lo dice");
+}
+
+/// Se tocó mal, o no vino: volver atrás y empezar otra.
+void volverAtras() {
+    Agenda g = unDia();
+    g.hacer("empezar", {{"id", "c2"}}, a(14, 9, 15)); // c1 no se hizo todavía
+    json v = agenda::calcular(g.datos, a(14, 9, 20));
+    CHECK(charla(v, "c1")["horaEstimada"] == "10:00" && v["enCurso"]["sigue"] == "c1", "la que se salteó queda como la que sigue");
+    g.hacer("empezar", {{"id", "c4"}}, a(14, 9, 30));
+    CHECK(charla(g.datos, "c2")["estado"] == "hecho", "empezar otra termina la que estaba");
+    CHECK(g.hacer("volver", {{"id", "c4"}}, a(14, 9, 31)) && charla(g.datos, "c2")["estado"] == "actual" && charla(g.datos, "c4")["estado"] == "pendiente", "y deshacerlo la devuelve");
+    g.hacer("cancelar", {{"id", "c6"}}, a(14, 9, 32));
+    CHECK(g.hacer("volver", {{"id", "c6"}}, a(14, 9, 33)) && charla(g.datos, "c6")["estado"] == "pendiente", "al final sí se hace");
+    CHECK(agenda::publico(g.datos, a(15, 9, 0))["actuales"].empty(), "la que quedó sin terminar no sigue en vivo al otro día");
+}
+
+/// En un panel, un nombre por vez.
+void nombresDelPanel() {
+    const ba::app::oficio::Oficio& o = *ba::app::oficio::buscar("agenda");
+    json d = o.vacio();
+    ba::app::oficio::Momento m;
+    m.medianoche = a(14, 0, 0).medianoche;
+    m.ahoraMs = a(14, 9, 0).ahoraMs;
+    const auto hacer = [&](const char* accion, const json& args) { return ba::app::oficio::hacer(o, d, accion, args, m); };
+    hacer("agregar", {{"titulo", "La ciudad"}, {"tipo", "panel"}, {"quien", "Ana Prado, Luis Sosa y Eva Lin"}, {"dia", "2026-05-14"}, {"hora", "09:00"}});
+    hacer("empezar", json::object());
+    CHECK(o.rotulos(o.vista(d, m))[0].contains("ocultar"), "al empezar no salen los tres juntos");
+    CHECK(o.vista(d, m)["privado"]["charlas"][0]["nombres"] == json::array({"Ana Prado", "Luis Sosa", "Eva Lin"}), "uno por uno");
+    CHECK(hacer("habla", {{"nombre", "Luis Sosa"}}).empty() && o.rotulos(o.vista(d, m))[0]["valores"]["nombre"] == "Luis Sosa", "el que tiene la palabra");
+    CHECK(!hacer("habla", {{"nombre", "Otro"}}).empty(), "alguien que no está");
 }
 } // namespace
 
@@ -343,6 +468,10 @@ int main() {
     enElPrograma();
     enLaImagen();
     capitulosDelDia();
+    programaPegado();
+    dosSalas();
+    volverAtras();
+    nombresDelPanel();
     std::printf(g_fallos == 0 ? "OK\n" : "%d fallos\n", g_fallos);
     return g_fallos == 0 ? 0 : 1;
 }

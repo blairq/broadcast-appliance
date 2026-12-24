@@ -27,11 +27,17 @@ ASPECTO = [
         {"clave": "titulo", "titulo": "Título", "tipo": "texto", "porDefecto": "Programa"},
         {"clave": "programa", "titulo": "Programa", "tipo": "texto", "porDefecto": EJEMPLO,
          "ayuda": "Una charla por línea: hora | título | quién habla | ahora, pausa o cancelada. Lo escribe la agenda."},
-        {"clave": "cuantas", "titulo": "Cuántas se ven", "tipo": "numero", "porDefecto": 7, "minimo": 2, "maximo": 10}, *ASPECTO])
+        {"clave": "cuantas", "titulo": "Cuántas se ven", "tipo": "numero", "porDefecto": 7, "minimo": 2, "maximo": 10},
+        {"clave": "evento", "titulo": "Evento y día", "tipo": "texto", "porDefecto": "", "ayuda": "Va arriba, chico. Lo escribe la agenda."},
+        {"clave": "mas", "titulo": "Cuando no entran todas", "tipo": "texto", "porDefecto": "+%1"},
+        {"clave": "apoyo", "titulo": "Encima de los logos", "tipo": "texto", "porDefecto": ""},
+        {"clave": "logos", "titulo": "Logos", "tipo": "texto", "porDefecto": "", "ayuda": "Un archivo por línea. Los escribe la agenda."}, *ASPECTO])
 def programa(valores):
     todos, n = dp.renglones(valores.get("programa")), dp.cuantos(valores)
     return {"qml": dp.armar((AQUI / "programa.qml").read_text("utf-8"), {
-        "titulo": str(valores.get("titulo") or ""), "renglones": todos[:n], "faltan": max(0, len(todos) - n), "colores": dp.colores(valores)})}
+        "titulo": str(valores.get("titulo") or ""), "renglones": todos[:n], "faltan": max(0, len(todos) - n),
+        "evento": str(valores.get("evento") or ""), "mas": str(valores.get("mas") or "+%1"), "apoyo": str(valores.get("apoyo") or ""), "logos": dp.logos(valores.get("logos")),
+        "colores": dp.colores(valores)})}
 
 
 @plugin.grafico(
@@ -43,6 +49,19 @@ def programa(valores):
 def ahora(valores):
     partes = [{"rotulo": r["hora"], "titulo": r["titulo"], "quien": r["quien"]} for k in ("ahora", "despues") for r in dp.renglones(valores.get(k))[:1]]
     return {"qml": dp.armar((AQUI / "ahora.qml").read_text("utf-8"), {"partes": partes, "colores": dp.colores(valores)})}
+
+
+@plugin.grafico(
+    "auspiciantes", titulo="Auspiciantes / Sponsors", ancho=1920, alto=1080, duracion_ms=700, cambio={"duracion": 300},
+    descripcion="Los logos de los auspiciantes a pantalla entera.",
+    parametros=[
+        {"clave": "titulo", "titulo": "Título", "tipo": "texto", "porDefecto": "Con el apoyo de"},
+        {"clave": "logos", "titulo": "Logos", "tipo": "texto", "porDefecto": "", "ayuda": "Un archivo por línea. Los escribe la agenda."},
+        {"clave": "nombres", "titulo": "Nombres", "tipo": "texto", "porDefecto": "", "ayuda": "Uno por línea: los que todavía no tienen logo."}, *ASPECTO])
+def auspiciantes(valores):
+    nombres = [n.strip() for n in str(valores.get("nombres") or "").splitlines() if n.strip()]
+    return {"qml": dp.armar((AQUI / "auspiciantes.qml").read_text("utf-8"), {
+        "titulo": str(valores.get("titulo") or ""), "logos": dp.logos(valores.get("logos"), 12), "nombres": nombres[:12], "colores": dp.colores(valores)})}
 
 
 def _escenas() -> list:
