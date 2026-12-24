@@ -89,7 +89,7 @@ Bloque {
                 titulo: qsTr("El video de la clase")
                 detalle: raiz.video === "" ? qsTr("Esta clase no se grabó.")
                        : qsTr("Es «%1» y está en esta computadora.").arg(raiz.video.replace(/\\/g, "/").split("/").pop())
-                         + (raiz.grabaTapado ? " " + qsTr("Tiene las caras tapadas.") : " " + qsTr("Tiene las caras a la vista: es para la escuela, no para subirlo."))
+                         + (raiz.grabaTapado ? " " + qsTr("Tiene las caras tapadas.") : " " + qsTr("Tiene caras a la vista, por lo menos en una parte: es para la escuela, no para subirlo."))
                 boton: raiz.video !== "" ? qsTr("Abrir la carpeta") : ""
                 principal: true
                 onTocado: raiz.verCarpeta(raiz.video)

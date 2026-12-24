@@ -198,6 +198,17 @@ int main() {
         l.salidas.back().cuidado = {{"modo", "tapar"}, {"ver", {"Docente"}}};
         CHECK(salidas::leer(salidas::aJson(l)).salidas.front().cuidado["ver"] == json::array({"Docente"}),
               "caras: queda a la vista solo la cámara que lo está en todas");
+        // A quién se tapa: ante dos archivos distintos, a todos; y solo se ve la persona marcada en todas.
+        l.salidas.front().cuidado = {{"modo", "tapar"}, {"quienes", "chicos"}, {"personas", {"a", "b"}}};
+        l.salidas.back().cuidado = {{"modo", "tapar"}, {"personas", {"b"}}};
+        c = salidas::leer(salidas::aJson(l)).salidas.front().cuidado;
+        CHECK(!c.contains("quienes") && c["personas"] == json::array({"b"}), "caras: si una tapa a todos, todas");
+        l = salidas::leer(json::object());
+        CHECK(salidas::editar(l, "principal", json{{"cuidado", {{"modo", "tapar"}, {"quienes", "chicos"}}}}).empty() &&
+                  l.salidas.front().cuidado.value("quienes", "") == "chicos",
+              "caras: solo los chicos se guarda");
+        CHECK(!salidas::editar(l, "principal", json{{"cuidado", {{"quienes", "nadie"}}}}).empty() && l.salidas.front().cuidado.value("quienes", "") == "chicos",
+              "caras: un quienes que no existe avisa");
         // Lo escrito a mano con un error no deja la salida destapada por sorpresa.
         const json raro = salidas::cuidadoDeJson(json::object(), json{{"modo", "tapar"}, {"estilo", "nada"}});
         CHECK(raro.value("modo", "") == "tapar", "caras: un estilo que no existe no apaga nada");

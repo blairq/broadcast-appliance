@@ -625,6 +625,7 @@ std::string AppRuntime::crearSalida(const std::string& id, const std::string& no
     return servicioSalidas_->crearSalida(id, nombre, color);
 }
 std::string AppRuntime::editarSalida(const std::string& id, const nlohmann::json& cambios) { return servicioSalidas_->editarSalida(id, cambios); }
+void AppRuntime::conocerCaras(std::map<std::string, std::vector<std::vector<float>>> caras) { servicioSalidas_->conocerCaras(std::move(caras)); }
 std::string AppRuntime::borrarSalida(const std::string& id, const std::string& susDestinos) {
     const TurnoMotor::Guarda turno(engine_->turno());
     return servicioSalidas_->borrarSalida(id, susDestinos);
