@@ -1010,6 +1010,17 @@
     </message>
 </context>
 <context>
+    <name>Microfonos</name>
+    <message numerus="yes">
+        <location filename="../src/app/qml/interfaces/trabajo/Microfonos.qml" line="+34"/>
+        <source>%n persona con su micrófono.</source>
+        <translation>
+            <numerusform>%n persona con su micrófono.</numerusform>
+            <numerusform>%n personas con su micrófono.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>MixerContent</name>
     <message numerus="yes">
         <location filename="../src/app/qml/cards/MixerContent.qml" line="+308"/>

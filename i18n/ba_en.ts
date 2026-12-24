@@ -3141,8 +3141,8 @@
     </message>
     <message>
         <location line="+16"/>
-        <source>«%1» quiere marcar en la puerta. Va a ver la lista, y va a poder marcar quién llegó, quién se fue, los poderes y quién debe. El código para votar lo ve solo de quien está recibiendo.</source>
-        <translation>&quot;%1&quot; wants to mark arrivals at the door. They will see the list, and will be able to mark who arrived, who left, the proxies and who owes. They only see the voting code of the person they are receiving.</translation>
+        <source>«%1» quiere marcar en la puerta. Va a ver la lista completa.</source>
+        <translation>&quot;%1&quot; wants to mark arrivals at the door. They will see the whole list.</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -3832,7 +3832,7 @@
         <translation>Leave it as it is</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>%1 figura dos veces: %2 y %3. ¿Es la misma persona?</source>
         <translation>%1 is listed twice: %2 and %3. Are they the same person?</translation>
     </message>
@@ -4666,7 +4666,7 @@
 <context>
     <name>AsambleaViewModel</name>
     <message>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+202"/>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="+242"/>
         <source>Central DCN, banca %1: %2</source>
         <translation>DCN central unit, seat %1: %2</translation>
     </message>
@@ -4702,7 +4702,7 @@
         <translation>The transcript is automatic: it may contain errors; the stenographic record is the official one.</translation>
     </message>
     <message>
-        <location line="+113"/>
+        <location line="+114"/>
         <source>La sesión remota no está andando.</source>
         <translation>The remote session isn&apos;t running.</translation>
     </message>
@@ -4717,12 +4717,12 @@
         <translation>The sitting is in recess: it was covered again. Uncover it with &quot;Resume&quot;.</translation>
     </message>
     <message>
-        <location line="+533"/>
+        <location line="+540"/>
         <source>Se cortó la señal limpia: salía sin la placa. Prendela de nuevo cuando siga la sesión.</source>
         <translation>The clean feed was cut: it went out without the card. Turn it on again when the sitting resumes.</translation>
     </message>
     <message>
-        <location line="-507"/>
+        <location line="-514"/>
         <source>%1 (banca %2)</source>
         <translation>%1 (seat %2)</translation>
     </message>
@@ -4737,7 +4737,7 @@
         <translation>%1: time&apos;s up</translation>
     </message>
     <message>
-        <location line="+453"/>
+        <location line="+460"/>
         <source>La sesión está en cuarto intermedio: se destapa con «Reanudar».</source>
         <translation>The sitting is in recess: uncover it with &quot;Resume&quot;.</translation>
     </message>
@@ -5123,7 +5123,12 @@
         <translation>Only if some members follow it without voting. To vote remotely, they have to join the room.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
+        <source>Micrófonos de la mesa</source>
+        <translation>Table microphones</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Quién espera para entrar</source>
         <translation>Who is waiting to come in</translation>
     </message>
@@ -5153,12 +5158,12 @@
         <translation>In case someone disputes them</translation>
     </message>
     <message>
-        <location line="-8"/>
+        <location line="-9"/>
         <source>Lo que se ve</source>
         <translation>On screen</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Grabación y transmisión</source>
         <translation>Recording and streaming</translation>
     </message>
@@ -6991,19 +6996,19 @@ Add a microphone or a system input.</translation>
     <name>Bancas</name>
     <message>
         <location filename="../src/app/asamblea/Bancas.cpp" line="+71"/>
-        <location line="+71"/>
-        <location line="+60"/>
+        <location line="+79"/>
+        <location line="+64"/>
         <location line="+12"/>
         <source>no hay nadie con esa banca, id o nombre en el cuerpo</source>
         <translation>nobody in the body has that seat, id or name</translation>
     </message>
     <message>
-        <location line="-127"/>
+        <location line="-139"/>
         <source>Falta el nombre de quien va a hablar.</source>
         <translation>Enter the name of the person who will speak.</translation>
     </message>
     <message>
-        <location line="+118"/>
+        <location line="+130"/>
         <source>la banca no tiene preset de cámara (Cuerpo)</source>
         <translation>the seat has no camera preset (Body)</translation>
     </message>
@@ -7024,7 +7029,7 @@ Add a microphone or a system input.</translation>
         <translation>camera “%1” is on air: moving it will show (ask with force)</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+24"/>
         <source>la fila de bancas está vacía</source>
         <translation>the row of seats is empty</translation>
     </message>
@@ -12501,18 +12506,18 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+34"/>
+        <location line="+35"/>
         <source>Preguntas del público</source>
         <translation>Audience questions</translation>
     </message>
     <message>
-        <location line="-34"/>
-        <location line="+35"/>
+        <location line="-35"/>
+        <location line="+36"/>
         <source>Encuesta</source>
         <translation>Poll</translation>
     </message>
     <message>
-        <location line="-33"/>
+        <location line="-34"/>
         <source>Avisale al orador que le quedan 5 minutos</source>
         <translation>Tell the speaker they have 5 minutes left</translation>
     </message>
@@ -12527,7 +12532,12 @@ The previous PIN stops working for joining.</translation>
         <translation>Load the programme and the presentations. Times move by themselves when something runs late.</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+16"/>
+        <source>Micrófonos de la mesa</source>
+        <translation>Table microphones</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Elegí qué pregunta se responde y mostrala en pantalla. Una encuesta se abre acá y se ve en «Trabajo».</source>
         <translation>Choose which question gets answered and show it on screen. A poll is opened here and shown in “Work”.</translation>
     </message>
@@ -12537,7 +12547,7 @@ The previous PIN stops working for joining.</translation>
         <translation>Before you leave</translation>
     </message>
     <message>
-        <location line="-249"/>
+        <location line="-250"/>
         <location line="+0"/>
         <location line="+214"/>
         <source>Programa</source>
@@ -12621,17 +12631,17 @@ The previous PIN stops working for joining.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+13"/>
+        <location line="+14"/>
         <source>Lo que se ve</source>
         <translation>On screen</translation>
     </message>
     <message>
-        <location line="-12"/>
+        <location line="-13"/>
         <source>Sonido</source>
         <translation>Sound</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Enlace para oradores</source>
         <translation>Link for speakers</translation>
     </message>
@@ -12667,12 +12677,12 @@ The previous PIN stops working for joining.</translation>
         <translation>Badges and certificates</translation>
     </message>
     <message>
-        <location line="-42"/>
+        <location line="-43"/>
         <source>Láminas</source>
         <translation>Slides</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+31"/>
         <source>Preguntas</source>
         <translation>Questions</translation>
     </message>
@@ -20864,6 +20874,74 @@ Turn it on from the Log.</translation>
     </message>
 </context>
 <context>
+    <name>FranjaMicrofonos</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/FranjaMicrofonos.qml" line="+31"/>
+        <source>Se cortó la conexión con los micrófonos: manejalo a mano.</source>
+        <translation>The connection to the microphones was lost: handle it by hand.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Conectando los micrófonos…</source>
+        <translation>Connecting the microphones…</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 abrió su micrófono</source>
+        <translation>%1 opened their microphone</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Habla %1</source>
+        <translation>%1 is speaking</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Con el micrófono abierto:</source>
+        <translation>With their microphone open:</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Nadie abrió su micrófono.</source>
+        <translation>Nobody opened their microphone.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Darle la palabra</source>
+        <translation>Give the floor</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ahora no</source>
+        <translation>Not now</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Darle la palabra a %1</source>
+        <translation>Give the floor to %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Terminar</source>
+        <translation>Finish</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1 termina de hablar</source>
+        <translation>%1 has finished speaking</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Pasar a mano</source>
+        <translation>Switch to manual</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Que los micrófonos dejen de cambiar solos lo que se ve.</source>
+        <translation>So the microphones stop changing what is seen by themselves.</translation>
+    </message>
+</context>
+<context>
     <name>GeneradorHinchada</name>
     <message>
         <location filename="../src/app/sala/GeneradorCarga.cpp" line="+28"/>
@@ -21237,14 +21315,14 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+27"/>
+        <location line="+28"/>
         <location line="+4"/>
         <location line="+14"/>
         <source>La sesión</source>
         <translation>The sitting</translation>
     </message>
     <message>
-        <location line="-42"/>
+        <location line="-43"/>
         <source>Siguiente</source>
         <translation>Next</translation>
     </message>
@@ -21264,7 +21342,7 @@ Turn it on from the Log.</translation>
         <translation>Create the sitting, hearing or ceremony from a template, and add the documents for each file.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Integrantes</source>
         <translation>Members</translation>
     </message>
@@ -21284,12 +21362,12 @@ Turn it on from the Log.</translation>
         <translation>Captions</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-5"/>
         <source>Las caras del público</source>
         <translation>Faces in the public</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+8"/>
         <source>Pegá los puntos a tratar. El que está en tratamiento sale en los rótulos, en la página y en el acta.</source>
         <translation>Paste the items to discuss. The current one shows in the lower thirds, on the page and in the minutes.</translation>
     </message>
@@ -21339,7 +21417,7 @@ Turn it on from the Log.</translation>
         <translation>Sitting minutes</translation>
     </message>
     <message>
-        <location line="-37"/>
+        <location line="-38"/>
         <source>Sesiones y actos</source>
         <translation>Sittings and ceremonies</translation>
     </message>
@@ -21350,7 +21428,7 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location line="-11"/>
-        <location line="+18"/>
+        <location line="+19"/>
         <location line="+3"/>
         <location line="+12"/>
         <location line="+7"/>
@@ -21384,7 +21462,7 @@ Turn it on from the Log.</translation>
         <translation>Speakers&apos; list</translation>
     </message>
     <message>
-        <location line="-106"/>
+        <location line="-107"/>
         <source>Se perdió el quórum</source>
         <translation>Quorum lost</translation>
     </message>
@@ -21429,7 +21507,12 @@ Turn it on from the Log.</translation>
         <translation>No, it stays closed</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+63"/>
+        <source>Micrófonos de la mesa</source>
+        <translation>Table microphones</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>Votar</source>
         <translation>Vote</translation>
     </message>
@@ -29290,6 +29373,447 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <location line="+1"/>
         <source>no hay una entrada con audio «%1»</source>
         <translation>there&apos;s no audio input “%1”</translation>
+    </message>
+</context>
+<context>
+    <name>Microfonos</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/Microfonos.qml" line="+25"/>
+        <source>Conectando…</source>
+        <translation>Connecting…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sin conexión. Los nombres y las cámaras se manejan a mano, como siempre.</source>
+        <translation>Not connected. Names and cameras are handled by hand, as always.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Está puesto el equipo de ejemplo.</source>
+        <translation>The example equipment is on.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Conectados.</source>
+        <translation>Connected.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Solo si la sala tiene micrófonos Bosch: al abrirse uno, aparece el nombre y la cámara de quien habla.</source>
+        <translation>Only if the room has Bosch microphones: when one opens, the name and the camera of whoever is speaking appear.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Falta decir de quién es cada micrófono.</source>
+        <translation>It still needs to know whose each microphone is.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n persona con su micrófono.</source>
+        <translation>
+            <numerusform>%n person with their microphone.</numerusform>
+            <numerusform>%n people with their microphone.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Conectar los micrófonos…</source>
+        <translation>Connect the microphones…</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Ver los micrófonos…</source>
+        <translation>See the microphones…</translation>
+    </message>
+</context>
+<context>
+    <name>MicrofonosPreparar</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/trabajo/MicrofonosPreparar.qml" line="+22"/>
+        <source>Sin cámara</source>
+        <translation>No camera</translation>
+    </message>
+    <message>
+        <location line="+73"/>
+        <source>Los micrófonos de la mesa</source>
+        <translation>The table microphones</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Listo</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Conectando…</source>
+        <translation>Connecting…</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sin conexión</source>
+        <translation>Not connected</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Equipo de ejemplo</source>
+        <translation>Example equipment</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Conectado por cable</source>
+        <translation>Connected by cable</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Conectado por la red</source>
+        <translation>Connected over the network</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Desconectar</source>
+        <translation>Disconnect</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mientras tanto, todo lo demás anda igual.</source>
+        <translation>Meanwhile, everything else works the same.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Es de mentira, para practicar: tocá «Apretar» en un micrófono y mirá qué pasa. Mientras se transmite o se graba no cambia nada.</source>
+        <translation>It is a pretend one, to practice: press &quot;Press&quot; on a microphone and see what happens. While streaming or recording it changes nothing.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quién puede abrir su micrófono lo decide el equipo de la sala, no este programa.</source>
+        <translation>The room&apos;s equipment decides who can open their microphone, not this program.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>¿Cómo está conectado?</source>
+        <translation>How is it connected?</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Conectar con el de siempre</source>
+        <translation>Connect to the usual one</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Por la red</source>
+        <translation>Over the network</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Un cable de red, o el wifi de la sala.</source>
+        <translation>A network cable, or the room&apos;s wifi.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>La dirección del equipo. La sabe quien lo instaló.</source>
+        <translation>The equipment&apos;s address. Whoever installed it knows it.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Por ejemplo, 192.168.0.100</source>
+        <translation>For example, 192.168.0.100</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Conectar</source>
+        <translation>Connect</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Con un cable a esta computadora</source>
+        <translation>With a cable to this computer</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Un cable serie, casi siempre con un adaptador USB.</source>
+        <translation>A serial cable, almost always with a USB adapter.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Buscando…</source>
+        <translation>Searching…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No se encontró ningún cable. Enchufalo y volvé a buscar.</source>
+        <translation>No cable was found. Plug it in and search again.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Conectar con «%1»</source>
+        <translation>Connect with &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Volver a buscar</source>
+        <translation>Search again</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Practicar sin el equipo</source>
+        <translation>Practice without the equipment</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Unos micrófonos de mentira, para aprender y dejar todo pensado antes de ir a la sala.</source>
+        <translation>Pretend microphones, to learn and leave everything planned before going to the room.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Cuando alguien abre su micrófono</source>
+        <translation>When someone opens their microphone</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lo manejo a mano</source>
+        <translation>I handle it by hand</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No cambia nada solo.</source>
+        <translation>Nothing changes by itself.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Avisarme</source>
+        <translation>Let me know</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Dice quién lo abrió, y con un toque le doy la palabra.</source>
+        <translation>It says who opened it, and with one press I give them the floor.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Darle la palabra solo</source>
+        <translation>Give them the floor automatically</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Cambia sin preguntar. Siempre se puede corregir a mano.</source>
+        <translation>It changes without asking. It can always be corrected by hand.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Poner su nombre en pantalla</source>
+        <translation>Put their name on screen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Mostrar su cámara</source>
+        <translation>Show their camera</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>En una sesión reservada, en el cuarto intermedio o con una placa puesta, un micrófono abierto no cambia nada de lo que se ve.</source>
+        <translation>In a closed session, during a recess or with a card on, an open microphone changes nothing of what is seen.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>En una pausa o con una placa puesta, un micrófono abierto no cambia nada de lo que se ve.</source>
+        <translation>During a break or with a card on, an open microphone changes nothing of what is seen.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Menos opciones</source>
+        <translation>Fewer options</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Más opciones</source>
+        <translation>More options</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dejar que el programa también abra y cierre micrófonos</source>
+        <translation>Let the program open and close microphones too</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Apagado, el programa solo escucha: los micrófonos de la sala los manejan las personas, como siempre.</source>
+        <translation>Off, the program only listens: people handle the room&apos;s microphones, as always.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>De quién es cada micrófono</source>
+        <translation>Whose each microphone is</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Terminar la prueba</source>
+        <translation>End the test</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Probar</source>
+        <translation>Test</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Son las bancas de «Integrantes». Conectá el equipo para darle a cada una su micrófono.</source>
+        <translation>These are the seats from &quot;Members&quot;. Connect the equipment to give each one its microphone.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Conectá el equipo para decir de quién es cada uno.</source>
+        <translation>Connect the equipment to say whose each one is.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Pedile a %1 que apriete el botón de su micrófono.</source>
+        <translation>Ask %1 to press the button on their microphone.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>la banca %1</source>
+        <translation>seat %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Que cada uno apriete su botón. Lo que se ve no cambia.</source>
+        <translation>Have each person press their button. What is seen does not change.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Ese micrófono ya es de %1. Que apriete el suyo.</source>
+        <translation>That microphone is already %1&apos;s. Have them press their own.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Probados: %1 de %2.</source>
+        <translation>Tested: %1 of %2.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Dejar</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Asignarlos uno por uno, apretando los botones</source>
+        <translation>Assign them one by one, pressing the buttons</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Todavía no hay integrantes. Cargalos primero, cada uno en su banca.</source>
+        <translation>There are no members yet. Add them first, each one in their seat.</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Vacía</source>
+        <translation>Empty</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Banca %1</source>
+        <translation>Seat %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>sin micrófono</source>
+        <translation>no microphone</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+68"/>
+        <source>Micrófono %1</source>
+        <translation>Microphone %1</translation>
+    </message>
+    <message>
+        <location line="-67"/>
+        <source>no está enchufado</source>
+        <translation>not plugged in</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>abierto</source>
+        <translation>open</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>pide la palabra</source>
+        <translation>asking for the floor</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>probado ✓</source>
+        <translation>tested ✓</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>%1 (no está)</source>
+        <translation>%1 (not there)</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Su cámara…</source>
+        <translation>Their camera…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La cámara de %1</source>
+        <translation>%1&apos;s camera</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Apretar</source>
+        <translation>Press</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Apretar el botón de %1</source>
+        <translation>Press %1&apos;s button</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+27"/>
+        <source>Darle un micrófono</source>
+        <translation>Give them a microphone</translation>
+    </message>
+    <message>
+        <location line="-26"/>
+        <source>Sacarle el micrófono a %1</source>
+        <translation>Take the microphone from %1</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>¿A quién le falta?</source>
+        <translation>Who still needs one?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tocá un nombre y que esa persona apriete el botón de su micrófono.</source>
+        <translation>Press a name and have that person press the button on their microphone.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Escribí el nombre de quien se sienta a la mesa.</source>
+        <translation>Type the name of whoever sits at the table.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Otra persona</source>
+        <translation>Another person</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Los que no son de nadie</source>
+        <translation>The ones that belong to nobody</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Si ya sabés cuál es, elegilo de acá.</source>
+        <translation>If you already know which one it is, choose it here.</translation>
     </message>
 </context>
 <context>
@@ -49392,6 +49916,11 @@ Try lowering the level, removing the module or clearing the search. The files ar
     </message>
     <message>
         <location line="+9"/>
+        <source>Micrófonos de la mesa</source>
+        <translation>Table microphones</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Mostrar</source>
         <translation>Show</translation>
     </message>
@@ -49411,7 +49940,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Show a document</translation>
     </message>
     <message>
-        <location line="-22"/>
+        <location line="-23"/>
         <source>Mandá un solo enlace. Los que llegan esperan hasta que los dejes entrar.</source>
         <translation>Send a single link. People who arrive wait until you let them in.</translation>
     </message>
@@ -49452,7 +49981,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
     </message>
     <message>
         <location line="+3"/>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Lo que ven los de afuera</source>
         <translation>What remote people see</translation>
     </message>
@@ -49492,7 +50021,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Go live</translation>
     </message>
     <message>
-        <location line="-123"/>
+        <location line="-124"/>
         <location line="+81"/>
         <source>Empezar la reunión</source>
         <translation>Start the meeting</translation>
@@ -49519,12 +50048,12 @@ Try lowering the level, removing the module or clearing the search. The files ar
     </message>
     <message>
         <location line="+34"/>
-        <location line="+34"/>
+        <location line="+35"/>
         <source>A distancia</source>
         <translation>Remote</translation>
     </message>
     <message>
-        <location line="-34"/>
+        <location line="-35"/>
         <source>Lo que se acuerda</source>
         <translation>What we agree</translation>
     </message>
@@ -49574,7 +50103,7 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Sound</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Reunión</source>
         <translation>Meeting</translation>
     </message>
@@ -49589,8 +50118,8 @@ Try lowering the level, removing the module or clearing the search. The files ar
         <translation>Scenes</translation>
     </message>
     <message>
-        <location line="-107"/>
-        <location line="+110"/>
+        <location line="-108"/>
+        <location line="+111"/>
         <source>Terminar</source>
         <translation>Finish</translation>
     </message>
@@ -54043,7 +54572,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
 <context>
     <name>StudioViewModel</name>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+174"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+175"/>
         <source>%1 (no se pudo: %2)</source>
         <translation>%1 (failed: %2)</translation>
     </message>
@@ -54083,7 +54612,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>didn&apos;t respond</translation>
     </message>
     <message>
-        <location line="+188"/>
+        <location line="+197"/>
         <source>Conferencia reiniciada con la configuración nueva.</source>
         <translation>Conference restarted with the new settings.</translation>
     </message>
@@ -58320,7 +58849,7 @@ Oakfield</translation>
 <context>
     <name>Trabajo</name>
     <message>
-        <location filename="../src/app/qml/interfaces/Trabajo.qml" line="+79"/>
+        <location filename="../src/app/qml/interfaces/Trabajo.qml" line="+80"/>
         <source>Cerrar la votación</source>
         <translation>Close the vote</translation>
     </message>
@@ -58487,7 +59016,7 @@ Oakfield</translation>
         <translation>Previous slide</translation>
     </message>
     <message>
-        <location line="+339"/>
+        <location line="+347"/>
         <source>Elegí en el inicio con qué anda el asistente</source>
         <translation>Choose what the assistant runs on from the start screen</translation>
     </message>
@@ -68759,7 +69288,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="-57"/>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="-1020"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-1029"/>
         <source>arranque: %1 tardó %2 ms</source>
         <translation>startup: %1 took %2 ms</translation>
     </message>
@@ -69107,7 +69636,7 @@ Choose something else in Outputs → Screens.</translation>
 <context>
     <name>asamblea</name>
     <message>
-        <location filename="../src/app/asamblea/Bancas.cpp" line="-169"/>
+        <location filename="../src/app/asamblea/Bancas.cpp" line="-175"/>
         <source>la cámara «%1» está al aire: no se movió (armá otra o mové después del corte)</source>
         <translation>the camera “%1” is on air: it wasn&apos;t moved (cue another one or move it after the cut)</translation>
     </message>
@@ -69122,7 +69651,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>no scene shows “%1”</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+51"/>
         <source>¿a quién o a qué banca?</source>
         <translation>who or which seat?</translation>
     </message>
@@ -69193,23 +69722,23 @@ Choose something else in Outputs → Screens.</translation>
         <translation>failed</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+15"/>
         <source>no se pudo instalar el plugin bosch-dcn: %1</source>
         <translation>couldn&apos;t install the bosch-dcn plugin: %1</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+35"/>
         <source>Los parámetros no son JSON válido (un objeto: {&quot;clave&quot;: valor})</source>
         <translation>The parameters are not valid JSON (an object: {&quot;key&quot;: value})</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/Cuerpo.cpp" line="+112"/>
+        <location filename="../src/app/asamblea/Cuerpo.cpp" line="+113"/>
         <source>falta la banca</source>
         <translation>the seat is missing</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+409"/>
+        <location line="+415"/>
         <source>falta la posición de la cámara</source>
         <translation>the camera position is missing</translation>
     </message>
@@ -69403,7 +69932,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+21"/>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-701"/>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-709"/>
         <source>pendiente</source>
         <translation>pending</translation>
     </message>
@@ -69577,7 +70106,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../src/app/asamblea/Sesion.cpp" line="+333"/>
+        <location filename="../src/app/asamblea/Sesion.cpp" line="+334"/>
         <source>los votos no pueden ser negativos</source>
         <translation>votes can&apos;t be negative</translation>
     </message>
@@ -69733,7 +70262,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Vote</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/SeguirMicrofono.cpp" line="+80"/>
+        <location filename="../src/app/asamblea/SeguirMicrofono.cpp" line="+103"/>
         <source>modo: proponer o automatico</source>
         <translation>mode: proponer or automatico</translation>
     </message>
@@ -69743,13 +70272,18 @@ Choose something else in Outputs → Screens.</translation>
         <translation>source: niveles or conferencia</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+5"/>
+        <source>corte: armar o directo</source>
+        <translation>corte: armar or directo</translation>
+    </message>
+    <message>
+        <location line="+23"/>
         <source>no hay ninguna propuesta</source>
         <translation>there are no proposals</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/ConferenciaDcn.cpp" line="-81"/>
-        <location filename="../src/app/asamblea/SeguirMicrofono.cpp" line="+48"/>
+        <location filename="../src/app/asamblea/ConferenciaDcn.cpp" line="-84"/>
+        <location filename="../src/app/asamblea/SeguirMicrofono.cpp" line="+91"/>
         <source>Banca %1</source>
         <translation>Seat %1</translation>
     </message>
@@ -70744,7 +71278,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Sitting minutes</translation>
     </message>
     <message>
-        <location line="+442"/>
+        <location line="+450"/>
         <source>Lo decidido se publica cuando la presidencia levanta la sesión.</source>
         <translation>Decisions are published once the chair adjourns the sitting.</translation>
     </message>
@@ -70752,6 +71286,169 @@ Choose something else in Outputs → Screens.</translation>
         <location line="+1"/>
         <source>Fue un ensayo: no hay nada para publicar.</source>
         <translation>It was a rehearsal: there is nothing to publish.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/asamblea/MicrofonosReglas.cpp" line="+67"/>
+        <source>Estás probando los micrófonos: nada cambia en lo que se ve.</source>
+        <translation>You are testing the microphones: nothing changes in what is seen.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La sesión está reservada: los micrófonos no cambian nada de lo que sale.</source>
+        <translation>The sitting is closed: the microphones change nothing of what goes out.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La sesión está en cuarto intermedio: los micrófonos no cambian nada de lo que sale.</source>
+        <translation>The sitting is in recess: the microphones change nothing of what goes out.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La sesión ya se levantó: los micrófonos no cambian nada de lo que sale.</source>
+        <translation>The sitting has been adjourned: the microphones change nothing of what goes out.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hay una placa puesta: los micrófonos no cambian nada de lo que sale.</source>
+        <translation>There is a card on: the microphones change nothing of what goes out.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Es la pausa: los micrófonos no cambian nada de lo que sale.</source>
+        <translation>It is the break: the microphones change nothing of what goes out.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El equipo es el de ejemplo: mientras se transmite o se graba no cambia nada.</source>
+        <translation>This is the example equipment: while streaming or recording it changes nothing.</translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>El equipo contesta, pero no tiene habilitada la licencia para manejarlo desde afuera (Open Interface). La activa quien lo instaló.</source>
+        <translation>The equipment answers, but it does not have the license to be controlled from outside (Open Interface). Whoever installed it can activate it.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>En esa dirección hay algo, pero no es el equipo de micrófonos o no acepta conexiones.</source>
+        <translation>There is something at that address, but it is not the microphone equipment or it does not accept connections.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El equipo no contesta. Fijate que esté encendido y conectado, y que los datos sean los suyos.</source>
+        <translation>The equipment does not answer. Check that it is on and connected, and that the details are the right ones.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Otro programa está usando ese cable. Cerralo y volvé a conectar.</source>
+        <translation>Another program is using that cable. Close it and connect again.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El cable no está enchufado a esta computadora.</source>
+        <translation>The cable is not plugged into this computer.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El equipo no contesta (%1).</source>
+        <translation>The equipment does not answer (%1).</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>El programa que maneja los micrófonos se cerró. Tocá «Conectar» para arrancarlo de nuevo.</source>
+        <translation>The program that handles the microphones closed. Press &quot;Connect&quot; to start it again.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Ese micrófono todavía no es de nadie.</source>
+        <translation>That microphone does not belong to anyone yet.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Es el de %1. Lo manejás a mano: no cambia nada solo.</source>
+        <translation>It is %1&apos;s. You handle it by hand: nothing changes by itself.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>con su nombre en pantalla y la cámara «%1»</source>
+        <translation>with their name on screen and the camera &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>con su nombre en pantalla</source>
+        <translation>with their name on screen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>con la cámara «%1»</source>
+        <translation>with the camera &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Le daría la palabra a %1</source>
+        <translation>It would give the floor to %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Avisaría para darle la palabra a %1</source>
+        <translation>It would let you know, to give the floor to %1</translation>
+    </message>
+    <message>
+        <location filename="../src/app/asamblea/MicrofonosSala.cpp" line="+187"/>
+        <source>En esta computadora todavía no se conectó ningún equipo de micrófonos.</source>
+        <translation>No microphone equipment has been connected on this computer yet.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Falta la dirección del equipo. La sabe quien lo instaló: son cuatro números con puntos.</source>
+        <translation>The equipment&apos;s address is missing. Whoever installed it knows it: four numbers separated by dots.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Elegí a qué cable está conectado.</source>
+        <translation>Choose which cable it is connected to.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>¿Cómo está conectado? Por la red, por cable o el de ejemplo.</source>
+        <translation>How is it connected? Over the network, by cable or the example one.</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <location line="+115"/>
+        <location line="+81"/>
+        <source>Primero conectá el equipo de micrófonos.</source>
+        <translation>Connect the microphone equipment first.</translation>
+    </message>
+    <message>
+        <location line="-142"/>
+        <source>¿Cuál micrófono?</source>
+        <translation>Which microphone?</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>No hay nadie en la banca %1. Primero cargala en «Integrantes».</source>
+        <translation>There is nobody in seat %1. Add them first in &quot;Members&quot;.</translation>
+    </message>
+    <message>
+        <location line="+52"/>
+        <source>Todas las bancas ya tienen su micrófono.</source>
+        <translation>Every seat already has its microphone.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+7"/>
+        <source>¿De quién es el micrófono?</source>
+        <translation>Whose microphone is it?</translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>modo: mano, avisa o solo</source>
+        <translation>modo: mano, avisa or solo</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Eso es solo con el equipo de ejemplo.</source>
+        <translation>That only works with the example equipment.</translation>
     </message>
 </context>
 <context>
@@ -71862,7 +72559,7 @@ Data (from %2): %3</translation>
         <translation>Just fades out.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+572"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+581"/>
         <source>Terminó la medición «%1». Mirala (calibracion_medicion {&quot;id&quot;: &quot;%1&quot;}) y el análisis (calibracion_ver) y contale al operador, corto y en criollo, qué se nota de la sala y qué conviene hacer después. No apliques nada ni midas de nuevo sin que te lo pida.</source>
         <translation>Measurement «%1» finished. Look at it (calibracion_medicion {&quot;id&quot;: &quot;%1&quot;}) and at the analysis (calibracion_ver) and tell the operator, briefly and in plain words, what the room shows and what to do next. Do not apply anything or measure again unless asked.</translation>
     </message>
@@ -79016,7 +79713,7 @@ Data (from %2): %3</translation>
 <context>
     <name>eventos</name>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="-834"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-843"/>
         <source>cada evento a su carpeta: %1</source>
         <translation>each event to its folder: %1</translation>
     </message>
@@ -81721,7 +82418,7 @@ Data (from %2): %3</translation>
         <translation>each layer of “escena” must be an object</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+1055"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+1064"/>
         <source>«%1» no arrancó al abrir: %2</source>
         <translation>“%1” didn&apos;t start on open: %2</translation>
     </message>
@@ -85770,7 +86467,7 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>Fade to black of EVERYTHING going out (on top of the program, without touching the scenes). `activar` true/false, `ms` of fade (default 800), `audio`: bajar (default: audio fades with the black) or mantener. Turning it on while on air is an on-air action (asks for confirmation if something automatic requests it); turning it off isn&apos;t. Each output has its own black (`salida`).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpService.cpp" line="+1301"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="+1304"/>
         <source>El supervisor relanza la app si deja de latir. El latido sale de la interfaz Y de un hilo que mira los cuadros del motor: si la interfaz se traba y el motor sigue, el aire NO se corta. Con la interfaz trabada más de `espera_ui_s` (10 a 3600, de fábrica 60) y `matar_si_ui_trabada_sin_aire` (de fábrica true), se relanza solo si no hay transmisión ni grabación. La interfaz trabada CON aire es una alarma que sale sin la interfaz, al control web y a los notificadores de `notificar` («todos», de fábrica, o una lista de ids de notificador_listar; [] = ninguno). Sin argumentos, la muestra (con el estado: motor_vivo, ui_viva, ui_trabada_ms, ultima_traba_ms).</source>
         <translation>The watchdog relaunches the app if it stops beating. The heartbeat comes from the UI AND from a thread that watches the engine&apos;s frames: if the UI hangs and the engine keeps going, on air is NOT cut. With the UI stuck for more than `espera_ui_s` (10 to 3600, default 60) and `matar_si_ui_trabada_sin_aire` (default true), it relaunches only if there&apos;s no stream or recording. A stuck UI WITH on air is an alarm that goes out without the UI, to web control and to the notifiers in `notificar` (“todos”, default, or a list of ids from notificador_listar; [] = none). With no arguments, it shows it (with the state: motor_vivo, ui_viva, ui_trabada_ms, ultima_traba_ms).</translation>
     </message>
@@ -88989,7 +89686,7 @@ You&apos;re the `%1` role: this is your WHOLE toolset. What isn&apos;t here you 
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../src/app/mcp/McpService.cpp" line="-906"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="-909"/>
         <source>La herramienta fallo: %1</source>
         <translation>The tool failed: %1</translation>
     </message>
@@ -92664,7 +93361,7 @@ With this repertoire you build a graphic WITHOUT writing code: it is what you sh
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../src/app/mcp/McpService.cpp" line="+746"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="+749"/>
         <source>Escenas</source>
         <translation>Scenes</translation>
     </message>
@@ -100134,7 +100831,7 @@ When it reaches 500 profiles it turns itself off and says so. Without `activo` i
         <translation>Nobody is visible on the waiting cameras.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpService.cpp" line="-1041"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="-1044"/>
         <source>ANTES DE PREGUNTARLE NADA, mira `rostro_lobby` y busca su `uid` (%1):
 - Si viene con `nombre`, YA SABES QUIEN ES: saludala por su nombre, confirmale en UNA sola pregunta el cargo que figura en su ficha, y no le vuelvas a preguntar lo que ya esta ahi. Preguntarle el nombre a alguien que el sistema reconoce es hacerle perder el tiempo.
 - Si `parecido` esta cerca del corte (0.40 o mas) pero sin `nombre`, casi seguro ES alguien de la libreta y lo que falta es una cara mejor: deciselo por `chat_send` con las palabras de `sugerencia` (por ejemplo «mira de frente a la camara»), espera unos segundos y volve a mirar `rostro_lobby` ANTES de preguntarle quien es.
@@ -100209,7 +100906,7 @@ When it reaches 500 profiles it turns itself off and says so. Without `activo` i
         <translation>You attend the person waiting in the lobby (id %1, registered as “%2”). Talk to them in the chat with `chat_send` using them as the recipient, introduce yourself in one line and ask them, one question at a time and in English: their first and last name exactly as they want it to read on screen, their title or what they&apos;ll talk about, how they want to be introduced on air, and a contact phone or email in case they get cut off. Read their answers with `invitados_chat_leer`. As you get them, fill in their profile with `participant_profile`. Once you have them, BEFORE checking with me, let them know via `chat_send` that it&apos;s done: something like “All set, I have everything. I&apos;m passing it to production and I&apos;ll let you know as soon as they confirm”. On the other side they can&apos;t see anything of what happens here, and waiting in silence in front of a camera, not knowing if anyone is watching, feels like being left hanging. Only then show them all to me together with `operator_ask` (options: “Let in” and “Not yet”) passing `photoOf` with their name, so the card carries their photo. If I answered “Let in”, admit them with `participant_admit` AND let them know in the chat that they&apos;re coming in; if not, leave them waiting and politely let them know it&apos;s not yet. ALWAYS answer them, whatever happens: silence is the worst answer. While this lasts don&apos;t ask me anything else: handle it on your own.</translation>
     </message>
     <message>
-        <location line="+194"/>
+        <location line="+197"/>
         <source>«tapado»</source>
         <translation>“masked”</translation>
     </message>
@@ -101902,7 +102599,7 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Set up the chamber grid</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpService.cpp" line="-1212"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="-1215"/>
         <source>OJO: REINICIA EL MOTOR. Por unos segundos se corta TODO lo que sale (el programa, la sala, las pantallas, lo que ven los invitados) y las cámaras se vuelven a abrir. Con una transmisión o una grabación andando no se aplica. No lo uses para arreglar una cámara: decíselo antes al operador y pedile que confirme.</source>
         <translation>WARNING: RESTARTS THE ENGINE. For a few seconds EVERYTHING going out is cut (the program, the room, the screens, what guests see) and the cameras are reopened. With a stream or a recording running it is not applied. Don&apos;t use it to fix a camera: tell the operator first and ask them to confirm.</translation>
     </message>
@@ -107520,6 +108217,111 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <source>los campos de esa accion</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../src/app/mcp/McpMicrofonosTools.cpp" line="+24"/>
+        <source>Micrófonos de mesa</source>
+        <translation>Table microphones</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Los micrófonos de la mesa (equipo Bosch): conectarlos, de quién es cada uno, su cámara, y qué pasa cuando uno se abre.</source>
+        <translation>The microphones on the table (Bosch equipment): connecting them, whose each one is, its camera, and what happens when one opens.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>El número del micrófono (microfonos_estado los da).</source>
+        <translation>The microphone&apos;s number (microfonos_estado gives them).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La persona, como está cargada en el programa (`personas` de microfonos_estado).</source>
+        <translation>The person, as entered in the program (`personas` in microfonos_estado).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>En un concejo, la banca, que ya tiene a su persona.</source>
+        <translation>In a council, the seat, which already has its person.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cómo están los micrófonos de mesa</source>
+        <translation>How the table microphones are</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Si el equipo está conectado (`equipo`, con el motivo si no), de quién es cada micrófono y con qué cámara (`asientos`), los que no son de nadie (`sueltos`), a quién falta darle uno (`personas` sin `banca`), cuáles están abiertos, qué pasa al abrirse (`hace`) y por qué ahora no cambian nada (`freno`).</source>
+        <translation>Whether the equipment is connected (`equipo`, with the reason if not), whose each microphone is and with which camera (`asientos`), the ones that belong to nobody (`sueltos`), who still needs one (`personas` without `banca`), which ones are open, what happens when one opens (`hace`) and why they change nothing right now (`freno`).</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Conectar los micrófonos de mesa</source>
+        <translation>Connect the table microphones</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>`como`: red (`donde`: la dirección del equipo), cable (`donde`: el puerto), siempre (el último que se usó en esta computadora), ejemplo (uno de mentira, para practicar sin el equipo) o soltar (deja de usarlo: la sala sigue sola). Tarda unos segundos: cómo quedó lo dice microfonos_estado. El programa empieza solo escuchando; `manejar: true`, con el equipo ya conectado y si la persona lo pide, lo deja además abrir y cerrar micrófonos.</source>
+        <translation>`como`: red (`donde`: the equipment&apos;s address), cable (`donde`: the port), siempre (the last one used on this computer), ejemplo (a pretend one, to practice without the equipment) or soltar (stops using it: the room carries on by itself). It takes a few seconds: microfonos_estado says how it went. The program starts out only listening; `manejar: true`, with the equipment already connected and if the person asks for it, also lets it open and close microphones.</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>De quién es cada micrófono</source>
+        <translation>Whose each microphone is</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Con `unidad` y la persona (`nombre`, o `banca` en un concejo), ese micrófono queda suyo; con `unidad` sola, de nadie. Sin `unidad`, espera al próximo botón que se apriete en la sala y ese es el suyo. `camara` (y `posicion`) dice qué cámara mostrar cuando hable.</source>
+        <translation>With `unidad` and the person (`nombre`, or `banca` in a council), that microphone becomes theirs; with `unidad` alone, nobody&apos;s. Without `unidad`, it waits for the next button pressed in the room and that one is theirs. `camara` (and `posicion`) says which camera to show when they speak.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Esa persona todavía no tiene micrófono: asignáselo primero con `unidad`.</source>
+        <translation>That person does not have a microphone yet: assign it first with `unidad`.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Qué pasa cuando se abre un micrófono</source>
+        <translation>What happens when a microphone opens</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>hace que un micrófono que se abre en la sala cambie la cámara y el nombre que se ven</source>
+        <translation>makes a microphone opened in the room change the camera and the name that are seen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>`modo`: mano (nada cambia solo), avisa (propone a quien abrió su micrófono y una persona acepta) o solo (le da la palabra). `rotulo` y `camara` dicen si además pone el nombre en pantalla y elige la cámara. En una sesión reservada, con una placa o en una pausa no cambia nada, con cualquier modo.</source>
+        <translation>`modo`: mano (nothing changes by itself), avisa (proposes whoever opened their microphone and a person accepts) or solo (gives them the floor). `rotulo` and `camara` say whether it also puts the name on screen and chooses the camera. In a closed session, with a card on or during a break it changes nothing, in any mode.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Probar los micrófonos de mesa</source>
+        <translation>Test the table microphones</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>`activo: true` empieza la prueba: cada micrófono que se abre queda como probado y se dice qué haría (`ultimo` de microfonos_estado), sin cambiar nada de lo que sale. `activo: false` la termina. Con el equipo de ejemplo, `unidad` aprieta el botón de ese micrófono.</source>
+        <translation>`activo: true` starts the test: each microphone that opens is marked as tested and it says what it would do (`ultimo` in microfonos_estado), without changing anything that goes out. `activo: false` ends it. With the example equipment, `unidad` presses that microphone&apos;s button.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Darle la palabra a un micrófono de la mesa</source>
+        <translation>Give the floor to a table microphone</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>cambia quién tiene la palabra: su nombre y su cámara salen en pantalla</source>
+        <translation>changes who has the floor: their name and their camera go on screen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Le da la palabra a mano a quien tiene ese micrófono (`unidad`, `nombre` o `banca`): su nombre y su cámara, según microfonos_seguir. No abre ni cierra micrófonos. `descartar: true` no acepta al que estaba propuesto.</source>
+        <translation>Gives the floor by hand to whoever has that microphone (`unidad`, `nombre` or `banca`): their name and their camera, according to microfonos_seguir. It does not open or close microphones. `descartar: true` turns down the one that was proposed.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Nadie tiene ese micrófono. microfonos_estado dice de quién es cada uno.</source>
+        <translation>Nobody has that microphone. microfonos_estado says whose each one is.</translation>
+    </message>
 </context>
 <context>
     <name>mcp-etiquetas</name>
@@ -108176,6 +108978,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <source>central de conferencia bosch dcn ccu microfonos de banca unidades consola delegados</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>central unit conference system bosch dcn ccu seat microphones delegate units console</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>microfonos de mesa bosch quien habla boton del microfono sala mesa</source>
+        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
+        <translation>table microphones bosch who is speaking microphone button room table conference delegate discussion</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -112783,6 +113591,42 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+2"/>
+        <source>estado de los microfonos de mesa de quien es cada microfono esta conectado el equipo quien abrio</source>
+        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
+        <translation>status of the table microphones whose microphone is each one is the equipment connected who opened</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>conectar los microfonos de la mesa equipo bosch por red por cable de ejemplo practicar</source>
+        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
+        <translation>connect the table microphones bosch equipment over the network by cable example practice</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>asignar microfono a una persona de quien es el microfono apretar el boton camara de cada microfono</source>
+        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
+        <translation>assign a microphone to a person whose microphone press the button camera for each microphone</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>que el microfono abierto de la palabra ponga el nombre elija la camara solo avisar a mano</source>
+        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
+        <translation>have the open microphone give the floor show the name choose the camera automatically follow notify manual</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>probar los microfonos sin salir al aire prueba de microfonos de la mesa</source>
+        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
+        <translation>test the microphones without going on air table microphone test</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>darle la palabra al que abrio el microfono aceptar descartar mostrar al que habla en la mesa</source>
+        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
+        <translation>give the floor to whoever opened the microphone accept dismiss show who is speaking at the table</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>cue paso accion del guion agregar editar</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>cue step rundown action add edit</translation>
@@ -114545,12 +115389,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+3"/>
-        <location line="+125"/>
+        <location line="+130"/>
         <source>Asamblea</source>
         <translation>Assembly</translation>
     </message>
     <message>
-        <location line="-124"/>
+        <location line="-129"/>
         <source>La central de conferencia, el recinto, el debate, el quórum, el orden del día y la sesión remota.</source>
         <translation>The conference unit, the venue, the debate, the quorum, the agenda and the remote session.</translation>
     </message>
@@ -114603,6 +115447,21 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <location line="+1"/>
         <source>un proceso de Python por plugin</source>
         <translation>one Python process per plugin</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Micrófonos de mesa</source>
+        <translation>Table microphones</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Que el micrófono que se abre en la mesa (sistema Bosch) dé la palabra, ponga el nombre y elija la cámara.</source>
+        <translation>Lets the microphone opened at the table (Bosch system) give the floor, put the name and choose the camera.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>el seguimiento de los micrófonos de la sala</source>
+        <translation>following the room&apos;s microphones</translation>
     </message>
     <message>
         <location line="+1"/>
