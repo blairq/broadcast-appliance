@@ -106,7 +106,7 @@
           ],
           "pantalla": "Asistencia",
           "que": "Copiar los nombres de la planilla de la escuela, con la columna que sea, y pegarlos. El programa muestra a quiénes leyó antes de guardar. Se hace una vez por curso. Los nombres quedan en la computadora y no salen en la página.",
-          "toca": "Pegar en el recuadro, mirar la lista y «Usar esta lista». Si uno quedó mal escrito, «···» y «Corregir el nombre».",
+          "toca": "Pegar en el recuadro, mirar la lista y «Usar esta lista». Si uno quedó mal escrito, «⋯» y «Corregir el nombre».",
           "resultado": "La lista queda en orden alfabético, con dos botones por alumno.",
           "comprueba": "El botón dice cuántos leyó, por ejemplo «Usar esta lista (28)». Tiene que ser la cantidad de alumnos del curso."
         },
@@ -119,7 +119,7 @@
           ],
           "pantalla": "Asistencia",
           "que": "La dirección confirma qué familias autorizaron la imagen de sus hijos y si la clase se puede grabar o transmitir. Al que no se puede mostrar, el docente lo marca en la lista: si pide la palabra desde su casa, sale solo su voz. En el aula, la cámara toma al docente y al pizarrón.",
-          "toca": "En el alumno, «···» y «No mostrarlo: solo su voz». Si la clase se va a transmitir, además «Las familias autorizaron que esta clase salga en vivo», en «Si transmitís».",
+          "toca": "En el alumno, «⋯» y «No mostrarlo: solo su voz». Si la clase se va a transmitir, además «Las familias autorizaron que esta clase salga en vivo», en «Si transmitís».",
           "resultado": "El docente sabe a quién no puede mostrar y el programa se acuerda por él.",
           "comprueba": "En la lista, el alumno dice «no se muestra». La dirección lo dejó por escrito: el programa guarda lo que marcás, no el permiso."
         },
