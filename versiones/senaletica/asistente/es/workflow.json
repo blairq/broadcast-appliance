@@ -84,7 +84,7 @@
       "instalador"
      ],
      "pantalla": "Pantallas",
-     "que": "En la misma red del local, abrir en el navegador de la tele la dirección corta que da el programa. La tele muestra un número de cuatro cifras y el programa avisa que hay una esperando: se toca cuál es. Dejar esa página como la de inicio del navegador. Una tele enchufada a la computadora se elige desde el mismo lugar y queda puesta en ese enchufe.",
+     "que": "En la misma red del local, abrir en el navegador de la tele la dirección corta que da el programa. Anda en televisores Samsung desde 2019 y LG desde 2020; una tele más vieja se enchufa a la computadora o a un palito con navegador. La tele muestra un número de cuatro cifras y el programa avisa que hay una esperando: se toca cuál es. Dejar esa página como la de inicio del navegador y apagar en la tele el ahorro de energía y el apagado solo. Una tele enchufada a la computadora se elige desde el mismo lugar y queda puesta en ese enchufe.",
      "toca": "«Ponerla» en la tarjeta de la tele; después, el nombre de la tele en la franja que aparece.",
      "comprueba": "La tarjeta deja de decir «Falta ponerla» y la tele muestra lo suyo, legible desde donde se para el cliente.",
      "resultado": "Todas las teles andando con un solo programa."
@@ -109,7 +109,7 @@
       "mostrador"
      ],
      "pantalla": "Preparar",
-     "que": "Se escanea un código una sola vez. Ese teléfono puede cambiar precios, avisos, turnos y qué muestra cada tele, y nada más. Guardar la página en la pantalla de inicio del teléfono.",
+     "que": "Se escanea un código una sola vez. Ese teléfono puede cambiar precios, avisos y turnos, sacar productos y avisos, elegir qué muestra cada tele y ver si andan, y nada más: las listas, las teles y los puestos se quitan en la computadora. Guardar la página en la pantalla de inicio del teléfono.",
      "toca": "«Emparejar un teléfono», escanear con el teléfono y «Aprobar» ahí mismo.",
      "comprueba": "El teléfono dice «Conectado» y muestra las listas del local.",
      "resultado": "Se cambia un precio sin ir hasta la computadora."
@@ -205,7 +205,7 @@
       "encargado"
      ],
      "pantalla": "Códigos QR",
-     "que": "El cliente ve los mismos precios que la tele, en su teléfono. Hace falta el acceso desde internet, con una dirección fija: con una que cambia, el papel impreso deja de andar.",
+     "que": "El cliente ve los mismos precios que la tele, en su teléfono. Hace falta el acceso desde internet, con una dirección fija: con una que cambia, el papel impreso deja de andar. Cada local imprime su propio código, que lleva el nombre del local: si un cliente abre la carta de otro, dice que no está al día.",
      "toca": "Armar el código con la dirección de la carta y probarlo con un teléfono que no esté en la red del local.",
      "comprueba": "El teléfono abre la carta y los precios son los de hoy.",
      "resultado": "La carta en la mesa, siempre al día."
@@ -313,7 +313,7 @@
       "recepcion"
      ],
      "pantalla": "Trabajo",
-     "que": "Elegir una vez desde dónde se llama y después usar siempre el mismo botón. En la pantalla van números, nunca nombres.",
+     "que": "Elegir una vez desde dónde se llama y después usar siempre el mismo botón. Cada puesto lleva su propio número: «Llamar otra vez» y «Volver uno atrás» tocan el del puesto elegido. En la pantalla van números, nunca nombres.",
      "toca": "«Llamar al siguiente». Si no vino, «Llamar otra vez».",
      "comprueba": "Suena y la tele muestra el número y a dónde ir. Con «Decir el turno en voz alta» prendido en esa tele, además lo dice.",
      "resultado": "Cada persona sabe cuándo y a dónde."
@@ -408,7 +408,7 @@
      ],
      "pantalla": "Trabajo",
      "cuando": "Se tocó dos veces, o se llamó desde el lugar equivocado.",
-     "que": "El que se salteó vuelve a ser el próximo.",
+     "que": "El que se salteó vuelve a ser el próximo, solo en ese puesto. Para llamar a un número salteado sin mover la cola, se pone el número a mano; con «Seguir la cola desde este número» tildado, los siguientes siguen desde ahí.",
      "toca": "«Volver uno atrás».",
      "comprueba": "La tele muestra el número anterior.",
      "resultado": "Nadie pierde su lugar."
@@ -518,7 +518,7 @@
       "encargado"
      ],
      "pantalla": "Trabajo",
-     "que": "Cada local tiene su computadora y anda solo aunque se corte internet. Para cambiar un precio en todos a la vez, los locales leen una misma planilla compartida, que puede tener una columna «Local» para lo que vale distinto en cada uno. La primera vez cada local muestra qué cambia y espera el sí. Desde un solo local se ve cómo están los otros, con el acceso desde internet prendido.",
+     "que": "Cada local tiene su computadora y anda solo aunque se corte internet. Para cambiar un precio en todos a la vez, los locales leen una misma planilla compartida, que puede tener una columna «Local» para lo que vale distinto en cada uno; el nombre de cada local tiene que figurar en esa columna tal cual. La primera vez cada local muestra qué cambia y espera el sí. Desde un solo local se ve cómo están los otros, con el acceso desde internet prendido.",
      "toca": "En cada local, «Puesta en marcha», «Conectar una planilla» y decir cuál es. En cada uno, «Copiar el enlace de este», y en el tuyo, «Tus otros locales», «Sumar un local».",
      "comprueba": "A los dos minutos, el precio nuevo está en las teles de los cuatro. «Tus otros locales» y la solapa «Locales» del teléfono dicen cuál tiene una tele sin contestar o no lee la planilla.",
      "resultado": "Los cuatro locales al día con un solo cambio y sin viajar."

@@ -59,6 +59,36 @@ def test_que_se_avisa_y_que_no(monkeypatch):
     assert v.en_horario("20:00", "02:00", 60) and not v.en_horario("20:00", "02:00", 600)
 
 
+def test_las_teles_apagadas_de_noche_no_avisan_cada_manana(monkeypatch):
+    """Revisión adversarial, punto 10: dos días con el reloj simulado, local de 8 a 20, teles que se apagan a las 20 y
+    se prenden a las 8:03 (y un día, una que no se prende)."""
+    v = modulo(monkeypatch, "avisar-afuera", "vigia")
+    dia = 1440 * MIN
+    abrio = 0  # la computadora queda prendida
+    avisado, salieron = {}, []
+    prendida = {"vidriera": True, "caja": True}
+    vista_ms = {"vidriera": 0, "caja": 0}
+    for n in range(2):
+        for minuto in range(0, 1440, 1):
+            ahora = n * dia + minuto * MIN
+            if not v.en_horario("08:00", "20:00", minuto):
+                prendida = {k: False for k in prendida}
+                continue
+            if minuto == 8 * 60 + 3:
+                prendida = {"vidriera": True, "caja": n == 0}  # el segundo día la caja no se prende
+            for k, si in prendida.items():
+                if si:
+                    vista_ms[k] = ahora
+            x = vista(**{k: ("anda" if prendida[k] else "caida", vista_ms[k]) for k in prendida})
+            hace = v.abierto_hace("08:00", "20:00", minuto)
+            mal = v.problemas(x, 5 * MIN, ahora, abrio, ahora - hace * MIN)
+            textos, avisado = v.mensajes(avisado, mal, set(prendida), lambda _ms: "20:00", "es")
+            salieron += [(n, minuto, t) for t in textos]
+    # El primer día, nada. El segundo, solo la caja, a las 8:05 (cinco minutos después de abrir), una vez.
+    assert [(n, m) for n, m, _ in salieron] == [(1, 8 * 60 + 5)] and "Caja" in salieron[0][2]
+    assert v.abierto_hace("20:00", "02:00", 60) == 300 and v.abierto_hace("08:00", "20:00", 21 * 60) is None and v.abierto_hace("", "", 0) is None
+
+
 def test_un_mensaje_por_problema(monkeypatch):
     v = modulo(monkeypatch, "avisar-afuera", "vigia")
     hora = lambda _ms: "20:14"

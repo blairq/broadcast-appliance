@@ -84,7 +84,7 @@
       "instalador"
      ],
      "pantalla": "Screens",
-     "que": "On the same network, open the short address the program gives in the TV’s browser. The TV shows a four-digit number and the program says one is waiting: tap which one it is. Set that page as the browser’s home page. A TV plugged into the computer is chosen from the same place and stays assigned to that socket.",
+     "que": "On the same network, open the short address the program gives in the TV’s browser. It works on Samsung TVs from 2019 and LG from 2020; an older TV is plugged into the computer or into a stick with a browser. The TV shows a four-digit number and the program says one is waiting: tap which one it is. Set that page as the browser’s home page and turn off the TV’s energy saving and automatic switch-off. A TV plugged into the computer is chosen from the same place and stays assigned to that socket.",
      "toca": "“Set it up” on the TV’s card; then the name of the TV in the strip that appears.",
      "comprueba": "The card no longer says “Not set up yet” and the TV shows its content, readable from where the customer stands.",
      "resultado": "Every TV running from a single program."
@@ -109,7 +109,7 @@
       "mostrador"
      ],
      "pantalla": "Prepare",
-     "que": "A code is scanned just once. That phone can change prices, notices, numbers and what each TV shows, and nothing else. Save the page to the phone’s home screen.",
+     "que": "A code is scanned just once. That phone can change prices, notices and numbers, remove products and notices, choose what each TV shows and see whether they work, and nothing else: lists, TVs and counters are removed on the computer. Save the page to the phone’s home screen.",
      "toca": "“Pair a phone”, scan with the phone and “Approve” right there.",
      "comprueba": "The phone says “Connected” and shows the lists of the place.",
      "resultado": "A price gets changed without walking to the computer."
@@ -205,7 +205,7 @@
       "encargado"
      ],
      "pantalla": "QR codes",
-     "que": "Customers see the same prices as the TV, on their own phone. It needs access from the internet with a fixed address: if the address changes, the printed code stops working.",
+     "que": "Customers see the same prices as the TV, on their own phone. It needs access from the internet with a fixed address: if the address changes, the printed code stops working. Each place prints its own code, which carries the place’s name: if a customer opens another place’s menu, it says it is not up to date.",
      "toca": "Build the code with the menu address and test it with a phone that is not on the place’s network.",
      "comprueba": "The phone opens the menu and the prices are today’s.",
      "resultado": "The menu on the table, always up to date."
@@ -313,7 +313,7 @@
       "recepcion"
      ],
      "pantalla": "Work",
-     "que": "Choose once where you call from and then always use the same button. The screen shows numbers, never names.",
+     "que": "Choose once where you call from and then always use the same button. Each counter has its own number: “Call again” and “Go one back” act on the chosen counter. The screen shows numbers, never names.",
      "toca": "“Call the next one”. If nobody comes, “Call again”.",
      "comprueba": "It chimes and the TV shows the number and where to go. With “Say the number out loud” turned on for that TV, it also says it.",
      "resultado": "Everyone knows when and where."
@@ -408,7 +408,7 @@
      ],
      "pantalla": "Work",
      "cuando": "It was tapped twice, or called from the wrong spot.",
-     "que": "The skipped one becomes the next again.",
+     "que": "The skipped one becomes the next again, only at that counter. To call a skipped number without moving the queue, type the number; with “Continue the queue from this number” ticked, the next ones continue from there.",
      "toca": "“Go one back”.",
      "comprueba": "The TV shows the previous number.",
      "resultado": "Nobody loses their place."
@@ -518,7 +518,7 @@
       "encargado"
      ],
      "pantalla": "Work",
-     "que": "Each place has its own computer and works by itself even without internet. To change a price in all of them at once, the places read the same shared sheet, which can have a “Place” column for what costs different in each. The first time, each place shows what changes and waits for the yes. From one place you see how the others are, with access from the internet turned on.",
+     "que": "Each place has its own computer and works by itself even without internet. To change a price in all of them at once, the places read the same shared sheet, which can have a “Place” column for what costs different in each; each place’s name must appear in that column exactly as it is. The first time, each place shows what changes and waits for the yes. From one place you see how the others are, with access from the internet turned on.",
      "toca": "In each place, “Setup”, “Connect a sheet” and say which one it is. In each one, “Copy the link of this one”, and in yours, “Your other places”, “Add a place”.",
      "comprueba": "After two minutes, the new price is on the TVs of all four. “Your other places” and the “Places” tab on the phone say which one has a TV not answering or cannot read the sheet.",
      "resultado": "All four places up to date with a single change and without travelling."

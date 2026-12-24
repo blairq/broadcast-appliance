@@ -96,7 +96,7 @@ BloqueCartelera {
             readonly property bool caida: !nueva && !anda
             /// Cuándo contestó por última vez, aunque haya sido otro día (0 = nunca: falta ponerla).
             readonly property double ultima: e.vistaMs || 0
-            readonly property bool muda: anda && (e.sonido === "sin sonido" || e.sonido === "sin voz")
+            readonly property bool muda: anda && (e.sonido === "sin sonido" || e.sonido === "sin voz" || e.sonido === "sin video")
             readonly property color fondo: !caida ? Theme.destacado : ultima ? Theme.live : Theme.panel
             width: GridView.view.cellWidth; height: GridView.view.cellHeight
             ColumnLayout {
@@ -126,6 +126,7 @@ BloqueCartelera {
                         : tele.caida ? tele.ultima ? qsTr("No contesta desde %1").arg(raiz.cuandoFue(tele.ultima)) : qsTr("Todavía no abrió su página")
                         : tele.e.sonido === "sin sonido" ? qsTr("No suena: tocá OK en el control de la tele")
                         : tele.e.sonido === "sin voz" ? qsTr("Suena el timbre, pero esta tele no sabe hablar")
+                        : tele.e.sonido === "sin video" ? qsTr("El video no se ve: muestra los precios")
                         : tele.e.copias > 1 ? qsTr("Abierta en %1 aparatos: %2").arg(tele.e.copias).arg(Array.from(tele.e.desde).join(", "))
                         : raiz.muestras.find(m => m.id === tele.modelData.muestra).t
                     color: tele.caida && tele.ultima || tele.muda ? Theme.live : Theme.textDim; font { family: Theme.font; pixelSize: 14 }
@@ -330,6 +331,8 @@ BloqueCartelera {
             TextEdit { anchors.centerIn: parent; readOnly: true; selectByMouse: true; text: raiz.casa + "/pantalla"; color: Theme.text; font { family: Theme.font; pixelSize: 23; weight: Font.Bold } }
         }
         Dice { visible: raiz.casa !== ""; text: qsTr("Si la tele se apaga, al prenderla hay que abrir de nuevo el navegador. Si te deja, poné esa página como la de inicio y vuelve sola.") }
+        Dice { visible: raiz.casa !== ""; text: qsTr("En el menú de la tele, apagá el apagado automático, el ahorro de energía y el protector de pantalla: si no, a las pocas horas se apaga sola o se oscurece, aunque esté mostrando precios.") }
+        Dice { text: qsTr("Sirve un televisor Samsung de 2019 en adelante o un LG de 2020 en adelante, o cualquier aparato con un Chrome de los últimos años (un Chromecast, un Fire TV, una mini PC). En uno más viejo la página abre pero no muestra nada, y acá figura caída.") }
         Titulo { text: qsTr("Una tele enchufada a esta computadora") }
         Dice { text: raiz.monitores.length === 0 ? qsTr("Conectala con un cable HDMI y prendela: aparece acá.")
                                                  : qsTr("Muestra «La pantalla enchufada» a pantalla completa. Queda puesta: vuelve sola cada vez que se abre el programa.") }

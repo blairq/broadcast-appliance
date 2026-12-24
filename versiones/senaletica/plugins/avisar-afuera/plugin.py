@@ -81,7 +81,9 @@ def mirar() -> None:
         except (TypeError, ValueError):
             espera = 300000
         ahora_ms = int(time.time() * 1000)
-        mal = vigia.problemas(vista, int(espera), ahora_ms, ABRIO_MS)
+        hace = vigia.abierto_hace(c.get("desde") or "", c.get("hasta") or "", a.tm_hour * 60 + a.tm_min)
+        abre_ms = ahora_ms - (hace * 60 + a.tm_sec) * 1000 if hace is not None else 0
+        mal = vigia.problemas(vista, int(espera), ahora_ms, ABRIO_MS, abre_ms)
         antes = _leer()
         hora = lambda ms: time.strftime("%H:%M" if ahora_ms - ms < 12 * 3600000 else "%d/%m %H:%M", time.localtime(ms / 1000))
         textos, avisado = vigia.mensajes(antes, mal, {p.get("id") for p in vista["pantallas"]}, hora, str(c.get("idioma") or "es")[:2])

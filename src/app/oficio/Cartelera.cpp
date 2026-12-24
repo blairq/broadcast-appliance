@@ -288,10 +288,13 @@ std::string conLaForma(const std::string& nuevo, const std::string& como, char m
     auto n = leerPrecio(nuevo);
     const auto c = leerPrecio(como);
     if (!n || !c || !n->antes.empty() || !n->despues.empty()) return nuevo;
-    // «3.5» en una lista con centavos es 3,50: el punto del teclado del teléfono vale por el separador de la lista.
+    // «3.5» en una lista con centavos es 3,50: el punto del teclado del teléfono vale por el separador de la lista. Y
+    // «3,200.00» de una planilla en inglés, en una lista de «$ 3.200», es «$ 3.200»: los separadores son los de acá.
     n->antes = c->antes;
     n->despues = c->despues;
-    if (n->miles == 0) n->miles = c->miles != 0 ? c->miles : miles;
+    if (c->decimales == 0 && n->decimales > 0 && n->centavos % 100 == 0 && n->miles != 0 && c->miles != 0) n->decimales = 0, n->decimal = 0;
+    if (c->miles != 0 && (n->decimales == 0 || n->decimal != c->miles)) n->miles = c->miles;
+    else if (n->miles == 0) n->miles = c->miles != 0 ? c->miles : miles;
     if (c->decimales > 0 || n->decimales > 0) {
         n->decimales = 2;
         if (c->decimal != 0) n->decimal = c->decimal;
@@ -1469,6 +1472,10 @@ json resolver(const json& datos, const std::string& accion, const json& argument
         for (const char* k : {"listas", "avisos", "puestos", "pantallas", "horarios"})
             for (std::size_t n = 0; n < d[k].size(); ++n) {
                 if (texto(d[k][n], "id") == id && !id.empty()) {
+                    // El teléfono del mostrador saca productos y avisos, lo que dice su permiso. Una lista entera, una
+                    // tele o un lugar de turnos se sacan en la computadora.
+                    if (m.porTelefono && std::string_view(k) != "avisos")
+                        return falla(traducir("oficio", "Eso se quita en la computadora del local."));
                     d[k].erase(n);
                     // Una tele no sigue apuntando a una lista que no está. Si era la única que mostraba, queda sin ninguna
                     // (y la ventana lo dice): sin listas elegidas quiere decir «todas», y la barra pasaría el desayuno.

@@ -12,7 +12,10 @@ BloqueCartelera {
     readonly property var arranque: sis.inicio || ({})
     readonly property var aparatos: Studio.controlWeb ? Studio.controlWeb.aparatos : []
     readonly property var teles: v ? Array.from(v.pantallas) : []
-    readonly property string carta: Studio.direcciones && Studio.direcciones.porId.evento ? Studio.direcciones.porId.evento.remoto || "" : ""
+    readonly property string direccion: Studio.direcciones && Studio.direcciones.porId.evento ? Studio.direcciones.porId.evento.remoto || "" : ""
+    /// La carta lleva su lugar (&l=): con otro lugar abierto en esta computadora, el cliente no ve los precios de ese otro.
+    readonly property string carta: direccion === "" || !v || !v.lugar ? direccion
+        : direccion.replace(/(#.*)?$/, (resto) => (direccion.split("#")[0].indexOf("?") >= 0 ? "&" : "?") + "l=" + encodeURIComponent(v.lugar) + (resto || ""))
     readonly property bool hayPrecios: !!v && Array.from(v.listas).some(l => l.items.length > 0)
     readonly property var estados: v ? v.privado.teles : ({})
     function anda(t) { return !!estados[t.id] && ["anda", "espera"].includes(estados[t.id].estado) }
@@ -56,7 +59,8 @@ BloqueCartelera {
                       grande: qsTr("Esa planilla es demasiado grande para ser una lista de precios."),
                       columnas: qsTr("Falta el encabezado: la planilla necesita una columna «Producto» y una «Precio»."),
                       vacia: qsTr("La planilla no tiene ningún producto con precio."),
-                      local: qsTr("Ningún renglón de la planilla es de este local. Fijate cómo está escrito en la columna «Local».") }
+                      local: planilla.detalle ? qsTr("Falta decir cuál es este local, o no está escrito como en la columna «Local» de la planilla (figuran: %1). Hasta que se corrija no se toma ningún precio.").arg(planilla.detalle)
+                                              : qsTr("Ningún renglón de la planilla es de este local. Fijate cómo está escrito en la columna «Local».") }
         const mas = planilla.estado !== "bien" ? qsTr("Así desde %1.").arg(cuandoFue(planilla.desdeMs)) : planilla.cambioMs ? qsTr("El último cambio llegó %1.").arg(cuandoFue(planilla.cambioMs)) : ""
         return [que[planilla.estado] || planilla.detalle || planilla.estado, mas].filter(x => x !== "").join(" ")
     }

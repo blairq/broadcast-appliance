@@ -210,3 +210,14 @@ def test_la_tele_anda_en_televisores_viejos():
             if re.search(r"\bglobalThis\b", texto.replace('typeof window !== "undefined" ? window : globalThis', "")):
                 malos.append(f"{f.relative_to(RAIZ)}: globalThis (Chromium 71)")
     assert not malos, "La tele usa cosas que un televisor viejo no tiene:\n" + "\n".join(malos)
+
+
+def test_al_telefono_le_llega_lo_que_usa():
+    """permisos.json → recibe: lo que no se nombra no llega. Cada dato de la vista que lee el mostrador tiene que estar."""
+    permisos = json.loads((VERSION / "control/mostrador/permisos.json").read_text(encoding="utf-8"))
+    recibe = set(permisos["recibe"]["oficio"])
+    js = (VERSION / "control/mostrador/mostrador.js").read_text(encoding="utf-8")
+    usa = {"vista.privado." + x for x in re.findall(r"privado\.([a-zA-Z]+)", js)}
+    usa |= {"vista." + x for x in re.findall(r"\bdatos\.([a-zA-Z]+)", js) if x != "privado"}
+    assert usa and usa <= recibe, sorted(usa - recibe)
+    assert "vista.privado.horarios" not in recibe  # lo que no usa no le llega

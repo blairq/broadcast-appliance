@@ -500,6 +500,17 @@ void revision() {
                   c.hacer("aviso", {{"texto", "x"}, {"hastaDia", "2028-02-29"}}, m),
               "el 31 de febrero no; el 29 de febrero, solo en un año bisiesto");
     }
+    {   // 18. Un precio con los miles a la inglesa, de una planilla, toma la forma de los de acá.
+        Local c = cafe();
+        CHECK(c.hacer("importar", {{"texto", "Tostado | 6,200.00"}}, m) && c.precio("Tostado", m) == "$ 6.200", "«6,200.00» en una lista de «$ 5.950» es «$ 6.200»");
+    }
+    {   // 22. El teléfono saca productos y avisos, lo que dice su permiso; una lista, una tele o un puesto, no.
+        Local c = cafe();
+        c.hacer("pantalla", {{"nombre", "Mostrador"}}, m);
+        Momento tel = m;
+        tel.porTelefono = true;
+        CHECK(!c.hacer("quitar", {{"id", "l1"}}, tel) && !c.hacer("quitar", {{"id", "p1"}}, tel) && c.hacer("quitar", {{"id", "i2"}}, tel), "desde el teléfono");
+    }
     {   // 1. Una tele que abrió la página pero no la puede dibujar (un navegador viejo) no cuenta como que anda.
         Local c = cafe();
         c.hacer("pantalla", {{"nombre", "Mostrador"}}, m);
