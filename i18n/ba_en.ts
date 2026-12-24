@@ -189,7 +189,17 @@
         <translation>Secret</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+7"/>
+        <source>Cargás el voto de cada banca. En reserva la votación no va a los celulares: a los que están a distancia tomales el voto de viva voz y cargalo vos.</source>
+        <translation>You enter each seat&apos;s vote. In closed session the vote doesn&apos;t go to phones: take remote members&apos; votes out loud and enter them yourself.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cargás el voto de cada banca. Con la central conectada, la votación no va a los celulares: a los que están a distancia tomales el voto de viva voz y cargalo vos. Se publica cómo votó cada uno.</source>
+        <translation>You enter each seat&apos;s vote. With the conference system connected, the vote doesn&apos;t go to phones: take remote members&apos; votes out loud and enter them yourself. Each member&apos;s vote is published.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Cargás el voto de cada banca. Los que están a distancia votan desde su celular. Se publica cómo votó cada uno.</source>
         <translation>You enter each seat&apos;s vote. Remote members vote from their phone. How each one voted is published.</translation>
     </message>
@@ -4706,7 +4716,7 @@
         <translation>Central unit (end of debate): %1</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+92"/>
         <source>## Banca virtual</source>
         <translation>## Virtual seat</translation>
     </message>
@@ -4746,12 +4756,17 @@
         <translation>Whoever is speaking</translation>
     </message>
     <message>
-        <location line="+528"/>
+        <location line="+425"/>
+        <source>Pasan %1 temas agregados en sesión reservada: la página no los muestra hasta que se traten en público o los muestres desde el orden del día.</source>
+        <translation>%1 items added in closed session carry over: the page won&apos;t show them until they are discussed in public or you show them from the agenda.</translation>
+    </message>
+    <message>
+        <location line="+120"/>
         <source>Se cortó la señal limpia: salía sin la placa. Prendela de nuevo cuando siga la sesión.</source>
         <translation>The clean feed was cut: it went out without the card. Turn it on again when the sitting resumes.</translation>
     </message>
     <message>
-        <location line="-527"/>
+        <location line="-544"/>
         <source>%1 (banca %2)</source>
         <translation>%1 (seat %2)</translation>
     </message>
@@ -4766,7 +4781,7 @@
         <translation>%1: time&apos;s up</translation>
     </message>
     <message>
-        <location line="+473"/>
+        <location line="+490"/>
         <source>La sesión está en cuarto intermedio: se destapa con «Reanudar».</source>
         <translation>The sitting is in recess: uncover it with &quot;Resume&quot;.</translation>
     </message>
@@ -23256,7 +23271,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>In silence</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Anterior</source>
         <translation>Previous</translation>
     </message>
@@ -24850,7 +24865,12 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <translation>There are no songs or readings for today yet.</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-26"/>
+        <source>Pre-estribillo</source>
+        <translation>Pre-chorus</translation>
+    </message>
+    <message>
+        <location line="+27"/>
         <source>Cargar los cantos</source>
         <translation>Add the songs</translation>
     </message>
@@ -24936,6 +24956,11 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     </message>
     <message>
         <location line="+59"/>
+        <source>Es un ensayo: lo que se muestra no cuenta para «Lo que se cantó». Se apaga en «Música».</source>
+        <translation>This is a rehearsal: what you show does not count toward “What was sung”. Turn it off in “Music”.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Viene: %1</source>
         <translation>Coming up: %1</translation>
     </message>
@@ -33277,7 +33302,7 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
 <context>
     <name>PanelCancionero</name>
     <message>
-        <location filename="../src/app/qml/controls/PanelCancionero.qml" line="+91"/>
+        <location filename="../src/app/qml/controls/PanelCancionero.qml" line="+103"/>
         <source>Los cantos no están en esta versión.</source>
         <translation>Songs are not included in this version.</translation>
     </message>
@@ -33312,7 +33337,22 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
         <translation>What was sung</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+5"/>
+        <source>Ahora es un ensayo</source>
+        <translation>This is a rehearsal</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Lo que se muestre no cuenta para «Lo que se cantó». Destildalo antes de la celebración.</source>
+        <translation>What you show does not count toward “What was sung”. Untick it before the service.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>«Lo que se cantó» anota cada canto que se muestra, en la sala o en las casas. Para probar las letras sin que cuente, tildá «Ahora es un ensayo».</source>
+        <translation>“What was sung” records every song you show, in the room or at home. To try the lyrics without it counting, tick “This is a rehearsal”.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
         <source>Cantos guardados: %1</source>
         <translation>Songs saved: %1</translation>
     </message>
@@ -33483,7 +33523,7 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
         <translation>Move down</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Quitar de hoy</source>
         <translation>Remove from today</translation>
     </message>
@@ -33503,19 +33543,19 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
         <translation>The lyrics</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Pegala entera, con un renglón vacío entre estrofas. Escribí «Estribillo:» arriba del estribillo.</source>
-        <translation>Paste them whole, with an empty line between verses. Write &quot;Chorus:&quot; above the chorus.</translation>
+        <location line="+101"/>
+        <source>Al llegar acá se tapan la imagen y el sonido para las casas, y tampoco queda en la grabación. Vuelve cuando toques «Volver a mostrar». En la página no sale el título: dice «Un momento que no se transmite».</source>
+        <translation>When it gets here, picture and sound are covered for people at home, and it is not recorded either. It comes back when you tap “Show again”. The page does not show the title: it says “A moment that is not streamed”.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-62"/>
         <location line="+1"/>
-        <location line="+47"/>
+        <location line="+50"/>
         <source>Título</source>
         <translation>Title</translation>
     </message>
     <message>
-        <location line="-46"/>
+        <location line="-49"/>
         <location line="+1"/>
         <source>Autor</source>
         <translation>Author</translation>
@@ -33552,7 +33592,7 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
         <translation>Show them on the page only if the song has no owner or you have permission. If not ticked, the page shows the title.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+9"/>
         <source>Guardar y sumar a hoy</source>
         <translation>Save and add to today</translation>
     </message>
@@ -33573,13 +33613,8 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
         <translation>Not streamed</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Al llegar acá se tapan la imagen y el sonido para las casas, y tampoco queda en la grabación. Vuelve cuando toques «Volver a mostrar».</source>
-        <translation>When you get here, picture and sound are covered for people at home, and it is not in the recording either. They come back when you tap &quot;Show again&quot;.</translation>
-    </message>
-    <message>
-        <location line="-203"/>
-        <location line="+163"/>
+        <location line="-238"/>
+        <location line="+199"/>
         <location line="+5"/>
         <location line="+42"/>
         <source>Cancelar</source>
@@ -33591,13 +33626,13 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
         <translation>Delete the song</translation>
     </message>
     <message>
-        <location line="-27"/>
-        <location line="+47"/>
+        <location line="-62"/>
+        <location line="+82"/>
         <source>El texto</source>
         <translation>The text</translation>
     </message>
     <message>
-        <location line="-291"/>
+        <location line="-348"/>
         <source>Quedó en %1</source>
         <translation>Saved in %1</translation>
     </message>
@@ -33617,7 +33652,42 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
         <translation>The folder with the songs</translation>
     </message>
     <message>
-        <location line="+254"/>
+        <location line="+260"/>
+        <source>Pegala entera, con un renglón vacío entre estrofas. Escribí «Estribillo:» arriba del estribillo; donde se repite, alcanza con «Estribillo» solo.</source>
+        <translation>Paste it whole, with a blank line between verses. Write “Chorus:” above the chorus; where it repeats, “Chorus” on its own is enough.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Cerrar cómo queda</source>
+        <translation>Close the preview</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Ver cómo queda en pantalla</source>
+        <translation>See how it looks on screen</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Estribillo</source>
+        <translation>Chorus</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Puente</source>
+        <translation>Bridge</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pre-estribillo</source>
+        <translation>Pre-chorus</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Estrofa %1</source>
+        <translation>Verse %1</translation>
+    </message>
+    <message>
+        <location line="+21"/>
         <source>El texto se ve solo en la sala, no en la transmisión ni en la página</source>
         <translation>The text shows only in the room, not on the stream or the page</translation>
     </message>
@@ -33627,7 +33697,22 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
         <translation>The lyrics show only in the room, not on the stream or the page</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+2"/>
+        <source>Hoy no se transmite</source>
+        <translation>Not streamed today</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Solo en esta celebración: al llegar se tapan la imagen y el sonido para las casas, y en la página sale sin el título.</source>
+        <translation>For this service only: when it gets here, picture and sound are covered for people at home, and the page shows it without the title.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Este canto está en pantalla. Al guardar, la letra cambia ahí mismo y sigue en la misma estrofa.</source>
+        <translation>This song is on screen. When you save, the lyrics change right there and stay on the same verse.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Borrar el texto</source>
         <translation>Delete the text</translation>
     </message>
@@ -33662,6 +33747,11 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
         <translation>What happens at this moment</translation>
     </message>
     <message>
+        <location line="+0"/>
+        <source>Canto de otra computadora: lo de hoy se cambia acá</source>
+        <translation>Song from another computer: change today’s details here</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Primera lectura, salmo, texto del día…</source>
         <translation>First reading, psalm, text of the day…</translation>
@@ -33672,16 +33762,16 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
         <translation>Welcome, prayer, exchange of rings…</translation>
     </message>
     <message>
-        <location line="-44"/>
+        <location line="-47"/>
         <location line="+1"/>
-        <location line="+44"/>
+        <location line="+47"/>
         <location line="+1"/>
         <source>Cita</source>
         <translation>Reference</translation>
     </message>
     <message>
-        <location line="-45"/>
-        <location line="+45"/>
+        <location line="-48"/>
+        <location line="+48"/>
         <source>Como la escriben ustedes</source>
         <translation>The way you write it</translation>
     </message>
@@ -33698,8 +33788,8 @@ They aren&apos;t deleted from the disk: if any was in a scene, it&apos;s just re
         <translation>Who reads</translation>
     </message>
     <message>
-        <location line="-45"/>
-        <location line="+46"/>
+        <location line="-48"/>
+        <location line="+49"/>
         <source>Mostrar el texto en la página</source>
         <translation>Show the text on the page</translation>
     </message>
@@ -34337,7 +34427,7 @@ Add images from the Files tab.</translation>
 <context>
     <name>PanelCierre</name>
     <message>
-        <location filename="../src/app/qml/controls/PanelCierre.qml" line="+76"/>
+        <location filename="../src/app/qml/controls/PanelCierre.qml" line="+79"/>
         <source>Esperá a que termine el último canto</source>
         <translation>Wait for the last song to finish</translation>
     </message>
@@ -34377,7 +34467,12 @@ Add images from the Files tab.</translation>
         <translation>At home they no longer see or hear anything. It comes back by itself once you finish everything.</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
+        <source>Ya estaba tapado desde la celebración, y así no vuelve solo: la próxima vez empezaría tapado. Tocá el botón para que vuelva cuando termines todo.</source>
+        <translation>It was already covered during the service, so it will not come back by itself: next time it would start covered. Tap the button so it comes back when you finish everything.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Nadie escucha lo que se habla después. Tampoco queda en la grabación.</source>
         <translation>Nobody hears what is said afterwards. It is not in the recording either.</translation>
     </message>
@@ -34390,6 +34485,11 @@ Add images from the Files tab.</translation>
         <location line="+0"/>
         <source>Tapar</source>
         <translation>Cover</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Dejarlo tapado hasta el final</source>
+        <translation>Keep it covered until the end</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -38837,7 +38937,17 @@ Add images from the Files tab.</translation>
         <translation>1. File 456/26 – Law on ...</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+10"/>
+        <source>Entran %1 puntos: </source>
+        <translation>%1 items: </translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Expte. %1: %2</source>
+        <translation>File %1: %2</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Cargar</source>
         <translation>Load</translation>
     </message>
@@ -47989,14 +48099,34 @@ Croissant $ 3.00</translation>
         <translation>Discussed, no vote</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
+        <source>¿Mostrar en la página el punto %1?</source>
+        <translation>Show item %1 on the page?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>¿Decir en la página cómo quedó el punto %1?</source>
         <translation>Say on the page how item %1 ended?</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>¿Mostrar en la página lo que se cambió del punto %1?</source>
+        <translation>Show the changes to item %1 on the page?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se agregó en sesión reservada. La página y el acta van a nombrar «%1».</source>
+        <translation>It was added in closed session. The page and the minutes will name “%1”.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Se trató en sesión reservada. Se va a leer: «%1». Lo que se habló sigue sin salir.</source>
         <translation>It was discussed in closed session. The page will read: &quot;%1&quot;. What was said still stays out.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Se cambió en sesión reservada. La página va a decir «%1», con el resumen y los datos nuevos.</source>
+        <translation>It was changed in closed session. The page will say “%1”, with the new summary and details.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -48039,9 +48169,19 @@ Croissant $ 3.00</translation>
         <translation>File %1</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
+        <source>Agregado en reserva: la página no lo muestra</source>
+        <translation>Added in closed session: not shown on the page</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>En reserva: la página no dice cómo quedó</source>
         <translation>In closed session: the page does not say how it ended</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cambiado en reserva: la página muestra lo de antes</source>
+        <translation>Changed in closed session: the page shows the previous text</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -48054,13 +48194,13 @@ Croissant $ 3.00</translation>
         <translation>Put to the vote…</translation>
     </message>
     <message>
-        <location line="-75"/>
-        <location line="+76"/>
+        <location line="-78"/>
+        <location line="+79"/>
         <source>Vuelve a comisión</source>
         <translation>Back to committee</translation>
     </message>
     <message>
-        <location line="-77"/>
+        <location line="-80"/>
         <source>¿El punto %1 vuelve a comisión?</source>
         <translation>Send item %1 back to committee?</translation>
     </message>
@@ -48071,12 +48211,12 @@ Croissant $ 3.00</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+77"/>
+        <location line="+80"/>
         <source>Se retira</source>
         <translation>Withdraw</translation>
     </message>
     <message>
-        <location line="-77"/>
+        <location line="-80"/>
         <source>«%1». Queda así en el acta y en la página.</source>
         <translation>&quot;%1&quot;. It stays that way in the minutes and on the page.</translation>
     </message>
@@ -48096,12 +48236,17 @@ Croissant $ 3.00</translation>
         <translation>Take it up</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+71"/>
         <source>Decir en la página cómo quedó…</source>
         <translation>Say on the page how it ended…</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+0"/>
+        <source>Mostrarlo en la página…</source>
+        <translation>Show it on the page…</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Queda pendiente</source>
         <translation>Leave pending</translation>
     </message>
@@ -48146,8 +48291,8 @@ Croissant $ 3.00</translation>
         <translation>Who submits it</translation>
     </message>
     <message>
-        <location line="-118"/>
-        <location line="+122"/>
+        <location line="-122"/>
+        <location line="+126"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
@@ -51143,7 +51288,27 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+62"/>
+        <source>Cuenta el voto de %1</source>
+        <translation>Count %1&apos;s vote</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Cuentan los %1 votos</source>
+        <translation>Count the %1 votes</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 queda ausente</source>
+        <translation>%1 is absent</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Quedan ausentes</source>
+        <translation>Record them as absent</translation>
+    </message>
+    <message>
+        <location line="+17"/>
         <source>Resultados (%1)…</source>
         <translation>Results (%1)…</translation>
     </message>
@@ -51203,7 +51368,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>Close</translation>
     </message>
     <message>
-        <location line="-373"/>
+        <location line="-382"/>
         <source>Sí</source>
         <comment>voto</comment>
         <translation>Yes</translation>
@@ -51287,7 +51452,7 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>Go back</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+12"/>
         <source>Proclamar sin quórum…</source>
         <translation>Announce without a quorum…</translation>
     </message>
@@ -51308,12 +51473,12 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>The votes entered are lost. The reason goes in the minutes.</translation>
     </message>
     <message>
-        <location line="-306"/>
+        <location line="-315"/>
         <source>Sin efecto: %1</source>
         <translation>Void: %1</translation>
     </message>
     <message>
-        <location line="+375"/>
+        <location line="+384"/>
         <source>En el acta quedan el resultado y el motivo. En la página y en los rótulos deja de salir.</source>
         <translation>The minutes keep the result and the reason. The page and the lower thirds stop showing it.</translation>
     </message>
@@ -70376,24 +70541,29 @@ Choose something else in Outputs → Screens.</translation>
         <translation>the turn is a, b, ambos or nadie</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/OrdenDelDia.cpp" line="+168"/>
+        <location filename="../src/app/asamblea/OrdenDelDia.cpp" line="+178"/>
         <source>no encontré puntos en el texto (una línea por punto: «1. Expte. 123/24 – Título»)</source>
         <translation>I didn&apos;t find items in the text (one line per item: “1. File 123/24 – Title”)</translation>
     </message>
     <message>
-        <location line="+148"/>
+        <location line="+221"/>
         <source>estado: pendiente, en_tratamiento, tratado, votado, comision o retirado</source>
         <translation>state: pendiente, en_tratamiento, tratado, votado, comision or retirado</translation>
     </message>
     <message>
         <location line="-44"/>
         <location line="+48"/>
-        <location line="+68"/>
+        <location line="+71"/>
         <source>no hay un punto %1</source>
         <translation>there&apos;s no item %1</translation>
     </message>
     <message>
-        <location line="-12"/>
+        <location line="-290"/>
+        <source>El punto %1 está dos veces (renglones %2). Si la lista tiene secciones, numerá los puntos seguidos o sacales los números, que se numeran solos.</source>
+        <translation>Item %1 appears twice (lines %2). If the list has sections, number the items consecutively or remove the numbers and they will be numbered automatically.</translation>
+    </message>
+    <message>
+        <location line="+278"/>
         <source>no quedan puntos pendientes</source>
         <translation>no pending items left</translation>
     </message>
@@ -70403,7 +70573,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>The item needs a title.</translation>
     </message>
     <message>
-        <location line="+76"/>
+        <location line="+78"/>
         <source>Punto %1: %2</source>
         <translation>Item %1: %2</translation>
     </message>
@@ -70433,8 +70603,8 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Result</translation>
     </message>
     <message>
-        <location line="+21"/>
-        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-727"/>
+        <location line="+22"/>
+        <location filename="../src/app/ui/AsambleaViewModel.cpp" line="-744"/>
         <source>pendiente</source>
         <translation>pending</translation>
     </message>
@@ -70476,7 +70646,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>in closed session</translation>
     </message>
     <message>
-        <location line="-274"/>
+        <location line="-280"/>
         <source>(tema agregado en sesión reservada)</source>
         <translation>(item added in closed session)</translation>
     </message>
@@ -70486,7 +70656,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>The sitting is closed: this is told once it is public again.</translation>
     </message>
     <message>
-        <location line="+223"/>
+        <location line="+229"/>
         <source>Tema agregado en sesión reservada</source>
         <translation>Item added in closed session</translation>
     </message>
@@ -70608,12 +70778,12 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../src/app/asamblea/Sesion.cpp" line="+334"/>
+        <location filename="../src/app/asamblea/Sesion.cpp" line="+341"/>
         <source>los votos no pueden ser negativos</source>
         <translation>votes can&apos;t be negative</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/OrdenDelDia.cpp" line="-158"/>
+        <location filename="../src/app/asamblea/OrdenDelDia.cpp" line="-161"/>
         <location filename="../src/app/asamblea/Quorum.cpp" line="+2"/>
         <location filename="../src/app/asamblea/Sesion.cpp" line="-45"/>
         <source>mayoría desconocida</source>
@@ -70671,8 +70841,8 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../src/app/asamblea/Sesion.cpp" line="-113"/>
-        <location line="+245"/>
+        <location filename="../src/app/asamblea/Sesion.cpp" line="-120"/>
+        <location line="+292"/>
         <source>Falta el motivo: va al acta.</source>
         <translation>The reason is missing: it goes in the minutes.</translation>
     </message>
@@ -70682,7 +70852,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>That vote was already voided.</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+27"/>
         <source>Quórum</source>
         <translation>Quorum</translation>
     </message>
@@ -70698,6 +70868,16 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+2"/>
+        <source>Presentes al levantar la sesión: %1 (hay quórum)</source>
+        <translation>Present when the session was adjourned: %1 (quorum)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Presentes al levantar la sesión: %1 (SIN quórum)</source>
+        <translation>Present when the session was adjourned: %1 (NO quorum)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Presentes al cerrar el acta: %1 (hay quórum)</source>
         <translation>Present when the minutes were closed: %1 (quorum)</translation>
     </message>
@@ -71219,7 +71399,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>no PDF converter available</translation>
     </message>
     <message>
-        <location filename="../src/app/asamblea/Sesion.cpp" line="-314"/>
+        <location filename="../src/app/asamblea/Sesion.cpp" line="-361"/>
         <source>No es un integrante con banca.</source>
         <translation>This is not a member with a seat.</translation>
     </message>
@@ -71235,21 +71415,21 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+169"/>
+        <location line="+176"/>
         <source>No hay quórum: hay %1 presentes y hacen falta %2.</source>
         <translation>No quorum: %1 present and %2 needed.</translation>
     </message>
     <message>
-        <location line="-144"/>
+        <location line="-151"/>
         <location line="+14"/>
         <location line="+41"/>
-        <location line="+45"/>
-        <location line="+33"/>
+        <location line="+50"/>
+        <location line="+35"/>
         <source>La sesión no está abierta.</source>
         <translation>The sitting is not open.</translation>
     </message>
     <message>
-        <location line="-132"/>
+        <location line="-139"/>
         <location line="+14"/>
         <location line="+41"/>
         <source>Hay una votación en curso: proclamala o anulala primero.</source>
@@ -71257,12 +71437,12 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="-64"/>
-        <location line="+370"/>
+        <location line="+419"/>
         <source>Cuarto intermedio</source>
         <translation>Recess</translation>
     </message>
     <message>
-        <location line="-368"/>
+        <location line="-417"/>
         <source>Volvemos a las %1</source>
         <translation>Back at %1</translation>
     </message>
@@ -71292,17 +71472,17 @@ Choose something else in Outputs → Screens.</translation>
         <translation>The sitting is not paused.</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+30"/>
         <source>La sesión no está levantada.</source>
         <translation>The sitting is not adjourned.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>La sesión no tiene la placa puesta.</source>
         <translation>The sitting has no card on.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>El ensayo se elige antes de abrir la sesión.</source>
         <translation>A rehearsal is chosen before opening the sitting.</translation>
     </message>
@@ -71317,7 +71497,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Adjourn the current sitting first.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+16"/>
         <source>Ya hay una votación en curso.</source>
         <translation>A vote is already under way.</translation>
     </message>
@@ -71334,13 +71514,14 @@ Choose something else in Outputs → Screens.</translation>
     <message>
         <location line="+26"/>
         <location line="+16"/>
-        <location line="+54"/>
-        <location line="+37"/>
+        <location line="+75"/>
+        <location line="+39"/>
+        <location line="+17"/>
         <source>No hay una votación en curso.</source>
         <translation>No vote is under way.</translation>
     </message>
     <message>
-        <location line="-106"/>
+        <location line="-146"/>
         <source>En esta votación se cargan los totales.</source>
         <translation>This vote takes totals only.</translation>
     </message>
@@ -71360,12 +71541,17 @@ Choose something else in Outputs → Screens.</translation>
         <translation>This is a roll-call vote.</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+45"/>
+        <source>Votó y se desconectó: %1. Elegí si su voto cuenta o si queda ausente.</source>
+        <translation>Voted and then disconnected: %1. Choose whether the vote counts or the member is recorded as absent.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Faltan %1 votos.</source>
         <translation>%1 votes missing.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Contaste %1 y hay %2 presentes.</source>
         <translation>You counted %1 and %2 are present.</translation>
     </message>
@@ -71375,7 +71561,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>There are no votes.</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+22"/>
         <source>Empate: falta el voto de desempate de la presidencia.</source>
         <translation>Tie: the chair&apos;s casting vote is missing.</translation>
     </message>
@@ -71385,7 +71571,12 @@ Choose something else in Outputs → Screens.</translation>
         <translation>The quorum was lost: %1 are present and %2 are needed. To announce the result anyway, write the reason.</translation>
     </message>
     <message>
-        <location line="+116"/>
+        <location line="+43"/>
+        <source>No hay nadie que haya votado y se haya desconectado.</source>
+        <translation>Nobody voted and then disconnected.</translation>
+    </message>
+    <message>
+        <location line="+94"/>
         <source>Se abre la sesión</source>
         <translation>The sitting opens</translation>
     </message>
@@ -71470,6 +71661,16 @@ Choose something else in Outputs → Screens.</translation>
         <location line="+1"/>
         <source>Se levanta la sesión</source>
         <translation>The sitting is adjourned</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 votó y se desconectó: la presidencia cuenta su voto</source>
+        <translation>%1 voted and disconnected: the chair counts the vote</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 votó y se desconectó: la presidencia lo da por ausente</source>
+        <translation>%1 voted and disconnected: the chair records them as absent</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -71780,7 +71981,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>Sitting minutes</translation>
     </message>
     <message>
-        <location line="+452"/>
+        <location line="+458"/>
         <source>Lo decidido se publica cuando la presidencia levanta la sesión.</source>
         <translation>Decisions are published once the chair adjourns the sitting.</translation>
     </message>
@@ -73285,7 +73486,7 @@ Data (from %2): %3</translation>
 <context>
     <name>ba::app::oficio::letras</name>
     <message>
-        <location filename="../src/app/oficio/Cancionero.cpp" line="+196"/>
+        <location filename="../src/app/oficio/Cancionero.cpp" line="+285"/>
         <source>«%1» tiene que ser una de estas: %2.</source>
         <translation>&quot;%1&quot; has to be one of these: %2.</translation>
     </message>
@@ -73305,20 +73506,20 @@ Data (from %2): %3</translation>
         <translation>&quot;%1&quot; is a text.</translation>
     </message>
     <message>
-        <location line="+177"/>
-        <location line="+30"/>
+        <location line="+288"/>
+        <location line="+38"/>
         <location line="+13"/>
         <source>Ese canto ya no está en el cancionero.</source>
         <translation>That song is no longer in the songbook.</translation>
     </message>
     <message>
-        <location line="-42"/>
-        <location line="+19"/>
+        <location line="-50"/>
+        <location line="+23"/>
         <source>Ponele un título al canto.</source>
         <translation>Give the song a title.</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+21"/>
         <source>El orden ya tiene demasiadas partes.</source>
         <translation>The order already has too many parts.</translation>
     </message>
@@ -73328,25 +73529,25 @@ Data (from %2): %3</translation>
         <translation>Say what to add: a song, a reading or a moment.</translation>
     </message>
     <message>
-        <location line="+13"/>
-        <location line="+22"/>
-        <location line="+9"/>
-        <location line="+104"/>
+        <location line="+24"/>
+        <location line="+32"/>
+        <location line="+23"/>
+        <location line="+121"/>
         <source>Esa parte ya no está en el orden.</source>
         <translation>That part is no longer in the order.</translation>
     </message>
     <message>
-        <location line="-124"/>
+        <location line="-155"/>
         <source>Ponele un título.</source>
         <translation>Give it a title.</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+14"/>
         <source>Se está viendo ahora: primero sacala de la pantalla.</source>
         <translation>It is on screen now: first take it off.</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+37"/>
         <source>Esos dos colores se parecen mucho: la letra no se leería desde el fondo de la sala.</source>
         <translation>Those two colours are too close: the lyrics could not be read from the back of the room.</translation>
     </message>
@@ -73367,12 +73568,12 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location line="+11"/>
-        <location line="+339"/>
+        <location line="+401"/>
         <source>El final va después del principio.</source>
         <translation>The end goes after the start.</translation>
     </message>
     <message>
-        <location line="-302"/>
+        <location line="-347"/>
         <source>Todavía no hay cantos ni lecturas en el orden.</source>
         <translation>There are no songs or readings in the order yet.</translation>
     </message>
@@ -73402,7 +73603,7 @@ Data (from %2): %3</translation>
         <translation>That verse is no longer there.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+19"/>
         <source>Todavía no se mostró ninguna letra.</source>
         <translation>No lyrics have been shown yet.</translation>
     </message>
@@ -73412,7 +73613,7 @@ Data (from %2): %3</translation>
         <translation>This song has no marked chorus.</translation>
     </message>
     <message>
-        <location line="+251"/>
+        <location line="+284"/>
         <source>Todavía no se grabó nada en esta celebración.</source>
         <translation>Nothing has been recorded in this service yet.</translation>
     </message>
@@ -73428,12 +73629,12 @@ Data (from %2): %3</translation>
         <translation>To mark a moment it must be recording.</translation>
     </message>
     <message>
-        <location line="+169"/>
+        <location line="+349"/>
         <source>En esa carpeta no hay archivos de texto ni de OpenLyrics.</source>
         <translation>That folder has no text or OpenLyrics files.</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>Lee %1</source>
         <translation>Read by %1</translation>
     </message>
@@ -73468,13 +73669,18 @@ Data (from %2): %3</translation>
         <translation>Permission</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+175"/>
         <source>El orden de hoy</source>
         <translation>Today&apos;s order</translation>
     </message>
     <message>
-        <location line="-1059"/>
-        <location line="+590"/>
+        <location line="+28"/>
+        <source>Un momento que no se transmite</source>
+        <translation>A moment that is not streamed</translation>
+    </message>
+    <message>
+        <location line="-1488"/>
+        <location line="+805"/>
         <source>Ese texto es demasiado largo.</source>
         <translation>That text is too long.</translation>
     </message>
@@ -74513,7 +74719,12 @@ Data (from %2): %3</translation>
 <context>
     <name>cancionero</name>
     <message>
-        <location filename="../src/app/oficio/Cancionero.cpp" line="+635"/>
+        <location filename="../src/app/oficio/Cancionero.cpp" line="+832"/>
+        <source>Volver a mostrar lo decide una persona, en la ventana: desde acá solo se puede tapar.</source>
+        <translation>Showing it again is up to a person, in the window: from here you can only cover it.</translation>
+    </message>
+    <message>
+        <location line="+22"/>
         <source>Fue un toque de más: el canto recién terminó.</source>
         <translation>That was one tap too many: the song has just ended.</translation>
     </message>
