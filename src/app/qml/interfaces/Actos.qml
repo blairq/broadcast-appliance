@@ -10,6 +10,7 @@ Guiada {
     /// Las láminas ocupan lugar en la pantalla de trabajo solo si el acto las tiene.
     readonly property bool hayFotos: Studio.modulos.prendidos.carruseles === true && Studio.carruseles.laminas.length > 0
     readonly property MomentoSolemne solemne: MomentoSolemne { }
+    readonly property CarasDelActo caras: CarasDelActo { }
     /// El botón principal: en la entrega, el nombre que sigue; el resto del acto, el momento que sigue.
     /// La entrega va desde el primer nombre hasta el último; en una pausa entre cursos, el botón es del guion.
     function loQueSigue() {
@@ -64,7 +65,7 @@ Guiada {
     })
     // Por el enlace de las familias y nada más: hay menores. En Facebook no hay vivo «solo con el enlace».
     transmision: ({
-        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, calla: true, grabar: true,
+        plataformas: ["youtube"], privacidad: "unlisted", conEspera: true, calla: true, caras: true, grabar: true,
         espera: qsTr("El acto empieza en un momento"),
         avisoPublico: qsTr("Cualquiera va a poder ver el acto, y hay menores. Para las familias alcanza con «No listado».")
     })
@@ -83,11 +84,12 @@ Guiada {
           piezas: [
             [ { que: "trabajo:CargarMusica", titulo: qsTr("Cargar"), alto: 1 },
               { que: "control:PanelPlaylist", titulo: qsTr("Música"), alto: 4 } ],
-            { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 1 } ] },
+            { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 1 } ] },
         { titulo: qsTr("Pantallas"),
           ayuda: qsTr("Elegí qué se ve en cada pantalla del salón y armá la página de las familias."),
           piezas: [
-            { que: "control:PantallasConectadas", ancho: 1 },
+            [ { que: "control:PantallasConectadas", ancho: 1, alto: 1 },
+              { que: "trabajo:FilaTelefono", titulo: qsTr("La fila, en un teléfono"), ancho: 1, alto: 1 } ],
             { que: "control:PanelEventoWeb", titulo: qsTr("Página de las familias"), ancho: 1 } ] },
         { titulo: qsTr("El acto"),
           ayuda: qsTr("Mirá el orden del acto y ubicá las cámaras. El día del acto, todo se maneja desde «Volver a trabajar»."),

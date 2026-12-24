@@ -14,30 +14,7 @@
     if (!(d.orden || []).length) return null;
     const boton = (paso, texto, nombre) => h("button.boton.segundo", { type: "button", "aria-label": nombre, "data-foco": "letra" + paso,
       disabled: tamano + paso < 0 || tamano + paso >= TAMANOS.length, al: { click: () => { tamano += paso; guardar(e, "letra", tamano); repintar(); } } }, texto);
-    return [h("div.tamano", { role: "group", "aria-label": t("Tamaño de la letra") }, boton(-1, "A−", t("Letra más chica")), boton(1, "A+", t("Letra más grande"))),
-      conVideo(e) && h("div.atraso", { role: "group", "aria-label": t("Que la letra vaya con el video") },
-        h("span", llenar(t("La letra espera %1 s al video"), String(espera(e)))), esperar(e, -5, "−5 s"), esperar(e, 5, "+5 s"))];
-  }
-
-  // --- La letra espera al video -------------------------------------------------------------------
-  // El orden llega al instante y el video, unos segundos después: sin esperar, la hoja se adelanta. Cuánto
-  // depende de cada conexión, así que se corrige en cada celular.
-  const ESPERA = 10;
-  const conVideo = (e) => enVivo(e) && (e.vivos || []).length > 0;
-  const espera = (e) => Math.min(60, Math.max(0, +guardado(e, "espera", ESPERA) || 0));
-  const esperar = (e, seg, texto) => h("button.boton.segundo", { type: "button", "data-foco": "espera" + seg, disabled: espera(e) + seg < 0 || espera(e) + seg > 60,
-    al: { click: () => { guardar(e, "espera", espera(e) + seg); repintar(); } } }, texto);
-  let cola = [], despierta = 0;
-  function actualDe(e, d) {
-    if (!conVideo(e)) { cola = []; return d.actual; }
-    const ya = Date.now(), firma = JSON.stringify(d.actual || null);
-    // Lo que estaba al abrir la página se muestra sin esperar.
-    if (!cola.length || cola[cola.length - 1].firma !== firma) cola.push({ firma, actual: d.actual, desde: cola.length ? ya : 0 });
-    const lista = (x) => x.desde + espera(e) * 1000 <= ya;
-    while (cola.length > 1 && lista(cola[1])) cola.shift();
-    clearTimeout(despierta);
-    if (cola.length > 1) despierta = setTimeout(repintar, Math.max(50, cola[1].desde + espera(e) * 1000 - ya));
-    return cola[0].actual;
+    return h("div.tamano", { role: "group", "aria-label": t("Tamaño de la letra") }, boton(-1, "A−", t("Letra más chica")), boton(1, "A+", t("Letra más grande")));
   }
 
   // --- Lo que pasa ahora ------------------------------------------------------------------------
@@ -62,7 +39,7 @@
   const todavia = (e, d) => ((e.vivos || []).length || (d.orden || []).length ? null
     : h("p.todavia", t("Estás en el lugar correcto. El video y el orden van a aparecer acá.")));
   function ahora(e, d) {
-    const actual = actualDe(e, d), i = lugarDe(e, d, actual);
+    const actual = d.actual, i = lugarDe(e, d, actual);
     if (i < 0) return null;
     const x = d.orden[i], parte = actual.parte;
     const texto = typeof parte === "number" ? (x.partes || [])[parte] : "";
@@ -74,7 +51,7 @@
   function orden(e, d) {
     const l = d.orden || [];
     if (!l.length) return null;
-    const actual = actualDe(e, d), i = lugarDe(e, d, actual);
+    const actual = d.actual, i = lugarDe(e, d, actual);
     return h("ol.orden", l.map((x, k) => {
       const titulo = [h("span.titulo", x.titulo), (x.cita || x.autor) && h("span.cita", x.cita || x.autor), k === i && h("span.va", t("Ahora"))];
       const partes = x.partes || [];

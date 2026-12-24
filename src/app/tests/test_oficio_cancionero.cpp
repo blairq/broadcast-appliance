@@ -344,9 +344,6 @@ int main() {
           "lo que ya pasaba al empezar a grabar va desde el principio");
     CHECK(c[1]["titulo"] == "Votos" && c[1]["desde"] == 60 && c[1]["hasta"] == 150 && c[2]["hasta"] == 0,
           "cada parte va hasta la que sigue, y la última hasta el final");
-    // Los archivos de quince minutos: el momento del minuto 32 está en el tercero.
-    m.ahoraMs = 1000000 + 900000, m.grabaArchivo = "/g/2.mkv", hace("tramo");
-    m.ahoraMs = 1000000 + 1800000, m.grabaArchivo = "/g/3.mkv", hace("tramo");
     m.ahoraMs = 1000000 + 1920000;
     CHECK(hace("marcar", {{"titulo", "Anillos"}}).empty() &&
               o.vista(boda, m)["privado"]["marcando"] == "Anillos",
@@ -354,18 +351,29 @@ int main() {
     m.ahoraMs += 300000, hace("marcar");
     c = cortes();
     CHECK(c[0]["titulo"] == "Anillos" && c[0]["desde"] == 1920 && c[0]["hasta"] == 2220 &&
-              c[0]["pedazos"].size() == 1 &&
-              c[0]["pedazos"][0] == json({{"archivo", "/g/3.mkv"}, {"desde", 120}, {"hasta", 420}}),
-          "va primero, y el minuto se cuenta adentro de su archivo");
+              c[0]["archivo"] == "/g/1.mkv",
+          "va primero, con el minuto de la grabación y su archivo");
     CHECK(hace("ajustar", {{"id", c[0]["id"]}, {"desde", 1700}, {"hasta", 1900}}).empty() &&
-              cortes()[0]["pedazos"] ==
-                  json::array({{{"archivo", "/g/2.mkv"}, {"desde", 800}, {"hasta", 0}},
-                               {{"archivo", "/g/3.mkv"}, {"desde", 0}, {"hasta", 100}}}),
-          "corregido a mano; si cruza de un archivo a otro, dice los dos");
+              cortes()[0]["desde"] == 1700 && cortes()[0]["hasta"] == 1900,
+          "se corrige a mano");
     CHECK(!hace("ajustar", {{"id", c[0]["id"]}, {"hasta", 10}}).empty(), "el final no puede ir antes");
-    hace("tramo", {{"antes", "/g/3.mkv"}, {"archivo", "/g/3.mp4"}});
-    CHECK(cortes()[0]["pedazos"][1]["archivo"] == "/g/3.mp4",
-          "si la grabación cambia de formato, la encuentra");
+    m.ahoraMs = 1000000 + 2400000, hace("tapar");
+    m.ahoraMs = 1000000 + 2460000, hace("tapar", {{"si", false}});
+    m.ahoraMs = 1000000 + 2500000;
+    hace("marcar", {{"titulo", "Antes"}, {"desde", 2300}, {"hasta", 2399}});
+    hace("marcar", {{"titulo", "Tapado"}, {"desde", 2390}, {"hasta", 2420}});
+    hace("marcar", {{"titulo", "Después"}, {"desde", 2460}, {"hasta", 2490}});
+    for (const json& x : cortes())
+        if (x["titulo"] == "Tapado" || x["mano"] == true)
+            CHECK(x["tapado"] == (x["titulo"] == "Tapado"), "avisa si en ese pedazo se tapó la imagen");
+    hace("tapar", {{"alTerminar", true}});
+    CHECK(o.vista(boda, m)["privado"]["alTerminar"] == true, "lo tapado para terminar se distingue");
+    hace("tapar");
+    CHECK(o.vista(boda, m)["privado"]["alTerminar"] == false, "una parte privada no vuelve sola");
+    hace("tapar", {{"si", false}});
+    for (const char* id : {"Antes", "Tapado", "Después"})
+        for (const json& x : cortes())
+            if (x["titulo"] == id) hace("desmarcar", {{"id", x["id"]}});
     CHECK(publico(boda).dump().find("/g/") == std::string::npos, "la grabación no sale en la página");
     m.grabaDesdeMs = 0;
     hace("reiniciar");
@@ -432,21 +440,20 @@ int main() {
               std::count(uso.begin(), uso.end(), '\n') == 3,
           "qué se cantó cada día, una vez por día");
 
-    // «Deshacer» vuelve la letra; la ventana repone lo que no es la letra.
-    json antesDeTocar = b;
-    aplicar(b, "tapar", {{"si", true}}), aplicar(b, "sala", {{"tamano", 120}});
-    b["marcas"] = json::array({{{"id", "x1"},
-                                {"item", ""},
-                                {"titulo", "Beso"},
-                                {"tipo", "momento"},
-                                {"seg", 10},
-                                {"fin", 20},
-                                {"graba", 5},
-                                {"mano", true}}});
-    const json queda = {{"tapado", true}, {"sala", b["sala"]}, {"marcas", b["marcas"]}};
-    CHECK(aplicar(antesDeTocar, "reponer", queda).empty() && antesDeTocar["tapado"] == true &&
-              antesDeTocar["sala"]["tamano"] == 120 && antesDeTocar["marcas"].size() == 1,
-          "deshacer una estrofa no destapa ni pierde lo marcado a mano");
+    // «Solo en la sala» gana siempre, aunque también esté tildada la página.
+    json reservado = vacio();
+    aplicar(reservado, "ponerCanto",
+            {{"titulo", "Uno"},
+             {"letra", "Verso con dueño"},
+             {"publicarLetra", true},
+             {"soloSala", true},
+             {"agregar", true}});
+    aplicar(reservado, "siguiente", {});
+    CHECK(publico(reservado).dump().find("Verso con dueño") == std::string::npos,
+          "solo en la sala no sale en la página");
+    traer(reservado, json::array({{{"nombre", "Dos"}, {"texto", "Otro verso"}}}), "/c", true, true);
+    CHECK(reservado["biblioteca"].back()["soloSala"] == true,
+          "los que se traen pueden entrar solo para la sala");
 
     v.erase("privado");
     CHECK(v.size() == 2 && v.dump().find("\"n\"") == std::string::npos, "sin lo privado, la letra no sale");

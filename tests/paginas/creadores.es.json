@@ -180,7 +180,24 @@
       "gana": false
      }
     ]
-   }
+   },
+   "gracias": [
+    {
+     "tipo": "regalo",
+     "nombre": "Mora_Juega",
+     "cantidad": 5
+    },
+    {
+     "tipo": "suscripcion",
+     "nombre": "kiwi",
+     "cantidad": 14
+    },
+    {
+     "tipo": "raid",
+     "nombre": "Santi R.",
+     "cantidad": 80
+    }
+   ]
   }
  }
 }

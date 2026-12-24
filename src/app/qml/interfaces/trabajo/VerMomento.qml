@@ -22,6 +22,8 @@ Popup {
     property var partes: []
     property int parte: 0
     property string motivo: ""
+    /// No se pudo mostrar acá y se abrió con el reproductor de la computadora.
+    property bool afuera: false
     readonly property string pedazo: m ? m.desdeSeg + "+" + m.dura : ""
 
     function abrir(id) { cual = id; open() }
@@ -29,6 +31,7 @@ Popup {
         reproductor.stop()
         partes = []
         motivo = ""
+        afuera = false
         if (visible && m) ventana.pedirle("ubicar", { momento: m })
     }
     onPedazoChanged: Qt.callLater(pedir)
@@ -65,7 +68,7 @@ Popup {
         onMediaStatusChanged: if (mediaStatus === MediaPlayer.LoadedMedia && ver.partes.length > 0) ver.ubicarse()
         onPositionChanged: {
             const p = ver.partes[ver.parte]
-            if (!p || playbackState !== MediaPlayer.PlayingState || position < p.hasta * 1000) return
+            if (!p || playbackState !== MediaPlayer.PlayingState || reproductor.position < p.hasta * 1000) return
             if (ver.parte + 1 < ver.partes.length) ver.mirar(ver.parte + 1); else pause()
         }
         onErrorOccurred: (e, texto) => ver.motivo = texto
@@ -128,16 +131,21 @@ Popup {
         }
         Nota {
             visible: ver.falta
-            text: qsTr("Cerca de acá tapaste la pantalla. Lo que se vio justo antes está en este pedazo: miralo entero antes de decir que sí.")
+            text: ver.m && ver.m.caras ? qsTr("En el vivo las caras salieron tapadas; en este pedazo se ven, y en el recorte también.") : qsTr("Cerca de acá tapaste la pantalla. Lo que se vio justo antes está en este pedazo: miralo entero antes de decir que sí.")
             color: Theme.text
         }
         Flow {
             Layout.fillWidth: true
             spacing: 8
             GlassButton {
+                visible: ver.motivo !== "" && ver.partes.length > 0
+                text: qsTr("Abrirlo con otro reproductor")
+                onClicked: { ver.afuera = true; for (const p of ver.partes) Qt.openUrlExternally(ver.ventana.url(p.archivo)) }
+            }
+            GlassButton {
                 visible: ver.falta
                 active: true; activeColor: Theme.warn
-                enabled: ver.partes.length > 0
+                enabled: ver.partes.length > 0 && (ver.motivo === "" || ver.afuera)
                 text: qsTr("Lo miré, se puede publicar")
                 onClicked: ver.ventana.anotar("momento", { id: ver.cual, revisado: true })
             }

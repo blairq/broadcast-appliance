@@ -53,10 +53,10 @@ Guiada {
         paso = pasos.length - 1
         if (Studio.aire.transmitiendo) { toast(qsTr("La clase sigue saliendo en vivo: terminala acá."), "warn"); openStreamDialog() }
     }
-    /// «Grabar», desde cualquier pantalla: en medio de la clase, un toque sin querer no corta el video.
+    /// «Grabar», desde cualquier pantalla: un toque sin querer no corta el video.
     function pedirGrabar() {
-        if (!Studio.aire.recording || !enMarcha) { Studio.emision.toggleRecording(); return }
-        confirm({ title: qsTr("¿Dejar de grabar?"), text: qsTr("La clase todavía no terminó. Si después volvés a grabar, queda en otro video."),
+        if (!Studio.aire.recording) { Studio.emision.toggleRecording(); return }
+        confirm({ title: qsTr("¿Dejar de grabar?"), text: enMarcha ? qsTr("La clase todavía no terminó. Si después volvés a grabar, queda en otro video.") : qsTr("Si después volvés a grabar, queda en otro video."),
                   accept: qsTr("Dejar de grabar"), reject: qsTr("Seguir grabando"), action: () => { if (Studio.aire.recording) Studio.emision.toggleRecording() } })
     }
     /// Se pasó la hora y se sigue grabando: lo que más cuesta es acordarse de cortar.
@@ -353,13 +353,14 @@ Guiada {
         if (!enMarcha) return { texto: qsTr("Empezar la clase"), icono: "▶", hace: () => avanzar(), activo: conGuion }
         if (lamina && lamina.pagina < lamina.paginas) return { texto: qsTr("Siguiente lámina"), icono: "→", hace: () => Studio.pdfEscena.paso(lamina.nombre, 1), anterior: atras }
         if (quedanTemas) return { texto: qsTr("Siguiente tema"), icono: "→", hace: () => avanzar(), anterior: atras }
-        return { texto: qsTr("Terminar la clase"), icono: "■", anterior: atras, peligro: false, hace: () => terminarClase(),
+        return { texto: qsTr("Terminar la clase"), icono: "■", anterior: atras, peligro: false, teclas: [], hace: () => terminarClase(),
                  confirmar: qsTr("Se deja de grabar y la página del curso dice que la clase terminó.") }
     }
     trabajo: ({
         izquierda: ["ClaseMando", "Momentos"], centro: ["Programa"], abajo: "Escenas", derecha: ["ClaseEnCasa", "ClasePreguntas"],
         titulos: { ClaseEnCasa: qsTr("En casa"), Momentos: qsTr("Temas"), ClaseMando: qsTr("Preguntale al curso"), ClasePreguntas: qsTr("Preguntas") },
         empezar: qsTr("Empezar la clase"), seguir: qsTr("Siguiente lámina"), principal: botonGrande,
+        teclas: ["Space", "Right", "PgDown"], // con un pasador; terminar la clase, no
         pedido: qsTr("Mostrá otro ejemplo con una torta")
     })
     pasos: [
@@ -378,7 +379,7 @@ Guiada {
             { que: "trabajo:ClaseListo", titulo: qsTr("¿Está todo listo?"), ancho: 3 },
             [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 2, alto: 3 },
               { que: "trabajo:ClaseCamara", titulo: qsTr("La cámara y el proyector"), ancho: 2, alto: 2 } ],
-            { que: "trabajo:ClaseSonido", titulo: qsTr("Sonido"), ancho: 2 } ] },
+            { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 2 } ] },
         { titulo: qsTr("Si transmitís"),
           ayuda: qsTr("Si la clase se graba o sale por YouTube. Confirmá los permisos, mirá cómo se ve afuera y elegí si se tapan las caras de los chicos."),
           piezas: [

@@ -111,7 +111,7 @@
           ],
           "pantalla": "Music",
           "que": "See which songs have an owner and whether the community has a licence to sing them, show them and stream them: those are three different permissions. A recording played in the background has an owner too.",
-          "toca": "\"Edit\" on the song and \"Permission to sing and stream it\". \"Show the lyrics on the page\", only with permission. \"The lyrics show only in the room, not on the stream\", if they may not be streamed. The author and the licence show on the projector from \"The room\". \"What was sung\" gives the list by date for the report.",
+          "toca": "\"Edit\" on the song and \"Permission to sing and stream it\". \"Show the lyrics on the page\", only with permission. \"The lyrics show only in the room, not on the stream or the page\", if they may not be streamed; when bringing many, \"Keep all their lyrics in the room only\". The author and the licence show on the projector from \"The room\". \"What was sung\" gives the list by date for the report.",
           "resultado": "You know beforehand which song could make the platform mute or cut the video.",
           "comprueba": "There is no \"No permission written down\" notice, or you decided together what to do with that song."
         },
@@ -200,7 +200,7 @@
           ],
           "pantalla": "The stream",
           "que": "Call whoever is ill or lives far away and open the link together once. They save it and come in alone: with the permanent address, it is the same every week. It can be seen while the program is open.",
-          "toca": "\"Copy the link\" of the page and send it in a message. On the page, \"A+\" makes the text larger. If the words come before the video, \"+5 s\" makes them wait. It stays that way on that phone.",
+          "toca": "\"Copy the link\" of the page and send it in a message. On the page, \"A+\" makes the text larger. It stays that way on that phone. For anyone watching the video, the lyrics go along with it. Someone in the room taps \"I am there in person: do not wait\".",
           "resultado": "People who cannot attend know how to get in before it starts.",
           "comprueba": "The person told you what the page says, without having it read to them."
         },

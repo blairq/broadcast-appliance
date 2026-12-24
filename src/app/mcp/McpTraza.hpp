@@ -50,6 +50,9 @@ class Traza {
     /// :param tope: cuanto texto como mucho. Lo que sobra se resume en
     ///        «…(+N)» para que se vea que habia mas y no parezca completo.
     static std::string resumir(const nlohmann::json& j, std::size_t tope = 900);
+    /// Mientras esté callada, `resumir` no dice nada: en una sesión reservada, lo que se le pide al
+    /// asistente queda en la bitácora del evento con su hora y su herramienta, sin el asunto.
+    static void callar(bool si);
     /// El mismo JSON, sin secretos y con lo largo recortado (lo usa también la
     /// bitácora del evento).
     static nlohmann::json limpio(const nlohmann::json& j);

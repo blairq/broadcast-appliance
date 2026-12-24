@@ -68,6 +68,16 @@ Guiada {
         if (silenciados.length > 0) silenciar(false)
         else if (mudo) Studio.notify(qsTr("El sonido está cerrado: abrilo en la agenda."), "warn")
     }
+    /// En qué idioma se habla, para los subtítulos: el de la charla en curso, que en el programa está escrito
+    /// como lo escribió cada uno («Inglés», «English», «en»). "" = el del evento, o uno que no se reconoce.
+    readonly property string idiomaDeLaCharla: {
+        const c = agenda.enCurso && agenda.enCurso.actual ? charla(agenda.enCurso.actual) : null
+        const dice = c && c.tipo !== "pausa" ? String(c.idioma || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() : ""
+        if (dice === "") return ""
+        const de = { es: ["espanol", "castellano", "spanish"], en: ["ingles", "english"], pt: ["portugues", "portuguese"], fr: ["frances", "french", "francais"],
+                     it: ["italiano", "italian"], de: ["aleman", "german", "deutsch"] }
+        return Object.keys(de).find(k => dice === k || dice.startsWith(k + "-") || de[k].some(n => dice.startsWith(n))) || ""
+    }
     function empezarLa(c) { hacer("empezar", { id: c.id }) }
     /// Deshace un «empezar» o un «terminar» tocado por error.
     function volverLa(c) { hacer("volver", { id: c.id }) }
@@ -149,25 +159,28 @@ Guiada {
         const pdf = Studio.pdfEscena && Studio.pdfEscena.fuentes.length > 0 ? Studio.pdfEscena.fuentes[0] : null
         if (pdf && pdf.pagina + d >= 1 && pdf.pagina + d <= pdf.paginas) Studio.pdfEscena.paso(pdf.nombre, d)
     }
+    function teclaDelPasador(e) {
+        const d = [Qt.Key_Space, Qt.Key_Right, Qt.Key_Down].includes(e.key) ? 1 : [Qt.Key_Left, Qt.Key_Up].includes(e.key) ? -1 : 0
+        if (d === 0 || !enTrabajo) return
+        e.accepted = true
+        if (!e.isAutoRepeat) pasarLamina(d)
+    }
     function tomarTeclas() {
         const f = activeFocusItem
         if (!enTrabajo || f === teclado) return
-        if (f && (f.cursorPosition !== undefined || f.activeFocusOnTab || f.checkable !== undefined || f.currentIndex !== undefined)) return
+        if (f && f.visible && (f.cursorPosition !== undefined || f.activeFocusOnTab || f.checkable !== undefined || f.currentIndex !== undefined)) return
         for (let p = f; p; p = p.parent) if (p === teclado.capa) return // una pregunta abierta
         teclado.forceActiveFocus()
     }
+    /// Después de usar un campo o un desplegable: las teclas vuelven a pasar láminas.
+    function volverAlPasador() { if (enTrabajo) teclado.forceActiveFocus() }
     onActiveFocusItemChanged: Qt.callLater(tomarTeclas)
     onEnTrabajoChanged: Qt.callLater(tomarTeclas)
     Item {
         id: teclado
         readonly property bool checkable: false
         readonly property Item capa: Overlay.overlay
-        Keys.onPressed: (e) => {
-            const d = [Qt.Key_Space, Qt.Key_Right, Qt.Key_Down].includes(e.key) ? 1 : [Qt.Key_Left, Qt.Key_Up].includes(e.key) ? -1 : 0
-            if (d === 0 || !ventana.enTrabajo) return
-            e.accepted = true
-            if (!e.isAutoRepeat) ventana.pasarLamina(d)
-        }
+        Keys.onPressed: (e) => ventana.teclaDelPasador(e)
     }
     // Estas dos no escriben nada: andan también con el cursor en un campo.
     Shortcut { sequence: "PgDown"; autoRepeat: false; enabled: ventana.enTrabajo; onActivated: ventana.pasarLamina(1) }
@@ -233,7 +246,9 @@ Guiada {
     }
     transmision: ({
         titulo: tituloDelVivo,
-        espera: qsTr("Ya empezamos"), conEspera: true, grabar: true, calla: true
+        espera: qsTr("Ya empezamos"), conEspera: true, grabar: true, calla: true,
+        caras: true, // para los planos del público
+        habla: idiomaDeLaCharla
     })
     inicio: ({
         arte: "Conferencias", ancha: false, letra: "Sora-Bold", texto: "Sora",
@@ -265,7 +280,7 @@ Guiada {
     trabajo: ({
         izquierda: ["Agenda"], centro: ["Programa", "Votacion", "Auspiciantes"], abajo: "Escenas", derecha: ["LaminasCharla", "Preguntas"],
         titulos: { Agenda: qsTr("Agenda"), LaminasCharla: qsTr("Láminas"), Votacion: qsTr("Encuesta"), Auspiciantes: qsTr("Auspiciantes"), Preguntas: qsTr("Preguntas del público") },
-        empezar: qsTr("Empezar el evento"), seguir: qsTr("Siguiente"), principal: ventana.botonPrincipal,
+        empezar: qsTr("Empezar el evento"), seguir: qsTr("Siguiente"), principal: ventana.botonPrincipal, microfonos: true,
         pedido: qsTr("Avisale al orador que le quedan 5 minutos")
     })
     pasos: [
@@ -284,8 +299,9 @@ Guiada {
           ayuda: qsTr("Probá a cada uno antes de que le toque: cámara, sonido y láminas. Los que hablan a distancia entran con el enlace."),
           piezas: [
             { que: "trabajo:Oradores", titulo: qsTr("Quién está listo"), ancho: 6 },
-            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 4 },
-              { que: "tarjeta:Mixer", titulo: qsTr("Sonido"), ancho: 4 } ],
+            [ { que: "programa", titulo: qsTr("Lo que se ve"), ancho: 4, alto: 3 },
+              { que: "trabajo:Sonido", titulo: qsTr("Sonido"), ancho: 4, alto: 4 },
+              { que: "trabajo:Microfonos", titulo: qsTr("Micrófonos de la mesa"), ancho: 4, alto: 3 } ],
             [ { que: "tarjeta:Guests", titulo: qsTr("Enlace para oradores"), ancho: 6 },
               { que: "tarjeta:Lobby", titulo: qsTr("Quién espera"), ancho: 6 },
               { que: "trabajo:RelojOrador", titulo: qsTr("Reloj del orador"), ancho: 6, alto: 2 } ] ] },

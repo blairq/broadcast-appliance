@@ -15,6 +15,8 @@ muestra quién habla, el documento y el tema, y guarda la grabación para el que
 - **Tener la minuta escrita al terminar.** La entera para todos y a cada uno lo suyo. La próxima reunión arranca con
   lo que quedó pendiente.
 - **Mostrar el documento, el grupo o al que habla.** Cambiás con un clic.
+- **Usar los micrófonos Bosch de la mesa.** Si tu sala los tiene, al abrirse uno aparece el nombre y la cámara de quien
+  habla, y siempre podés pasar a mano. Por ahora está probado con un equipo simulado.
 - **Ordenar la palabra.** Las manos levantadas aparecen en orden, y el que no puede hablar escribe en el chat.
 - **Tener a la vista de qué se habla.** El tema, hasta qué hora y qué sigue, adentro de la imagen, con el tema y la letra
   que elijas.

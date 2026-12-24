@@ -86,6 +86,8 @@ def textos_web():
 
 
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1].startswith("-"):
+        sys.exit(__doc__)
     if len(sys.argv) != 2:
         print(__doc__, file=sys.stderr)
         return 2

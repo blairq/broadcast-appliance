@@ -12,7 +12,10 @@ ColumnLayout {
     readonly property string url: enlace.ok === true ? enlace.url || "" : ""
     readonly property var teles: Studio.pantallas ? Studio.pantallas.pantallas || [] : []
     spacing: 10
+    /// Sin salida a internet se vota igual, con el wifi de la sala.
+    readonly property bool soloAca: url !== "" && enlace.remoto === false
     Component.onCompleted: Studio.publico.pedirEnlace(true)
+    onEnlaceChanged: if (enlace.ok === false && enlace.remoto === true) Qt.callLater(() => Studio.publico.pedirEnlace(false))
 
     Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Para votar"); color: Theme.textDim; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
     Rectangle { // blanco en todos los temas: el QR se lee así
@@ -28,6 +31,8 @@ ColumnLayout {
         color: raiz.url !== "" || raiz.enlace.ok === undefined ? Theme.text : Theme.amber
         font { family: Theme.font; pixelSize: 14 }
     }
+    Text { visible: raiz.soloAca; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("No hay internet: votan los que estén en el wifi de la sala. Los que están lejos no pueden entrar."); color: Theme.amber; font { family: Theme.font; pixelSize: 14 } }
+    GlassButton { visible: raiz.soloAca; Layout.fillWidth: true; implicitHeight: 40; text: qsTr("Volver a probar con internet"); onClicked: Studio.publico.pedirEnlace(true) }
     GlassButton { visible: raiz.url !== ""; Layout.fillWidth: true; implicitHeight: 40; text: qsTr("Copiar el enlace para votar"); onClicked: { Studio.copiar(raiz.url); Studio.notify(qsTr("Enlace copiado"), "ok") } }
     // Uno prestado para los que no trajeron: después de cada voto se limpia solo y pide otro código.
     GlassButton { visible: raiz.url !== ""; Layout.fillWidth: true; implicitHeight: 40; text: qsTr("Teléfono de la mesa"); onClicked: Studio.mostrarQr(raiz.url + "&mesa=1", qsTr("Teléfono de la mesa"), qsTr("Escanealo con el teléfono que prestan en la mesa. Después de cada voto se limpia solo."), "verde") }

@@ -2,6 +2,7 @@
 // mañana, se mira cada aviso (una tilde que falta, un apellido raro) y se anota cómo se dice cada uno.
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import BA
 import "../../controls"
@@ -19,7 +20,7 @@ Item {
     readonly property var cursos: grupos.filter(g => g.clase !== "autoridades")
     readonly property var escenas: Array.from(Studio.escenas.nombres || [])
     /// Lo último fue en la entrega: deshacerlo acá cambiaría lo que está al aire.
-    readonly property bool ultimaAlAire: ["siguiente", "llamar", "anterior", "ocultar", "ausente", "llego", "ensayo", "atril", "bajo", "pausa", "separado"].includes(v.ultimaAccion)
+    readonly property bool ultimaAlAire: ["siguiente", "llamar", "anterior", "ocultar", "ausente", "llego", "ensayo", "atril", "bajo", "pausa", "separado", "pie"].includes(v.ultimaAccion)
     property string dice: ""
     property bool mal: false
     readonly property bool vacia: !(filas.length > 0) && filtro === "todos" && busca.text === ""
@@ -52,6 +53,17 @@ Item {
         ventana.confirm({ title: titulo, text: texto, accept: aceptar, reject: qsTr("Cancelar"), action: hace })
     }
     function nombreDe(g) { return g.titulo || (g.clase === "autoridades" ? qsTr("Autoridades") : qsTr("Egresados")) }
+    // --- Las fotos de la lámina ---
+    /// De la dirección que da la ventana de archivos a la ruta, y al revés.
+    function rutaDe(u) { return decodeURIComponent(u.toString().replace(/^file:\/\/(\/(?=[A-Za-z]:))?/, "")) }
+    function direccion(ruta) { return ruta ? (ruta.startsWith("/") ? "file://" : "file:///") + encodeURI(ruta.replace(/\\/g, "/")).replace(/#/g, "%23").replace(/\?/g, "%3F") : "" }
+    readonly property var fotos: v.fotos || null
+    readonly property var lamina: v.lamina || ({})
+    /// Una lista de nombres que no tape la pantalla.
+    function algunos(l) { l = Array.from(l || []); return l.slice(0, 8).join(", ") + (l.length > 8 ? "…" : "") }
+    FolderDialog { id: carpetaFotos; title: qsTr("La carpeta con las fotos"); onAccepted: raiz.hacer("fotos", { carpeta: raiz.rutaDe(selectedFolder) }) }
+    FileDialog { id: unaFoto; property string para: ""; title: qsTr("La foto"); nameFilters: [qsTr("Fotos (*.jpg *.jpeg *.png *.webp)")]
+                 onAccepted: raiz.hacer("editar", { id: para, foto: raiz.rutaDe(selectedFile) }) }
     property string guardado: ""
     function guardar(cual) {
         const ruta = Studio.oficio.guardarArchivo(cual)
@@ -149,7 +161,7 @@ Item {
                 GlassButton { text: qsTr("Agregar a alguien"); active: raiz.modo === "agregar"; onClicked: raiz.modo = "agregar" }
                 GlassButton { text: qsTr("Pegar la lista"); active: raiz.modo === "pegar"; onClicked: raiz.modo = "pegar" }
                 GlassButton { text: qsTr("Opciones"); active: raiz.modo === "opciones"; onClicked: raiz.modo = "opciones" }
-                GlassButton { text: qsTr("Deshacer"); enabled: Studio.oficio.puedeDeshacer && !raiz.ultimaAlAire; onClicked: Studio.oficio.deshacer() }
+                BotonDeshacer { enabled: Studio.oficio.puedeDeshacer && !raiz.ultimaAlAire }
             }
             Flow {
                 Layout.fillWidth: true
@@ -161,11 +173,12 @@ Item {
                     delegate: GlassButton { required property var modelData; compact: true; letra: 13; text: modelData[1]; active: raiz.filtro === modelData[0]; onClicked: raiz.filtro = modelData[0] }
                 }
             }
+            SinDato { }
             // Hay a quién cuidar y nada que lo haga solo: se dice antes del acto, no en el medio.
             Rectangle {
                 readonly property string elegida: raiz.opciones.escenaSinImagen || ""
                 readonly property bool falta: elegida !== "" && !raiz.escenas.includes(elegida)
-                visible: raiz.v.sinImagen > 0 && (elegida === "" || falta)
+                visible: (raiz.v.sinImagen > 0 || (raiz.v.sinDato > 0 && raiz.opciones.sinDato === "no")) && (elegida === "" || falta)
                 Layout.fillWidth: true
                 implicitHeight: cuidado.implicitHeight + 20; radius: Theme.redondeo(12)
                 color: "transparent"; border { width: 2; color: Theme.live }
@@ -236,7 +249,7 @@ Item {
                                color: fila.letra; font { family: Theme.font; pixelSize: 16; weight: Font.DemiBold } }
                         Text { Layout.maximumWidth: 260; elide: Text.ElideRight; textFormat: Text.PlainText
                                text: fila.f.estado === "ausente" ? qsTr("No vino") : (fila.f.avisos || []).length > 0 ? raiz.queAvisa(fila.f.avisos[0])
-                                     : fila.f.imagen === "no" ? qsTr("Sin permiso de imagen") : fila.f.revisado ? "✓" : ""
+                                     : fila.f.imagen === "no" || (fila.f.seLlama && fila.f.cuidar) ? qsTr("Sin permiso de imagen") : raiz.v.sinDatoPorElegir === true && fila.f.seLlama && !fila.f.imagen ? qsTr("Sin dato del permiso") : fila.f.revisado ? "✓" : ""
                                color: fila.puesta ? fila.letra : text === "✓" ? Theme.ok : Theme.amber; font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
                     }
                 }
@@ -310,11 +323,39 @@ Item {
                             onListo: (x) => raiz.hacer("editar", { id: raiz.persona.id, pronunciacion: x }) }
                     Campo { visible: !!raiz.persona; etiqueta: qsTr("Mención o cargo"); ejemplo: qsTr("Abanderada"); valor: raiz.persona ? raiz.persona.mencion || "" : ""
                             onListo: (x) => raiz.hacer("editar", { id: raiz.persona.id, mencion: x }) }
+                    Campo { visible: !!raiz.persona; etiqueta: qsTr("Su frase, para la lámina"); ejemplo: qsTr("Gracias a mi abuela"); valor: raiz.persona ? raiz.persona.frase || "" : ""
+                            onListo: (x) => raiz.hacer("editar", { id: raiz.persona.id, frase: x }) }
                     Campo { visible: !!raiz.persona; etiqueta: qsTr("Nota para la cabina (no sale al aire)"); ejemplo: qsTr("Sube con su hermana"); valor: raiz.persona ? raiz.persona.nota || "" : ""
                             onListo: (x) => raiz.hacer("editar", { id: raiz.persona.id, nota: x }) }
                     Opcion { visible: !!raiz.persona; etiqueta: qsTr("Permiso de imagen"); valor: raiz.persona ? raiz.persona.imagen || "" : ""
                              cosas: [["si", qsTr("Sí")], ["no", qsTr("No")], ["", qsTr("Sin dato")]]
                              onElegida: (x) => raiz.hacer("editar", { id: raiz.persona.id, imagen: x }) }
+                    RowLayout {
+                        visible: !!raiz.persona
+                        Layout.fillWidth: true
+                        spacing: 10
+                        Image {
+                            id: carita
+                            visible: status === Image.Ready
+                            Layout.preferredWidth: 66; Layout.preferredHeight: 82
+                            source: raiz.persona ? raiz.direccion(raiz.persona.foto) : ""
+                            sourceSize: Qt.size(400, 400); autoTransform: true; asynchronous: true
+                            fillMode: Image.PreserveAspectCrop; verticalAlignment: Image.AlignTop
+                            Accessible.role: Accessible.Graphic; Accessible.name: qsTr("Su foto")
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            Rotulo { text: !raiz.persona || !raiz.persona.foto ? qsTr("Sin foto para la lámina") : carita.status === Image.Error ? qsTr("No encuentro su foto: ¿se movió o se cambió de nombre?")
+                                         : raiz.persona.cuidar ? qsTr("Su foto no sale: no tiene permiso de imagen.") : qsTr("Su foto, para la lámina") }
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                GlassButton { text: qsTr("Elegir foto…"); onClicked: { unaFoto.para = raiz.persona.id; unaFoto.open() } }
+                                GlassButton { visible: !!raiz.persona && !!raiz.persona.foto; text: qsTr("Sacar la foto"); onClicked: raiz.hacer("editar", { id: raiz.persona.id, foto: "" }) }
+                            }
+                        }
+                    }
                     Opcion { visible: !!raiz.persona && raiz.grupos.length > 1; etiqueta: qsTr("Curso"); valor: raiz.persona ? (raiz.grupos.find(g => g.personas.some(p => p.id === raiz.elegido)) || {}).id || "" : ""
                              cosas: raiz.grupos.map(g => [g.id, raiz.nombreDe(g)])
                              onElegida: (x) => { if (x !== valor) raiz.hacer("mover", { id: raiz.persona.id, grupo: x }) } }
@@ -349,7 +390,7 @@ Item {
                     }
                     spacing: 12
                     Titulo { text: qsTr("Pegá la lista") }
-                    Rotulo { text: qsTr("Un nombre por renglón, o las columnas copiadas de la planilla: apellido, nombre, curso, mención, cómo se dice y permiso de imagen. Si ya había lista, se pone al día y no se pierde lo que anotaste.") }
+                    Rotulo { text: qsTr("Un nombre por renglón, o las columnas copiadas de la planilla: apellido, nombre, curso, mención, cómo se dice, frase y permiso de imagen. Si ya había lista, se pone al día y no se pierde lo que anotaste.") }
                     Opcion { etiqueta: qsTr("¿Quiénes son?"); valor: pegar.clase; cosas: [["egresados", qsTr("Egresados")], ["autoridades", qsTr("Autoridades")]]; onElegida: (x) => { pegar.clase = x; pegar.comparado = false } }
                     ScrollView {
                         Layout.fillWidth: true; Layout.preferredHeight: 220
@@ -433,6 +474,16 @@ Item {
                     Opcion { etiqueta: qsTr("Escena de quien no tiene permiso de imagen"); valor: raiz.opciones.escenaSinImagen || ""
                              cosas: [["", qsTr("No cambiar")]].concat(Array.from(Studio.escenas.nombres || []).map(n => [n, n]))
                              onElegida: (x) => raiz.hacer("opciones", { escenaSinImagen: x }) }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+                        Toggle { checked: raiz.opciones.taparCaras === true; activeFocusOnTab: true; Accessible.role: Accessible.CheckBox; Accessible.name: qsTr("Mientras pasa, tapar todas las caras en la transmisión")
+                                 Keys.onSpacePressed: toggled(!checked); onToggled: (si) => raiz.hacer("opciones", { taparCaras: si }) }
+                        Rotulo { text: qsTr("Mientras pasa, tapar todas las caras en la transmisión") }
+                    }
+                    Rotulo { visible: raiz.opciones.taparCaras === true
+                             text: raiz.ventana.caras && raiz.ventana.caras.tarde ? qsTr("Ya se está transmitiendo sin esto: vale desde la próxima vez que salgas en vivo.")
+                                 : qsTr("Se tapan solas hasta que baja. En el salón y en la grabación se ven igual. Puede escaparse una cara de costado o lejana: elegí también la escena de lejos.") }
                     Campo { etiqueta: qsTr("Segundos hasta volver al primer plano, para que baje de la tarima"); valor: String(raiz.opciones.esperaSeg === undefined ? 10 : raiz.opciones.esperaSeg)
                             onListo: (x) => raiz.hacer("opciones", { esperaSeg: parseInt(x) || 0 }) }
                     Opcion { visible: cosas.length > 0; etiqueta: qsTr("Momentos sin nombres en pantalla, como el Himno"); valor: ""
@@ -451,7 +502,8 @@ Item {
                     }
                     Titulo { text: qsTr("Mural de egresados") }
                     Rotulo { text: qsTr("Los nombres se van sumando a medida que cada uno recibe su diploma. Se ve en la escena «Mural» y en la página de las familias.") }
-                    VistaMural { }
+                    VistaEscena { grafico: "mural-egresados"; nombre: qsTr("El mural, como se ve ahora")
+                                  falta: qsTr("Este acto no tiene la escena «Mural»: el mural se ve solo en la página. Para sumarla, pedísela al asistente.") }
                     Opcion { etiqueta: qsTr("Cómo salen los nombres en la escena. En la página salen como elegiste arriba."); valor: (raiz.v.mural || {}).nombres || "completo"
                              cosas: [["completo", qsTr("Nombre y apellido")], ["pagina", qsTr("Igual que en la página")]]
                              onElegida: (x) => raiz.hacer("mural", { nombres: x }) }
@@ -473,6 +525,27 @@ Item {
                     Opcion { etiqueta: qsTr("Columnas"); valor: String((raiz.v.mural || {}).columnas || 0)
                              cosas: [["0", qsTr("Las que hagan falta")], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"]]
                              onElegida: (x) => raiz.hacer("mural", { columnas: parseInt(x) }) }
+                    Titulo { text: qsTr("Lámina de cada egresado") }
+                    Rotulo { text: qsTr("Mientras recibe el diploma: su foto, su nombre y una frase suya. La foto de quien no tiene permiso de imagen no sale nunca, y ninguna va a la página.") }
+                    VistaEscena { grafico: "lamina-egresado"; nombre: qsTr("La lámina, como se ve ahora")
+                                  falta: qsTr("Este acto no tiene la escena «Lámina». Para sumarla, pedísela al asistente.") }
+                    GlassButton { active: !raiz.fotos; text: raiz.fotos ? qsTr("Volver a buscar las fotos…") : qsTr("Buscar las fotos en una carpeta…"); onClicked: carpetaFotos.open() }
+                    Rotulo { visible: !raiz.fotos; text: qsTr("Cada foto con el nombre de su dueño: «Acosta Abril.jpg». No se copian: dejalas en esta computadora hasta que termine el acto.") }
+                    Rotulo { visible: !!raiz.fotos; text: raiz.fotos ? qsTr("Con foto: %1.").arg(raiz.fotos.con) + (raiz.fotos.sin.length > 0 ? " " + qsTr("Sin foto: %1.").arg(raiz.algunos(raiz.fotos.sin)) : "") : "" }
+                    Rotulo { visible: !!raiz.fotos && raiz.fotos.dudosas.length > 0; text: raiz.fotos ? qsTr("No queda claro cuál va, y no se usaron: %1. Elegí la foto en la ficha de cada persona.").arg(raiz.algunos(raiz.fotos.dudosas)) : "" }
+                    Rotulo { visible: !!raiz.fotos && raiz.fotos.otras > 0; text: qsTr("Hay fotos de iPhone (HEIC) que no se pueden abrir: guardalas como JPG.") }
+                    Opcion { etiqueta: qsTr("Dónde va"); valor: raiz.lamina.forma || "completa"
+                             cosas: [["completa", qsTr("En toda la pantalla")], ["costado", qsTr("A un costado, sobre la cámara")]]
+                             onElegida: (x) => raiz.hacer("lamina", { forma: x }) }
+                    Opcion { etiqueta: qsTr("Con foto"); valor: raiz.lamina.foto === false ? "no" : "si"; cosas: [["si", qsTr("Sí")], ["no", qsTr("No")]]
+                             onElegida: (x) => raiz.hacer("lamina", { foto: x === "si" }) }
+                    Opcion { etiqueta: qsTr("Con su frase"); valor: raiz.lamina.frase === false ? "no" : "si"; cosas: [["si", qsTr("Sí")], ["no", qsTr("No")]]
+                             onElegida: (x) => raiz.hacer("lamina", { frase: x === "si" }) }
+                    Opcion { etiqueta: qsTr("Tema de la lámina"); valor: raiz.lamina.tema || "igual"
+                             cosas: [["igual", qsTr("El mismo del programa")], ["patio", qsTr("Patio")], ["otono", qsTr("Otoño")], ["primavera", qsTr("Primavera")], ["gala", qsTr("Gala")]]
+                             onElegida: (x) => raiz.hacer("lamina", { tema: x }) }
+                    Campo { etiqueta: qsTr("Lo que se ve entre uno y otro"); ejemplo: qsTr("Promoción 2026"); valor: raiz.lamina.titulo || ""
+                            onListo: (x) => raiz.hacer("lamina", { titulo: x }) }
                     Titulo { text: qsTr("Después del acto") }
                     Campo { etiqueta: qsTr("Enlace del video publicado"); ejemplo: "https://youtu.be/…"; valor: raiz.v.video ? raiz.v.video.url || "" : ""
                             onListo: (x) => raiz.hacer("video", { url: x }, qsTr("Cada familia ya puede ir a su minuto.")) }

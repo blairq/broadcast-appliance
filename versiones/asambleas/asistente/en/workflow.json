@@ -181,6 +181,18 @@
           "comprueba": "One person tries it days before and sees the page with their code filled in."
         },
         {
+          "id": "microfonos_mesa",
+          "nombre": "Set up the table microphones",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Live",
+          "que": "Only if the room has Bosch microphones with a button; if not, skip it. Connect the equipment, say whose microphone each one is and which camera shows it, and choose what happens when someone opens theirs: nothing, a notice, or getting the floor by itself. People come from the member list. Whoever installed the equipment knows its address. Without the equipment nearby, you can practice with an example one.",
+          "toca": "\"Table microphones\": \"Connect the microphones…\". Then each person's name and the button on their microphone, and \"Test\".",
+          "resultado": "When they open their microphone, whoever speaks appears with their name and their camera. During a break or with a card on, an open microphone changes nothing of what is seen.",
+          "comprueba": "With \"Test\" on, each person presses their button: their name appears and it says what it would do, without changing what is seen."
+        },
+        {
           "id": "ensayo",
           "nombre": "Rehearse with three people",
           "quien": [
@@ -245,8 +257,8 @@
             "operador"
           ],
           "pantalla": "Go live",
-          "que": "Check that the chosen live event is today's, and record one minute speaking from where the chair will be and from the back. Make sure the camera doesn't show the list, the slips or a phone voting.",
-          "toca": "\"Go live\" to see the destinations, and \"Record\" for the one-minute test.",
+          "que": "Check that the chosen live event is today's, and record one minute speaking from where the chair will be and from the back. Make sure the camera doesn't show the list, the slips or a phone voting. If some members don't want to appear, cover the faces and leave only the desk camera uncovered. A distant or sideways face can slip through: seat anyone who doesn't want to appear off camera.",
+          "toca": "\"Go live\" to see the destinations and, if needed, \"Cover the faces in the stream\". \"Record\" for the one-minute test.",
           "resultado": "Picture, sound and destination are right before going out.",
           "comprueba": "The recording looks and sounds right, and only today's live event is ticked in the list."
         },
@@ -301,7 +313,7 @@
             "operador"
           ],
           "pantalla": "Go live",
-          "que": "When the chair opens the assembly, say aloud that it is streamed and recorded, open the microphones and take the card off. If anyone objects, settle it before going out.",
+          "que": "When the chair opens the assembly, say aloud that it is streamed and recorded, open the microphones and take the card off. The first time \"Record\" is tapped, the program asks whether it was announced: the time goes in the minutes. If someone doesn't want to appear, cover the faces before going out. The recording and the video room still show them: say so.",
           "toca": "\"Go live\" and \"Start for real\".",
           "resultado": "Members watching from afar see and hear, and it is recorded.",
           "comprueba": "The button at the top counts the time in red and says it is recording. On the phone, with headphones, you can see and hear it."
@@ -514,6 +526,19 @@
           "toca": "Nothing at first. If you need to explain, the \"Technical difficulties\" card in \"Go live\".",
           "resultado": "The stream comes back on the same link and nothing is lost from the recording.",
           "comprueba": "The button is red again and the phone shows the picture."
+        },
+        {
+          "id": "microfonos_fallan",
+          "nombre": "The table microphones show someone else, or disconnect",
+          "quien": [
+            "operador"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone who is not speaking appears, or a notice says the connection to the microphones was lost.",
+          "que": "Switch to manual and choose who is speaking. The sound in the room does not depend on the program: it keeps going even if the connection drops.",
+          "toca": "Above \"The assembly\": \"Switch to manual\", and the name of whoever is speaking. The camera, in \"What is seen\".",
+          "resultado": "A person decides what is seen until something else is chosen in \"Table microphones\".",
+          "comprueba": "Another microphone opens and nothing changes by itself."
         }
       ]
     },

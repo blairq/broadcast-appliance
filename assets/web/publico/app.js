@@ -89,7 +89,7 @@
       marca.textContent = m[q.estado] || q.estado;
       pie.appendChild(marca);
     } else {
-      pie.textContent = q.nombre || t('Anónimo');
+      pie.textContent = q.nombre === null ? '' : q.nombre || t('Anónimo'); // null: en este sistema no se dice
       if (q.alAire) {
         const marca = document.createElement('span');
         marca.className = 'marca aire';
@@ -222,6 +222,26 @@
   // El fondo y el nombre del evento los pone el operador; si no hay, la página
   // funciona igual, que es lo que importa.
   // También da la lectura para lo que ven todos (ver arriba).
+  // Los colores de la ventana del operador. Va antes que /comun/tema.css: si el evento tiene los suyos, mandan ésos.
+  function vestir(c) {
+    const uno = (k, si) => (/^#[0-9a-f]{6}$/i.test(c[k] || '') ? c[k] : si);
+    if (!uno('fondo') || !uno('tinta') || $('colores')) return;
+    if (getComputedStyle(document.documentElement).getPropertyValue('--ev-fondo')) return; // el evento tiene su tema
+    const luz = (h) => [1, 3, 5].reduce((s, i, k) => s + parseInt(h.slice(i, i + 2), 16) * [0.299, 0.587, 0.114][k], 0) / 255;
+    // El principal, si se distingue del fondo (en los temas oscuros es casi igual); si no, el acento.
+    const p = Math.abs(luz(uno('principal', c.fondo)) - luz(c.fondo)) > 0.25 ? c.principal : uno('acento', c.tinta);
+    const sobre = p === c.principal ? uno('sobrePrincipal', '#ffffff') : uno('sobreAcento', '#12161b');
+    const oscuro = luz(c.fondo) < 0.5;
+    const v = { bg: c.fondo, panel: uno('tarjeta', c.fondo), texto: c.tinta, tenue: uno('tenue', c.tinta), borde: uno('linea', c.tinta),
+      'borde-fuerte': uno('tenue', c.tinta), acento: p, 'sobre-acento': sobre, campo: c.fondo, boton: c.fondo, barra: c.fondo, riel: uno('linea', c.fondo),
+      'velo-arriba': c.fondo + '80', 'velo-abajo': c.fondo + 'f2', suave: p + '24' };
+    if (oscuro) v.aire = '#ff6b5e';
+    else { v.aire = '#c62828'; v.ok = '#1d7a3e'; }
+    const hoja = document.createElement('style');
+    hoja.id = 'colores';
+    hoja.textContent = ':root{color-scheme:' + (oscuro ? 'dark' : 'light') + ';' + Object.entries(v).map(([k, x]) => '--' + k + ':' + x).join(';') + '}';
+    document.querySelector('link[href^="/comun/tema.css"]').before(hoja);
+  }
   const infoDelEvento = () => fetch('/api/publico-info', { cache: 'no-store', headers: conClave() })
     .then((r) => {
       if (r.status === 403) estado.textContent = t('Clave rechazada');
@@ -232,7 +252,8 @@
       if (j.lectura && !lectura) { lectura = j.lectura; traer(); }
       // El idioma del evento, si la app lo manda: vale cuando el del teléfono no está.
       if (j.idioma) { await BAi18n.iniciar({ evento: j.idioma }); repintar(); }
-      if (j.evento) $('evento').textContent = j.evento;
+      if (j.evento) { $('evento').textContent = j.evento; document.title = j.evento; }
+      if (j.colores) vestir(j.colores);
       if (j.cuando) $('cuando').textContent = j.cuando;
       if (j.fondo) $('fondo').style.backgroundImage = 'url("' + j.fondo + '")';
     })

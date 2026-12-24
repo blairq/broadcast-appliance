@@ -93,5 +93,7 @@ bool ocultar(std::uint64_t id);
 ///
 /// :returns: false si esa instancia no existe.
 bool setGrafico(std::uint64_t id, const std::string& grafico);
+/// Guarda un valor con la fuente (sus `valores`): queda para la próxima vez que se abra.
+bool fijarValor(std::uint64_t id, const std::string& clave, const std::string& valor);
 
 } // namespace ba::app::graficos

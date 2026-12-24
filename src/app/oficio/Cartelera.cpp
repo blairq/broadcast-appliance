@@ -335,6 +335,7 @@ json base(const json& datos, const Momento& m) {
     for (const auto& [k, v] : {std::pair{"prueba", json(nullptr)}, std::pair{"programacion", json(false)}, std::pair{"planilla", json(nullptr)}})
         if (!d.contains(k)) d[k] = v;
     if (!d.contains("teles") || !d["teles"].is_object()) d["teles"] = json::object();
+    d["lugar"] = conTodo({{"id", ""}, {"nombre", ""}}, d.value("lugar", json()));
     d["ajustes"] = conTodo(ajustesDeFabrica(), d.value("ajustes", json()));
     d["turno"] = conTodo(turnoVacio(), d.value("turno", json()));
     for (json& p : d["puestos"]) p = conTodo({{"id", ""}, {"nombre", ""}, {"serie", ""}}, p);
@@ -1045,6 +1046,9 @@ json resolver(const json& datos, const std::string& accion, const json& argument
     if (accion == "volver") {
         if (d["atras"].empty()) return falla(traducir("oficio", "No hay nada para deshacer."));
         const json ultimo = d["atras"].back();
+        // `ms`: solo ese cambio (el cartel del teléfono), si nadie hizo otro después.
+        if (const std::int64_t ms = numero(args, "ms"); ms > 0 && ms != numero(ultimo, "ms"))
+            return falla(llenar(traducir("oficio", "«%1» ya no se puede deshacer: después cambió otra cosa."), {texto(args, "que")}));
         d["atras"].erase(d["atras"].size() - 1);
         try {
             d = base(d.patch(ultimo["parche"]), m);
@@ -1056,6 +1060,17 @@ json resolver(const json& datos, const std::string& accion, const json& argument
     if (accion == "planilla") return planilla(std::move(d), args, m);
     if (accion == "planilla_tomar") return tomarPlanilla(std::move(d), m);
     if (accion == "teles") return teles(std::move(d), args, m);
+    if (accion == "lugar") {
+        // De qué lugar son estos datos, para que una tele no tome los de otro abierto en la misma computadora. Con otro
+        // nombre: si el de antes sigue existiendo, esto es una copia y es otro lugar; si no, es el mismo con nombre nuevo.
+        const std::string nombre = texto(args, "nombre"), era = texto(d["lugar"], "nombre");
+        const json otros = args.value("otros", json::array());
+        if (nombre.empty() || nombre == era) return listo();
+        const bool copia = std::find(otros.begin(), otros.end(), json(era)) != otros.end();
+        const std::string suyo = texto(d["lugar"], "id").empty() || copia ? "l" + std::to_string(m.ahoraMs) : texto(d["lugar"], "id");
+        d["lugar"] = {{"id", suyo}, {"nombre", nombre}};
+        return listo();
+    }
     if (accion == "locales") { // lo que contó de cada uno el plugin «mis-locales»
         json lista = json::array();
         for (const json& x : args.value("lista", json::array()))
@@ -1234,7 +1249,7 @@ json resolver(const json& datos, const std::string& accion, const json& argument
 /// Lo que no es un cambio de una persona a la cartelera: los turnos tienen su «Uno atrás», y lo demás llega solo.
 bool seHaceSolo(const std::string& accion) {
     static const std::set<std::string> k{"turno_siguiente", "turno_repetir", "turno_anterior", "turno_poner", "turnos_reiniciar",
-                                         "teles",           "planilla",      "locales",        "volver",         "sonido_probar", "ajustar_cancelar"};
+                                         "teles",           "planilla",      "locales",        "volver",         "sonido_probar", "ajustar_cancelar", "lugar"};
     return k.count(accion) > 0;
 }
 json deshacible(const json& d) {
@@ -1278,7 +1293,8 @@ std::string aplicar(json& d, const std::string& accion, const json& a, const Mom
     if (!seHaceSolo(accion)) {
         const json viejo = deshacible(base(d, m));
         if (json parche = json::diff(deshacible(nuevo), viejo); !parche.empty()) {
-            nuevo["atras"].push_back({{"que", nombreDe(accion, texto(r, "id"), nuevo, viejo)}, {"parche", std::move(parche)}});
+            const std::int64_t marca = std::max(m.ahoraMs, nuevo["atras"].empty() ? 0 : numero(nuevo["atras"].back(), "ms") + 1); // no se repite
+            nuevo["atras"].push_back({{"que", nombreDe(accion, texto(r, "id"), nuevo, viejo)}, {"ms", marca}, {"parche", std::move(parche)}});
             if (nuevo["atras"].size() > 30) nuevo["atras"].erase(0);
         }
     }
@@ -1347,6 +1363,7 @@ json vista(const json& datos, const Momento& m) {
             {"pantallas", d["pantallas"]},
             {"turno", turno},
             {"local", local},
+            {"lugar", texto(d["lugar"], "id")},
             {"privado",
              {{"ahora", ahora},
               {"faltan", faltan},
@@ -1361,6 +1378,8 @@ json vista(const json& datos, const Momento& m) {
               {"ajustes", d["ajustes"]},
               {"locales", d["locales"]},
               {"volver", d["atras"].empty() ? json("") : d["atras"].back()["que"]},
+              {"volverMs", d["atras"].empty() ? 0 : numero(d["atras"].back(), "ms")},
+              {"lugar", texto(d["lugar"], "nombre")},
               {"toca", escenaProgramada(d, m)}}}};
 }
 
@@ -1388,7 +1407,7 @@ json vacio() {
     return {{"listas", json::array()},    {"avisos", json::array()},   {"puestos", json::array()}, {"pantallas", json::array()},
             {"turno", turnoVacio()},      {"horarios", json::array()}, {"programacion", false},    {"prueba", nullptr},
             {"teles", json::object()},    {"planilla", nullptr},       {"dudas", json::array()},   {"atras", json::array()},   {"locales", json::array()},
-            {"ajustes", ajustesDeFabrica()}};
+            {"ajustes", ajustesDeFabrica()}, {"lugar", {{"id", ""}, {"nombre", ""}}}};
 }
 
 json acciones() {
@@ -1407,6 +1426,7 @@ json acciones() {
         {"planilla", "la usa el plugin de la planilla compartida. Cómo está: privado.planilla (estado, distintos: los que acá no son como allá, sacados, sinTomar)"},
         {"planilla_tomar", "deja todos los precios de este local como en la planilla"},
         {"teles", "la usa la ventana. Cómo está cada una: privado.teles (anda, caida, espera, falta; vistaMs, sonido)"},
+        {"lugar", "la usa la ventana: de qué lugar son estos datos"},
         {"locales", "la usa el plugin «mis-locales»: cómo están los otros locales, en privado.locales"},
         {"volver", "deshace el último cambio de precios, avisos, listas o teles (privado.volver dice cuál). Los turnos van con turno_anterior"},
         {"aviso", "id (para cambiarlo), texto, urgente (ocupa la pantalla), desdeDia, desdeHora, hastaDia, hastaHora"},

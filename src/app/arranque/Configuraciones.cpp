@@ -196,7 +196,7 @@ std::string copiarParaRepetir(const fs::path& de, const fs::path& a, bool conLis
             const oficio::Oficio* o = oficio::buscar(tipo);
             if (o == nullptr || !o->acciones().contains("reiniciar")) continue;
             json d = oficio::completar(*o, datos);
-            if (!oficio::hacer(*o, d, "reiniciar", {{"lista", conLista}, {"conLista", conLista}}, {}).empty()) continue;
+            if (!oficio::hacer(*o, d, "reiniciar", {{"lista", conLista}}, {}).empty()) continue;
             // La lista del curso, sin las marcas de a quién ya le tocó.
             if (conLista && o->acciones().contains("alumnos")) {
                 json nombres = json::array();
@@ -239,7 +239,7 @@ std::string copiarParaRepetir(const fs::path& de, const fs::path& a, bool conLis
     return {};
 }
 
-/// Copia TOTAL de un evento (copia es copia: web, guion, padrón, medios, orden del día,
+/// Copia TOTAL de un evento, menos los códigos de la gente (`sinCodigos`). (Copia es copia: web, guion, padrón, medios, orden del día,
 /// votaciones, historial, grabaciones, lo compartido…). Solo quedan afuera lo de la app
 /// andando (Logs/, Runtime/), su ficha (configuracion.json: la nueva tiene la suya) y el
 /// estado al aire (al-aire.json: una copia no sale al aire sola al abrirla). Va sumando
@@ -273,6 +273,31 @@ std::string copiarTodo(const fs::path& de, const fs::path& a, std::atomic<std::u
         if (e2) return ba::i18n::llenar(ba::i18n::traducir("configuraciones", "no se pudo copiar %1: %2"), {aU8(rel), e2.message()});
     }
     return ec ? ba::i18n::llenar(ba::i18n::traducir("configuraciones", "no se pudo recorrer %1: %2"), {aU8(de), ec.message()}) : std::string();
+}
+
+/// Los códigos de la gente (con uno se entra y se vota) son de un solo evento: en la copia van vacíos y al
+/// abrirla les toca uno nuevo. Con los papelitos ya repartidos no se vota en ella. Una votación que quedó
+/// abierta tampoco sigue: sus habilitados son los códigos de antes.
+void sinCodigos(const fs::path& a) {
+    std::error_code ec;
+    const auto vaciar = [](json& gente) {
+        bool habia = false;
+        for (json& x : gente)
+            if (x.is_object() && !x.value("codigo", json()).is_null() && x["codigo"] != "") x["codigo"] = "", habia = true;
+        return habia;
+    };
+    std::vector<fs::path> padrones;
+    for (const auto& e : fs::recursive_directory_iterator(a / "Eventos", ec))
+        if (e.path().filename() == "padron.json") padrones.push_back(e.path());
+    for (const fs::path& p : padrones)
+        if (json j = leerJson(p); j.is_object() && j.contains("gente") && j["gente"].is_array() && vaciar(j["gente"])) escribirJson(p, j);
+    const fs::path oficio = a / "Config" / "oficio.json";
+    json doc = leerJson(oficio);
+    bool habia = false;
+    if (doc.is_object())
+        for (auto& [tipo, d] : doc.items())
+            if (d.is_object() && d.contains("miembros") && d["miembros"].is_array()) habia = vaciar(d["miembros"]) || habia;
+    if (habia) ba::persist::guardarConfigYa(oficio, doc);
 }
 } // namespace
 
@@ -518,7 +543,9 @@ std::string Configuraciones::crearEvento(const std::string& nombre, const std::s
         // Copiando el actual, otro evento o una plantilla: COPIA TOTAL.
         if (const std::string e = origenDe(origen, &de); !e.empty()) return e;
         bool conLista = false;
-        err = aRepetir(origen, &conLista).empty() ? copiarTodo(de, dst, hechos) : copiarParaRepetir(de, dst, conLista);
+        const bool total = aRepetir(origen, &conLista).empty();
+        err = total ? copiarTodo(de, dst, hechos) : copiarParaRepetir(de, dst, conLista);
+        if (total && err.empty()) sinCodigos(dst);
     }
     if (!err.empty()) {
         fs::remove_all(dst, ec);

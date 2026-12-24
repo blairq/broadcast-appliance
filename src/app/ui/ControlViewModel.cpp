@@ -26,6 +26,7 @@
 #include "ui/ConferenceClient.hpp"
 #include "ui/ConferenceViewModel.hpp"
 #include "ui/ListModels.hpp"
+#include "platform/Paths.hpp"
 #include "ui/PdfEscena.hpp"
 
 #include <QBuffer>
@@ -382,7 +383,7 @@ void ControlViewModel::emparejarPaginaUi(const QString& pagina, const QString& n
             m["pagina"] = pagina;
             emit yo->paginaEmparejada(m);
         },
-        pagina.toStdString());
+        pagina.toStdString(), control::ControlWeb::permisosDePagina(ba::platform::bundleRoot() / "Web" / "control" / pagina.toStdString() / "permisos.json"));
 }
 
 void ControlViewModel::emparejarTabletUi(const QString& perfil, const QString& nombre, int venceDias) {

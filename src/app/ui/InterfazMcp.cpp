@@ -107,7 +107,9 @@ nlohmann::json InterfazMcp::oficioVer(bool conAcciones) const {
     if (conAcciones) r["acciones"] = o.acciones();
     return r;
 }
-std::string InterfazMcp::oficioHacer(const std::string& accion, const nlohmann::json& datos) { return studio_.oficio().aplicar(accion, datos, true); }
+std::string InterfazMcp::oficioHacer(const std::string& accion, const nlohmann::json& datos, bool porTelefono) {
+    return studio_.oficio().aplicar(accion, datos, true, porTelefono);
+}
 asamblea::OrdenDelDia& InterfazMcp::ordenDelDia() { return studio_.ordenDelDia(); }
 QObject* InterfazMcp::pantallas() const { return studio_.pantallas(); }
 PdfEscena* InterfazMcp::pdfEscena() const { return studio_.pdfEscena(); }
@@ -141,6 +143,7 @@ SalaViewModel& InterfazMcp::sala() { return studio_.sala(); }
 SalidasViewModel& InterfazMcp::salidas() { return studio_.salidas(); }
 control::SatelliteServidor& InterfazMcp::satellite() { return studio_.satellite(); }
 Seguidor* InterfazMcp::seguidorPtz() const { return studio_.seguidorPtz(); }
+asamblea::IMicrofonos& InterfazMcp::microfonos() { return studio_.microfonos(); }
 asamblea::SeguirMicrofono& InterfazMcp::seguirMicrofono() { return studio_.seguirMicrofono(); }
 sala::SeguridadSala& InterfazMcp::seguridad() { return studio_.seguridad(); }
 emision::SeguridadAire& InterfazMcp::seguridadAire() { return studio_.seguridadAire(); }

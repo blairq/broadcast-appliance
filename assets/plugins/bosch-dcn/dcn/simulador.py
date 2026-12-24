@@ -23,12 +23,12 @@ from . import mensajes as m
 
 class Simulador:
     def __init__(self, transporte, unidades: int = 12, presidente: int = 1, actividad_s: float = 0,
-                 dobles: tuple | list = ()) -> None:
+                 dobles: tuple | list = (), modo: int = 0) -> None:
         self.t = transporte
         self.t.al_recibir = self._recibir
         self.unidades = {u: {"tipo": m.TIPO_PRESIDENTE if u == presidente else m.TIPO_DELEGADO, "conectada": True}
                          for u in range(1, unidades + 1)}
-        self.ajustes = {"modo": 0, "max_abiertos": 4, "max_pedidos": 50, "cancelar_pedidos": True,
+        self.ajustes = {"modo": modo, "max_abiertos": 4, "max_pedidos": 50, "cancelar_pedidos": True,
                         "apagar_micro": True, "tono": 0, "ambiente": False, "prio_cancela_todo": False}
         self.spk: list[list] = []          # [[unidad, prendido]]
         self.rts: list[tuple[int, int]] = []

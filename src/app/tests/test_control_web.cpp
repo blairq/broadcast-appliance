@@ -9,7 +9,9 @@
 //   pedirAprobacion sin a quién preguntar dice que no (y en modo prueba, que sí).
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QEventLoop>
+#include <QFile>
 #include <QTemporaryDir>
 #include <QTimer>
 
@@ -17,7 +19,9 @@
 #include <string>
 #include <vector>
 
+#include "persist/ColaEscritura.hpp"
 #include "control/ControlWeb.hpp"
+#include "json/Json.hpp"
 #include "mcp/McpCore.hpp"
 #include "modulos/Modulos.hpp"
 
@@ -354,6 +358,68 @@ int main(int argc, char** argv) {
         cw.entrada("c1", ap, {{"type", "mirar"}, {"temas", json::array()}});
         cw.entrada("c3", ap2, {{"type", "mirar"}, {"temas", json::array()}});
         cw.quitar(ap2);
+    }
+
+    // --- El teléfono de una página: solo lo que ella declara ----------------------------------
+    {
+        std::vector<std::string> hechas;
+        core.addCategory("oficio", "Oficio", "");
+        core.addTool(herramienta("oficio", "oficio", false, [&](const json& a, Done d) {
+            hechas.push_back(a.value("accion", ""));
+            d(ToolResult::ok("Listo."));
+        }));
+        core.addTool(herramienta("oficio_exportar", "oficio", true, [](const json&, Done d) { d(ToolResult::ok("todo")); }));
+        const auto escribir = [&](const char* que) {
+            QFile f(dir.path() + "/permisos.json");
+            if (f.open(QIODevice::WriteOnly)) f.write(que);
+            f.close();
+            return ControlWeb::permisosDePagina((dir.path() + "/permisos.json").toStdString());
+        };
+        CHECK(ControlWeb::permisosDePagina((dir.path() + "/no-hay.json").toStdString()).is_null(), "una página sin permisos: como antes");
+        CHECK(cw.nuevoCodigo(json::array({"oficio"}), "x", escribir(R"({"solo": {"oficio": 3}})")).contains("error"), "mal escritos: no se empareja");
+        CHECK(escribir(R"({"solo": {"oficio": true}, "recibe": {"oficio": "todo"}})").contains("error"), "lo que recibe, mal escrito: tampoco");
+        const json agenda = ba::jsonDeTexto(R"({"vista": {"charlas": [{"titulo": "A", "contacto": "a@b.c"}], "porSala": {"Sala 1.2": {"actual": "x"}}, "nota": "n"}, "acciones": {}})");
+        CHECK(ControlWeb::soloEso(agenda, {"vista.charlas.*.titulo", "vista.porSala"}) ==
+                  ba::jsonDeTexto(R"({"vista": {"charlas": [{"titulo": "A"}], "porSala": {"Sala 1.2": {"actual": "x"}}}})"),
+              "recibe solo lo que su página declaró");
+        const json puerta = escribir(R"({"solo": {"oficio": ["ver", "llego"], "ptz_camaras": true}, "dice": {"es": "Anota quién llega."}, "vence": "evento"})");
+        cw.solicitud("p1", cw.nuevoCodigo(json::array({"oficio"}), "La puerta", puerta).value("codigo", ""), "", "192.168.1.20");
+        CHECK(cw.solicitudesUi().last().toMap()["dice"].toString() == "Anota quién llega.", "quien aprueba lee qué va a poder");
+        cw.aprobarUi("p1", true, "oficio"); // como lo aprueban las pantallas
+        const std::string tel = cw.aparatos().back().value("id", "");
+        cw.conexion("cp", tel, true, "192.168.1.20", "sala");
+        const auto pide = [&](const char* h, const json& args) {
+            enviados.clear();
+            cw.entrada("cp", tel, {{"type", "llamar"}, {"id", 1}, {"herramienta", h}, {"args", args}});
+            for (const auto& e : enviados)
+                if (e.msg.value("type", "") == "resultado") return e.msg.value("ok", false);
+            return false;
+        };
+        CHECK(pide("oficio", {{"accion", "llego"}}) && hechas == std::vector<std::string>{"llego"}, "lo suyo, sí");
+        CHECK(!pide("oficio", {{"accion", "anular"}}) && !pide("oficio", {{"accion", "todos_afuera"}}) && !pide("oficio", json::object()) &&
+                  hechas.size() == 1, "anular una votación o vaciar la sala, no");
+        CHECK(!pide("oficio_exportar", json::object()) && !pide("audio_set", json::object()), "otras herramientas, tampoco");
+        CHECK(pide("ptz_camaras", json::object()), "la que declaró de otra categoría, sí");
+        CHECK(!cw.autorizar(tel, "oficio", true, false).value("ok", true), "ni por el tablero entero");
+        cw.conexion("cp", tel, false, "", "");
+        // Otro día.
+        cw.setPerfil(tel, json::array({"oficio"}), false);
+        CHECK(cw.aparatos().back().value("solo", json()).is_object(), "el mismo perfil no le da más");
+        ba::persist::cola().vaciar(); // se guarda en otro hilo
+        QFile f(dir.path() + "/Config/control-web.json");
+        CHECK(f.open(QIODevice::ReadOnly), "lo guardado");
+        json todo = json::parse(f.readAll().toStdString());
+        f.close();
+        for (auto& a : todo["aparatos"]) a["ultimo_uso_ms"] = 1000;
+        QTemporaryDir otra;
+        QDir(otra.path()).mkdir("Config");
+        QFile g(otra.path() + "/Config/control-web.json");
+        CHECK(g.open(QIODevice::WriteOnly) && g.write(QByteArray::fromStdString(todo.dump())) > 0, "como si pasara un día");
+        g.close();
+        ControlWeb despues(otra.path().toStdString());
+        CHECK(despues.aparatos().size() + 1 == todo["aparatos"].size(), "el de la puerta venció; los demás siguen");
+        CHECK(cw.setPerfil(tel, json::array({"*"}), true).empty() && cw.aparatos().back().value("solo", json()).is_null(), "una persona sí le puede dar más");
+        cw.quitar(tel);
     }
 
     // --- Túnel ----------------------------------------------------------------------------

@@ -133,9 +133,11 @@ Item {
                     Rotulo { visible: resumen.t.estaban.length > 0; text: qsTr("Ya estaban (%1): %2").arg(resumen.t.estaban.length).arg(resumen.algunos(resumen.t.estaban)) }
                     Rotulo { visible: resumen.t.sinEstribillo.length > 0; text: qsTr("Sin estribillo marcado (%1): %2").arg(resumen.t.sinEstribillo.length).arg(resumen.algunos(resumen.t.sinEstribillo)) }
                     Rotulo { visible: resumen.t.vacios.length > 0; text: qsTr("Sin letra, no entran (%1): %2").arg(resumen.t.vacios.length).arg(resumen.algunos(resumen.t.vacios)) }
+                    CheckBox { id: tSoloSala; visible: !resumen.t.listo && resumen.t.entran.length > 0; Layout.fillWidth: true; text: qsTr("La letra de todos, solo en la sala") }
+                    Rotulo { visible: tSoloSala.visible; text: qsTr("Tildalo si no tienen permiso para transmitir letras. Después se cambia en cada canto.") }
                     Flow {
                         Layout.fillWidth: true; Layout.topMargin: 4; spacing: 8
-                        GlassButton { visible: !resumen.t.listo && resumen.t.entran.length > 0; active: true; text: qsTr("Guardarlos"); onClicked: pc.hacer("traer", { carpeta: resumen.t.carpeta, guardar: true, sinDeshacer: true }) }
+                        GlassButton { visible: !resumen.t.listo && resumen.t.entran.length > 0; active: true; text: qsTr("Guardarlos"); onClicked: pc.hacer("traer", { carpeta: resumen.t.carpeta, guardar: true, soloSala: tSoloSala.checked, sinDeshacer: true }) }
                         GlassButton { text: resumen.t.listo ? qsTr("Listo") : qsTr("Cancelar"); onClicked: pc.hacer("traer", { sinDeshacer: true }) }
                     }
                 }
@@ -191,7 +193,7 @@ Item {
                 GlassButton { text: qsTr("Sumar un momento"); onClicked: pc.abrirItem(null, "momento") }
                 // Al repetir la celebración de otra semana queda marcado por dónde iba.
                 GlassButton { text: qsTr("Volver al principio"); visible: !!pc.vista.actual; onClicked: pc.hacer("reiniciar") }
-                GlassButton { text: qsTr("Deshacer"); enabled: !!pc.oficio && pc.oficio.puedeDeshacer === true; onClicked: pc.error = pc.oficio.deshacer() || "" }
+                BotonDeshacer { }
                 GlassButton { text: qsTr("Hoja del día"); visible: pc.orden.length > 0; onClicked: hojas.popup() }
                 Menu {
                     id: hojas
@@ -289,8 +291,8 @@ Item {
             Rotulo { text: hojaCanto.esTexto ? qsTr("Permiso para mostrarlo") : qsTr("Permiso para cantarlo y transmitirlo") }
             Escrito { id: cLicencia; Accessible.name: qsTr("Permiso para cantarlo y transmitirlo"); placeholderText: qsTr("Dominio público, número de licencia, propio…") }
             CheckBox { id: cEstribillo; visible: !hojaCanto.esTexto; Layout.fillWidth: true; text: qsTr("Repetir el estribillo después de cada estrofa") }
-            CheckBox { id: cPublicar; Layout.fillWidth: true; text: hojaCanto.esTexto ? qsTr("Mostrar el texto en la página") : qsTr("Mostrar la letra en la página") }
-            CheckBox { id: cSoloSala; Layout.fillWidth: true; text: hojaCanto.esTexto ? qsTr("El texto se ve solo en la sala, no en la transmisión") : qsTr("La letra se ve solo en la sala, no en la transmisión") }
+            CheckBox { id: cPublicar; enabled: !cSoloSala.checked; Layout.fillWidth: true; text: hojaCanto.esTexto ? qsTr("Mostrar el texto en la página") : qsTr("Mostrar la letra en la página") }
+            CheckBox { id: cSoloSala; onCheckedChanged: if (checked) cPublicar.checked = false; Layout.fillWidth: true; text: hojaCanto.esTexto ? qsTr("El texto se ve solo en la sala, no en la transmisión ni en la página") : qsTr("La letra se ve solo en la sala, no en la transmisión ni en la página") }
             Rotulo { text: qsTr("Mostrala en la página solo si el canto no tiene dueño o tienen permiso. Sin tildar, en la página sale el título.") }
             Rotulo { visible: pc.error !== ""; color: Theme.live; text: pc.error }
             Item { Layout.fillHeight: true }

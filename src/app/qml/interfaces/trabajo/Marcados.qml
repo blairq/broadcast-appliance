@@ -11,6 +11,8 @@ Bloque {
     readonly property var ventana: ApplicationWindow.window
     readonly property var momentos: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.momentos : []
     readonly property string capitulos: Studio.oficio && Studio.oficio.vista.privado ? Studio.oficio.vista.privado.capitulos : ""
+    /// Lo tapado que no cae en ningún momento: nada más lo avisa, y quien edita la grabación entera lo encuentra ahí.
+    readonly property var tapados: Studio.oficio && Studio.oficio.vista.privado ? Array.from(Studio.oficio.vista.privado.tapados || []).filter(t => t.suelto) : []
     // En el paso «Terminar» hay lugar para acomodar cada recorte; al costado de la imagen, no.
     readonly property bool ancha: width > 460
     readonly property bool angosta: width < 200
@@ -96,7 +98,7 @@ Bloque {
                 visible: fila.m.cuidado === true && fila.m.revisado !== true
                 compact: true; active: true; activeColor: Theme.warn; text: raiz.angosta ? "!" : qsTr("Revisar")
                 Accessible.name: qsTr("Revisar")
-                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Ahí tapaste algo, y la grabación lo tiene")
+                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: fila.m.caras ? qsTr("En la grabación se ven las caras") : qsTr("Ahí tapaste algo, y la grabación lo tiene")
                 onClicked: raiz.ver(fila.m.id)
             }
             GlassButton {
@@ -114,7 +116,7 @@ Bloque {
         }
     }
     Timer { id: seQuito; interval: 12000 }
-    GlassButton { Layout.fillWidth: true; visible: seQuito.running; active: true; text: qsTr("Deshacer: volver a ponerlo"); onClicked: { raiz.ventana.deshacer(); seQuito.stop() } }
+    GlassButton { Layout.fillWidth: true; visible: seQuito.running; active: true; text: qsTr("Deshacer: volver a ponerlo"); onClicked: { raiz.ventana.reponer("quitar"); seQuito.stop() } }
     Text {
         Layout.fillWidth: true
         visible: text !== ""
@@ -124,6 +126,13 @@ Bloque {
             : raiz.momentos.length > 0 && !raiz.ventana.hayRecortes ? qsTr("Falta el complemento «Recortes verticales»: prendelo en Avanzado, Complementos.")
             : raiz.ventana.sinRevisar > 0 && !Studio.aire.transmitiendo ? qsTr("Los marcados con «Revisar» no se cortan hasta que los mires.") : ""
         color: Theme.textDim; font { family: Theme.font; pixelSize: 13 }
+    }
+    Text {
+        Layout.fillWidth: true
+        visible: raiz.tapados.length > 0 && !Studio.aire.recording && !Studio.aire.transmitiendo
+        wrapMode: Text.WordWrap
+        text: qsTr("Lo que tapaste se ve en la grabación, en %1. Cortalo antes de subirla entera.").arg(raiz.tapados.map(t => Theme.mmss(t.desdeSeg)).join(", "))
+        color: Theme.text; font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
     }
     GlassButton {
         Layout.fillWidth: true

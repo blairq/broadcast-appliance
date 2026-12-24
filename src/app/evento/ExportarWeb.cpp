@@ -299,9 +299,10 @@ WebExportada exportarWeb(const PedidoExportar& p) {
         r.error = ba::i18n::traducir("evento", "el evento todavía no tiene su página armada");
         return r;
     }
-    // Una página que hasta el nombre lo pide con clave (OurMeet) es lo mismo que una privada.
+    // Una página que pide con clave el nombre (OurMeet) o el oficio entero (OurClass) es lo mismo que
+    // una privada: guardada, quedaría la portada vacía.
     const json reservado = p.cuerpo.value("reservado", json::object());
-    if (estado.value("privada", false) || (reservado.is_object() && reservado.contains("nombre"))) {
+    if (estado.value("privada", false) || (reservado.is_object() && !p.cuerpo.value("parte", false) && (reservado.contains("nombre") || reservado.contains("oficio")))) {
         r.error = ba::i18n::traducir("evento", "esta página es solo para quien tiene el enlace completo: no se puede guardar para publicarla");
         return r;
     }

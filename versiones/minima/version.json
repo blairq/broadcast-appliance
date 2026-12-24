@@ -5,7 +5,7 @@
   "paquete": "BroadcastAppliance-Minima",
   "repositorio": "blairq/broadcast-appliance",
   "interfaz": "Minima",
-  "excluir": ["asistente", "asamblea", "botonera", "carruseles", "facebook", "historico", "multiview",
+  "excluir": ["asistente", "asamblea", "botonera", "carruseles", "facebook", "historico", "microfonos", "multiview",
               "pantallas_red", "personas", "plugins", "prompter", "pruebas", "publico", "qr", "twitch", "youtube"],
   "plantillas": ["reunion-chica", "entrevista"]
 }

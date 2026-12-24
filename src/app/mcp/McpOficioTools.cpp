@@ -50,11 +50,13 @@ void registerOficioTools(McpCore& core, InterfazMcp& vm) {
            {{"type", "object"}, {"description", QT_TRANSLATE_NOOP("mcp", "los campos de esa accion")}}}}},
         {"required", json::array({"accion"})}};
     t.examples = {R"({"accion": "ver"})"};
-    t.run = [&vm](const json& a, Done done) {
+    t.run = [&vm, &core](const json& a, Done done) {
         const std::string accion = a.value("accion", std::string());
         const bool ver = accion.empty() || accion == "ver";
         if (!ver)
-            if (const std::string e = vm.oficioHacer(accion, a.value("datos", json::object())); !e.empty())
+            if (const std::string e = vm.oficioHacer(accion, a.value("datos", json::object()),
+                                                       core.contextoEnCurso().origen.starts_with("control-web:"));
+                !e.empty())
                 return done(ToolResult::error(e));
         ToolResult res;
         res.data(vm.oficioVer(ver));

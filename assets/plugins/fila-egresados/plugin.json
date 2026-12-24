@@ -1,0 +1,17 @@
+{
+  "id": "fila-egresados",
+  "nombre": "La fila, en un teléfono",
+  "versiones": [
+    "actos"
+  ],
+  "descripcion": "Para quien ordena la fila al pie de la tarima: ve en su teléfono a quién se nombra y quiénes siguen, y marca quién está en su lugar, quién no vino y quién llegó. La cabina lo ve al instante. Anda en la red de la escuela, sin internet, y solo con el enlace que da el programa.",
+  "version": "1.0",
+  "categoria": "automatizacion",
+  "principal": "plugin.py",
+  "config": {
+    "puerto": 8790
+  },
+  "herramientas": [
+    "oficio"
+  ]
+}

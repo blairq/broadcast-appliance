@@ -6,7 +6,7 @@
 // No sabe de ningún servicio: muestra la lista que le dan (enlazada a una
 // propiedad del modelo que avisa) y emite `resolver`; quien lo usa llama a su
 // modelo. Cada pedido: {id, nombre, ip, ms (cuándo pidió; 0 = no se sabe),
-// perfil (el propuesto), detalle}.
+// perfil (el propuesto), detalle, dice (lo que va a poder, si su página lo cuenta)}.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -61,6 +61,12 @@ ColumnLayout {
                         color: Theme.amber
                         font.pixelSize: 13
                         wrapMode: Text.WordWrap
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: !!sol.modelData.dice
+                        text: sol.modelData.dice || ""
+                        color: Theme.text; font.pixelSize: 13; wrapMode: Text.WordWrap
                     }
                     Text {
                         readonly property var partes: [sol.modelData.ip || "", sol.modelData.ms ? qsTr("hace %1").arg(Theme.hace((raiz.ahora - sol.modelData.ms) / 1000)) : ""]

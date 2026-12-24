@@ -98,6 +98,8 @@ def donde_esta(m: dict, antes: float = 0, despues: float = 0) -> tuple[Path, lis
 def cortar_uno(m: dict, entero: bool = False) -> Path:
     """Un video de ese momento: el recorte vertical o, con `entero`, la imagen completa tal como salió. El que
     ya estaba cortado igual no se corta de nuevo; si solo cambió el nombre, se renombra."""
+    if m.get("cuidado") is True and m.get("revisado") is not True:
+        raise NoSalio("revisar", "ahí se tapó algo: primero lo tiene que mirar una persona")
     origen, lista, partes, con_audio = donde_esta(m)
     seg, dura = float(m["desdeSeg"]), float(m.get("dura") or 33)
     camara = cortes.ENTERO if entero else camara_de(m)

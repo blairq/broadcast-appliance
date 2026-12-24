@@ -1,6 +1,7 @@
 // Cada orador antes de salir: si llegó, si están sus láminas y cómo salió la prueba. Por día, y en cada
 // día primero lo que falta.
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import BA
 import "../../controls"
@@ -97,6 +98,18 @@ Bloque {
                                   onClicked: raiz.hacer("prueba", { id: uno.modelData.id, prueba: active ? "pendiente" : "ok" }) }
                     GlassButton { compact: true; text: qsTr("Tiene un problema"); active: uno.modelData.prueba === "problema"; activeColor: Theme.warn
                                   onClicked: raiz.hacer("prueba", { id: uno.modelData.id, prueba: active ? "pendiente" : "problema" }) }
+                }
+                TextField {
+                    visible: uno.modelData.prueba === "problema"
+                    Layout.fillWidth: true
+                    maximumLength: 160
+                    text: uno.modelData.pruebaNota || ""
+                    placeholderText: qsTr("Qué falló, para el que lo resuelve")
+                    color: Theme.text; placeholderTextColor: Theme.textDim
+                    font { family: Theme.font; pixelSize: 14 }
+                    Accessible.name: placeholderText
+                    Component.onCompleted: cursorPosition = 0 // que se lea desde el principio
+                    onEditingFinished: if (visible && text.trim() !== (uno.modelData.pruebaNota || "")) raiz.hacer("prueba", { id: uno.modelData.id, prueba: "problema", nota: text.trim() })
                 }
             }
           }

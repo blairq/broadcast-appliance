@@ -50,6 +50,8 @@ std::int64_t esperaReconexionNs(int intentos) {
     for (int i = 1; i < intentos && s < tope; ++i) s *= 2;
     return static_cast<std::int64_t>(std::min(s, tope)) * static_cast<std::int64_t>(GST_SECOND);
 }
+/// Los segundos seguidos que tiene que salir la transmisión para darla por recuperada.
+constexpr int kVolvioS = 3;
 /// La espera antes de rearmar algo que se cortó solo (una grabación, un codificador):
 /// 0,5-1-2-5 s y después cada 5 s. Corta al principio: casi siempre vuelve enseguida.
 std::int64_t esperaRearmeNs(int intentos) {
@@ -1434,6 +1436,7 @@ struct Transmision::Envio {
     bool respaldo = false;
     GstElement* pipeline = nullptr;
     int intentos = 0;
+    int seguidos = 0; ///< segundos seguidos que lleva saliendo algo desde que se armó
     std::int64_t reintentoNs = 0;
     std::string error;
     std::atomic<std::uint64_t> bytes{0}, cuadros{0};
@@ -1445,7 +1448,7 @@ struct Transmision::Envio {
     std::int64_t latenciaNs = 0;
     MedidorEdad edad; ///< la edad de lo que sale (medida)
     bool conectado(std::int64_t ahora) const {
-        return pipeline != nullptr && ultimoDatoNs != 0 && ahora - ultimoDatoNs < ajustes::sANs("stream.sinDatosS", 2);
+        return pipeline != nullptr && intentos == 0 && ultimoDatoNs != 0 && ahora - ultimoDatoNs < ajustes::sANs("stream.sinDatosS", 2);
     }
 };
 
@@ -1532,6 +1535,7 @@ std::string Transmision::armar(Envio& en) {
     en.medidoNs = ahoraNs();
     en.bytesAntes = en.bytes.load();
     en.ultimoDatoNs = 0;
+    en.seguidos = 0;
     if (codV_) {
         en.generacionV = codV_->generacion();
         codificador_ = codV_->fabrica();
@@ -1698,9 +1702,11 @@ void Transmision::atender(Envio& en, std::int64_t ahora) {
     if (ahora - en.medidoNs >= 1'000'000'000LL) {
         const std::uint64_t b = en.bytes.load();
         en.kbps = static_cast<double>(b - en.bytesAntes) * 8.0 / 1000.0 / (static_cast<double>(ahora - en.medidoNs) / 1e9);
+        en.seguidos = b != en.bytesAntes ? en.seguidos + 1 : 0;
         if (b != en.bytesAntes) {
             en.ultimoDatoNs = ahora;
-            if (en.intentos > 0) {
+            // Los primeros datos salen de la cola aunque del otro lado no haya nadie: recién volvió si sigue.
+            if (en.intentos > 0 && en.seguidos >= kVolvioS) {
                 registrar(Nivel::Info, llenar(traducir("motor", "transmisión: volvió (después de %1 intentos)"), {std::to_string(en.intentos)}));
                 en.intentos = 0;
             }

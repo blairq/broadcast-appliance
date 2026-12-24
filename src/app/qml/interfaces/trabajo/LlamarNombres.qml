@@ -33,6 +33,8 @@ Bloque {
     readonly property string escenaMural: { const f = Array.from(Studio.rotulador.fuentes || []).find(x => x.grafico === "mural-egresados"); return f ? f.escena || "" : "" }
     property string escenaAntes: ""
     function ponerLejos() { escenaAntes = Studio.currentScene; Studio.escenas.takeScene(lejos) }
+    readonly property int telefonos: fila.corriendo ? fila.valores.mirando || 0 : 0
+    PluginPropio { id: fila; plugin: "fila-egresados" }
     property string error: ""
     function hacer(accion, datos) { error = Studio.oficio.hacer(accion, datos || {}) }
     dato: v.total > 0 ? qsTr("%1 de %2").arg(v.van || 0).arg(v.total) : ""
@@ -77,6 +79,11 @@ Bloque {
                 text: alguien.p ? [alguien.p.grupo, alguien.p.mencion, alguien.p.nota].filter(x => x).join(" · ") : ""
                 color: alguien.letra; opacity: alguien.grande ? 1 : 0.85; font { family: Theme.font; pixelSize: 14 }
             }
+            Text { visible: alguien.grande && !!raiz.ventana.caras && raiz.ventana.caras.tapando; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("En la transmisión, las caras van tapadas")
+                   color: alguien.letra; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
+            // Lo marcó con su teléfono quien ordena la fila (FilaTelefono.qml).
+            Text { visible: !alguien.grande && !!alguien.p && alguien.p.pie === "esta"; Layout.fillWidth: true; text: qsTr("✓ Está en su lugar")
+                   color: alguien.letra; font { family: Theme.font; pixelSize: 14; weight: Font.Bold } }
             Rectangle {
                 visible: !!alguien.p && alguien.p.cuidar === true && !(alguien.grande && raiz.peligro)
                 Layout.fillWidth: true; Layout.topMargin: 5
@@ -132,6 +139,7 @@ Bloque {
                            color: Theme.sobre(Theme.live); font { family: Theme.font; pixelSize: 14 } }
                 }
             }
+            SinDato { }
             RowLayout {
                 visible: raiz.v.esperando === true && raiz.seVeDeLejos
                 Layout.fillWidth: true
@@ -190,6 +198,13 @@ Bloque {
                 color: Theme.textDim; font { family: Theme.font; pixelSize: 14 }
             }
             Alguien { visible: !!raiz.sigue; p: raiz.sigue; arriba: raiz.v.van > 0 || raiz.actual ? qsTr("Sigue") : qsTr("Empieza por") }
+            // La fila muestra nombres de chicos: si la miran más de los que tendrían, el enlace se pasó.
+            Text {
+                visible: raiz.telefonos > 0
+                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                text: qsTr("La fila está abierta en %n teléfono.", "", raiz.telefonos) + (raiz.telefonos > 1 ? " " + qsTr("Si alguno no es de ustedes, cambiá el enlace en «Pantallas».") : "")
+                color: raiz.telefonos > 1 ? Theme.text : Theme.textDim; font { family: Theme.font; pixelSize: 14; weight: raiz.telefonos > 1 ? Font.DemiBold : Font.Normal }
+            }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap
                 visible: !raiz.sigue
@@ -227,8 +242,14 @@ Bloque {
                     required property var modelData
                     Layout.fillWidth: true
                     spacing: 6
-                    Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: tarde.modelData.nombre
-                           color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+                        Text { Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText; text: tarde.modelData.nombre
+                               color: Theme.text; font { family: Theme.font; pixelSize: 15; weight: Font.DemiBold } }
+                        Text { visible: tarde.modelData.pie === "no_vino"; Layout.fillWidth: true; elide: Text.ElideRight; text: qsTr("Avisaron de la fila")
+                               color: Theme.textDim; font { family: Theme.font; pixelSize: 13 } }
+                    }
                     GlassButton { text: qsTr("Llegó"); Accessible.name: qsTr("Llegó: es quien sigue"); onClicked: raiz.hacer("llego", { id: tarde.modelData.id, cuando: "ahora" }) }
                     GlassButton { text: qsTr("Al final"); onClicked: raiz.hacer("llego", { id: tarde.modelData.id, cuando: "final" }) }
                 }
@@ -267,8 +288,10 @@ Bloque {
                 delegate: Text {
                     required property var modelData
                     Layout.fillWidth: true; elide: Text.ElideRight; textFormat: Text.PlainText
-                    text: modelData.nombre
-                    color: Theme.textDim; font { family: Theme.font; pixelSize: 15 }
+                    text: (modelData.pie === "esta" ? "✓ " : "") + modelData.nombre
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: modelData.pie === "esta" ? qsTr("%1, en su lugar").arg(modelData.nombre) : modelData.nombre
+                    color: modelData.pie === "esta" ? Theme.text : Theme.textDim; font { family: Theme.font; pixelSize: 15 }
                 }
             }
             Text {
@@ -294,6 +317,7 @@ Bloque {
                       text: quien ? qsTr("Llegó %1").arg(quien.nombre) : ""; onClicked: raiz.hacer("llego", { id: quien.id, cuando: "ahora" }) }
         GlassButton { visible: raiz.escenaMural !== "" && raiz.v.van > 0 && !raiz.sigue && Studio.currentScene !== raiz.escenaMural; active: true; text: qsTr("Mostrar el mural")
                       onClicked: { raiz.hacer("ocultar"); Studio.escenas.takeScene(raiz.escenaMural) } }
+        AlSalon { corto: true; escena: raiz.v.van > 0 && !raiz.sigue ? raiz.escenaMural : "" }
     }
     RowLayout {
         // Con la entrega en marcha ya no se ensaya.

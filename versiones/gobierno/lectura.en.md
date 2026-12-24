@@ -12,12 +12,15 @@ how each member voted. {{corto}} keeps the chamber, the agenda and the broadcast
   room shows at the desk, on the vote board and on the page.
 - **Work through the agenda.** The item being discussed appears in the on-screen titles and in the report.
 - **Keep the speakers' list.** Give the floor to the next person with one click.
+- **Use the Bosch microphones on the seats.** If your chamber has them, opening one brings up the name and the camera
+  of whoever is speaking. In a closed sitting they show nobody. So far it is tested with simulated equipment.
 - **Vote seat by seat.** Roll call, show of hands or secret, with the majority each item needs. It tells you
   whether it is enough before announcing, will not go on with a vote missing, and records who broke a tie.
 - **Take a break without surprises.** During a recess a card shows the return time and the sound is cut. In a closed
   sitting, recording and transcription stop as well.
-- **Keep what was said in writing.** With one button, what is said goes to a text file. With YouTube's captions address,
-  it also shows on the stream.
+- **Keep what was said in writing.** With one button, what is said goes to a text file and shows as captions on the stream.
+- **Take care of visitors.** If a school comes, you can cover the faces in the public on the stream and keep the members
+  in view. It is not infallible: it may miss one.
 - **Include members who are not in the room.** They join from their browser with a link.
 - **Let anyone find what was decided.** The page searches by street, topic or file, in this sitting and in the earlier
   ones you published. It shows how each seat voted and opens the video at that moment.

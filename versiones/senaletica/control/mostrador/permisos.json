@@ -1,0 +1,30 @@
+{
+  "solo": {
+    "oficio": [
+      "ver",
+      "ajustar",
+      "ajustar_confirmar",
+      "ajustar_cancelar",
+      "agotado",
+      "aviso",
+      "item",
+      "quitar",
+      "pantalla",
+      "precio",
+      "turno_poner",
+      "turno_anterior",
+      "turno_repetir",
+      "turno_siguiente",
+      "precio_cancelar",
+      "volver",
+      "duda_si",
+      "duda_no",
+      "sonido_probar"
+    ]
+  },
+  "dice": {
+    "es": "Cambia precios, avisos y turnos, y ve si las teles andan. Queda habilitado hasta que lo quites.",
+    "en": "It can change prices, notices and turns, and see whether the screens are working. It stays allowed until you remove it."
+  },
+  "vence": "nunca"
+}

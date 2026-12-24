@@ -2,7 +2,7 @@
 // ventana de OurMatch y la imagen que se manda por mensaje; de acá lo copia tools/generar/arbol.py.
 //
 // «llave» es un texto JSON, [{n: ronda, p: [{l, v: los equipos, sl, sv: sus siglas, cl, cv: sus colores, el, ev: sus escudos,
-// tl, tv: los tantos, pl, pv: los penales, h: la hora, g: quién pasó, libre, juega, r: resaltado}]}]; el
+// tl, tv: los tantos, pl, pv: los penales, m: por qué no se jugó («Se retiró»), h: la hora, g: quién pasó, libre, juega, r: resaltado}]}]; el
 // partido i de una ronda alimenta al i/2 de la que sigue. «tercero» es uno solo de esos partidos. Lo escribe
 // el programa con el torneo cargado (src/app/oficio/Torneo.cpp, `rotulos`) o plugin.py con lo que se pegue.
 import QtQuick
@@ -43,8 +43,11 @@ Item {
     readonly property var deTercero: { try { return tercero ? JSON.parse(tercero) : null } catch (e) { return null } }
     // Más de ocho cruces por columna no se leen desde el sillón: la llave pasa por partes, y la última va de
     // los cuartos de final al campeón.
-    readonly property int largas: todas.length === 0 ? 1 : Math.ceil(todas[0].p.length / (forma === "centro" ? 16 : 8))
-    readonly property int partes: largas > 1 ? largas + 1 : 1
+    // Con la final en el medio y más de ocho equipos, los nombres enteros solo entran desde los cuartos: esa es la
+    // última parte. Con nombres cortos entran hasta treinta y dos en una sola.
+    readonly property bool juntos: forma === "centro" && siglas !== ""
+    readonly property int largas: todas.length === 0 ? 1 : Math.ceil(todas[0].p.length / (juntos ? 16 : 8))
+    readonly property int partes: largas > 1 ? largas + 1 : forma === "centro" && !juntos && todas.length > 3 ? 2 : 1
     property int parte: 0
     /// Apagado, se queda en la parte que le digan (la imagen que se guarda).
     property bool pasa: true
@@ -52,12 +55,13 @@ Item {
     readonly property var rondas: partes === 1 ? todas : enFinal ? todas.slice(-3)
         : todas.filter(r => r.p.length >= largas).map(r => { const c = r.p.length / largas; return { n: r.n, p: r.p.slice(parte * c, (parte + 1) * c) } })
     readonly property int cuantas: rondas.length
-    readonly property bool alCentro: forma === "centro" && cuantas > 1 && partes === 1
+    readonly property bool alCentro: forma === "centro" && cuantas > 1 && enFinal
     readonly property bool conResaltados: todas.some(r => r.p.some(p => p.r))
     /// Con la final en el medio y muchos equipos las cajas son angostas: van las siglas, y la hora solo donde
     /// todavía no se sabe quién juega.
     readonly property bool cortos: siglas !== "" || (alCentro && arbol.caja < 230)
     onPartesChanged: parte = 0
+    readonly property real anchoHora: alCentro ? 2.3 : 2.8
     function conHora(p) { return !!p.h && !p.libre && (p.tl === "" || p.tl === undefined) && !(arbol.caja < 230 && (p.l || p.v)) }
     function ruta(archivo) {
         if (!archivo || !carpeta) return ""
@@ -102,21 +106,25 @@ Item {
         }
         Letra {
             anchors { left: parent.left; right: cuenta.left; top: parent.top; bottom: parent.bottom
-                      leftMargin: insignia.visible ? insignia.width + 18 : 34; rightMargin: raiz.conHora(l.p) ? l.letra * 2.9 : 8 }
+                      leftMargin: insignia.visible ? insignia.width + 18 : 34; rightMargin: raiz.conHora(l.p) ? l.letra * raiz.anchoHora + 3 : 8 }
             objectName: "nombre"
             text: raiz.cortos && (l.local ? l.p.sl : l.p.sv) ? (l.local ? l.p.sl : l.p.sv) : l.quien
             color: l.p.g && !l.gana ? raiz.tenue : raiz.tinta
             // El que no entra en un renglón va en dos o tres, más chico: entero, siempre.
-            wrapMode: Text.WordWrap; maximumLineCount: 3; lineHeight: 0.86
+            wrapMode: Text.WordWrap; maximumLineCount: 4; lineHeight: 0.86
             fontSizeMode: Text.Fit; minimumPixelSize: 12
             font { pixelSize: l.letra; weight: l.gana ? Font.Bold : Font.Normal }
         }
         Letra {
             id: cuenta
             anchors { right: parent.right; rightMargin: 14; top: parent.top; bottom: parent.bottom }
-            text: l.goles === "" || l.goles === undefined || l.p.libre ? "" : l.goles + (l.penales === undefined || l.penales === null ? "" : " (" + l.penales + ")")
+            readonly property bool noJugo: !!l.p.m && !!l.p.g && !l.gana
+            width: noJugo ? Math.min(implicitWidth, l.width * 0.3) : implicitWidth
+            wrapMode: noJugo ? Text.WordWrap : Text.NoWrap; maximumLineCount: noJugo ? 3 : 1; fontSizeMode: noJugo ? Text.Fit : Text.FixedSize; minimumPixelSize: 9; lineHeight: noJugo ? 0.86 : 1
+            horizontalAlignment: Text.AlignRight
+            text: noJugo ? l.p.m : l.goles === "" || l.goles === undefined || l.p.libre ? "" : l.goles + (l.penales === undefined || l.penales === null ? "" : " (" + l.penales + ")")
             color: l.gana || !l.p.g ? raiz.fuerte : raiz.tenue
-            font { family: raiz.familiaTitulo; pixelSize: l.letra * 1.08; weight: Font.Black }
+            font { family: noJugo ? raiz.familia : raiz.familiaTitulo; pixelSize: l.letra * (noJugo ? 0.74 : 1.08); weight: noJugo ? Font.Bold : Font.Black }
         }
     }
     component Cruce: Rectangle {
@@ -133,8 +141,8 @@ Item {
         Rectangle {
             visible: raiz.conHora(cruce.p)
             anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-            width: cruce.letra * 2.8; height: cruce.letra * 1.4; color: raiz.tarjeta
-            Letra { anchors.fill: parent; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideNone; text: cruce.p.h || ""; color: raiz.tenue; font.pixelSize: cruce.letra * 0.92 }
+            width: cruce.letra * raiz.anchoHora; height: cruce.letra * 1.4; color: raiz.tarjeta
+            Letra { anchors.fill: parent; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideNone; text: cruce.p.h || ""; color: raiz.tenue; font.pixelSize: cruce.letra * raiz.anchoHora / 3.04 }
         }
     }
 
@@ -162,10 +170,10 @@ Item {
             readonly property real alto: Math.min(132, (height - cabeza) / filas - 14)
             readonly property real medio: cabeza + (height - cabeza) / 2
             /// Del lado derecho del dibujo, con las uniones al revés.
-            function espejo(r, i) { return raiz.alCentro && r < raiz.cuantas - 1 && i >= raiz.rondas[r].p.length / 2 }
+            function espejo(r, i) { return raiz.alCentro && r < raiz.cuantas - 1 && i >= (raiz.rondas[r] || { p: [] }).p.length / 2 }
             function izquierda(r, i) { return corrido + paso * (espejo(r, i) ? columnas - 1 - r : r) }
             function centro(r, i) {
-                const n = raiz.rondas[r].p.length / (raiz.alCentro && r < raiz.cuantas - 1 ? 2 : 1)
+                const n = (raiz.rondas[r] || { p: [0] }).p.length / (raiz.alCentro && r < raiz.cuantas - 1 ? 2 : 1)
                 return cabeza + (height - cabeza) * ((espejo(r, i) ? i - n : i) + 0.5) / n
             }
 
@@ -182,10 +190,10 @@ Item {
                             required property int modelData
                             // La final, en el medio, lleva al campeón arriba: su título va pegado al cruce.
                             x: arbol.izquierda(col.index, modelData); y: raiz.alCentro && col.ultima ? arbol.medio - arbol.alto / 2 - 50 : 0
-                            width: arbol.caja; height: 44
+                            width: arbol.caja + (raiz.alCentro && !col.ultima ? arbol.union * 0.8 : 0); height: 44
                             horizontalAlignment: raiz.alCentro && col.ultima ? Text.AlignHCenter : Text.AlignLeft
                             text: col.ronda.n; color: raiz.tenue
-                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 18; font { pixelSize: 32; weight: Font.Bold }
+                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14; font { pixelSize: 32; weight: Font.Bold }
                         }
                     }
                     Repeater {

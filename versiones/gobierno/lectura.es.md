@@ -12,12 +12,15 @@ cada uno. {{corto}} tiene el recinto, el orden del día y la transmisión en la 
   sala se ve en la mesa, en el tablero de la votación y en la página.
 - **Avanzar con el orden del día.** El punto en tratamiento sale en los rótulos de la pantalla y en el informe.
 - **Llevar la lista de oradores.** Le das la palabra al que sigue con un clic.
+- **Usar los micrófonos Bosch de las bancas.** Si tu sala los tiene, al abrirse uno aparece el nombre y la cámara de
+  quien habla. En sesión reservada no muestran a nadie. Por ahora está probado con un equipo simulado.
 - **Votar banca por banca.** Nominal, a mano alzada o secreta, con la mayoría que pide cada punto. Dice si
   alcanza antes de proclamar, no deja seguir si falta un voto y registra quién desempató.
 - **Hacer una pausa sin sustos.** En el cuarto intermedio sale una placa con la hora de vuelta y se corta el sonido. En
   una sesión reservada, además, se frenan la grabación y la transcripción.
-- **Tener escrito lo que se dijo.** Con un botón, lo que se dice queda en un archivo. Con la dirección de subtítulos de
-  YouTube, además sale en el vivo.
+- **Tener escrito lo que se dijo.** Con un botón, lo que se dice queda en un archivo y sale como subtítulos en el vivo.
+- **Cuidar a quien visita la sala.** Si viene una escuela, podés tapar las caras del público en la transmisión y dejar a
+  la vista a quienes sesionan. No es infalible: puede escaparse alguna.
 - **Sumar a los que no están en la sala.** Entran desde el navegador con un enlace.
 - **Que cualquiera encuentre qué se decidió.** La página busca por calle, tema o expediente, en esta sesión y en las
   anteriores que publicaste. Muestra cómo votó cada banca y abre el video en ese momento.

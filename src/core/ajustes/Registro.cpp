@@ -7,6 +7,7 @@
 // ============================================================================
 #include "ajustes/Registro.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "programa/Programa.hpp"
 
 // Los textos van marcados para la traducción (tools/i18n: lupdate encuentra la
 // macro por el nombre); sin Qt, la macro deja el texto tal cual.
@@ -14,11 +15,20 @@
 #define QT_TRANSLATE_NOOP(contexto, texto) texto
 #endif
 
+#include <algorithm>
 #include <cmath>
+#include <initializer_list>
 
 namespace ba::ajustes {
 
 using json = nlohmann::json;
+
+namespace {
+/// De fábrica sí, salvo en estas versiones.
+json salvoEn(std::initializer_list<const char*> versiones) {
+    return std::none_of(versiones.begin(), versiones.end(), [](const char* v) { return std::string(v) == ba::programa::id(); });
+}
+} // namespace
 
 const std::vector<Definicion>& registro() {
     // clang-format off
@@ -82,6 +92,7 @@ const std::vector<Definicion>& registro() {
         {"salidas.margenGrabacionMs", "Grabación", QT_TRANSLATE_NOOP("ajustes", "Margen de latencia de la grabación"), "int", {}, 0, 5000, "ms", QT_TRANSLATE_NOOP("ajustes", "Lo que suma la grabación sobre la latencia del estudio y del codificador (tiene colchón: puede ser largo)."), "live", json(500), Destino::App},
         {"encoder.trabadoS", "Transmisión", QT_TRANSLATE_NOOP("ajustes", "Codificador trabado a los"), "int", {}, 1, 60, "s", QT_TRANSLATE_NOOP("ajustes", "Le entran cuadros y no saca nada: se lo da por caído y se sigue con otro."), "live", json(3), Destino::App},
         {"chat.historial", "Transmisión", QT_TRANSLATE_NOOP("ajustes", "Mensajes de chat que se guardan"), "int", {}, 50, 5000, "", QT_TRANSLATE_NOOP("ajustes", "YouTube y Facebook."), "live", json(300), Destino::App},
+        {"chat.destacadoS", "Transmisión", QT_TRANSLATE_NOOP("ajustes", "Un mensaje destacado se saca solo a los"), "int", {}, 0, 600, "s", QT_TRANSLATE_NOOP("ajustes", "0 = queda en la imagen hasta que lo saques."), "live", json(std::string(ba::programa::id()) == "completa" ? 0 : 15), Destino::App},
         {"chat.sondeoS", "Transmisión", QT_TRANSLATE_NOOP("ajustes", "Facebook: leer el chat cada"), "int", {}, 1, 120, "s", "", "live", json(5), Destino::App},
         {"chat.reintentoS", "Transmisión", QT_TRANSLATE_NOOP("ajustes", "YouTube: reintentar el chat cada"), "int", {}, 5, 600, "s", "", "live", json(15), Destino::App},
         {"chat.sinChatS", "Transmisión", QT_TRANSLATE_NOOP("ajustes", "YouTube: evento sin chat, volver a mirar cada"), "int", {}, 5, 600, "s", "", "live", json(20), Destino::App},
@@ -204,6 +215,9 @@ const std::vector<Definicion>& registro() {
         {"proxy.maxConexiones", "Red de la conferencia", QT_TRANSLATE_NOOP("ajustes", "Proxy por nombre: conexiones"), "int", {}, 10, 100000, "", "", "live", json(4000), Destino::Sala},
         {"proxy.topeKB", "Red de la conferencia", QT_TRANSLATE_NOOP("ajustes", "Proxy por nombre: tope por dirección"), "int", {}, 16, 65536, "KB", "", "live", json(256), Destino::Sala},
         {"evento.cacheMs", "Página del evento", QT_TRANSLATE_NOOP("ajustes", "Página del evento: caché de /api/v1/evento"), "int", {}, 100, 30000, "ms", QT_TRANSLATE_NOOP("ajustes", "Cada cuánto como mucho se arma la respuesta que piden los navegadores (la misma para todos)."), "gateway", json(1000), Destino::Sala},
+        {"evento.documentosPublicos", "Página del evento", QT_TRANSLATE_NOOP("ajustes", "Un documento nuevo se publica en la página"), "bool", {}, 0, 0, "", QT_TRANSLATE_NOOP("ajustes", "Apagado, lo que se suma queda solo en esta computadora hasta que alguien lo publique."), "live", salvoEn({"reuniones", "gobierno", "asambleas", "maestros", "conferencias"}), Destino::App},
+        {"evento.acreditarseSolo", "Página del evento", QT_TRANSLATE_NOOP("ajustes", "Escanear la invitación anota la llegada"), "bool", {}, 0, 0, "", QT_TRANSLATE_NOOP("ajustes", "Apagado, la llegada la anota solo la mesa de entrada; el código de la invitación sigue sirviendo para votar."), "live", salvoEn({"asambleas", "gobierno"}), Destino::Sala},
+        {"evento.nombresEnPreguntas", "Página del evento", QT_TRANSLATE_NOOP("ajustes", "Las preguntas del público muestran quién las hizo"), "bool", {}, 0, 0, "", QT_TRANSLATE_NOOP("ajustes", "Apagado, el nombre lo ven solo los que manejan el evento, en esta computadora; en los teléfonos sale la pregunta sola."), "live", salvoEn({"maestros"}), Destino::Sala},
         {"gateway.tunelReintentoMaxS", "Cloudflare", QT_TRANSLATE_NOOP("ajustes", "Túnel: espera máxima para reconectar"), "int", {}, 2, 600, "s", "", "live", json(30), Destino::Sala},
         {"asistente.novedades", "Asistente (MCP)", QT_TRANSLATE_NOOP("ajustes", "Contarles a los asistentes lo que va pasando"), "bool", {}, 0, 0, "", QT_TRANSLATE_NOOP("ajustes", "Quién entra o se va de la conferencia, las entradas que toman o pierden señal, el aire y la grabación. El del evento lo recibe solo para tenerlo en contexto (no hace nada); el de automatización, por si hay algo acordado para eso."), "live", json(true), Destino::App},
         {"asistente.tandaNovedadesMs", "Asistente (MCP)", QT_TRANSLATE_NOOP("ajustes", "Novedades: cada cuánto se mandan juntas"), "int", {}, 2000, 600000, "ms", QT_TRANSLATE_NOOP("ajustes", "Lo que pasa en ese rato va en un solo mensaje (cada mensaje es una respuesta del asistente)."), "restart", json(15000), Destino::App},
