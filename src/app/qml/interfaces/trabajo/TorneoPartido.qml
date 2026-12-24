@@ -42,6 +42,19 @@ Bloque {
                    : qsTr("Todavía no hay partidos. Cargá los equipos en «Preparar» y el programa arma el fixture.")
     }
 
+    /// Dice qué deshace, entero: con dos nombres largos baja a un segundo renglón.
+    component Deshacer: GlassButton {
+        implicitHeight: Math.max(38, dice.implicitHeight + 16)
+        radius: Theme.redondeo(19)
+        Accessible.name: d.queDeshace
+        Text {
+            id: dice
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 14 }
+            horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+            text: "↶  " + d.queDeshace
+            color: parent.letraColor; font { family: Theme.font; pixelSize: 13; weight: Font.Medium }
+        }
+    }
     component Lado: Rectangle {
         id: eq
         property string lado: ""
@@ -58,7 +71,7 @@ Bloque {
             Text {
                 Layout.fillWidth: true; Layout.preferredHeight: 38
                 horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                wrapMode: Text.WordWrap; elide: Text.ElideRight; maximumLineCount: 2
+                wrapMode: Text.WordWrap; elide: Text.ElideRight; maximumLineCount: 2; fontSizeMode: Text.Fit; minimumPixelSize: 12
                 text: raiz.p ? d.nombre(raiz.p, eq.lado) : ""
                 color: eq.letra; font { family: Theme.font; pixelSize: 15; weight: Font.Bold }
             }
@@ -68,6 +81,7 @@ Bloque {
                 color: eq.letra; font { family: Theme.letraTitulo; pixelSize: raiz.height < 560 ? 46 : 68; weight: Font.Bold }
             }
             RowLayout {
+                visible: raiz.juega && !d.enPenales // sin partido no hay qué sumar: apagado no se leía sobre la camiseta
                 Layout.fillWidth: true
                 spacing: 4
                 Repeater {
@@ -76,7 +90,6 @@ Bloque {
                         required property int modelData
                         Layout.fillWidth: true; implicitHeight: 46; radius: Theme.redondeo(14); letra: 17; aire: 8
                         active: true; activeColor: eq.letra // se lee sobre cualquier camiseta
-                        enabled: raiz.juega && !d.enPenales
                         text: d.porSets ? qsTr("Punto") : d.sumas.length > 1 ? "+" + modelData : qsTr("Gol")
                         Accessible.name: qsTr("Sumar %1 a %2").arg(modelData).arg(raiz.p ? d.nombre(raiz.p, eq.lado) : "")
                         onClicked: raiz.sumar(eq.lado, modelData)
@@ -241,11 +254,9 @@ Bloque {
                 Tarjeta { lado: "visitante"; tono: "amarilla" }
                 Tarjeta { lado: "visitante"; tono: "roja" }
             }
-            GlassButton {
+            Deshacer {
                 visible: d.mio.puedeDeshacer === true && !raiz.terminoAntes
                 Layout.fillWidth: true
-                icon: "↶"
-                text: d.queDeshace
                 onClicked: { quien.cerrar(); d.pedir("deshacer") }
             }
 
@@ -375,6 +386,6 @@ Bloque {
             }
         }
     }
-    GlassButton { visible: !raiz.p && d.mio.puedeDeshacer === true; Layout.fillWidth: true; icon: "↶"; text: d.queDeshace; onClicked: d.pedir("deshacer") }
+    Deshacer { visible: !raiz.p && d.mio.puedeDeshacer === true; Layout.fillWidth: true; onClicked: d.pedir("deshacer") }
     Item { visible: !raiz.p; Layout.fillHeight: true }
 }
