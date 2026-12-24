@@ -73,7 +73,7 @@ QtObject {
         signal pedirConfirmarGrabacion(real horas)
         signal pedirCambioDestino(string actual, string nuevoServer, string nuevoKey)
         property var destinos: []
-        property var grabacion: ({ replay: { activa: true, segundos: 15 } })
+        property var grabacion: ({ replay: { activa: false, segundos: 15 } })
         property var apurosDisco: ({})
         property var disco: ({ horas: 12 })
         function toggleRecording() { studio.anotar("grabar") }

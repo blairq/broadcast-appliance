@@ -1,0 +1,109 @@
+{
+  "nombre": "Meeting board",
+  "versiones": [
+    "reuniones"
+  ],
+  "categoria": "Meeting",
+  "descripcion": "The current topic with its end time, the topics, who does what, or what was decided. It fills itself in from what is entered in the meeting.",
+  "ancho": 1920,
+  "alto": 1080,
+  "cambio": true,
+  "parametros": [
+    {
+      "clave": "muestra",
+      "titulo": "What it shows",
+      "tipo": "texto",
+      "porDefecto": "ahora",
+      "ayuda": "ahora (now), temas (topics), tareas (tasks), decisiones (decisions) or nada (nothing). Visitors also see the tasks and decisions."
+    },
+    {
+      "clave": "lugar",
+      "titulo": "Where it goes",
+      "tipo": "texto",
+      "porDefecto": "derecha",
+      "ayuda": "derecha (right), izquierda (left) or completo (full width). Always at the top: captions go at the bottom."
+    },
+    {
+      "clave": "tema",
+      "titulo": "Theme",
+      "tipo": "texto",
+      "porDefecto": "coral",
+      "ayuda": "coral, bosque, ciruela or noche."
+    },
+    {
+      "clave": "sigue",
+      "titulo": "Follow the window's theme",
+      "tipo": "texto",
+      "porDefecto": "si",
+      "ayuda": "si (yes): changing the program's theme changes the board. no: it keeps the one chosen here."
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Custom background",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "A color, such as #14191b, instead of the theme's background. The text lightens or darkens by itself."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Custom accent",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "A color, such as #0f5c63, instead of the theme's accent."
+    },
+    {
+      "clave": "letra",
+      "titulo": "Text size",
+      "tipo": "texto",
+      "porDefecto": "normal",
+      "ayuda": "chica (small), normal or grande (large). For people watching on a phone, grande."
+    },
+    {
+      "clave": "renglones",
+      "titulo": "How many lines",
+      "tipo": "texto",
+      "porDefecto": "6",
+      "ayuda": "From 1 to 12; if there are more, it says how many were left out."
+    },
+    {
+      "clave": "ahora",
+      "titulo": "The current topic",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The meeting tool fills this in by itself: no need to type it."
+    },
+    {
+      "clave": "temas",
+      "titulo": "The topics",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The meeting tool fills this in by itself: no need to type it."
+    },
+    {
+      "clave": "tareas",
+      "titulo": "Who does what",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The meeting tool fills this in by itself: no need to type it."
+    },
+    {
+      "clave": "decisiones",
+      "titulo": "What was decided",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The meeting tool fills this in by itself: no need to type it."
+    }
+  ],
+  "acciones": [
+    {
+      "icono": "≣",
+      "titulo": "Show the topics",
+      "prompt": "Show the meeting's topics on the board (muestra: temas)."
+    },
+    {
+      "icono": "✓",
+      "titulo": "Review who does what",
+      "prompt": "Before closing, show who does what on the board (muestra: tareas), and tell me if any task is missing an owner or a date."
+    }
+  ]
+}

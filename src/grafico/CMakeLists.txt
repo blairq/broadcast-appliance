@@ -74,7 +74,9 @@ install(TARGETS ba-grafico RUNTIME DESTINATION bin/64bit COMPONENT bundle)
 
 # Los gráficos que vienen de fábrica (zócalos, placas) viajan con el bundle.
 if(EXISTS "${CMAKE_SOURCE_DIR}/assets/graficos")
+    ba_version_ajenos("${CMAKE_SOURCE_DIR}/assets/graficos" grafico.json _ba_ajenos)
     install(DIRECTORY "${CMAKE_SOURCE_DIR}/assets/graficos/"
         DESTINATION Graficos COMPONENT bundle
+        ${_ba_ajenos}
     )
 endif()

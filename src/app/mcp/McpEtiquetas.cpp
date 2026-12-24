@@ -599,7 +599,7 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"sesion_accion", QT_TRANSLATE_NOOP("mcp-etiquetas", "sesion abrir cuarto intermedio receso reservada secreta reanudar levantar asistencia presente ausente")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
-    {"sesion_votacion", QT_TRANSLATE_NOOP("mcp-etiquetas", "votacion nominal mano alzada secreta proclamar desempate votar concejal")},
+    {"cuerpo_votacion", QT_TRANSLATE_NOOP("mcp-etiquetas", "votacion nominal mano alzada secreta proclamar desempate votar concejal")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"orden_del_dia_punto", QT_TRANSLATE_NOOP("mcp-etiquetas", "punto orden del dia tratamiento votado comision siguiente")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra

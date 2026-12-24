@@ -191,7 +191,17 @@
         <translation>Not checked yet.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+22"/>
+        <source>Esta dirección es provisoria: cambia cada vez que se conecta. No la imprimas ni la mandes con días de anticipación.</source>
+        <translation>This address is temporary: it changes every time you connect. Don&apos;t print it or send it days ahead.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Esta dirección es provisoria: se corta a los 60 minutos y la siguiente es otra. No la imprimas ni la mandes con días de anticipación.</source>
+        <translation>This address is temporary: it stops working after 60 minutes and the next one is different. Don&apos;t print it or send it days ahead.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Por internet (pinggy): %1</source>
         <translation>Over the internet (pinggy): %1</translation>
     </message>
@@ -206,7 +216,7 @@
         <translation>Connecting via pinggy…</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Por internet (Cloudflare)</source>
         <translation>Over the internet (Cloudflare)</translation>
     </message>
@@ -221,7 +231,7 @@
         <translation>Local network only: nobody outside can get in</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+18"/>
         <source>con tu cuenta (dirección al azar)</source>
         <translation>with your account (random address)</translation>
     </message>
@@ -10511,7 +10521,7 @@ The previous PIN stops working for joining.</translation>
 <context>
     <name>Configuraciones</name>
     <message>
-        <location filename="../src/app/arranque/Configuraciones.cpp" line="+555"/>
+        <location filename="../src/app/arranque/Configuraciones.cpp" line="+577"/>
         <source>ya hay un evento «%1»</source>
         <translation>there&apos;s already an event “%1”</translation>
     </message>
@@ -12452,7 +12462,7 @@ Turn it on from the Log.</translation>
 <context>
     <name>DialogoTransmitir</name>
     <message>
-        <location filename="../src/app/qml/controls/DialogoTransmitir.qml" line="+38"/>
+        <location filename="../src/app/qml/controls/DialogoTransmitir.qml" line="+50"/>
         <source>público: lo ve cualquiera</source>
         <translation>public: anyone can see it</translation>
     </message>
@@ -12467,7 +12477,7 @@ Turn it on from the Log.</translation>
         <translation>private: the link does not let people in</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+53"/>
         <source>¿Salir en público?</source>
         <translation>Go out in public?</translation>
     </message>
@@ -12483,21 +12493,37 @@ Turn it on from the Log.</translation>
     </message>
     <message>
         <location line="+1"/>
+        <location line="+19"/>
         <source>Salir igual</source>
         <translation>Go out anyway</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-19"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+17"/>
+        <source>Quedaron textos sin completar</source>
+        <translation>Some texts are not filled in</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>En la imagen se lee %1. Se va a ver así.</source>
+        <translation>The picture shows %1. It will go out like that.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Volver y completarlos</source>
+        <translation>Go back and fill them in</translation>
+    </message>
+    <message>
+        <location line="+23"/>
         <source>Ya empezamos</source>
         <translation>Starting soon</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>Salir en vivo</source>
         <translation>Go live</translation>
     </message>
@@ -12505,6 +12531,11 @@ Turn it on from the Log.</translation>
         <location line="+1"/>
         <source>En vivo, con la placa puesta</source>
         <translation>Live, with the card on</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>En vivo, con la escena de espera</source>
+        <translation>Live, with the waiting scene</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -12572,33 +12603,63 @@ Turn it on from the Log.</translation>
         <translation>+ Other (server and key)</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+14"/>
         <source>Empezar con la placa de espera</source>
         <translation>Start with the waiting card</translation>
     </message>
     <message>
+        <location line="+0"/>
+        <source>Empezar con la escena «%1»</source>
+        <translation>Start with the scene &quot;%1&quot;</translation>
+    </message>
+    <message>
         <location line="+1"/>
-        <location line="+34"/>
+        <location line="+44"/>
         <source>Texto de la placa</source>
         <translation>Card text</translation>
     </message>
     <message>
-        <location line="-32"/>
+        <location line="-41"/>
+        <source>Con los micrófonos cerrados</source>
+        <translation>With the microphones closed</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Que tampoco se oiga nada</source>
+        <translation>Make it silent too</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Grabar también</source>
         <translation>Record too</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
+        <source>Al empezar de verdad se vuelven a abrir.</source>
+        <translation>They open again when you start for real.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Los micrófonos quedan abiertos: se va a oír lo que se hable.</source>
+        <translation>The microphones stay open: whatever is said will be heard.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La placa tapa la imagen y el sonido hasta que empieces de verdad.</source>
+        <translation>The card covers the picture and the sound until you start for real.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>La placa tapa la imagen, no el sonido: dejá los micrófonos cerrados hasta empezar de verdad.</source>
         <translation>The card covers the picture, not the sound: keep the microphones closed until you start for real.</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-4"/>
         <source>Se va a ver enseguida: %1</source>
         <translation>This will be seen right away: %1</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+9"/>
         <source>Empezar la señal</source>
         <translation>Start the signal</translation>
     </message>
@@ -12608,7 +12669,12 @@ Turn it on from the Log.</translation>
         <translation>Go live now</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+13"/>
+        <source>El público ve la escena de espera, con unos segundos de atraso. Cuando esté todo listo, empezá de verdad.</source>
+        <translation>The audience sees the waiting scene, a few seconds late. When everything is ready, start for real.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>El público ve la placa, con unos segundos de atraso. Cuando esté todo listo, empezá de verdad.</source>
         <translation>The audience sees the card, a few seconds late. When everything is ready, start for real.</translation>
     </message>
@@ -12618,7 +12684,12 @@ Turn it on from the Log.</translation>
         <translation>If something turns yellow, do not stop: it reconnects by itself.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+2"/>
+        <source>Lo que pasa sale %1 s después, más lo que tarda la plataforma.</source>
+        <translation>What happens goes out %1 s later, plus the platform&apos;s own delay.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Empezar de verdad</source>
         <translation>Start for real</translation>
     </message>
@@ -12626,6 +12697,11 @@ Turn it on from the Log.</translation>
         <location line="+7"/>
         <source>Poner la placa</source>
         <translation>Put the card on</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sin sonido</source>
+        <translation>No sound</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -14064,7 +14140,7 @@ Turn it on from the Log.</translation>
         <translation>Couldn&apos;t change destination: %1</translation>
     </message>
     <message>
-        <location line="+82"/>
+        <location line="+90"/>
         <source>Ese invitado no tiene una fuente en el programa todavía.</source>
         <translation>That guest doesn&apos;t have a source in the program yet.</translation>
     </message>
@@ -14413,18 +14489,18 @@ Turn it on from the Log.</translation>
 <context>
     <name>EnlacesViewModel</name>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+155"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="+164"/>
         <location line="+24"/>
         <location line="+23"/>
         <location line="+13"/>
-        <location line="+56"/>
+        <location line="+62"/>
         <location line="+3"/>
         <location line="+2"/>
         <source>El servidor no responde</source>
         <translation>The server isn&apos;t responding</translation>
     </message>
     <message>
-        <location line="-93"/>
+        <location line="-99"/>
         <source>Andando, en la red local y desde afuera</source>
         <translation>Running, on the local network and from outside</translation>
     </message>
@@ -14532,7 +14608,7 @@ Turn it on from the Log.</translation>
         <translation>Nobody gets in without a credential: they&apos;re issued in Assembly → Remote connections.</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+21"/>
         <source>No hay un evento abierto</source>
         <translation>No event is open</translation>
     </message>
@@ -14572,7 +14648,7 @@ Turn it on from the Log.</translation>
         <translation>One per person, from the event</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Conectado por %1</source>
         <translation>Connected via %1</translation>
     </message>
@@ -14592,7 +14668,7 @@ Turn it on from the Log.</translation>
         <translation>Off: outside links don&apos;t work</translation>
     </message>
     <message>
-        <location line="+113"/>
+        <location line="+115"/>
         <source>No hay un servicio «%1».</source>
         <translation>There&apos;s no service “%1”.</translation>
     </message>
@@ -16368,7 +16444,7 @@ Turn it on from the Log.</translation>
         <translation>, %1 with problems</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/InformeEventoViewModel.cpp" line="+82"/>
+        <location filename="../src/app/ui/InformeEventoViewModel.cpp" line="+83"/>
         <source>Bloque %1</source>
         <translation>Block %1</translation>
     </message>
@@ -23644,13 +23720,13 @@ Benjamin Archer</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+33"/>
+        <location line="+38"/>
         <location line="+15"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="-19"/>
+        <location line="-20"/>
         <source>¿Terminar la transmisión?</source>
         <translation>End the stream?</translation>
     </message>
@@ -23658,6 +23734,11 @@ Benjamin Archer</translation>
         <location line="+1"/>
         <source>Se corta en todos los destinos y los vivos quedan cerrados: no se pueden retomar.</source>
         <translation>It stops on every destination and the live events are closed: they cannot be resumed.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lo de los últimos %1 s todavía no salió: si importa, esperá ese rato.</source>
+        <translation>The last %1 s have not gone out yet: if they matter, wait that long.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -37789,7 +37870,7 @@ for everyone to sing</translation>
     <message>
         <location line="-121"/>
         <location line="+85"/>
-        <location filename="../src/app/ui/PantallasViewModel.cpp" line="+101"/>
+        <location filename="../src/app/ui/PantallasViewModel.cpp" line="+111"/>
         <source>No sé mostrar «%1».</source>
         <translation>I don&apos;t know how to show “%1”.</translation>
     </message>
@@ -37818,25 +37899,25 @@ for everyone to sing</translation>
         <translation>That step isn&apos;t there.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PantallasViewModel.cpp" line="-103"/>
-        <location line="+100"/>
+        <location filename="../src/app/ui/PantallasViewModel.cpp" line="-113"/>
+        <location line="+110"/>
         <location line="+82"/>
         <source>No encuentro esa pantalla.</source>
         <translation>I can&apos;t find that screen.</translation>
     </message>
     <message>
-        <location line="-179"/>
+        <location line="-189"/>
         <source>Ese carrusel no tiene ningún paso todavía.</source>
         <translation>That carousel doesn&apos;t have any steps yet.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+97"/>
+        <location line="+107"/>
         <source>Esperá: está ocupada con lo anterior.</source>
         <translation>Wait: it&apos;s busy with the previous request.</translation>
     </message>
     <message>
-        <location line="-96"/>
+        <location line="-106"/>
         <source>%1 no sabe mostrar páginas web.</source>
         <translation>%1 can&apos;t show web pages.</translation>
     </message>
@@ -37851,7 +37932,7 @@ for everyone to sing</translation>
         <translation>Carousel — %1</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+103"/>
         <source>%1 no sabe mostrar páginas web: contesta el protocolo, pero no tiene dónde mostrarlas (¿es un parlante?).</source>
         <translation>%1 can&apos;t show web pages: it speaks the protocol, but has nowhere to show them (is it a speaker?).</translation>
     </message>
@@ -44868,7 +44949,12 @@ Add one in Scenes and sources: place it where you want the lower third to appear
         <translation>There&apos;s no output “%1”.</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+80"/>
+        <source>La tapó este sistema: se destapa desde donde se tapó.</source>
+        <translation>This system covered it: uncover it from where it was covered.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
         <source>Volvemos enseguida</source>
         <translation>We&apos;ll be right back</translation>
     </message>
@@ -47939,7 +48025,7 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
         <translation>The events disk is %1 % full (%2 GB left)</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+310"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+311"/>
         <source>La interfaz estuvo trabada %1 s; el aire siguió</source>
         <translation>The interface froze for %1 s; the broadcast kept going</translation>
     </message>
@@ -48061,8 +48147,8 @@ and it reopens on its own. Settings, credentials, recordings and files are NOT t
     </message>
     <message>
         <location line="+49"/>
-        <source>no hay ninguna transmisión activa para recibir los subtítulos 608</source>
-        <translation>there&apos;s no active stream to receive the 608 captions</translation>
+        <source>Los subtítulos dentro del video (608) todavía no salen. Usá la dirección de subtítulos de YouTube.</source>
+        <translation>Captions inside the video (608) do not go out yet. Use the YouTube captions address.</translation>
     </message>
 </context>
 <context>
@@ -56132,7 +56218,7 @@ Choose something else in Outputs → Screens.</translation>
 <context>
     <name>acceso</name>
     <message>
-        <location filename="../src/app/net/AccesoRemoto.cpp" line="-139"/>
+        <location filename="../src/app/net/AccesoRemoto.cpp" line="-155"/>
         <source>Está vacío.</source>
         <translation>It&apos;s empty.</translation>
     </message>
@@ -56152,7 +56238,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>It&apos;s too long: did something else get pasted?</translation>
     </message>
     <message>
-        <location line="+584"/>
+        <location line="+600"/>
         <source>pinggy no aceptó la API key</source>
         <translation>pinggy didn&apos;t accept the API key</translation>
     </message>
@@ -61473,7 +61559,7 @@ Choose something else in Outputs → Screens.</translation>
     </message>
     <message>
         <location line="-57"/>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="-996"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-997"/>
         <source>arranque: %1 tardó %2 ms</source>
         <translation>startup: %1 took %2 ms</translation>
     </message>
@@ -61638,7 +61724,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>output “%1” couldn&apos;t go back to “%2”: %3</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+26"/>
         <source>la placa de la salida «%1» no volvió: %2</source>
         <translation>the slate of output “%1” didn&apos;t come back: %2</translation>
     </message>
@@ -61668,7 +61754,7 @@ Choose something else in Outputs → Screens.</translation>
         <translation>the black</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>la corrida anterior no se cerró (corte de luz o cuelgue): se retoma la transmisión de la salida «%1»</source>
         <translation>the previous run didn&apos;t close (power outage or hang): resuming the stream of output “%1”</translation>
     </message>
@@ -66567,8 +66653,8 @@ Data (from %2): %3</translation>
 <context>
     <name>configuraciones</name>
     <message>
-        <location filename="../src/app/arranque/Configuraciones.cpp" line="-926"/>
-        <location line="+63"/>
+        <location filename="../src/app/arranque/Configuraciones.cpp" line="-947"/>
+        <location line="+82"/>
         <location line="+52"/>
         <source>no se pudo copiar %1: %2</source>
         <translation>couldn&apos;t copy %1: %2</translation>
@@ -66627,7 +66713,7 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+209"/>
+        <location line="+211"/>
         <location line="+182"/>
         <location line="+12"/>
         <location line="+10"/>
@@ -66636,14 +66722,14 @@ Data (from %2): %3</translation>
         <translation>there&apos;s no event “%1”</translation>
     </message>
     <message>
-        <location line="-417"/>
-        <location line="+73"/>
+        <location line="-419"/>
+        <location line="+75"/>
         <source>«%1» no son cuadros por segundo (25, 50, 30000/1001…)</source>
         <translation>“%1” isn&apos;t a frame rate (25, 50, 30000/1001…)</translation>
     </message>
     <message>
-        <location line="-70"/>
-        <location line="+393"/>
+        <location line="-72"/>
+        <location line="+395"/>
         <source>ya hay un evento «%1»</source>
         <translation>there&apos;s already an event “%1”</translation>
     </message>
@@ -68566,8 +68652,8 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location filename="../src/app/emision/BroadcastEngine.cpp" line="+216"/>
-        <location filename="../src/app/emision/CapasPrograma.cpp" line="+85"/>
-        <location line="+24"/>
+        <location filename="../src/app/emision/CapasPrograma.cpp" line="+88"/>
+        <location line="+32"/>
         <location line="+122"/>
         <location filename="../src/app/emision/EmisionSalidas.cpp" line="+45"/>
         <location line="+403"/>
@@ -68657,7 +68743,7 @@ Data (from %2): %3</translation>
         <translation>replay</translation>
     </message>
     <message>
-        <location filename="../src/app/arranque/ServicioEmision.cpp" line="+566"/>
+        <location filename="../src/app/arranque/ServicioEmision.cpp" line="+576"/>
         <location filename="../src/app/emision/VigiaDisco.cpp" line="-45"/>
         <source>grabación</source>
         <translation>recording</translation>
@@ -68771,12 +68857,17 @@ Data (from %2): %3</translation>
         <translation>The connection to the server was lost</translation>
     </message>
     <message>
-        <location filename="../src/app/emision/CapasPrograma.cpp" line="-151"/>
+        <location filename="../src/app/emision/CapasPrograma.cpp" line="-159"/>
         <source>capas: %1</source>
         <translation>layers: %1</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+15"/>
+        <source>Recién se tapó: sigue tapado. Con retardo hay que esperar dos segundos para destapar.</source>
+        <translation>It was covered just now and stays covered. With a delay, wait two seconds before uncovering.</translation>
+    </message>
+    <message>
+        <location line="+30"/>
         <location filename="../src/app/emision/EmisorAparte.cpp" line="-45"/>
         <source>Volvemos enseguida</source>
         <translation>We&apos;ll be right back</translation>
@@ -69027,7 +69118,7 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location filename="../src/app/emision/SeguridadAire.cpp" line="+20"/>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>audio: bajar o mantener</source>
         <translation>audio: bajar or mantener</translation>
     </message>
@@ -69312,7 +69403,7 @@ Data (from %2): %3</translation>
 <context>
     <name>enlaces</name>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="-380"/>
+        <location filename="../src/app/ui/EnlacesViewModel.cpp" line="-398"/>
         <location line="+2"/>
         <location line="+2"/>
         <location line="+3"/>
@@ -69540,7 +69631,7 @@ Data (from %2): %3</translation>
         <translation>What makes the “outside” links work from anywhere.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/EnlacesViewModel.hpp" line="+93"/>
+        <location filename="../src/app/ui/EnlacesViewModel.hpp" line="+101"/>
         <source>Un pedido esperando: aprobalo acá abajo</source>
         <translation>One request waiting: approve it below</translation>
     </message>
@@ -70845,8 +70936,8 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location line="+7"/>
-        <source>Generada por Broadcast Appliance el %1.</source>
-        <translation>Generated by Broadcast Appliance on %1.</translation>
+        <source>Generada por %1 el %2.</source>
+        <translation>Generated by %1 on %2.</translation>
     </message>
     <message>
         <location filename="../src/app/evento/Corrida.cpp" line="+970"/>
@@ -71383,12 +71474,12 @@ Data (from %2): %3</translation>
         <translation>Couldn&apos;t copy to the event&apos;s Tema/ folder.</translation>
     </message>
     <message>
-        <location filename="../src/app/evento/PaginaPropia.cpp" line="+151"/>
+        <location filename="../src/app/evento/PaginaPropia.cpp" line="+167"/>
         <source>no se pudieron leer las reglas de la página (reglas.json)</source>
         <translation>the page rules could not be read (reglas.json)</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="+79"/>
         <source>la ficha de la página va como un objeto</source>
         <translation>the page details must be an object</translation>
     </message>
@@ -71939,7 +72030,7 @@ Data (from %2): %3</translation>
         <location line="+7"/>
         <location filename="../src/gateway/Botonera.cpp" line="+90"/>
         <location line="+2"/>
-        <location filename="../src/gateway/SignalingServer.cpp" line="+700"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="+702"/>
         <location line="+9"/>
         <location line="+354"/>
         <location line="+109"/>
@@ -72831,7 +72922,7 @@ Data (from %2): %3</translation>
         <translation>nobody</translation>
     </message>
     <message>
-        <location filename="../src/gateway/SignalingServer.cpp" line="-1748"/>
+        <location filename="../src/gateway/SignalingServer.cpp" line="-1750"/>
         <source>pantalla %1 sale: %2</source>
         <translation>screen %1 out: %2</translation>
     </message>
@@ -72891,7 +72982,7 @@ Data (from %2): %3</translation>
         <translation>tunnel: pinggy listener on 127.0.0.1:%1 (all external)</translation>
     </message>
     <message>
-        <location line="+342"/>
+        <location line="+344"/>
         <source>señalización: %1 conexiones sin cerrar tras %2 ms</source>
         <translation>signaling: %1 connections still open after %2 ms</translation>
     </message>
@@ -73905,7 +73996,7 @@ Data (from %2): %3</translation>
 <context>
     <name>grabacion</name>
     <message>
-        <location filename="../src/app/arranque/ServicioEmision.cpp" line="-433"/>
+        <location filename="../src/app/arranque/ServicioEmision.cpp" line="-443"/>
         <source>la grabación no arrancó: %1</source>
         <translation>recording didn&apos;t start: %1</translation>
     </message>
@@ -74132,7 +74223,7 @@ Data (from %2): %3</translation>
         <translation>each layer of “escena” must be an object</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+1031"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+1032"/>
         <source>«%1» no arrancó al abrir: %2</source>
         <translation>“%1” didn&apos;t start on open: %2</translation>
     </message>
@@ -78161,7 +78252,7 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>In the conference now — inside: %1. Waiting in the lobby: %2.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpMando.cpp" line="+104"/>
+        <location filename="../src/app/mcp/McpMando.cpp" line="+105"/>
         <source>cambia la escena al aire</source>
         <translation>changes the on-air scene</translation>
     </message>
@@ -78176,7 +78267,7 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>cuts the loaded one to air</translation>
     </message>
     <message>
-        <location line="-125"/>
+        <location line="-126"/>
         <source>Fundido a negro de TODO lo que sale (encima del programa, sin tocar las escenas). `activar` true/false, `ms` de fundido (de fábrica 800), `audio`: bajar (de fábrica: el audio baja con el negro) o mantener. Activarlo al aire es una acción de aire (pide confirmación si lo pide algo automático); sacarlo, no. Cada salida tiene su negro (`salida`).</source>
         <translation>Fade to black of EVERYTHING going out (on top of the program, without touching the scenes). `activar` true/false, `ms` of fade (default 800), `audio`: bajar (default: audio fades with the black) or mantener. Turning it on while on air is an on-air action (asks for confirmation if something automatic requests it); turning it off isn&apos;t. Each output has its own black (`salida`).</translation>
     </message>
@@ -78186,7 +78277,7 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>The watchdog relaunches the app if it stops beating. The heartbeat comes from the UI AND from a thread that watches the engine&apos;s frames: if the UI hangs and the engine keeps going, on air is NOT cut. With the UI stuck for more than `espera_ui_s` (10 to 3600, default 60) and `matar_si_ui_trabada_sin_aire` (default true), it relaunches only if there&apos;s no stream or recording. A stuck UI WITH on air is an alarm that goes out without the UI, to web control and to the notifiers in `notificar` (“todos”, default, or a list of ids from notificador_listar; [] = none). With no arguments, it shows it (with the state: motor_vivo, ui_viva, ui_trabada_ms, ultima_traba_ms).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpMando.cpp" line="+146"/>
+        <location filename="../src/app/mcp/McpMando.cpp" line="+147"/>
         <source>lleva la transición a mano (T-bar)</source>
         <translation>runs the transition manually (T-bar)</translation>
     </message>
@@ -78216,12 +78307,7 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>Mutes, raises or lowers a source&apos;s audio. It&apos;s how you KILL feedback, lower what&apos;s clipping, raise what can&apos;t be heard or close a microphone left open. Changes the volume (dB, 0 = no change, negative lowers) and/or mutes an audio source. In the `salida`&apos;s mix (each one has its own; without it, the default one).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpMando.cpp" line="+61"/>
-        <source>Si YA esta transmitiendo: al mismo destino no hace nada (lo dice); a OTRO destino da error con `activo_en` (no cambia nada), salvo `cambiar_en_caliente`: true, que corta y arranca al nuevo. `destino`: el id de un destino adicional (stream_destinos) o &quot;todos&quot;: arranca esos, ademas del principal (cada destino sale con el programa de SU salida). Con `salida` (otra que la por omisión), su transmision principal: ahí `server` y `key` son obligatorios (la clave no se guarda).</source>
-        <translation>If it&apos;s ALREADY streaming: to the same destination it does nothing (it says so); to ANOTHER destination it errors with `activo_en` (changes nothing), unless `cambiar_en_caliente`: true, which cuts and starts on the new one. `destino`: the id of an additional destination (stream_destinos) or &quot;todos&quot;: starts those, besides the main one (each destination goes out with the program of ITS output). With `salida` (other than the default one), its main stream: there `server` and `key` are required (the key isn&apos;t saved).</translation>
-    </message>
-    <message>
-        <location line="+54"/>
+        <location filename="../src/app/mcp/McpMando.cpp" line="+117"/>
         <source>Cortar la transmisión</source>
         <translation>Stop the stream</translation>
     </message>
@@ -78231,12 +78317,17 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>stops the stream</translation>
     </message>
     <message>
-        <location line="-62"/>
+        <location line="-64"/>
         <source>arranca o cambia la transmisión</source>
         <translation>starts or changes the stream</translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="-173"/>
+        <source>Una placa encima de todo lo que sale (&quot;Cuarto intermedio&quot;, &quot;Volvemos enseguida&quot;, &quot;Minuto de silencio&quot;…), con `texto`, una `imagen` opcional (ruta) y `ms` de fundido (600). Con `audio`: &quot;bajar&quot; tampoco se oye nada (de fabrica, &quot;mantener&quot;); al sacarla vuelve. No depende de las escenas. Activarla al aire pide confirmación si la pide algo automático; sacarla, no. Sobrevive a una caída de la app. Cada salida tiene su placa (`salida`). Si la puso el oficio (sesión reservada, cuarto intermedio…), no se saca ni se cambia desde acá: da error y dice por qué (`placa_porque`).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+240"/>
         <source>BAJA del aire: corta la transmision que esta saliendo. Detiene la transmision en vivo. Con `destino` (id o &quot;todos&quot;), corta solo ese destino adicional y el principal sigue. Con `salida`, la transmision principal de esa salida (las demás siguen).</source>
         <translation>Takes it OFF air: cuts the stream that&apos;s going out. Stops the live stream. With `destino` (id or &quot;todos&quot;), cuts only that additional destination and the main one keeps going. With `salida`, the main stream of that output (the others keep going).</translation>
     </message>
@@ -78381,12 +78472,12 @@ WHAT YOU MUST KNOW WHEN TURNING IT ON: the approvals safeguard (`mcp.approval`) 
         <translation>opens or closes a guest&apos;s microphone</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpMando.cpp" line="-330"/>
+        <location filename="../src/app/mcp/McpMando.cpp" line="-333"/>
         <source>manda la salida a negro</source>
         <translation>sends the output to black</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpTransmisionTools.cpp" line="+351"/>
+        <location filename="../src/app/mcp/McpTransmisionTools.cpp" line="+352"/>
         <source>pone a un orador al aire (en directo corta la escena)</source>
         <translation>puts a speaker on air (live, it cuts the scene)</translation>
     </message>
@@ -80024,7 +80115,7 @@ THE `id` IT RETURNS IS USED AS IS in `audio_module_add`. The six in the catalog 
     <message>
         <location line="+1"/>
         <location line="+146"/>
-        <location filename="../src/app/mcp/McpPantallaTools.cpp" line="+728"/>
+        <location filename="../src/app/mcp/McpPantallaTools.cpp" line="+729"/>
         <location filename="../src/app/mcp/McpVideoTools.cpp" line="+132"/>
         <source>Borrada.</source>
         <translation>Deleted.</translation>
@@ -87096,7 +87187,7 @@ If something with that name already exists at the destination, it is numbered in
     </message>
     <message>
         <location line="+4"/>
-        <location filename="../src/app/mcp/McpQrTools.cpp" line="+133"/>
+        <location filename="../src/app/mcp/McpQrTools.cpp" line="+135"/>
         <source>Apagado.</source>
         <translation>Turned off.</translation>
     </message>
@@ -87688,7 +87779,7 @@ If something with that name already exists at the destination, it is numbered in
         <translation>Suggestions in the operator bar (id %1). Whatever they send (or whether they ignore it) reaches your chat.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpPantallaTools.cpp" line="-1000"/>
+        <location filename="../src/app/mcp/McpPantallaTools.cpp" line="-1001"/>
         <source>Pantallas externas</source>
         <translation>External screens</translation>
     </message>
@@ -88004,7 +88095,14 @@ Durations: a QR needs at least 15 seconds for someone to take out their phone an
         <translation>Which device pages are alive</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+6"/>
+        <source>No es lo mismo que pantalla_listar. Ahi `mostrando` significa «el comando salio bien»; aca significa «la pagina contesta». Una pantalla que figura mostrando y NO aparece en esta lista es una pantalla que no cargo: eso es lo que hay que mirar antes de decirle al operador que ya esta.
+
+`que` lo escribe la propia pagina: un carrusel dice «paso 2/3», el programa en vivo dice cuantos cuadros lleva. `desdeSeg` es hace cuanto late. `numero` es el que muestra en grande un televisor que abrió la direccion corta (/pantalla/) y espera que le digan que mostrar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+30"/>
         <source>Cambiarle la página a una superficie viva</source>
         <translation>Change a live surface&apos;s page</translation>
     </message>
@@ -88195,21 +88293,12 @@ Templates: mosaico-2x1, mosaico-2x2, una-por-monitor, programa-previo-multiview 
         <translation>Closed: %1.</translation>
     </message>
     <message>
-        <location line="-559"/>
+        <location line="-560"/>
         <source>Las superficies web que estan ABIERTAS y latiendo ahora mismo (la pantalla de un televisor, un carrusel, el teleprompter). Cada una dice que esta mostrando con sus propias palabras.</source>
         <translation>The web surfaces that are OPEN and sending heartbeats right now (a TV screen, a carousel, the teleprompter). Each one says what it is showing in its own words.</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>No es lo mismo que pantalla_listar. Ahi `mostrando` significa «el comando salio bien»; aca significa «la pagina contesta». Una pantalla que figura mostrando y NO aparece en esta lista es una pantalla que no cargo: eso es lo que hay que mirar antes de decirle al operador que ya esta.
-
-`que` lo escribe la propia pagina: un carrusel dice «paso 2/3», el programa en vivo dice cuantos cuadros lleva. `desdeSeg` es hace cuanto late.</source>
-        <translation>It is not the same as pantalla_listar. There `mostrando` means “the command succeeded”; here it means “the page responds”. A screen listed as showing that does NOT appear in this list is a screen that did not load: that is what to check before telling the operator it is done.
-
-`que` is written by the page itself: a carousel says “step 2/3”, the live program says how many frames it has played. `desdeSeg` is how long it has been beating.</translation>
-    </message>
-    <message>
-        <location line="+33"/>
+        <location line="+36"/>
         <source>Le cambia a una superficie lo que muestra SIN volver a castearla: viaja por el canal de control que la propia pagina tiene abierto, asi que el cambio es inmediato y sin parpadeo. Con `recargar` en true la hace recargarse en vez de irse a otra direccion.</source>
         <translation>Changes what a surface shows WITHOUT casting it again: it travels through the control channel the page itself has open, so the change is immediate and flicker-free. With `recargar` set to true it makes it reload instead of going to another address.</translation>
     </message>
@@ -90367,7 +90456,7 @@ It doesn&apos;t change anything in the event except adding the missing manual it
         <translation>Enhance image on the cameras that follow the general setting (Settings → Cameras and inputs): `activa`, and the strength of `ruido`, `color` (color tied to brightness: the LED, the tie) and `nitidez`, from 0 to 100. With no arguments, says how it is set. Per input: ptz_configurar `mejora`.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpQrTools.cpp" line="-369"/>
+        <location filename="../src/app/mcp/McpQrTools.cpp" line="-371"/>
         <source>color del codigo (#000000)</source>
         <translation>code color (#000000)</translation>
     </message>
@@ -90576,7 +90665,7 @@ CAREFUL WITH STYLE: an icon in the center covers modules, so error correction go
     </message>
     <message>
         <location line="+13"/>
-        <location line="+47"/>
+        <location line="+49"/>
         <location filename="../src/app/mcp/McpRoomTools.cpp" line="+73"/>
         <location line="+55"/>
         <location line="+108"/>
@@ -92838,7 +92927,7 @@ Each scene comes with its `id`, which doesn&apos;t change when it&apos;s renamed
         <translation>WHAT IT IS: changes the ORDER of the scene list (and the folder along the way). WHAT FOR: putting scenes in program order. HOW TO USE IT: `before` is the scene it goes in front of (empty = at the end); it also inherits that scene&apos;s folder. It changes nothing in the broadcast. The order `scene_list` reports is the one the operator sees.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpMando.cpp" line="+36"/>
+        <location filename="../src/app/mcp/McpMando.cpp" line="+37"/>
         <source>Poner una escena al aire (corte directo)</source>
         <translation>Put a scene on air (direct cut)</translation>
     </message>
@@ -92918,12 +93007,17 @@ Loading the scene that&apos;s ALREADY on air makes no sense (the take would cut 
         <translation>ON AIR (cut): %1</translation>
     </message>
     <message>
-        <location line="+191"/>
+        <location line="+73"/>
+        <source>Si YA esta transmitiendo: al mismo destino no hace nada (lo dice); a OTRO destino da error con `activo_en` (no cambia nada), salvo `cambiar_en_caliente`: true, que corta y arranca al nuevo. `destino`: el id de un destino adicional (stream_destinos) o &quot;todos&quot;: arranca esos, ademas del principal (cada destino sale con el programa de SU salida). Con `salida` (otra que la por omisión), su transmision principal: ahí `server` y `key` son obligatorios (la clave no se guarda). En algunos sistemas una persona tiene que confirmar algo antes de transmitir: si falta, da error y dice qué; eso lo confirma la persona en su ventana, no lo des por hecho.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+120"/>
         <source>Detener grabación</source>
         <translation>Stop recording</translation>
     </message>
     <message>
-        <location line="-178"/>
+        <location line="-180"/>
         <source>Lleva la transicion hacia la escena armada a mano: `t` de 0 a 1 (la palanca). Con `soltar`, termina: pasada la mitad queda al aire, si no vuelve. Para un fader de la botonera: {&quot;t&quot;: &quot;{{valor}}&quot;} con el fader de 0 a 1.</source>
         <translation>Drives the transition to the loaded scene by hand: `t` from 0 to 1 (the lever). With `soltar`, it finishes: past halfway it goes on air, otherwise it goes back. For a control surface fader: {&quot;t&quot;: &quot;{{valor}}&quot;} with the fader from 0 to 1.</translation>
     </message>
@@ -93507,7 +93601,7 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Starts streaming over RTMP. Without arguments it uses the configured server and the key from the environment variable. The key is NEVER saved to disk.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>rtmp://... (opcional).</source>
         <translation>rtmp://... (optional).</translation>
     </message>
@@ -93543,12 +93637,7 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Didn&apos;t start: %1. If the key is missing: pass it in `key` or in the variable %2.</translation>
     </message>
     <message>
-        <location line="-218"/>
-        <source>Una placa encima de todo lo que sale (&quot;Cuarto intermedio&quot;, &quot;Volvemos enseguida&quot;, &quot;Minuto de silencio&quot;…), con `texto`, una `imagen` opcional (ruta) y `ms` de fundido (600). Con `audio`: &quot;bajar&quot; tampoco se oye nada (de fabrica, &quot;mantener&quot;); al sacarla vuelve. No depende de las escenas. Activarla al aire pide confirmación si la pide algo automático; sacarla, no. Sobrevive a una caída de la app. Cada salida tiene su placa (`salida`).</source>
-        <translation>A card over everything that goes out (&quot;Recess&quot;, &quot;Back shortly&quot;, &quot;Minute of silence&quot;…), with `texto`, an optional `imagen` (path) and `ms` of fade (600). With `audio`: &quot;bajar&quot; nothing is heard either (default &quot;mantener&quot;); taking it off brings the sound back. It does not depend on scenes. Putting it on air asks for confirmation when something automatic requests it; taking it off does not. It survives an app crash. Each output has its own card (`salida`).</translation>
-    </message>
-    <message>
-        <location line="+63"/>
+        <location line="-157"/>
         <source>Armar la próxima escena (sin sacarla al aire)</source>
         <translation>Load the next scene (without putting it on air)</translation>
     </message>
@@ -93558,7 +93647,7 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>T-bar: manual transition</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+95"/>
         <source>Ya estaba transmitiendo a ese destino: no cambio nada.</source>
         <translation>Already streaming to that destination: nothing changed.</translation>
     </message>
@@ -93578,7 +93667,7 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Stream stopped.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpTransmisionTools.cpp" line="-243"/>
+        <location filename="../src/app/mcp/McpTransmisionTools.cpp" line="-244"/>
         <source>Loudness de lo que sale</source>
         <translation>Output loudness</translation>
     </message>
@@ -93678,12 +93767,7 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Turn on closed captions</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: 608 (de fabrica: CEA-608 dentro del video de la transmision y de cada destino), youtube_http (la API de subtitulos de YouTube: `url` de ingesta del evento) o ambos.</source>
-        <translation>`flujo`: the text output (the transcription or a translation; texto_flujos). `metodo`: 608 (default: CEA-608 inside the video of the stream and of each destination), youtube_http (YouTube&apos;s captions API: the event&apos;s ingest `url`) or ambos.</translation>
-    </message>
-    <message>
-        <location line="+22"/>
+        <location line="+26"/>
         <source>Apagar los subtitulos ocultos</source>
         <translation>Turn off closed captions</translation>
     </message>
@@ -94365,12 +94449,17 @@ How to find the number: set a value, watch someone talking with `foto_programa` 
         <translation>Looks at the output&apos;s program (`salida`).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpTransmisionTools.cpp" line="-429"/>
+        <location filename="../src/app/mcp/McpTransmisionTools.cpp" line="-430"/>
         <source>Aprobar el cargo que escribió un invitado</source>
         <translation>Approve the title a guest wrote</translation>
     </message>
     <message>
-        <location line="+107"/>
+        <location line="+82"/>
+        <source>`flujo`: la salida de texto (la transcripcion o una traduccion; texto_flujos). `metodo`: youtube_http (la API de subtitulos de YouTube: `url` de ingesta del evento; es el unico que hoy le llega a quien mira), 608 (de fabrica: dentro del video; TODAVIA NO SALE, solo queda escrito aca) o ambos. En la respuesta, `llega` dice si alguien los va a ver: si es false, no prometas subtitulos en el vivo.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+26"/>
         <source>Deja de mandar subtítulos ocultos (CEA-608 en la transmisión y la API de subtítulos de YouTube): lo contrario de cc_activar.</source>
         <translation>Stops sending closed captions (CEA-608 in the stream and the YouTube captions API): the opposite of cc_activar.</translation>
     </message>
@@ -110739,7 +110828,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Any of the scenes set up, live, whether on air or not. Several screens can show different scenes at once (up to 4 different scenes; screens with the same scene share it). Each scene shown is one more composition for the machine.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PantallasViewModel.cpp" line="-442"/>
+        <location filename="../src/app/ui/PantallasViewModel.cpp" line="-452"/>
         <source>busqueda en la red: %1 encontradas</source>
         <translation>network discovery: %1 found</translation>
     </message>
@@ -110749,7 +110838,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>to “%1”: carousel “%2” -&gt; %3</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+52"/>
         <source>empujo a %1: %2</source>
         <translation>pushing to %1: %2</translation>
     </message>
@@ -110790,12 +110879,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>scene channel %1 (“%2”) has no screens: releasing it</translation>
     </message>
     <message>
-        <location line="-297"/>
+        <location line="-307"/>
         <source>publicó el carrusel «%1» (%2 pasos)</source>
         <translation>publishing carousel “%1” (%2 steps)</translation>
     </message>
     <message>
-        <location line="+325"/>
+        <location line="+335"/>
         <source>«%1» acepto: %2</source>
         <translation>“%1” accepted: %2</translation>
     </message>
@@ -114520,7 +114609,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     <name>salidas</name>
     <message>
         <location filename="../src/app/arranque/ServicioEmision.cpp" line="-97"/>
-        <location line="+128"/>
+        <location line="+132"/>
         <location line="+125"/>
         <location line="+106"/>
         <location filename="../src/app/emision/SalidasConfig.cpp" line="+123"/>
@@ -114591,12 +114680,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
     </message>
     <message>
         <location line="+30"/>
-        <location line="+47"/>
+        <location line="+53"/>
         <source>no hay un destino «%1» (stream_destinos los lista)</source>
         <translation>there is no destination “%1” (stream_destinos lists them)</translation>
     </message>
     <message>
-        <location line="-38"/>
+        <location line="-44"/>
         <source>señal limpia grabando en %1</source>
         <translation>clean feed recording to %1</translation>
     </message>
@@ -118176,7 +118265,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>%1 dropped</translation>
     </message>
     <message>
-        <location line="+2380"/>
+        <location line="+2384"/>
         <source>La puerta</source>
         <translation>The door</translation>
     </message>
@@ -119299,7 +119388,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
 <context>
     <name>web/correccion</name>
     <message>
-        <location line="-2824"/>
+        <location line="-2828"/>
         <source>no se pudo mandar (%1)</source>
         <translation>couldn&apos;t send (%1)</translation>
     </message>
@@ -120281,7 +120370,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Live on %1</translation>
     </message>
     <message>
-        <location line="+1166"/>
+        <location line="+1170"/>
         <source>Donde estás: %1</source>
         <translation>Where you are: %1</translation>
     </message>
@@ -122152,12 +122241,12 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Class documents</translation>
     </message>
     <message>
-        <location line="-1846"/>
+        <location line="-1850"/>
         <source>Tratado</source>
         <translation>Done</translation>
     </message>
     <message>
-        <location line="+1854"/>
+        <location line="+1858"/>
         <source>En total, %1.</source>
         <translation>%1 in total.</translation>
     </message>
@@ -122352,7 +122441,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Further reading</translation>
     </message>
     <message numerus="yes">
-        <location line="-2190"/>
+        <location line="-2194"/>
         <source>%n página</source>
         <translation>
             <numerusform>%n page</numerusform>
@@ -123435,7 +123524,7 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Display</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+6"/>
         <source>No encuentro ese carrusel</source>
         <translation>Can&apos;t find that carousel</translation>
     </message>
@@ -123480,7 +123569,17 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>NO SIGNAL</translation>
     </message>
     <message>
+        <location line="-12"/>
+        <source>Esta pantalla está lista. Elegí en el programa qué muestra la que tiene este número.</source>
+        <translation>This screen is ready. In the program, choose what to show on the one with this number.</translation>
+    </message>
+    <message>
         <location line="+2"/>
+        <source>Buscando el programa. Revisá que esté abierto en la computadora.</source>
+        <translation>Looking for the program. Check that it&apos;s open on the computer.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>no sé si estás al aire</source>
         <translation>not sure if you&apos;re on air</translation>
     </message>

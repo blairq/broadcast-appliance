@@ -27,6 +27,7 @@
 #pragma once
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -126,6 +127,8 @@ struct SalidaAire {
     /// El negro o la placa bajaron el audio del programa.
     bool callada() const { return ftbAudio || placaAudio; }
     std::string placaTexto, placaImagen;
+    /// Desde cuándo está todo en negro (terminado el fundido): con retardo, no se destapa enseguida.
+    std::chrono::steady_clock::time_point negroDesde{};
     /// El volumen y el mute de cada fuente en su mezcla (la por omisión usa los de la fuente:
     /// estos quedan vacíos).
     std::map<std::string, float> volumen;
