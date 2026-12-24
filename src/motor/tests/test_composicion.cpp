@@ -344,6 +344,7 @@ void probarTakeAtomico(Reloj& reloj, const Lienzo& lz, std::vector<Entrada*>& es
         std::printf("take con un gráfico sin lanzar: en transición %d\n", prog.enTransicion());
         CHECK(!prog.enTransicion(), "con un gráfico que nadie lanzó, corta sin esperar el tope");
         CHECK(igual(v.en(320, 180), 255, 0, 0) && igual(v.en(80, 315), 255, 0, 0), "y sale la nueva");
+        CHECK(Entrada(reloj, lz, "escudo", json{{"tipo", "imagen"}, {"archivo", ""}}).sinEstrenar(), "una imagen sin archivo elegido tampoco se espera");
         const std::vector<std::uint8_t> blanco(160 * 90 * 4, 255);
         CHECK(zocalo.empujar(blanco.data(), 160, 90, 160 * 4) && !zocalo.sinEstrenar(), "lanzado, cuenta como los demás");
         esperar(es, prog, 700);

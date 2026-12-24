@@ -679,7 +679,7 @@ void Entrada::leer(const json& a) {
     // Los tipos: arman su propia cadena (lo que antes daba OBS).
     const std::string tipo = a.value("tipo", std::string());
     deApp_ = tipo == "app";
-    opcional_ = deApp_ && !a.value("espera", true);
+    opcional_ = (deApp_ && !a.value("espera", true)) || (tipo == "imagen" && a.value("archivo", std::string()).empty());
     estatica_ = tipo == "color" || tipo == "imagen" || tipo == "texto" || tipo == "app";
     fija_ = tipo == "color" || tipo == "imagen" || tipo == "texto";
     // La clase de sincronía de fábrica: lo que viene de afuera (un invitado por WebRTC, la
