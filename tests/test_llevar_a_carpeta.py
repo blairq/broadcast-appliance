@@ -101,6 +101,17 @@ def test_si_la_carpeta_no_es_la_de_la_ultima_vez_se_compara_todo(banco):
     igual(de, a)
 
 
+def test_lo_de_otra_version_con_la_misma_fecha_y_tamano_se_lleva(banco):
+    de, pruebas, llevar, _ = banco
+    tema = de / "Web/evento/propio/tema.css"
+    tema.parent.mkdir(parents=True)
+    for n, (texto, entorno) in enumerate([("rojo", {}), ("azul", {}), ("lila", {"BA_LLEVAR_COMPARAR": "1"})]):
+        tema.write_text(texto)
+        os.utime(tema, (1_700_000_000, 1_700_000_000))
+        llevar("maestros", **entorno)
+        assert (pruebas / "maestros/Web/evento/propio/tema.css").read_text() == texto, n
+
+
 def test_una_carpeta_nueva_parte_de_otra_sin_lo_que_no_es_de_ella(banco):
     de, pruebas, llevar, robocopias = banco
     llevar("maestros")
