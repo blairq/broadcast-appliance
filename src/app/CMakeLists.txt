@@ -1338,6 +1338,12 @@ endif()
         BA_BUSQUEDA_CATALOGO="${CMAKE_CURRENT_SOURCE_DIR}/tests/datos/busqueda-catalogo.json")
     add_test(NAME test_mcp_busqueda COMMAND test_mcp_busqueda)
 
+    # El nombre que se muestra de un invitado («Guest 1 (audio)» en inglés, o el suyo).
+    add_executable(test_nombre_visto tests/test_nombre_visto.cpp)
+    target_include_directories(test_nombre_visto PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_nombre_visto PRIVATE ba_core nlohmann_json::nlohmann_json)
+    add_test(NAME test_nombre_visto COMMAND test_nombre_visto)
+
     # YouTube: cliente OAuth + Data API contra un Google falso, y HTTPS real.
     add_executable(test_youtube tests/test_youtube.cpp)
     target_include_directories(test_youtube PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")

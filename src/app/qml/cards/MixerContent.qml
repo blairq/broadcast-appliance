@@ -384,7 +384,7 @@ Item {
                         color: Theme.accent
                         visible: tarjeta.activeFocus && index === tarjeta.elegido
                     }
-                    Text { Layout.fillWidth: true; text: name; color: Theme.textDim; elide: Text.ElideRight
+                    Text { Layout.fillWidth: true; text: (Studio.conference.nombresVistos[name] || name); color: Theme.textDim; elide: Text.ElideRight
                            horizontalAlignment: Text.AlignHCenter; font.pixelSize: 10
                            font.bold: tarjeta.activeFocus && index === tarjeta.elegido
                            // Un clic: sincronizarla con su video (como el botón de abajo).
@@ -488,7 +488,7 @@ Item {
                                 onClicked: Studio.mixer.setMuted(casilla.name, !casilla.muted)
                             }
                             ToolTip.visible: casMa.containsMouse; ToolTip.delay: 400
-                            ToolTip.text: (casilla.muted ? qsTr("%1 · muda (un clic la silencia)") : qsTr("%1 (un clic la silencia)")).arg(casilla.name)
+                            ToolTip.text: (casilla.muted ? qsTr("%1 · muda (un clic la silencia)") : qsTr("%1 (un clic la silencia)")).arg((Studio.conference.nombresVistos[casilla.name] || casilla.name))
                         }
                     }
                 }

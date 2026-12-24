@@ -83,6 +83,7 @@ class ConferenceViewModel : public QObject {
     Q_PROPERTY(int peopleConnected READ peopleConnected NOTIFY participantesChanged)
     /// Nombre del invitado de cada slot (indice slot-1; vacio = libre).
     Q_PROPERTY(QStringList slotNames READ slotNames NOTIFY participantesChanged)
+    Q_PROPERTY(QVariantMap nombresVistos READ nombresVistos NOTIFY participantesChanged)
     /// Los lugares de invitado (1..invitados, uno por fila): slot, nombre, pid (el participante;
     /// vacío = libre), info, sinRetorno (adentro y su mix-minus no está abierto en el gateway),
     /// semaforo (verde | ambar | rojo | "") y red {kbps_in, perdida_pct, jitter_ms, rtt_ms, alto}.
@@ -157,6 +158,10 @@ class ConferenceViewModel : public QObject {
     int entradaPorSegundo() const;
     int peopleConnected() const;
     QStringList slotNames() const;
+    /// Nombre guardado → lo que se muestra, para las fuentes que arma el programa («Invitado 1 (audio)»):
+    /// en el idioma del programa y, si se sabe quién está en ese lugar, su nombre (ui/NombreVisto.hpp).
+    /// El guardado no cambia (es la clave de la fuente). En QML: nombresVistos[name] || name.
+    QVariantMap nombresVistos() const;
     QObject* lugares() const;
     /// Cuántos lugares de invitado muestra la interfaz (los ajustes: el cupo).
     void setLugares(int n);
