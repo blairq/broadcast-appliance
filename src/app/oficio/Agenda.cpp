@@ -341,12 +341,28 @@ std::string tipoPorTitulo(const std::string& titulo, const std::string& quien) {
         {"merienda", "pausa"}, {"refrigerio", "pausa"}, {"cuarto intermedio", "pausa"}, {"brunch", "pausa"},
         {"apertura", "apertura"}, {"bienvenida", "apertura"}, {"opening", "apertura"}, {"welcome", "apertura"},
         {"cierre", "cierre"}, {"clausura", "cierre"}, {"closing", "cierre"}};
+    // Lo que puede ir antes de la palabra de una pausa: un orden («Segundo café», «2.º receso», «Second coffee
+    // break»), un artículo o el momento del día («Afternoon break»).
+    static const std::set<std::string> kAntes = {"el", "la", "un", "una", "the", "a", "an", "primer", "primero", "primera",
+        "segundo", "segunda", "tercer", "tercero", "tercera", "cuarto", "cuarta", "quinto", "quinta", "ultimo", "ultima", "otro",
+        "otra", "nuevo", "nueva", "breve", "first", "second", "third", "fourth", "fifth", "last", "another", "short", "final",
+        "morning", "afternoon", "evening", "mid", "\xc2\xba", "\xc2\xaa"};
     // Una pausa lo dice al principio («Café», «Pausa para el almuerzo»): «Charla: café y ciencia» es una charla.
     // La apertura y el cierre, en cualquier lugar.
     const std::string t = " " + llana(titulo) + " ";
-    for (const auto& [palabra, tipo] : kPalabras)
-        if (std::string(tipo) == "pausa" ? t.rfind(" " + std::string(palabra) + " ", 0) == 0 : t.find(" " + std::string(palabra) + " ") != std::string::npos)
+    std::string resto = t;
+    for (int vueltas = 0; vueltas < 4; ++vueltas) {
+        const std::size_t fin = resto.find(' ', 1);
+        if (fin == std::string::npos) break;
+        const std::string palabra = resto.substr(1, fin - 1);
+        if (!(kAntes.count(palabra) > 0 || (!palabra.empty() && palabra[0] >= '0' && palabra[0] <= '9'))) break;
+        resto = resto.substr(fin);
+    }
+    for (const auto& [palabra, tipo] : kPalabras) {
+        const std::string buscada = " " + std::string(palabra) + " ";
+        if (std::string(tipo) == "pausa" ? t.rfind(buscada, 0) == 0 || resto.rfind(buscada, 0) == 0 : t.find(buscada) != std::string::npos)
             return tipo;
+    }
     return "charla";
 }
 
