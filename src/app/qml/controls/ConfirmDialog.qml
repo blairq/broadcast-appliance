@@ -6,6 +6,8 @@
 // `peligro: false`: seguir con lo que toca (abrir, proclamar), sin el botón en rojo.
 // `vigente`: una función que dice si la pregunta sigue teniendo sentido (la charla no se terminó
 // desde otro lado, por ejemplo). Cuando deja de tenerlo, la pregunta se cierra sola, como un «no».
+// `soloConBoton: true`: el «no» también hace algo (empezar igual, sin grabar). Corre solo si se toca su
+// botón: cerrar la pregunta con Esc, tocando afuera o saliendo del programa no hace nada.
 // Botones propios: los standardButtons salen en ingles (no hay QTranslator).
 import QtQuick
 import QtQuick.Controls
@@ -19,7 +21,8 @@ Dialog {
     // Corre una sola vez y solo si el operador acepta. Se suelta al cerrar
     // (aceptando o no) para no retener closures de las paginas.
     property var action: null
-    property var cancelar: null ///< si se dice que no (también con Esc)
+    property var cancelar: null ///< si se dice que no (también con Esc, salvo `soloConBoton`)
+    property bool soloConBoton: false
     property bool peligro: true
     property var vigente: null
     property int restante: 0 // segundos que faltan para poder aceptar (opción `espera`)
@@ -28,13 +31,14 @@ Dialog {
     /// accion de la anterior no corre.
     function ask(opts) {
         opts = opts || {}
-        const antes = cancelar // la que reemplaza se queda sin respuesta: es un "no"
+        const antes = soloConBoton ? null : cancelar // la que reemplaza se queda sin respuesta: es un "no"
         title = opts.title || ""
         text = opts.text || ""
         acceptText = opts.accept || qsTr("Sí")
         rejectText = opts.reject || qsTr("No")
         action = opts.action || null
         cancelar = opts.cancelar || null
+        soloConBoton = opts.soloConBoton === true
         peligro = opts.peligro !== false
         restante = Math.max(0, opts.espera || 0)
         vigente = opts.vigente || null
@@ -58,10 +62,10 @@ Dialog {
     leftPadding: 18; rightPadding: 18
     focus: true
     onOpened: rejectBtn.forceActiveFocus()
-    onClosed: { const no = cancelar; action = null; cancelar = null; vigente = null; cuenta.stop(); if (no) no() } // Esc o clic afuera: es un "no"
+    onClosed: { const no = soloConBoton ? null : cancelar; action = null; cancelar = null; vigente = null; cuenta.stop(); if (no) no() } // Esc o clic afuera: es un "no"
     Timer {
         interval: 500; repeat: true; running: dlg.opened && dlg.vigente !== null
-        onTriggered: { let sigue = true; try { sigue = !!dlg.vigente() } catch (e) {} if (!sigue) dlg.finish(false) }
+        onTriggered: { let sigue = true; try { sigue = !!dlg.vigente() } catch (e) {} if (!sigue) { if (dlg.soloConBoton) dlg.close(); else dlg.finish(false) } }
     }
     Timer { id: cuenta; interval: 1000; repeat: true; running: false; onTriggered: if (--dlg.restante <= 0) stop() }
 
