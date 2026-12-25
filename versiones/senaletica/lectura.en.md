@@ -6,19 +6,19 @@ you serve, and the screens follow within seconds.
 
 ## What you can do
 
-- **Load your prices only once.** Paste the list however you have it. Then change one, or raise them all by a
+- (tag) **Load your prices only once.** Paste the list however you have it. Then change one, or raise them all by a
   percentage and see the result before you confirm.
-- **Change prices in all your places at once.** Keep them in a shared sheet and each place picks them up by itself.
-- **Let the schedule run itself.** Breakfast leaves at 12 and lunch comes in. A new price can start tomorrow at 8.
-- **Mark what sold out.** It shows as sold out today and comes back by itself tomorrow.
-- **Put a notice on every screen.** "We close at 2 today". It comes down by itself when you say so.
-- **Call numbers with a sound.** A number and where to go, nice and big, and out loud too. Never a name.
-- **Show something different on each screen.** The lists and your photos at the counter, the numbers in the waiting area, a YouTube
+- (store) **Change prices in all your places at once.** Keep them in a shared sheet and each place picks them up by itself.
+- (clock) **Let the schedule run itself.** Breakfast leaves at 12 and lunch comes in. A new price can start tomorrow at 8.
+- (ban) **Mark what sold out.** It shows as sold out today and comes back by itself tomorrow.
+- (megaphone) **Put a notice on every screen.** "We close at 2 today". It comes down by itself when you say so.
+- (bell-ring) **Call numbers with a sound.** A number and where to go, nice and big, and out loud too. Never a name.
+- (monitor) **Show something different on each screen.** The lists and your photos at the counter, the numbers in the waiting area, a YouTube
   video or live in the dining room.
-- **Find out if a TV is not answering.** It shows in red on the computer and on the phone, and you can get
+- (triangle-alert) **Find out if a TV is not answering.** It shows in red on the computer and on the phone, and you can get
   a message too. With several places, you see them all from one.
-- **Use the TVs you already have.** With their browser, with a Chromecast or plugged into the computer.
-- **Ask for what you need in plain words.** "Raise all prices by 5 percent", "Announce that we close at 2 pm". The
+- (tv) **Use the TVs you already have.** With their browser, with a Chromecast or plugged into the computer.
+- (sparkles) **Ask for what you need in plain words.** "Raise all prices by 5 percent", "Announce that we close at 2 pm". The
   built-in assistant does it.
 
 {{trabajo}}

@@ -11,6 +11,7 @@ acá: lo que se cambia a mano en el derivado se pisa en la próxima vuelta.
   tools/derivados.py --destino ../derivados --base v2.3.0      # y además los pasa a esa base
   tools/derivados.py --destino ../derivados --subir            # clona lo que falte, commit y push
   tools/derivados.py --destino ../derivados --subir --compilar # y lanza la compilación de cada uno
+  tools/derivados.py --portada ../.github                      # la página de inicio de la organización
   … maestros iglesias                                          # solo esos
 
 Los repositorios tienen que existir en GitHub. --subir y --compilar usan `git` y `gh` con la cuenta
@@ -18,18 +19,21 @@ de quien lo corre. Publicar un release sigue siendo a mano (Actions → Build �
 """
 
 import argparse
+import html
 import json
 import pathlib
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 VERSIONES = RAIZ / "versiones"
 PLANTILLA = VERSIONES / "plantilla"
+PORTADA = VERSIONES / "portada"
 ORGANIZACION = "broadcast-appliance"
 WORKFLOW = ".github/workflows/build.yml"
 
@@ -44,17 +48,14 @@ def derivados() -> dict:
     return out
 
 
-# El README de cada versión, por idioma: (archivo del repositorio, sus capturas).
-IDIOMAS = {"en": ("README.md", "docs/screenshots/en"), "es": ("README.es.md", "docs/screenshots/es")}
-# Las capturas del programa andando (versiones/<id>/docs/screenshots/<idioma>/<archivo>.jpg) y qué se ve en cada una.
-CAPTURAS = {
-    "start": {"en": "The start screen: templates, saved work and the assistant",
-               "es": "La pantalla de inicio: plantillas, lo guardado y el asistente"},
-    "work": {"en": "At work: what the audience sees, the scenes below and the tools for the job on the sides",
-                "es": "Trabajando: lo que ve el público, las escenas abajo y lo propio del oficio a los costados"},
-    "themes": {"en": "The same start screen in another theme", "es": "La misma pantalla de inicio con otro tema"},
-    "page": {"en": "The page the audience opens on their phone or computer",
-             "es": "La página que abre el público en su teléfono o su computadora"},
+IDIOMAS = {"en": "README.md", "es": "README.es.md"}  # el README de cada versión
+# Qué se ve en las imágenes que llevan capturas del programa andando.
+ALT = {
+    "recorrido": {"en": "The program opening, the start screen with its templates, the work screen and the four themes",
+                  "es": "El programa al abrir, el inicio con sus plantillas, la pantalla de trabajo y los cuatro temas"},
+    "trabajo": {"en": "At work: what the audience sees, the scenes and the tools for the job. On the right, the page the audience opens",
+                "es": "Trabajando: lo que ve el público, las escenas y las herramientas del oficio. A la derecha, la página que abre el público"},
+    "temas": {"en": "The start screen in its four themes", "es": "La pantalla de inicio en sus cuatro temas"},
 }
 
 
@@ -63,27 +64,89 @@ def _corto(v: dict) -> str:
     return v["nombre"].removeprefix("Broadcast Appliance ").strip()
 
 
-def _captura(v: dict, cual: str, idioma: str) -> str:
-    """La imagen centrada: la de ese idioma o, si no está, la que haya. Vacío si no hay ninguna."""
-    for carpeta in (IDIOMAS[idioma][1], IDIOMAS["es"][1]):
-        if (VERSIONES / v["id"] / carpeta / f"{cual}.jpg").is_file():
-            return (f'<p align="center">\n  <img alt="{CAPTURAS[cual][idioma]}" src="{carpeta}/{cual}.jpg" width="{600 if cual == 'page' else 860}">\n</p>\n')
-    return ""
+def _imagen(archivo: str, idioma: str, alt: str) -> str:
+    """Una de docs/art/<idioma>/ (las hace tools/generar/portadas_github.py), a todo el ancho."""
+    return f'<p align="center">\n  <img alt="{html.escape(alt)}" src="docs/art/{idioma}/{archivo}" width="100%">\n</p>\n'
+
+
+def _celda(ancho: int, *lineas: str) -> str:
+    return f'    <td width="{ancho}%" valign="top">\n      ' + "\n      ".join(lineas) + "\n    </td>\n"
+
+
+def _tabla(celdas: list[str], columnas: int = 2) -> str:
+    if len(celdas) % columnas == 1 and columnas == 2:  # la última, sola, va a lo ancho
+        celdas = [*celdas[:-1], celdas[-1].replace("<td ", '<td colspan="2" ', 1)]
+    filas = ["  <tr>\n" + "".join(celdas[i:i + columnas]) + "  </tr>\n" for i in range(0, len(celdas), columnas)]
+    return "<table>\n" + "".join(filas) + "</table>\n"
+
+
+PUNTO = re.compile(r"^- \(([\w-]+)\) \*\*(.+?)\*\* ((?:.+)(?:\n  .+)*)\n?", re.M)
+
+
+def fichas(cuerpo: str, idioma: str, iconos: str = "docs/art/icons") -> str:
+    """Cada lista de «- (icono) **Título.** Texto» pasa a una tabla de fichas.
+
+    El asistente («sparkles») queda último. Si son muchas, quedan ocho a la vista y el resto se despliega.
+    """
+    def una(m: re.Match) -> list[str]:
+        titulo, texto = m[2].rstrip("."), " ".join(m[3].split())
+        return [f'<img src="{iconos}/{m[1]}.svg" width="36" height="36" alt=""><br>', f"<strong>{titulo}</strong><br>", texto]
+
+    def lista(bloque: re.Match) -> str:
+        puntos = list(PUNTO.finditer(bloque[0]))
+        cierre = [_celda(50, *una(p)) for p in puntos if p[1] == "sparkles"]
+        celdas = [_celda(50, *una(p)) for p in puntos if p[1] != "sparkles"]
+        corte = 8 if len(celdas) > 10 else len(celdas)
+        out = _tabla(celdas[:corte] + cierre)
+        if resto := celdas[corte:]:
+            titulo = {"en": f"And {len(resto)} more things", "es": f"Y {len(resto)} cosas más"}[idioma]
+            out += f"\n<details>\n<summary><strong>{titulo}</strong></summary>\n<br>\n\n{_tabla(resto)}\n</details>\n"
+        return out
+
+    return re.sub(f"(?:{PUNTO.pattern})+", lista, cuerpo, flags=re.M)
+
+
+def _plantillas(v: dict, cuerpo: str) -> str:
+    """La tabla de plantillas, con la ilustración que cada una tiene en el programa (en el orden de version.json)."""
+    m = re.search(r"^\|.+\|\n\|[-|]+\|\n((?:\| \*\*.+\n)+)", cuerpo, re.M)
+    if not m:
+        return cuerpo
+    filas = re.findall(r"^\| \*\*(.+?)\*\* \| (.+?) \|$", m[1], re.M)
+    if len(filas) != len(v["plantillas"]):
+        raise SystemExit(f"{v['id']}: la tabla de plantillas no tiene las de version.json")
+    columnas = 3 if len(filas) == 3 else 2
+    celdas = [_celda(100 // columnas, f'<img src="docs/art/templates/{p}.webp" alt="" width="100%"><br>', f"<strong>{t}</strong><br>", c)
+              for p, (t, c) in zip(v["plantillas"], filas)]
+    return cuerpo[:m.start()] + _tabla(celdas, columnas) + cuerpo[m.end():]
+
+
+def _familia(idioma: str) -> str:
+    """Las diez, de a cinco por renglón, cada una con el enlace a su README."""
+    destino = {"en": "#readme", "es": "/blob/main/README.es.md"}[idioma]
+    tarjetas = json.loads((PORTADA / "tarjetas.json").read_text(encoding="utf-8"))
+    todas = derivados()
+    enlaces = [f'  <a href="https://github.com/{todas[i]["repositorio"]}{destino}"><img alt="{todas[i]["nombre"]}: {f[idioma]["para"]}" '
+               f'src="docs/art/family/{todas[i]["repositorio"].split("/")[1]}.webp" width="19%"></a>' for i, f in tarjetas.items() if i in todas]
+    return '<p align="center">\n' + "\n".join(enlaces) + "\n</p>\n"
 
 
 def readme(v: dict, idioma: str = "en") -> str:
     """El marco común (plantilla/lectura.<idioma>.md) con lo propio (<id>/lectura.<idioma>.md).
 
-    En lo propio, la primera línea es el lema y la segunda la bajada; el resto, el cuerpo. El nombre
-    nunca va escrito: sale de version.json ({{nombre}} y {{corto}}), así cambiarlo es cambiar un dato.
-    Arriba va el inicio; el trabajo (con la página del público) y los temas, donde el cuerpo los pide.
+    En lo propio, la primera línea es el lema y la segunda la bajada; después va la presentación y, desde el primer
+    título, el cuerpo. El nombre nunca va escrito: sale de version.json ({{nombre}} y {{corto}}), así cambiarlo es
+    cambiar un dato. Las imágenes son las de docs/art/.
     """
-    lema, bajada, cuerpo = (VERSIONES / v["id"] / f"lectura.{idioma}.md").read_text(encoding="utf-8").split("\n", 2)
+    lema, bajada, texto = (VERSIONES / v["id"] / f"lectura.{idioma}.md").read_text(encoding="utf-8").split("\n", 2)
+    presentacion, cuerpo = texto.split("\n## ", 1)
+    cuerpo = fichas(_plantillas(v, "## " + cuerpo.strip("\n") + "\n"), idioma)
     datos = {
-        "lema": lema, "bajada": bajada, "cuerpo": cuerpo.strip("\n") + "\n",
-        "portada": _captura(v, "start", idioma),
-        "trabajo": _captura(v, "work", idioma) + "\n" + _captura(v, "page", idioma),
-        "temas": _captura(v, "themes", idioma),
+        "lema": lema, "bajada": bajada, "presentacion": presentacion.strip("\n") + "\n", "cuerpo": cuerpo,
+        "encabezado": _imagen("hero.webp", idioma, f"{v['nombre']}. {lema}"),
+        "recorrido": _imagen("tour.gif", idioma, ALT["recorrido"][idioma]),
+        "trabajo": _imagen("in-use.webp", idioma, ALT["trabajo"][idioma]),
+        "temas": _imagen("themes.webp", idioma, ALT["temas"][idioma]),
+        "familia": _familia(idioma),
         "nombre": v["nombre"], "corto": _corto(v), "repositorio": v["repositorio"],
         "carpeta": v["repositorio"].split("/")[1],
     }
@@ -91,6 +154,27 @@ def readme(v: dict, idioma: str = "en") -> str:
     for _ in range(2):  # el cuerpo trae sus propias marcas
         t = re.sub(r"\{\{(\w+)\}\}", lambda m: datos[m[1]], t)
     return re.sub(r"\n{3,}", "\n\n", t)
+
+
+def portada(carpeta: pathlib.Path) -> None:
+    """Deja en `carpeta` el repositorio .github de la organización: su página de inicio, en los dos idiomas."""
+    perfil = carpeta / "profile"
+    for x in ("art", "cards"):
+        if (PORTADA / x).is_dir():  # si no se hicieron ahora, siguen las que había
+            shutil.rmtree(perfil / x, ignore_errors=True)
+            shutil.copytree(PORTADA / x, perfil / x)
+    perfil.mkdir(parents=True, exist_ok=True)
+    # En la página de la organización las rutas relativas no sirven: van enteras.
+    crudo = f"https://raw.githubusercontent.com/{ORGANIZACION}/.github/main/profile"
+    tarjetas = json.loads((PORTADA / "tarjetas.json").read_text(encoding="utf-8"))
+    todas = derivados()
+    for idioma, archivo in IDIOMAS.items():
+        destino = {"en": "#readme", "es": "/blob/main/README.es.md"}[idioma]
+        enlaces = [f'  <a href="https://github.com/{todas[i]["repositorio"]}{destino}"><img alt="{html.escape(todas[i]["nombre"] + ". " + f[idioma]["para"] + ": " + f[idioma]["que"])}" '
+                   f'src="{crudo}/cards/{idioma}/{todas[i]["repositorio"].split("/")[1]}.webp" width="49%"></a>' for i, f in tarjetas.items() if i in todas]
+        t = (PORTADA / f"lectura.{idioma}.md").read_text(encoding="utf-8")
+        t = t.replace("{{tarjetas}}", '<p align="center">\n' + "\n".join(enlaces) + "\n</p>").replace("{{crudo}}", crudo)
+        (perfil / archivo).write_text(fichas(t, idioma, f"{crudo}/art/icons"), encoding="utf-8")
 
 
 def workflow(v: dict, ci: str) -> str:
@@ -112,15 +196,28 @@ def armar(v: dict, carpeta: pathlib.Path, base: str = "", ci: str = "") -> None:
     if not ci:
         m = re.search(r"ci\.yml@(\S+)", viejo.read_text(encoding="utf-8")) if viejo.is_file() else None
         ci = m.group(1) if m else "master"
+    # Las imágenes del README no están en este repositorio: si no se hicieron ahora, siguen las que había.
+    arte = VERSIONES / v["id"] / "docs/art"
+    with tempfile.TemporaryDirectory() as t:
+        if not arte.is_dir() and (carpeta / "docs/art").is_dir():
+            arte = pathlib.Path(shutil.copytree(carpeta / "docs/art", pathlib.Path(t) / "art"))
+        _escribir(v, carpeta, fijada, ci, arte)
+
+
+def _escribir(v: dict, carpeta: pathlib.Path, fijada: str, ci: str, arte: pathlib.Path) -> None:
     if carpeta.exists():
         for x in carpeta.iterdir():
             if x.name != ".git":
                 shutil.rmtree(x) if x.is_dir() else x.unlink()
     shutil.copytree(VERSIONES / v["id"], carpeta, dirs_exist_ok=True, ignore=shutil.ignore_patterns("lectura.*.md", "__pycache__", "_libs"))
     shutil.copy(RAIZ / "LICENSE", carpeta / "LICENSE")
-    for idioma, (archivo, _) in IDIOMAS.items():
+    if arte.is_dir():
+        shutil.copytree(arte, carpeta / "docs/art", dirs_exist_ok=True)
+    shutil.copytree(PLANTILLA / "familia", carpeta / "docs/art/family", dirs_exist_ok=True)
+    for idioma, archivo in IDIOMAS.items():
         (carpeta / archivo).write_text(readme(v, idioma), encoding="utf-8")
     (carpeta / "BASE").write_text(fijada + "\n", encoding="utf-8")
+    viejo = carpeta / WORKFLOW
     viejo.parent.mkdir(parents=True, exist_ok=True)
     viejo.write_text(workflow(v, ci), encoding="utf-8")
 
@@ -169,6 +266,7 @@ def main() -> int:
     p.add_argument("ids", nargs="*", help="cuáles (sin ninguno: todos)")
     p.add_argument("--lista", action="store_true", help="dice cuáles hay y termina")
     p.add_argument("--destino", type=pathlib.Path, help="la carpeta donde quedan, una por versión")
+    p.add_argument("--portada", type=pathlib.Path, help="la carpeta del repositorio .github: escribe ahí la página de la organización y termina")
     p.add_argument("--base", default="", help="tag, commit o rama con la que se compilan (sin esto, la que tenían)")
     p.add_argument("--ci", default="", help="de qué tag, commit o rama se usa ci.yml (sin esto, el que tenían; nuevo: master)")
     p.add_argument("--subir", action="store_true")
@@ -183,6 +281,9 @@ def main() -> int:
     if op.lista:
         for v in elegidos:
             print(f"{v['id']:14} {v['repositorio']:36} {', '.join(v['plantillas'])}")
+        return 0
+    if op.portada:
+        portada(op.portada)
         return 0
     if not op.destino:
         p.error("falta --destino")

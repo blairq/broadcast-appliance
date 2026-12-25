@@ -7,24 +7,24 @@ arrival to the signature on the minutes.
 
 ## What you can do
 
-- **Paste the list and receive people at the door.** Copy your spreadsheet once. When someone arrives, find them by
+- (clipboard-list) **Paste the list and receive people at the door.** Copy your spreadsheet once. When someone arrives, find them by
   surname or unit, mark them and give them their code to vote.
-- **Count the way your bylaws say.** Per person, per unit or by coefficient; first and second call; a limit on
+- (calculator) **Count the way your bylaws say.** Per person, per unit or by coefficient; first and second call; a limit on
   proxies; debtors who vote or don't; simple majority, two thirds or whatever each item needs.
-- **Watch the quorum live.** It goes up with each arrival and down with each departure. If it is lost, you are told.
-- **Use the Bosch microphones on the table.** If your room has them, opening one brings up the name and the camera of
+- (users) **Watch the quorum live.** It goes up with each arrival and down with each departure. If it is lost, you are told.
+- (mic) **Use the Bosch microphones on the table.** If your room has them, opening one brings up the name and the camera of
   whoever is speaking, and you can always switch to manual. So far it is tested with simulated equipment.
-- **Vote on the phone, once each.** A QR code and a personal code. Whoever brings proxies votes for each one. Remote
+- (smartphone) **Vote on the phone, once each.** A QR code and a personal code. Whoever brings proxies votes for each one. Remote
   members vote from home, and those without a phone vote by show of hands or at the desk.
-- **Keep it secret and still prove it.** In a secret vote nobody sees how someone else voted, and the count stays
+- (lock-keyhole) **Keep it secret and still prove it.** In a secret vote nobody sees how someone else voted, and the count stays
   hidden until it closes. Each voter gets a receipt they can look up later on the page or in the minutes.
-- **Finish with the minutes done.** The times, who was there, the proxies, the quorum, each vote and whatever someone
+- (file-check) **Finish with the minutes done.** The times, who was there, the proxies, the quorum, each vote and whatever someone
   asked to have recorded. Open them to print or in Word.
-- **A folder in case someone disputes them.** It gathers the minutes, the attendance and the recordings with a fingerprint
+- (folder-check) **A folder in case someone disputes them.** It gathers the minutes, the attendance and the recordings with a fingerprint
   of each file, and a record to sign. Months later anyone can check whether something changed, without internet.
-- **Stream it to members only.** On YouTube, with a link that doesn't come up in searches. The recording stays on
+- (radio) **Stream it to members only.** On YouTube, with a link that doesn't come up in searches. The recording stays on
   your computer.
-- **Ask for what you need in your own words.** "Load the member list", "Who hasn't voted yet?". The built-in
+- (sparkles) **Ask for what you need in your own words.** "Load the member list", "Who hasn't voted yet?". The built-in
   assistant answers and does it.
 
 {{trabajo}}

@@ -1,0 +1,17 @@
+[
+ {
+  "nombre": "pueblo-noche",
+  "modelo": "gemini-3-pro-image",
+  "proporcion": "21:9",
+  "tam": "2K",
+  "texto": "Very wide 21:9 editorial illustration painted in gouache with visible brush texture and warm directional light, like the cover of a well-made magazine. Scene: one small friendly town at dusk seen from the front, like an open dollhouse: a single row of buildings along the lower half of the picture whose fronts are open, so we look into ten lit rooms side by side: a classroom with a teacher and children, an office meeting table, a round council chamber, a church with stained glass, a neighborhood hall where people raise hands to vote, a theater stage with a speaker, a small bedroom studio with a microphone and pink light, a football pitch with a goal and two players, a cafe with big bright screens over the counter, and a school yard with a graduate receiving a diploma under bunting. Each room has its own dominant color: royal blue, coral, navy, burgundy, brick red, teal, magenta, green, yellow, sky blue. One thin glowing orange cable of light runs along the street and enters every room, joining a small camera on a tripod in each one. The upper 45 percent is a calm, almost empty, very dark navy evening sky with nothing important in it, because white text goes over it.\n\nNo text, letters, numbers, logos, flags of real countries or watermarks anywhere. Natural proportions, believable hands and faces, everyday clothes. All people are invented. Contemporary and carefully composed, with real depth. Not flat vector art, not clip art."
+ },
+ {
+  "nombre": "pueblo-dia",
+  "modelo": "gemini-nano-banana-2.1",
+  "proporcion": "21:9",
+  "tam": "2K",
+  "referencia": "pueblo-noche",
+  "texto": "Keep exactly the same scene, buildings, people, composition and painting style as the reference image. Change only the time of day: a clear early morning. The sky is a calm, almost empty, very pale warm cream, because dark text goes over it. Soft long shadows, the room lights still on but gentle. The orange cable stays.\n\nNo text, letters, numbers, logos, flags of real countries or watermarks anywhere. Natural proportions, believable hands and faces, everyday clothes. All people are invented. Contemporary and carefully composed, with real depth. Not flat vector art, not clip art."
+ }
+]

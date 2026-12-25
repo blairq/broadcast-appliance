@@ -7,25 +7,25 @@ la clase.
 
 ## Qué podés hacer
 
-- **Sumar a los que están en su casa.** Abren un enlace en el navegador y entran con cámara y micrófono. No
+- (house) **Sumar a los que están en su casa.** Abren un enlace en el navegador y entran con cámara y micrófono. No
   instalan nada, y vos decidís quién pasa desde la sala de espera.
-- **Cambiar lo que ven todos con un clic.** Vos, tu PDF, el grupo entero o el alumno que pregunta. Cada vista
+- (layout-grid) **Cambiar lo que ven todos con un clic.** Vos, tu PDF, el grupo entero o el alumno que pregunta. Cada vista
   es una miniatura, así sabés qué vas a mostrar.
-- **Recibir preguntas sin perder el hilo.** Los alumnos las mandan y votan las que comparten. Vos las mostrás
+- (messages-square) **Recibir preguntas sin perder el hilo.** Los alumnos las mandan y votan las que comparten. Vos las mostrás
   en pantalla o las descartás.
-- **Saber si se entendió.** Un botón pregunta «¿Se entendió?» y cada alumno contesta con su celular, sin poner
+- (circle-check) **Saber si se entendió.** Un botón pregunta «¿Se entendió?» y cada alumno contesta con su celular, sin poner
   su nombre. La pregunta y los resultados salen también en el proyector.
-- **Tomar asistencia sin pasar lista.** Pegás los nombres del curso una vez. Los que entran desde su casa se
+- (clipboard-check) **Tomar asistencia sin pasar lista.** Pegás los nombres del curso una vez. Los que entran desde su casa se
   marcan solos; los del aula, de un toque. Después la copiás para preceptoría.
-- **Grabar la clase para el que faltó.** La grabación queda en tu computadora. También podés transmitir en
+- (video) **Grabar la clase para el que faltó.** La grabación queda en tu computadora. También podés transmitir en
   vivo por YouTube, con un enlace que no aparece en las búsquedas.
-- **Pasar un solo enlace.** El curso tiene una página con clave: ahí entra a la clase, contesta, baja los
+- (link) **Pasar un solo enlace.** El curso tiene una página con clave: ahí entra a la clase, contesta, baja los
   materiales y ve la tarea. Sin el enlace, la página no muestra nada.
-- **Cuidar la imagen de los chicos.** Si transmitís, sus caras salen tapadas. Al que no se puede mostrar lo
+- (shield) **Cuidar la imagen de los chicos.** Si transmitís, sus caras salen tapadas. Al que no se puede mostrar lo
   marcás una vez y, cuando habla desde su casa, sale solo su voz. No es infalible y no reemplaza el permiso.
-- **Tapar la clase al instante.** Si se ve algo que no tiene que verse, un botón deja en negro y sin sonido la
+- (eye-off) **Tapar la clase al instante.** Si se ve algo que no tiene que verse, un botón deja en negro y sin sonido la
   transmisión y la grabación.
-- **Pedir lo que necesitás con tus palabras.** «Armá una clase de 40 minutos sobre la célula», «Preparame un
+- (sparkles) **Pedir lo que necesitás con tus palabras.** «Armá una clase de 40 minutos sobre la célula», «Preparame un
   repaso», «Mostrá otro ejemplo con una torta». El asistente incluido lo arma.
 
 {{trabajo}}
