@@ -26,7 +26,7 @@ Con los dos repositorios uno al lado del otro:
 
 ```bash
 git clone https://github.com/{{repositorio}}.git
-git clone https://github.com/blairq/broadcast-appliance.git
+git clone https://github.com/broadcast-appliance/broadcast-appliance.git
 cd broadcast-appliance
 git checkout "$(cat ../{{carpeta}}/BASE)"
 make deps
@@ -34,7 +34,7 @@ make app VERSION_ARCHIVO=../{{carpeta}}/version.json BUILD_DIR=build/{{carpeta}}
 ```
 
 Estos comandos son para Mac. La
-[guía para compilar](https://github.com/blairq/broadcast-appliance/blob/master/docs/es/compilar.md) dice qué
+[guía para compilar](https://github.com/broadcast-appliance/broadcast-appliance/blob/master/docs/es/compilar.md) dice qué
 herramientas hacen falta antes y los pasos para Windows.
 
 ## Conviene saber
@@ -46,7 +46,7 @@ herramientas hacen falta antes y los pasos para Windows.
 
 ## Cómo está hecho
 
-{{corto}} es una versión de [Broadcast Appliance](https://github.com/blairq/broadcast-appliance), un estudio
+{{corto}} es una versión de [Broadcast Appliance](https://github.com/broadcast-appliance/broadcast-appliance), un estudio
 libre de producción en vivo. Usa el mismo motor y muestra solo lo que hace falta para este trabajo. Este
 repositorio guarda los ajustes de la versión; el código del programa, y el lugar para avisar de problemas o
 colaborar, es el repositorio principal. Los archivos de acá se generan desde ahí, así que los cambios van allá.

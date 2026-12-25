@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Arma y actualiza los repositorios de las versiones especializadas (docs/desarrollo/VERSIONES.md).
 
-Cada carpeta versiones/<id>/ cuyo `repositorio` es de la organización broadcast-appliance es un
-repositorio derivado. El repositorio es esa carpeta más lo común (el workflow, el README y la
+Cada carpeta versiones/<id>/ cuyo `repositorio` es de la organización broadcast-appliance, y no es el
+de la base, es un repositorio derivado. El repositorio es esa carpeta más lo común (el workflow, el README y la
 licencia) y BASE, que dice con qué commit de este repositorio se compila. Todo menos BASE sale de
 acá: lo que se cambia a mano en el derivado se pisa en la próxima vuelta.
 
@@ -30,6 +30,8 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 VERSIONES = RAIZ / "versiones"
 PLANTILLA = VERSIONES / "plantilla"
 ORGANIZACION = "broadcast-appliance"
+# El repositorio de la base está en la misma organización, pero no es un derivado.
+BASE_REPO = ORGANIZACION + "/broadcast-appliance"
 WORKFLOW = ".github/workflows/build.yml"
 
 
@@ -38,7 +40,8 @@ def derivados() -> dict:
     out = {}
     for f in sorted(VERSIONES.glob("*/version.json")):
         v = json.loads(f.read_text(encoding="utf-8"))
-        if f.parent != PLANTILLA and v["repositorio"].startswith(ORGANIZACION + "/"):
+        if (f.parent != PLANTILLA and v["repositorio"] != BASE_REPO
+                and v["repositorio"].startswith(ORGANIZACION + "/")):
             out[v["id"]] = v
     return out
 

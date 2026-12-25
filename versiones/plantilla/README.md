@@ -1,6 +1,6 @@
 # Broadcast Appliance Prueba
 
-Una versión de [Broadcast Appliance](https://github.com/blairq/broadcast-appliance). Acá está solo
+Una versión de [Broadcast Appliance](https://github.com/broadcast-appliance/broadcast-appliance). Acá está solo
 lo que la hace distinta; el motor y las funciones son los del repositorio base.
 
 | Archivo | Qué es |

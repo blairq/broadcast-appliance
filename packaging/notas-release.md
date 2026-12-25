@@ -28,7 +28,7 @@
 ## If you already had it
 Unpack this version into a **different** folder and pick it in *Settings → System and data → Update from a folder*. Your settings, credentials and recordings are left untouched, and you can go back to the previous version.
 
-Operator manual and guest guide: the [`docs/en/manual`](https://github.com/blairq/broadcast-appliance/tree/master/docs/en/manual) folder.
+Operator manual and guest guide: the [`docs/en/manual`](https://github.com/broadcast-appliance/broadcast-appliance/tree/master/docs/en/manual) folder.
 
 ---
 
@@ -60,6 +60,6 @@ Operator manual and guest guide: the [`docs/en/manual`](https://github.com/blair
 ## Si ya lo tenías
 Descomprimí esta versión en **otra** carpeta y elegila en *Configuración → Sistema y datos → Actualizar desde una carpeta*. Tu configuración, credenciales y grabaciones no se tocan, y se puede volver a la versión anterior.
 
-Manual del operador y guía del invitado: carpeta [`docs/es/manual`](https://github.com/blairq/broadcast-appliance/tree/master/docs/es/manual).
+Manual del operador y guía del invitado: carpeta [`docs/es/manual`](https://github.com/broadcast-appliance/broadcast-appliance/tree/master/docs/es/manual).
 
 ---

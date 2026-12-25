@@ -26,7 +26,7 @@ With both repositories side by side:
 
 ```bash
 git clone https://github.com/{{repositorio}}.git
-git clone https://github.com/blairq/broadcast-appliance.git
+git clone https://github.com/broadcast-appliance/broadcast-appliance.git
 cd broadcast-appliance
 git checkout "$(cat ../{{carpeta}}/BASE)"
 make deps
@@ -34,7 +34,7 @@ make app VERSION_ARCHIVO=../{{carpeta}}/version.json BUILD_DIR=build/{{carpeta}}
 ```
 
 These commands are for a Mac. The
-[build guide](https://github.com/blairq/broadcast-appliance/blob/master/docs/en/building.md) lists the tools you
+[build guide](https://github.com/broadcast-appliance/broadcast-appliance/blob/master/docs/en/building.md) lists the tools you
 need first and the steps for Windows.
 
 ## Good to know
@@ -46,7 +46,7 @@ need first and the steps for Windows.
 
 ## How it is made
 
-{{corto}} is an edition of [Broadcast Appliance](https://github.com/blairq/broadcast-appliance), a free live
+{{corto}} is an edition of [Broadcast Appliance](https://github.com/broadcast-appliance/broadcast-appliance), a free live
 production studio. It runs on the same engine and shows only what this job needs. This repository holds the
 settings of the edition; the program's code, and the place to report problems or contribute, is the main
 repository. The files here are generated from it, so changes belong there.

@@ -257,3 +257,10 @@ def test_una_atras_de_otra_en_la_misma_carpeta_no_se_mezclan(tmp_path):
                          and (tmp_path / "p" / a / f.relative_to(origen)).read_bytes() != f.read_bytes()]
             assert not distintos, (v, distintos)
         assert (tmp_path / "b/generado/iconos/broadcast-appliance.png").read_text() == v
+
+
+def test_la_base_no_es_un_derivado_aunque_comparta_la_organizacion():
+    for ident in ("completa", "minima"):
+        v = json.loads((RAIZ / "versiones" / ident / "version.json").read_text(encoding="utf-8"))
+        assert v["repositorio"] == derivados.BASE_REPO
+        assert ident not in DERIVADOS

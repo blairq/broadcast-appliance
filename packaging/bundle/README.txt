@@ -58,6 +58,6 @@ IF SOMETHING GOES WRONG
     hand them in Web/guest/ayuda.html
   - To ask for help, send the Logs/ folder (don't send Credenciales/).
 
-Full manual: docs/en/manual/ at https://github.com/blairq/broadcast-appliance
+Full manual: docs/en/manual/ at https://github.com/broadcast-appliance/broadcast-appliance
 (in Spanish: LEEME.txt and docs/es/manual/)
 License: GPL-3.0 (see LICENSE and data/licencias/).
