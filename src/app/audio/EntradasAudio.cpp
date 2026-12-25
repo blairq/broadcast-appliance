@@ -6,6 +6,7 @@
 #include "i18n/I18nTexto.hpp"
 
 #include "audio/UnificarEntradas.hpp"
+#include "Permisos.hpp" // el del motor
 
 #if defined(BA_HAVE_GST)
 #include <gst/gst.h>
@@ -66,7 +67,8 @@ std::vector<ApiMotor::ListItem> entradasDeAudio(ApiMotor&) {
     std::vector<ApiMotor::ListItem> out;
     out.push_back({ba::i18n::traducir("audio", "Entrada de audio predeterminada"), "default", false});
 #if defined(BA_HAVE_GST)
-    if (gst_is_initialized()) {
+    // macOS: con el permiso sin contestar, enumerar no vuelve (se busca de nuevo al contestarlo).
+    if (gst_is_initialized() && ba::motor::permisoContestado(ba::motor::Permiso::Microfono)) {
         GstDeviceMonitor* mon = gst_device_monitor_new();
         gst_device_monitor_add_filter(mon, "Audio/Source", nullptr);
         if (gst_device_monitor_start(mon)) {

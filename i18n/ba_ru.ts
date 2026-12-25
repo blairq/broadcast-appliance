@@ -52182,6 +52182,16 @@ Datos (de %2): %3</source>
         <translation>Драйвер в карантине: %1</translation>
     </message>
     <message>
+        <location filename="../src/app/dispositivos/Registro.cpp" line="+1"/>
+        <source>macOS pide permiso para el micrófono</source>
+        <translation>macOS запрашивает доступ к микрофону</translation>
+    </message>
+    <message>
+        <location filename="../src/app/dispositivos/Registro.cpp" line="+1"/>
+        <source>Contestá el aviso de macOS, que puede estar detrás de esta ventana. Hasta entonces no se conectan los micrófonos ni las demás entradas de audio.</source>
+        <translation>Ответьте на запрос macOS: он может быть за этим окном. До этого микрофоны и другие аудиовходы не подключатся.</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>%1. No se vuelve a cargar solo; «Probar de nuevo» en Dispositivos y equipos → Drivers.</source>
         <translation>%1. Сам больше не загрузится; «Повторить попытку» в «Устройства и оборудование» → «Драйверы».</translation>
@@ -90950,6 +90960,16 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <location line="+1"/>
         <source>la ventana de «%1»: esperando que se abra</source>
         <translation>окно «%1»: ждём открытия</translation>
+    </message>
+    <message>
+        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <source>macOS pide permiso para el micrófono o la cámara: se espera a que lo contestes</source>
+        <translation>macOS запрашивает доступ к микрофону или камере: ожидается ваш ответ</translation>
+    </message>
+    <message>
+        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <source>Contestá el permiso de macOS para el micrófono o la cámara</source>
+        <translation>Ответьте на запрос macOS о доступе к микрофону или камере</translation>
     </message>
     <message>
         <location line="+6"/>

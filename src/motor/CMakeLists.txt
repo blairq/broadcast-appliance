@@ -13,8 +13,8 @@ target_link_libraries(ba_motor PUBLIC ba_core ba::gstreamer)
 ba_pch(ba_motor gst)
 # Capturas: las ventanas de cada sistema (ver Capturas.hpp).
 if(APPLE)
-    target_sources(ba_motor PRIVATE Capturas_mac.mm)
-    set_source_files_properties(Capturas_mac.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+    target_sources(ba_motor PRIVATE Capturas_mac.mm Permisos_mac.mm)
+    set_source_files_properties(Capturas_mac.mm Permisos_mac.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
     target_link_libraries(ba_motor PUBLIC "-framework AVFoundation" "-framework CoreGraphics" "-framework Foundation")
 elseif(WIN32)
     target_link_libraries(ba_motor PUBLIC dwmapi)
@@ -29,12 +29,16 @@ if(BUILD_TESTING OR TRUE)
     add_dependencies(test_motor gstbaaudio gstbaipc) # balimitador; baanillosink
     add_test(NAME test_motor COMMAND test_motor)
     set_tests_properties(test_motor PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+    # En la Mac, sin abrir el micrófono de verdad: sin el permiso contestado no vuelve, y el test se colgaba.
+    if(APPLE)
+        set_tests_properties(test_motor PROPERTIES ENVIRONMENT "BA_SIN_MICROFONO=1")
+    endif()
     # El mismo, con el video en la CPU (el camino de Linux, y el de una Mac o Windows cuya GPU
     # no pasa la autoprueba): en la Mac y Windows el de arriba va por la GPU, y lo que difería
     # (lo fijo a 30 cuadros en la CPU) salía recién en la validación de Linux.
     if(APPLE OR WIN32)
         add_test(NAME test_motor_cpu COMMAND test_motor)
-        set_tests_properties(test_motor_cpu PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120 ENVIRONMENT "BA_MOTOR_CPU=1")
+        set_tests_properties(test_motor_cpu PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120 ENVIRONMENT "BA_MOTOR_CPU=1;BA_SIN_MICROFONO=1")
     endif()
 
     # Los plugins de GStreamer que se cargan recién cuando algo los pide.

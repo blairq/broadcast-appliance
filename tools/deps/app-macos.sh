@@ -176,10 +176,12 @@ BROADCAST APPLIANCE PARA macOS (Apple Silicon, macOS 13.3 o más nuevo)
    grabaciones y los modelos: para llevarla a otra Mac, llevá las dos cosas.
    No lo abras desde este disco (.dmg): ahí es de solo lectura.
 
-2. La PRIMERA vez: clic derecho sobre BroadcastAppliance -> Abrir -> Abrir.
-   El programa no está firmado con un certificado de Apple, así que un doble
-   clic muestra "no se puede verificar el desarrollador". Después de abrirlo
-   así una vez, se abre normalmente.
+2. La PRIMERA vez macOS lo bloquea, porque el programa no está firmado con un
+   certificado de Apple. Abrilo con doble clic, cerrá el aviso y andá a
+   Ajustes del Sistema -> Privacidad y seguridad: abajo, al lado de
+   BroadcastAppliance, elegí "Abrir igualmente" y confirmá. En macOS 14 o
+   anterior también sirve clic derecho -> Abrir -> Abrir. Después de esa vez,
+   se abre normalmente.
    (Alternativa por terminal:  xattr -dr com.apple.quarantine /Applications/BroadcastAppliance.app)
 
 3. macOS pide permiso para la cámara, el micrófono y la red local: aceptalos.
@@ -201,10 +203,11 @@ BROADCAST APPLIANCE FOR macOS (Apple Silicon, macOS 13.3 or newer)
    the recordings and the models: to take it to another Mac, take both.
    Don't open it from this disk (.dmg): it's read-only.
 
-2. The FIRST time: right-click BroadcastAppliance -> Open -> Open.
-   The program isn't signed with an Apple certificate, so a double-click
-   shows "the developer cannot be verified". Once you've opened it this way,
-   it opens normally from then on.
+2. The FIRST time macOS blocks it, because the program isn't signed with an
+   Apple certificate. Double-click it, close the warning and go to System
+   Settings -> Privacy & Security: at the bottom, next to BroadcastAppliance,
+   choose "Open Anyway" and confirm. On macOS 14 or earlier, right-click ->
+   Open -> Open also works. After that first time, it opens normally.
    (Or from a terminal:  xattr -dr com.apple.quarantine /Applications/BroadcastAppliance.app)
 
 3. macOS asks for permission to use the camera, the microphone and the local

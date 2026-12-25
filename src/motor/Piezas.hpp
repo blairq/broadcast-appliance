@@ -247,7 +247,9 @@ class Vigia {
 
    private:
     void vigilar(); ///< el hilo
-    void parar();   ///< al salir del proceso (atexit): que el hilo termine y se lo espere
+    /// Al salir del proceso (atexit): que el hilo termine y se lo espera, con un tope. Trabado adentro
+    /// del sistema no va a terminar, y esperarlo sin límite dejaba el programa colgado al cerrar.
+    void parar();
     std::thread hiloVigia_;
     std::atomic<bool> salir_{false};
     void anotar(GstDevice* dev, bool esta);
@@ -255,6 +257,7 @@ class Vigia {
     std::mutex mu_; ///< los conjuntos y `listo_`
     std::condition_variable arranco_;
     bool listo_ = false;
+    bool termino_ = false; ///< el hilo ya salió de vigilar()
     bool sinMonitor_ = false; ///< no arrancó: hay() dice que sí a todo
     std::set<std::string> audio_, video_, salidas_;
     std::map<std::string, std::string> nombresSalida_; ///< id → nombre (las de salidas_)

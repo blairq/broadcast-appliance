@@ -81,7 +81,8 @@ in beta, like the studio, and their installers are on the way.
 1. **Download** the [latest release](https://github.com/blairq/broadcast-appliance/releases/latest): `.zip` for
    Windows, `.dmg` for macOS (Apple Silicon) or `.tar.gz` for Linux.
 2. **Unpack it and open `BroadcastAppliance`.** Nothing is installed on the system. On macOS the app is not
-   notarized: the first time, right-click it and choose **Open**.
+   notarized: the first time, open it once, then go to **System Settings → Privacy & Security** and choose
+   **Open Anyway**.
 3. **Start the assistant** on the **Asistente** page (✦ in the side menu), with your own account or a local model.
 4. **Ask for your first event**, or follow the [operator manual](docs/en/manual/README.md): it takes you to a
    first live show in ten minutes.

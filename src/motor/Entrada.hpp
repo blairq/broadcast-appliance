@@ -347,6 +347,7 @@ class Entrada {
     std::uint64_t errorAnotadoNs_ = 0;
     std::vector<std::string> avisos_;
     bool esperaDispositivo_ = false;
+    bool esperaPermiso_ = false; ///< macOS: falta que la persona conteste el aviso (Permisos.hpp)
     std::uint64_t genVista_ = 0, esperaDesdeNs_ = 0;
     std::uint64_t reintentoNs_ = 0;
     int reintentos_ = 0;
