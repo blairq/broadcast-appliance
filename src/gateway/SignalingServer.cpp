@@ -2082,7 +2082,7 @@ void SignalingServer::apiUpload(long long fd, const std::string& headers, const 
         return;
     }
     if (res.err != ShareStore::kOk) {
-        log_.warn(llenar(traducir("gateway", "archivos: subida fallida de %1 (código %2)"), {who.name, std::to_string(res.err)}),
+        log_.warn(llenar(traducir("gateway", "archivos: subida fallida de %1 (código %2)"), {who.id, std::to_string(res.err)}),
                   -1);
         http::sendResponse(fd, res.err == ShareStore::kTooLarge ? 413 : 400, "application/json",
                            R"({"ok":false,"error":"io"})");
@@ -2578,7 +2578,8 @@ std::string SignalingServer::wsOpen(long long fd, const std::string& query, cons
         http::writeWsFrame(fd, 0x8, "");
         return {};
     }
-    log_.info(llenar(traducir("gateway", "ws: '%1' entro a la conferencia (%2)"), {Room::cleanName(arg("name")), j.id}));
+    // Sin el nombre: este registro se copia a la carpeta del evento, que se comparte.
+    log_.info(llenar(traducir("gateway", "ws: alguien entro a la conferencia (%1)"), {j.id}));
     return j.id;
 }
 

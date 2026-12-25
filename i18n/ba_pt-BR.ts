@@ -56781,8 +56781,8 @@ Dados (de %2): %3</translation>
     </message>
     <message>
         <location line="+83"/>
-        <source>registro: atención remota %1 («%2») conectada desde %3</source>
-        <translation>credenciamento: atendimento remoto %1 (“%2”) conectado de %3</translation>
+        <source>registro: atención remota %1 conectada desde %2</source>
+        <translation>credenciamento: atendimento remoto %1 conectado de %2</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -57256,8 +57256,8 @@ Dados (de %2): %3</translation>
     </message>
     <message>
         <location line="+31"/>
-        <source>ws: &apos;%1&apos; entro a la conferencia (%2)</source>
-        <translation>ws: &apos;%1&apos; entrou na conferência (%2)</translation>
+        <source>ws: alguien entro a la conferencia (%1)</source>
+        <translation>ws: alguém entrou na conferência (%1)</translation>
     </message>
     <message>
         <location line="+128"/>
@@ -57376,8 +57376,8 @@ Dados (de %2): %3</translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>auth: PIN de la conferencia nuevo del día: %1</source>
-        <translation>auth: novo PIN da conferência do dia: %1</translation>
+        <source>auth: PIN de la conferencia nuevo del día</source>
+        <translation>auth: novo PIN da conferência do dia</translation>
     </message>
     <message>
         <location line="+2"/>

@@ -83276,8 +83276,8 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location line="+83"/>
-        <source>registro: atención remota %1 («%2») conectada desde %3</source>
-        <translation>check-in: remote support %1 (“%2”) connected from %3</translation>
+        <source>registro: atención remota %1 conectada desde %2</source>
+        <translation>check-in: remote support %1 connected from %2</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -83751,8 +83751,8 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location line="+31"/>
-        <source>ws: &apos;%1&apos; entro a la conferencia (%2)</source>
-        <translation>ws: &apos;%1&apos; joined the conference (%2)</translation>
+        <source>ws: alguien entro a la conferencia (%1)</source>
+        <translation>ws: someone joined the conference (%1)</translation>
     </message>
     <message>
         <location line="+128"/>
@@ -83866,8 +83866,8 @@ Data (from %2): %3</translation>
     </message>
     <message>
         <location line="+17"/>
-        <source>auth: PIN de la conferencia nuevo del día: %1</source>
-        <translation>auth: new conference PIN for the day: %1</translation>
+        <source>auth: PIN de la conferencia nuevo del día</source>
+        <translation>auth: new conference PIN for the day</translation>
     </message>
     <message>
         <location line="+2"/>
