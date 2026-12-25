@@ -208,5 +208,5 @@ sin que el programa ande mal (en el CI pasan): `make publicar` lo avisa y sigue.
   del plan multiplataforma) y empaquetarlo como `.app` dentro de un `.dmg`.
 - La app todavía no es un `.app`: se abre desde la terminal o con doble clic
   en `BroadcastAppliance` (abre una Terminal).
-- CI: el workflow `macOS` (`.github/workflows/macos.yml`) corre solo a mano;
-  entra al release automático cuando macOS esté validado.
+- En GitHub: Actions → Compilar y publicar (`.github/workflows/compilar.yml`), solo a
+  mano: arma el `.dmg` en una Mac del servicio y, si se le pide, el release.

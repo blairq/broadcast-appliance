@@ -1,0 +1,578 @@
+# Compilar y publicar — Windows y macOS, SOLO A MANO
+#
+# Actions -> Compilar y publicar -> Run workflow. Nada corre solo.
+#
+#   windows / mac   que se arma: el .zip de Windows x64, el .dmg de Mac arm64 o los dos.
+#   base            que commit, tag o rama se compila (vacio: la rama elegida arriba).
+#   publicar        no        los archivos quedan 7 dias en la pagina de la corrida;
+#                   borrador  ademas arma el release con sus notas, sin publicarlo;
+#                   publicar  lo publica y queda como «Latest».
+#   etiqueta        el tag. Vacio: v<version> en las versiones especializadas (o v<version>-<commit>
+#                   si esa ya existe) y v<version>-<commit> en la completa. Un tag que ya tiene
+#                   release no se toca nunca: se frena antes de compilar.
+#
+# Las VERSIONES ESPECIALIZADAS (docs/desarrollo/VERSIONES.md) llaman a este archivo desde su
+# build.yml (workflow_call) con su version.json: se compila la base con ese archivo en derivada/.
+#
+# Las pruebas generales del programa andando se hacen en Windows (Wine y un Windows real). En la
+# Mac alcanza con que compile, pase pytest y la firma del .dmg sea valida. La revision completa
+# (Linux, sanitizers, lint) es de ci.yml.
+#
+# En un repositorio privado cada corrida gasta minutos del cupo, y los de Mac cuentan mucho mas;
+# en uno publico son gratis.
+#
+# Licencia de Microsoft: el job de Windows baja el CRT y el Windows SDK con xwin
+# (BA_ACCEPT_MSVC_LICENSE=1), aceptando la licencia de Visual Studio Build Tools en nombre del
+# dueño del repositorio.
+# ============================================================================
+name: Compilar y publicar
+
+on:
+  workflow_dispatch:
+    inputs:
+      windows:
+        description: "Windows (.zip)"
+        type: boolean
+        default: true
+      mac:
+        description: "Mac con Apple Silicon (.dmg)"
+        type: boolean
+        default: true
+      publicar:
+        description: "Release: no, en borrador o publicado"
+        type: choice
+        options: ["no", borrador, publicar]
+        default: "no"
+      base:
+        description: "Commit, tag o rama a compilar (vacío: la rama elegida arriba)"
+        type: string
+        default: ""
+      etiqueta:
+        description: "Tag del release (vacío: v<versión>-<commit>)"
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      windows:
+        type: boolean
+        default: true
+      mac:
+        type: boolean
+        default: true
+      publicar:
+        description: "no, borrador o publicar"
+        type: string
+        default: "no"
+      base:
+        description: "Commit, tag o rama de blairq/broadcast-appliance"
+        type: string
+        required: true
+      etiqueta:
+        type: string
+        default: ""
+      version_archivo:
+        description: "El version.json, relativo a la raiz del repositorio que llama"
+        type: string
+        default: "version.json"
+
+permissions:
+  contents: read
+
+env:
+  BASE_REPO: blairq/broadcast-appliance
+  # El Makefile los lee del entorno. Sin el detector de acoples (es de desarrollo) y sin simbolos:
+  # el almacen de simbolos es de la maquina propia (make publicar), aca se perderian con el runner.
+  DIAG_ACOPLES: 0
+  DEPURACION: 0
+  SIN_PDB_GST: 1
+  VERSION_ARCHIVO: ${{ inputs.version_archivo && format('derivada/{0}', inputs.version_archivo) || '' }}
+
+jobs:
+  # ==========================================================================
+  # Lo que puede frenar la corrida se mira aca, antes de gastar una hora compilando.
+  preparar:
+    name: "Que se compila"
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.p.outputs.sha }}
+      nombre: ${{ steps.p.outputs.nombre }}
+      paquete: ${{ steps.p.outputs.paquete }}
+      version: ${{ steps.p.outputs.version }}
+      tag: ${{ steps.p.outputs.tag }}
+    steps:
+      - name: La version especializada (derivada/)
+        if: inputs.version_archivo
+        uses: actions/checkout@v5
+        with:
+          path: derivada
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ inputs.base || github.sha }}
+          ETIQUETA: ${{ inputs.etiqueta }}
+          PUBLICAR: ${{ inputs.publicar }}
+          ALGO: ${{ inputs.windows || inputs.mac }}
+        run: |
+          morir() { echo "::error::$*"; exit 1; }
+          [ "$ALGO" = true ] || morir "No hay nada marcado: elegí Windows, Mac o los dos."
+          case "$PUBLICAR" in no | borrador | publicar) ;; *) morir "publicar: «$PUBLICAR» no es no, borrador ni publicar." ;; esac
+
+          sha="$(gh api "repos/$BASE_REPO/commits/$(jq -rn --arg b "$BASE" '$b|@uri')" --jq .sha)" \
+            || morir "No existe «$BASE» en $BASE_REPO."
+          de_la_base() { gh api -H "Accept: application/vnd.github.raw" "repos/$BASE_REPO/contents/$1?ref=$sha"; }
+          version="$(de_la_base CMakeLists.txt | awk '/^project\(/,/\)/' | awk '/VERSION/{print $2; exit}')"
+          [ -n "$version" ] || morir "No se pudo leer la versión de CMakeLists.txt en $sha."
+          if [ -n "$VERSION_ARCHIVO" ]; then
+            [ -f "$VERSION_ARCHIVO" ] || morir "Falta ${VERSION_ARCHIVO#derivada/}."
+            ficha="$(cat "$VERSION_ARCHIVO")"
+          else
+            ficha="$(de_la_base versiones/completa/version.json)" \
+              || morir "«$BASE» es anterior a este flujo (no trae versiones/). Elegí en «base» uno más nuevo."
+          fi
+          nombre="$(jq -er .nombre <<<"$ficha")"
+          paquete="$(jq -er .paquete <<<"$ficha")"
+
+          tag=""
+          if [ "$PUBLICAR" != no ]; then
+            # Con los borradores: tampoco se pisa uno a medio armar.
+            usados="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name'
+                      gh api --paginate "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '.[].name')"
+            libre() { ! grep -Fxq -- "$1" <<<"$usados"; }
+            if [ -n "$ETIQUETA" ]; then
+              tag="$ETIQUETA"
+              git check-ref-format "refs/tags/$tag" || morir "«$tag» no sirve como tag."
+            else
+              tag="v$version"
+              if [ -z "$VERSION_ARCHIVO" ] || ! libre "$tag"; then tag="v$version-${sha:0:7}"; fi
+            fi
+            libre "$tag" || morir "Ya existe $tag y no se toca. Escribí otro tag en la casilla."
+          fi
+
+          for k in sha nombre paquete version tag; do echo "$k=${!k}" >> "$GITHUB_OUTPUT"; done
+          {
+            echo "**$nombre $version**, desde [\`${sha:0:7}\`](https://github.com/$BASE_REPO/tree/$sha)"
+            echo
+            if [ -n "$tag" ]; then echo "Release: \`$tag\` ($PUBLICAR)"; else echo "Sin release: los archivos quedan abajo, en Artifacts, por 7 días."; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ==========================================================================
+  # El tablero web (Qt para WebAssembly): el mismo para las dos plataformas, se arma una vez.
+  tablero:
+    name: "Tablero web (WebAssembly)"
+    needs: preparar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.BASE_REPO }}
+          ref: ${{ needs.preparar.outputs.sha }}
+      - name: La version especializada (derivada/)
+        if: inputs.version_archivo
+        uses: actions/checkout@v5
+        with:
+          path: derivada
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # Las mismas claves que ci.yml: lo que ya armo uno le sirve al otro.
+      - name: El tablero ya armado
+        id: tablero
+        uses: actions/cache@v5
+        with:
+          path: build-tablero-web/salida
+          key: tablero-web-${{ hashFiles('src/tablero-web/**', 'src/app/qml/**', 'src/app/ui/*.cpp', 'src/app/pantallas/*.cpp', 'src/app/**/*.hpp', 'src/core/**/*.hpp', 'assets/icons/**', 'mk/versiones.mk', 'mk/tablero-web.mk', 'versions.cmake', 'tools/deps/tablero-web.sh', 'tools/deps/fuentes-texto.sh') }}
+      - name: Install tools (apt)
+        if: steps.tablero.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build curl ca-certificates unzip xz-utils brotli libgl1-mesa-dev libegl1-mesa-dev
+      - name: Restaurar extern/ (tablero)
+        if: steps.tablero.outputs.cache-hit != 'true'
+        uses: actions/cache@v5
+        with:
+          path: extern
+          key: extern-tablero-${{ hashFiles('mk/versiones.mk', 'mk/tablero-web.mk', 'versions.cmake', 'tools/deps/fuentes-texto.sh') }}
+      - name: Tablero web (make tablero-web)
+        if: steps.tablero.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .venv
+          make deps-src deps-fonts deps-fuentes-texto
+          make tablero-web JOBS=$(nproc)
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 1
+          name: tablero-web
+          path: build-tablero-web/salida/
+          if-no-files-found: error
+
+  # ==========================================================================
+  windows:
+    name: "Windows x64 (.zip)"
+    if: inputs.windows
+    needs: [preparar, tablero]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.BASE_REPO }}
+          ref: ${{ needs.preparar.outputs.sha }}
+      - name: La version especializada (derivada/)
+        if: inputs.version_archivo
+        uses: actions/checkout@v5
+        with:
+          path: derivada
+
+      - name: Liberar disco
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Install tools (apt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential pkg-config git curl ca-certificates rsync unzip xz-utils file \
+            ccache ninja-build p7zip-full
+          # Solo para las herramientas de build (host) de LSP en tools/deps/lsp-win.sh.
+          sudo apt-get install -y libsndfile1-dev libcairo2-dev libx11-dev libxrandr-dev \
+            libfreetype-dev libfontconfig-dev libgl-dev
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Restaurar extern/ (Windows)
+        id: extern-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            extern
+            !extern/.build-*
+          key: extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/hinchada.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}-${{ hashFiles(env.VERSION_ARCHIVO || 'versiones/completa/version.json') }}
+          # Con otros pins, de lo ultimo que haya (make deps-win rehace lo que cambio); al publicar, no.
+          restore-keys: |
+            extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/hinchada.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}-
+            ${{ inputs.publicar == 'no' && 'extern-win-' || '' }}
+
+      - name: Dependencias (make deps-win)
+        run: |
+          python -m venv .venv
+          make deps-win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1
+
+      - name: Guardar extern/ (Windows)
+        if: steps.extern-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            extern
+            !extern/.build-*
+          key: ${{ steps.extern-cache.outputs.cache-primary-key }}
+
+      - name: Tablero web (del job tablero)
+        uses: actions/download-artifact@v4
+        with:
+          name: tablero-web
+          path: build-tablero-web/salida
+
+      - name: Restaurar ccache (win)
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-win-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-win-
+
+      - name: Compilar (make win)
+        env:
+          CCACHE_MAXSIZE: 700M
+        run: |
+          ccache -z
+          make win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1
+          ccache -s
+
+      - name: Guardar ccache (win)
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-win-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Armar el .zip (make dist-win)
+        run: make dist-win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 7
+          compression-level: 0
+          name: ${{ needs.preparar.outputs.paquete }}-windows
+          path: |
+            dist/*-windows-x64.zip
+            dist/*-windows-x64.zip.sha256
+          if-no-files-found: error
+
+      # Despues de subir el .zip: ya se puede bajar mientras corren.
+      - name: Tests de Windows bajo Wine (make test-win)
+        run: make test-win BA_ACCEPT_MSVC_LICENSE=1
+
+  # ==========================================================================
+  # El .zip tal cual se publica, en un Windows de verdad: ve lo que Wine tapa (ver ci.yml).
+  windows-smoke:
+    name: "Humo en Windows real"
+    needs: [preparar, windows]
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      BA_IDIOMA: es
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.preparar.outputs.paquete }}-windows
+          path: dist
+      - name: Comprobar el .sha256 y extraer
+        run: |
+          $zip = (Get-ChildItem dist/*-windows-x64.zip)[0]
+          $want = ((Get-Content "$($zip.FullName).sha256") -split '\s+')[0]
+          $got  = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower()
+          if ($want -ne $got) { throw "sha256 no coincide: $want != $got" }
+          $d = "$env:RUNNER_TEMP\humo"
+          Expand-Archive -Path $zip.FullName -DestinationPath $d -Force
+          $d = (Get-ChildItem $d -Directory | Select-Object -First 1).FullName
+          "BA_DIR=$d" >> $env:GITHUB_ENV
+          Get-ChildItem $d | Select-Object Name
+      - name: "Arranque del operador (--no-ui --duration=5)"
+        timeout-minutes: 5
+        run: |
+          $log = "$env:RUNNER_TEMP\operate.log"
+          & "$env:BA_DIR\bin\64bit\ba-app.exe" --no-ui --duration=5 --status-every=2 *>&1 | Tee-Object $log
+          $rc = $LASTEXITCODE
+          if ($rc -ne 0) { "exit 0x{0:X8}" -f $rc; throw "el operador no arranco (exit $rc)" }
+          if (-not (Select-String -Path $log -SimpleMatch "cierre ordenado")) { throw "no cerro ordenado" }
+      - name: "Motor (--engine-selftest)"
+        timeout-minutes: 15
+        run: |
+          $log = "$env:RUNNER_TEMP\engine.log"
+          & "$env:BA_DIR\bin\64bit\ba-app.exe" --engine-selftest *>&1 | Tee-Object $log
+          $rc = $LASTEXITCODE
+          if (-not (Select-String -Path $log -SimpleMatch "autotest del motor: OK")) {
+            "exit 0x{0:X8}" -f $rc
+            throw "el autotest del motor no dio OK"
+          }
+      - name: Logs del programa (si algo fallo)
+        if: failure()
+        run: Get-ChildItem "$env:BA_DIR\Logs" -ErrorAction SilentlyContinue | ForEach-Object { "--- $($_.Name) ---"; Get-Content $_.FullName -Tail 60 }
+
+  # ==========================================================================
+  # Nativo en Apple Silicon: el .dmg es solo arm64. macos-26 por Swift 6.2 (src/modelo-mac).
+  mac:
+    name: "Mac arm64 (.dmg)"
+    if: inputs.mac
+    needs: [preparar, tablero]
+    runs-on: macos-26
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.BASE_REPO }}
+          ref: ${{ needs.preparar.outputs.sha }}
+      - name: La version especializada (derivada/)
+        if: inputs.version_archivo
+        uses: actions/checkout@v5
+        with:
+          path: derivada
+
+      # El runner trae varios Xcode y los simuladores de iPhone: queda solo el Xcode elegido.
+      - name: Liberar disco
+        run: |
+          df -h /System/Volumes/Data
+          usado="$(cd "$(xcode-select -p)/../.." && pwd -P)"
+          for x in /Applications/Xcode*.app; do
+            [ -L "$x" ] || [ "$(cd "$x" && pwd -P)" = "$usado" ] || sudo rm -rf "$x"
+          done
+          sudo rm -rf /Library/Developer/CoreSimulator ~/Library/Android || true
+          df -h /System/Volumes/Data
+
+      # Herramientas de build (no viajan en el .dmg). make: el de macOS es 3.81 y LSP pide el 4.
+      - name: Herramientas (Homebrew y Metal)
+        run: |
+          for f in ninja meson pkgconf make ccache; do brew list "$f" >/dev/null 2>&1 || brew install -q "$f"; done
+          xcodebuild -version
+          xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
+          xcrun metal --version
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Restaurar extern/ (Mac)
+        id: extern-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            extern
+            !extern/.build-*
+          key: extern-macos-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/*', 'src/modelo-mac/parches/*') }}-${{ hashFiles(env.VERSION_ARCHIVO || 'versiones/completa/version.json') }}
+          restore-keys: |
+            extern-macos-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/*', 'src/modelo-mac/parches/*') }}-
+            ${{ inputs.publicar == 'no' && 'extern-macos-' || '' }}
+
+      - name: Dependencias (make deps-macos)
+        run: |
+          python -m venv .venv
+          make deps-macos JOBS=$(sysctl -n hw.ncpu)
+
+      - name: Guardar extern/ (Mac)
+        if: steps.extern-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            extern
+            !extern/.build-*
+          key: ${{ steps.extern-cache.outputs.cache-primary-key }}
+
+      - name: Tablero web (del job tablero)
+        uses: actions/download-artifact@v4
+        with:
+          name: tablero-web
+          path: build-tablero-web/salida
+
+      - name: Restaurar ccache (Mac)
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-macos-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-macos-
+
+      - name: Compilar (make compilar-mac)
+        env:
+          CCACHE_MAXSIZE: 700M
+        run: |
+          mkdir -p ~/.cache/ccache
+          echo "CCACHE_DIR=$HOME/.cache/ccache" >> "$GITHUB_ENV"
+          export CCACHE_DIR="$HOME/.cache/ccache"
+          ccache -z
+          make compilar-mac JOBS=$(sysctl -n hw.ncpu)
+          ccache -s
+
+      - name: Guardar ccache (Mac)
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-macos-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Tests Python (pytest)
+        run: |
+          .venv/bin/pip install -q -r requirements-dev.lock
+          .venv/bin/pytest -q
+
+      - name: Armar el .dmg (make dmg-macos)
+        run: make dmg-macos JOBS=$(sysctl -n hw.ncpu)
+
+      - name: El .dmg abre y la firma es valida
+        run: |
+          shasum -a 256 -c <(cd dist && cat ./*.dmg.sha256 | sed 's#  #  dist/#')
+          m="$RUNNER_TEMP/dmg" && mkdir -p "$m"
+          hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$m" dist/*-macos-arm64.dmg
+          codesign --verify --deep --strict "$m"/*.app
+          ls "$m"
+          hdiutil detach "$m"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 7
+          compression-level: 0
+          name: ${{ needs.preparar.outputs.paquete }}-mac
+          path: |
+            dist/*-macos-arm64.dmg
+            dist/*-macos-arm64.dmg.sha256
+          if-no-files-found: error
+
+  # ==========================================================================
+  # Solo si todo lo pedido salio bien. Primero en borrador; se publica con los archivos ya
+  # comprobados, asi nunca queda a la vista un release a medias.
+  release:
+    name: "Release"
+    needs: [preparar, windows, windows-smoke, mac]
+    if: ${{ !failure() && !cancelled() && inputs.publicar != 'no' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NOMBRE: ${{ needs.preparar.outputs.nombre }}
+      PAQUETE: ${{ needs.preparar.outputs.paquete }}
+      VERSION: ${{ needs.preparar.outputs.version }}
+      TAG: ${{ needs.preparar.outputs.tag }}
+      SHA_BASE: ${{ needs.preparar.outputs.sha }}
+      PUBLICAR: ${{ inputs.publicar }}
+      # La especializada etiqueta su propio repositorio; la completa, lo que se compilo.
+      DESTINO: ${{ inputs.version_archivo && github.sha || needs.preparar.outputs.sha }}
+    steps:
+      - name: Las notas propias (notas-release.md), si el repositorio las trae
+        uses: actions/checkout@v5
+        with:
+          path: propio
+          sparse-checkout: notas-release.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ needs.preparar.outputs.paquete }}-*
+          path: dist
+          merge-multiple: true
+      - name: Comprobar los archivos
+        working-directory: dist
+        run: |
+          ls -la
+          sha256sum -c ./*.sha256
+      - name: Escribir las notas
+        run: |
+          win="$PAQUETE-$VERSION-windows-x64.zip"; mac="$PAQUETE-$VERSION-macos-arm64.dmg"
+          fuente="[Broadcast Appliance \`${SHA_BASE:0:7}\`](https://github.com/$BASE_REPO/tree/$SHA_BASE)"
+          {
+            echo "*Español más abajo.*"; echo
+            [ -f propio/notas-release.md ] && { cat propio/notas-release.md; echo; }
+            echo "## Download"; echo "| Your computer | File |"; echo "|---|---|"
+            [ -f "dist/$win" ] && echo "| **Windows** 10 (1809 or later) or 11, 64-bit | \`$win\` |"
+            [ -f "dist/$mac" ] && echo "| **Mac** with Apple Silicon (M1 or later), macOS 13.3 or later | \`$mac\` |"
+            echo; echo "The \`.sha256\` files let you verify the download. They are optional."
+            echo; echo "## Open it for the first time"
+            [ -f "dist/$win" ] && echo "- **Windows:** unpack the whole \`.zip\` into a folder and open \`$PAQUETE.exe\`. If \"Windows protected your PC\" shows up, choose *More info → Run anyway*. Allow network access if the firewall asks, or phones and guests will not be able to get in."
+            [ -f "dist/$mac" ] && echo "- **Mac:** open the \`.dmg\`, drag \`$PAQUETE\` to Applications and open it. macOS blocks it because it is not signed with an Apple certificate: go to *System Settings → Privacy & Security* and choose *Open Anyway*."
+            echo; echo "Source code: $fuente."
+            echo; echo "---"; echo
+            echo "## Qué bajar"; echo "| Tu computadora | Archivo |"; echo "|---|---|"
+            [ -f "dist/$win" ] && echo "| **Windows** 10 (1809 o posterior) u 11, 64 bits | \`$win\` |"
+            [ -f "dist/$mac" ] && echo "| **Mac** con Apple Silicon (M1 o posterior), macOS 13.3 o posterior | \`$mac\` |"
+            echo; echo "Los \`.sha256\` sirven para verificar la descarga. Son opcionales."
+            echo; echo "## Abrirlo por primera vez"
+            [ -f "dist/$win" ] && echo "- **Windows:** descomprimí el \`.zip\` completo en una carpeta y abrí \`$PAQUETE.exe\`. Si aparece «Windows protegió su PC», elegí *Más información → Ejecutar de todas formas*. Si el firewall pregunta, permití el acceso en tu red; si no, no van a poder entrar los teléfonos ni los invitados."
+            [ -f "dist/$mac" ] && echo "- **Mac:** abrí el \`.dmg\`, arrastrá \`$PAQUETE\` a Aplicaciones y abrilo. macOS lo bloquea porque no está firmado con un certificado de Apple: andá a *Ajustes del Sistema → Privacidad y seguridad* y elegí *Abrir igualmente*."
+            echo; echo "Código fuente: $fuente."
+          } > notas.md
+          cat notas.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Armar el release
+        run: |
+          # Un borrador de este tag solo puede ser de un intento anterior de esta corrida:
+          # «preparar» ya comprobo que no habia ninguno.
+          if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ] && [ "$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null)" = true ]; then
+            gh release delete "$TAG" --yes
+          fi
+          titulo="$NOMBRE ${TAG}"
+          [ "$TAG" = "v$VERSION" ] && titulo="$NOMBRE $VERSION"
+          gh release create "$TAG" --draft --target "$DESTINO" --title "$titulo" --notes-file notas.md
+          gh release upload "$TAG" dist/*
+          # Que lo que quedo en GitHub sea lo que se armo.
+          gh release view "$TAG" --json assets -q '.assets[]|"\(.size) \(.name)"' | sort > subidos
+          (cd dist && stat -c '%s %n' ./* | sed 's# \./# #') | sort > armados
+          diff armados subidos
+      - name: Publicarlo
+        if: inputs.publicar == 'publicar'
+        run: |
+          gh release edit "$TAG" --draft=false --latest
+          gh release view "$TAG" --json url -q '"Publicado: \(.url)"' >> "$GITHUB_STEP_SUMMARY"

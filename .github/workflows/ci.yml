@@ -42,7 +42,8 @@
 # Tambien se puede compilar en una maquina propia y subir de ahi, sin gastar
 # nada: make publicar-linux / publicar-win (en Linux) y make publicar-macos
 # (en una Mac), ver tools/publicar.sh. macOS no se compila aca (los minutos de
-# Mac cuentan x10): su job completo esta en macos.yml, tambien a mano.
+# Mac cuentan x10): los instaladores de Windows y Mac, y su release, los arma compilar.yml,
+# tambien a mano, y es lo que usan las versiones derivadas.
 #
 # Licencia de Microsoft: el job de Windows baja el CRT y el Windows SDK con
 # xwin (BA_ACCEPT_MSVC_LICENSE=1), aceptando la licencia de Visual Studio
