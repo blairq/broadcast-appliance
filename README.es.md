@@ -83,7 +83,8 @@ Están en beta, como el estudio, y sus instaladores están en camino.
 1. **Bajá** el [último release](https://github.com/blairq/broadcast-appliance/releases/latest): `.zip` para Windows,
    `.dmg` para macOS (Apple Silicon) o `.tar.gz` para Linux.
 2. **Descomprimilo y abrí `BroadcastAppliance`.** No se instala nada en el sistema. En macOS la app no está
-   notarizada: la primera vez, clic derecho y **Abrir**.
+   notarizada: la primera vez, abrila una vez y después andá a **Ajustes del Sistema → Privacidad y seguridad** y elegí
+   **Abrir igualmente**.
 3. **Arrancá el asistente** en la página **Asistente** (✦ en el menú lateral), con tu cuenta o con un modelo local.
 4. **Pedile tu primer evento**, o seguí el [manual del operador](docs/es/manual/README.md): te lleva a un primer vivo
    en diez minutos.
