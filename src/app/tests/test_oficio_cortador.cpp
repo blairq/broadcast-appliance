@@ -10,7 +10,10 @@
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QtEndian>
 
+#include <bit>
+#include <cmath>
 #include <cstdio>
 
 using namespace ba::app::oficio;
@@ -109,6 +112,44 @@ void enTramos(const QString& ffmpeg, bool corrido) {
     CHECK(tramosDe(primero).size() == 1 && tramosDe(carpeta + "/ba-1791388471-00002.mkv").isEmpty(), "falta uno del medio");
 }
 
+/// El programa llevaba `antes` segundos abierto cuando se empezó a grabar, y el reloj de los tramos arranca ahí.
+/// El gris de la imagen dice el segundo de la grabación (uno por cada diez): el video separado tiene que ser de ese
+/// rato. `largo`: la duración escrita es el largo, como la escribe la grabación del programa, y no la hora del final.
+void conElRelojAndando(const QString& ffmpeg, int antes, bool largo) {
+    QTemporaryDir d;
+    const QString base = d.filePath("ba-1791388471-"), primero = base + "00000.mkv";
+    QProcess p;
+    p.start(ffmpeg, {"-loglevel", "error", "-f", "lavfi", "-i", "color=size=64x36:rate=5,geq=lum='T/10':cb=128:cr=128", "-f", "lavfi", "-i", "anullsrc=r=8000",
+                     "-t", "2400", "-g", "10", "-preset", "ultrafast", "-output_ts_offset", QString::number(antes), "-f", "segment", "-segment_time", "900",
+                     "-reset_timestamps", "0", base + "%05d.mkv"});
+    CHECK(p.waitForFinished(120000) && p.exitCode() == 0 && tramosDe(primero).size() == 3, "la grabación de prueba");
+    for (int n = 0; largo && n < 3; ++n) {
+        QFile f(base + QStringLiteral("%1.mkv").arg(n, 5, 10, QLatin1Char('0')));
+        CHECK(f.open(QIODevice::ReadWrite), "se abre");
+        const qsizetype i = f.peek(4096).indexOf(QByteArray("\x44\x89\x88", 3)); // Duration, un double de ocho bytes
+        CHECK(i > 0 && f.seek(i + 3), "dice cuánto dura");
+        quint64 crudo = qFromBigEndian<quint64>(f.read(8).constData());
+        const double ms = std::bit_cast<double>(crudo) - (antes + n * 900) * 1000.0;
+        crudo = qToBigEndian(std::bit_cast<quint64>(ms));
+        CHECK(f.seek(i + 3) && f.write(reinterpret_cast<const char*>(&crudo), 8) == 8, "se cambia");
+    }
+    Cortador c(ffmpeg);
+    CHECK(c.cortar("a", primero, 200, 320, "En el primero").isEmpty() && c.cortar("b", primero, 850, 970, "En la costura").isEmpty() &&
+          c.cortar("c", primero, 1920, 2040, "En el tercero").isEmpty(), "tres ratos");
+    esperar(c);
+    for (const auto& [id, desde] : {std::pair{"a", 200}, std::pair{"b", 850}, std::pair{"c", 1920}}) {
+        const QString hecho = c.trabajos()[id].toMap()["ruta"].toString();
+        QProcess q;
+        q.start(ffmpeg, {"-loglevel", "error", "-ss", "60", "-i", hecho, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-"});
+        q.waitForFinished(20000);
+        const QByteArray cuadro = q.readAllStandardOutput();
+        const int seg = cuadro.isEmpty() ? -1 : static_cast<unsigned char>(cuadro[0]) * 10;
+        CHECK(std::abs(seg - (desde + 60)) <= 20, "el video es del rato pedido");
+        if (std::abs(seg - (desde + 60)) > 20) std::printf("  %s, reloj en %d: pidió %d y salió %d\n", id, antes, desde + 60, seg);
+        CHECK(segundos(ffmpeg, hecho) >= 119 && segundos(ffmpeg, hecho) < 132, "y dura lo pedido");
+    }
+}
+
 void fotos(const QString& ffmpeg) {
     const QStringList a = argumentosDeFoto("dia1.mkv", 42, "x.jpg");
     CHECK(a[a.indexOf("-ss") + 1] == "42" && a.indexOf("-ss") < a.indexOf("-i") && a.contains("-frames:v"), "un cuadro, en ese segundo");
@@ -187,6 +228,8 @@ int main(int argc, char** argv) {
     errores();
     fotos(argc > 1 ? argv[1] : "");
     if (argc > 1) deVerdad(argv[1]), enTramos(argv[1], false), enTramos(argv[1], true);
+    if (argc > 1)
+        for (const int antes : {0, 148, 1300}) conElRelojAndando(argv[1], antes, true), conElRelojAndando(argv[1], antes, false);
     std::printf(g_fallas == 0 ? "todo bien\n" : "%d fallas\n", g_fallas);
     return g_fallas == 0 ? 0 : 1;
 }

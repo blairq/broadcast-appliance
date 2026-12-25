@@ -9,6 +9,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
@@ -36,11 +37,29 @@ bool correr(QProcess& p, const QString& ffmpeg, const QStringList& a, const std:
     return p.error() != QProcess::FailedToStart && p.exitStatus() == QProcess::NormalExit;
 }
 
+/// La hora en que termina, leída del último pedazo del archivo (sin recorrerlo); 0 si no se pudo.
+double terminaEn(const QString& ffmpeg, const QString& archivo, double cerca, const std::atomic<bool>& dejar) {
+    QProcess p;
+    if (!correr(p, ffmpeg, {"-nostdin", "-hide_banner", "-loglevel", "error", "-copyts", "-ss", QString::number(cerca, 'f', 3), "-i", archivo,
+                            "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy", "-f", "framecrc", "-"}, dejar, 20000))
+        return 0;
+    // «#tb pista: 1/1000» y después un renglón por pedazo: pista, dts, pts, largo, …
+    QHash<int, double> unidad;
+    double fin = 0;
+    static const QRegularExpression tb(QStringLiteral("^#tb (\\d+): (\\d+)/(\\d+)"));
+    for (const QString& l : QString::fromUtf8(p.readAllStandardOutput()).split('\n')) {
+        if (const auto m = tb.match(l); m.hasMatch()) unidad[m.captured(1).toInt()] = m.captured(2).toDouble() / std::max(1.0, m.captured(3).toDouble());
+        const QStringList c = l.split(',');
+        if (!l.startsWith('#') && c.size() > 4) fin = std::max(fin, (c[2].trimmed().toDouble() + c[3].trimmed().toDouble()) * unidad.value(c[0].trimmed().toInt()));
+    }
+    return fin;
+}
+
 /// Cuánto dura un video, en segundos; 0 si no lo dice (se cortó la luz mientras se escribía).
 ///
-/// Un tramo puede empezar de cero o seguir con el reloj de la grabación entera («start: 900»). En el segundo
-/// caso, unos escriben como duración el largo y otros la hora en que termina: si es bastante más que el
-/// comienzo, es la hora. (Los tramos son todos del mismo largo: el largo de uno nunca pasa su comienzo.)
+/// Un tramo puede empezar de cero o con un reloj que ya venía andando («start: 147.9»: lo que el programa
+/// llevaba abierto antes de grabar). En ese caso, unos escriben como duración el largo y otros la hora en que
+/// termina, y mirando los dos números no se sabe cuál es: se mide dónde termina.
 double dura(const QString& ffmpeg, const QString& archivo, const std::atomic<bool>& dejar) {
     QProcess p;
     if (!correr(p, ffmpeg, {"-nostdin", "-hide_banner", "-i", archivo}, dejar, 20000)) return 0;
@@ -48,7 +67,9 @@ double dura(const QString& ffmpeg, const QString& archivo, const std::atomic<boo
     const auto m = re.match(QString::fromUtf8(p.readAllStandardError()));
     if (!m.hasMatch()) return 0;
     const double d = m.captured(1).toInt() * 3600 + m.captured(2).toInt() * 60 + m.captured(3).toDouble(), ini = m.captured(4).toDouble();
-    return ini > 5 && d > ini + 5 ? d - ini : d;
+    if (ini <= 5) return d;
+    const double fin = terminaEn(ffmpeg, archivo, d, dejar);
+    return fin > ini ? fin - ini : d; // sin poder medirlo: el largo, como lo escribe la grabación del programa
 }
 
 /// Lo que hay que leer para ese rato: un archivo, o la lista de los tramos que lo cubren, con los segundos
