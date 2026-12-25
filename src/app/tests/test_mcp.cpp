@@ -654,8 +654,8 @@ int main(int argc, char** argv) {
         CHECK(json(r).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace).size() > 0, "lo que sale se puede serializar");
     }
     {
-        const std::string r = Traza::resumirSinTextos(json{{"pin", "4821"}, {"pin_por_sesion", true}});
-        CHECK(r.find("4821") == std::string::npos && r.find("true") != std::string::npos, "el PIN no va al registro, aunque sea corto");
+        const std::string r = Traza::resumirSinTextos(json{{"pin", "4821"}, {"canal", "Cam1"}});
+        CHECK(r.find("4821") == std::string::npos && r.find("Cam1") != std::string::npos, "el PIN no va al registro, aunque sea corto");
     }
 
     {
