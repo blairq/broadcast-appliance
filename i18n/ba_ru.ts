@@ -52182,12 +52182,12 @@ Datos (de %2): %3</source>
         <translation>Драйвер в карантине: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/dispositivos/Registro.cpp" line="+1"/>
+        <location line="+1"/>
         <source>macOS pide permiso para el micrófono</source>
         <translation>macOS запрашивает доступ к микрофону</translation>
     </message>
     <message>
-        <location filename="../src/app/dispositivos/Registro.cpp" line="+1"/>
+        <location line="+1"/>
         <source>Contestá el aviso de macOS, que puede estar detrás de esta ventana. Hasta entonces no se conectan los micrófonos ni las demás entradas de audio.</source>
         <translation>Ответьте на запрос macOS: он может быть за этим окном. До этого микрофоны и другие аудиовходы не подключатся.</translation>
     </message>
@@ -90962,12 +90962,12 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>окно «%1»: ждём открытия</translation>
     </message>
     <message>
-        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <location line="+1"/>
         <source>macOS pide permiso para el micrófono o la cámara: se espera a que lo contestes</source>
         <translation>macOS запрашивает доступ к микрофону или камере: ожидается ваш ответ</translation>
     </message>
     <message>
-        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <location line="+1"/>
         <source>Contestá el permiso de macOS para el micrófono o la cámara</source>
         <translation>Ответьте на запрос macOS о доступе к микрофону или камере</translation>
     </message>
