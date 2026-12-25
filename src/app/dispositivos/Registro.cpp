@@ -15,6 +15,7 @@
 #include "dispositivos/Dispositivos.hpp"
 #include "dispositivos/Drivers.hpp"
 #include "dispositivos/SondaReal.hpp"
+#include "Permisos.hpp" // el del motor
 #include "hw/Antibucle.hpp"
 #include "platform/Maquina.hpp"
 #include "platform/Hilo.hpp"
@@ -338,6 +339,21 @@ void registrarTodo(Dispositivos& d, const Dependencias& dep) {
         QObject::connect(md, &QMediaDevices::audioInputsChanged, &d, aviso);
         QObject::connect(md, &QMediaDevices::audioOutputsChanged, &d, aviso);
         QObject::connect(md, &QMediaDevices::videoInputsChanged, &d, aviso);
+        // macOS: lo buscado antes de que la persona conteste el permiso del micrófono salió sin las
+        // entradas de audio; al contestarlo se busca de nuevo.
+        auto* permiso = new QTimer(&d);
+        permiso->setInterval(1000);
+        QObject::connect(permiso, &QTimer::timeout, &d, [yo, permiso, pendiente = false]() mutable {
+            const bool ahora = ba::motor::permisoPendiente(ba::motor::Permiso::Microfono);
+            if (pendiente && !ahora) {
+                permiso->stop();
+                if (yo) yo->escanear("local", [](QVariantMap) {});
+            }
+            pendiente = ahora;
+        });
+#if defined(__APPLE__)
+        permiso->start();
+#endif
         // Una búsqueda al arrancar (fuera del arranque mismo): las entradas, el
         // mezclador y esta página muestran los nombres y lo que falta desde el
         // principio. Espera a los drivers: en una máquina conocida es un momento

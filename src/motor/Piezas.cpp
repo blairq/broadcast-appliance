@@ -2,6 +2,7 @@
 // src/motor/Piezas.cpp — ver Piezas.hpp
 // ============================================================================
 #include "Piezas.hpp"
+#include "Permisos.hpp"
 #include "APedido.hpp"
 #include "ModosVideo.hpp"
 #include "Capturas.hpp" // indiceCamaraMac
@@ -673,7 +674,13 @@ std::vector<std::pair<std::string, std::string>> Vigia::salidasDeAudio() {
 
 void Vigia::revisar() {
     std::call_once(hilo_, [this]() {
-        hiloVigia_ = std::thread([this]() { ba::platform::nombrarHilo("motor-vigia"); vigilar(); });
+        hiloVigia_ = std::thread([this]() {
+            ba::platform::nombrarHilo("motor-vigia");
+            vigilar();
+            std::lock_guard<std::mutex> l(mu_);
+            termino_ = true;
+            arranco_.notify_all();
+        });
         // Al salir, que pare y se lo espere: suelto, seguía usando GStreamer y lo estático
         // mientras el proceso se desarmaba.
         std::atexit([]() { Vigia::el().parar(); });
@@ -682,10 +689,24 @@ void Vigia::revisar() {
 
 void Vigia::parar() {
     salir_ = true;
-    if (hiloVigia_.joinable()) hiloVigia_.join();
+    if (!hiloVigia_.joinable()) return;
+    bool termino = false;
+    {
+        // Menos que lo que espera el lanzador un latido (8 s) antes de darlo por colgado.
+        std::unique_lock<std::mutex> l(mu_);
+        termino = arranco_.wait_for(l, std::chrono::seconds(4), [this]() { return termino_; });
+    }
+    if (termino)
+        hiloVigia_.join();
+    else
+        hiloVigia_.detach();
 }
 
 void Vigia::vigilar() {
+    // macOS: enumerar el audio abre las placas, y sin el permiso contestado eso no vuelve.
+    const bool espero = !permisoContestado(Permiso::Microfono);
+    while (!salir_.load() && !permisoContestado(Permiso::Microfono)) std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    if (salir_.load()) return;
     GstDeviceMonitor* mon = gst_device_monitor_new();
     gst_device_monitor_add_filter(mon, "Audio/Source", nullptr);
     gst_device_monitor_add_filter(mon, "Video/Source", nullptr);
@@ -701,6 +722,7 @@ void Vigia::vigilar() {
         listo_ = true;
         sinMonitor_ = !anda;
     }
+    if (espero) ++generacion_; // lo que esperaba su dispositivo se arma ahora
     arranco_.notify_all();
     if (!anda) {
         gst_object_unref(mon);

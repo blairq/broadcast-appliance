@@ -90789,6 +90789,16 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>a janela de “%1”: aguardando que seja aberta</translation>
     </message>
     <message>
+        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <source>macOS pide permiso para el micrófono o la cámara: se espera a que lo contestes</source>
+        <translation>O macOS está pedindo permissão para usar o microfone ou a câmera: aguardando sua resposta</translation>
+    </message>
+    <message>
+        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <source>Contestá el permiso de macOS para el micrófono o la cámara</source>
+        <translation>Responda ao pedido de permissão do macOS para o microfone ou a câmera</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1: apareció el dispositivo, se conecta</source>
         <translation>%1: o dispositivo apareceu, conectando</translation>

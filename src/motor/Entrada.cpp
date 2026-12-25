@@ -11,6 +11,7 @@
 
 #include "Capturas.hpp"
 #include "OrigenRed.hpp"
+#include "Permisos.hpp"
 #include "Reloj.hpp"
 #include "platform/Paths.hpp"
 
@@ -971,6 +972,18 @@ void Entrada::armar() {
         genVista_ = Vigia::el().generacion();
         esperaDesdeNs_ = ahoraNs();
     };
+    // macOS: con el aviso del permiso sin contestar, abrir el dispositivo deja trabado este hilo (y
+    // después, el cierre del programa).
+    const auto usa = [this](const char* elemento) {
+        return descripcion_.find(elemento) != std::string::npos || descripcionAudio_.find(elemento) != std::string::npos;
+    };
+    esperaPermiso_ = ((!microfono_.empty() || usa("osxaudiosrc")) && !permisoContestado(Permiso::Microfono)) ||
+                     ((!camara_.empty() || (usa("avfvideosrc") && !usa("capture-screen=true"))) && !permisoContestado(Permiso::Camara));
+    if (esperaPermiso_) {
+        esperar(traducir("motor", "macOS pide permiso para el micrófono o la cámara: se espera a que lo contestes"),
+                traducir("motor", "Contestá el permiso de macOS para el micrófono o la cámara"));
+        return;
+    }
     if (!microfono_.empty() && microfono_ != "default" && !Vigia::el().hay(false, microfono_)) {
         esperar(llenar(traducir("motor", "el micrófono %1: se espera a que se conecte"), {microfono_}),
                 llenar(traducir("motor", "el micrófono %1: esperando que se conecte"), {microfono_}));
@@ -1857,7 +1870,7 @@ void Entrada::tic() {
     if (pipeline_ == nullptr && esperaDispositivo_) {
         // Esperando su dispositivo: se arma cuando el vigía avisa (o cada 15 s, de respaldo). Una
         // ventana que no está abierta no la avisa nadie: se mira cada 2 s.
-        const std::uint64_t cada = (!ventanaApp_.empty() || !ventanaTitulo_.empty()) ? static_cast<std::uint64_t>(ajustes::msANs("entradas.buscarVentanaMs", 2000))
+        const std::uint64_t cada = esperaPermiso_ ? 1'000'000'000ull : (!ventanaApp_.empty() || !ventanaTitulo_.empty()) ? static_cast<std::uint64_t>(ajustes::msANs("entradas.buscarVentanaMs", 2000))
                                                                                               : static_cast<std::uint64_t>(ajustes::sANs("entradas.buscarDispositivoS", 15));
         if (Vigia::el().generacion() != genVista_ || ahoraNs() - esperaDesdeNs_ > cada)
             trabajar([this]() { armar(); });

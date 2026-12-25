@@ -90558,6 +90558,16 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>「%1」的窗口：正在等待打开</translation>
     </message>
     <message>
+        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <source>macOS pide permiso para el micrófono o la cámara: se espera a que lo contestes</source>
+        <translation>macOS 正在请求使用麦克风或摄像头的权限：等待您的答复</translation>
+    </message>
+    <message>
+        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <source>Contestá el permiso de macOS para el micrófono o la cámara</source>
+        <translation>请答复 macOS 关于麦克风或摄像头的权限请求</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1: apareció el dispositivo, se conecta</source>
         <translation>%1：设备已出现，正在连接</translation>

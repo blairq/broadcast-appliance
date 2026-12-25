@@ -10,6 +10,7 @@
 #include "net/Descargas.hpp"
 
 #include <QPointer>
+#include "Permisos.hpp"
 #include "Piezas.hpp" // motor::resondearSinAviso
 #include "control/BusEventos.hpp"
 #include "plugins/Hijo.hpp"
@@ -1578,7 +1579,8 @@ json camarasGstImpl() {
     if (video::iniciarGStreamer()) {
         GstDeviceMonitor* mon = gst_device_monitor_new();
         gst_device_monitor_add_filter(mon, "Video/Source", nullptr);
-        gst_device_monitor_add_filter(mon, "Audio/Source", nullptr);
+        // macOS: con el permiso sin contestar, enumerar los micrófonos no vuelve.
+        if (ba::motor::permisoContestado(ba::motor::Permiso::Microfono)) gst_device_monitor_add_filter(mon, "Audio/Source", nullptr);
         if (gst_device_monitor_start(mon)) {
             ba::motor::resondearSinAviso(); // lo enchufado con la app abierta (macOS no avisa)
             GList* lista = gst_device_monitor_get_devices(mon);

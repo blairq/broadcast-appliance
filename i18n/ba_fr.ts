@@ -90755,6 +90755,16 @@ PROPOSEZ, N&apos;APPLIQUEZ PAS&#xa0;: montrez à la personne ce qui change et ap
         <translation>la fenêtre de «&#xa0;%1&#xa0;»&#xa0;: en attente d&apos;ouverture</translation>
     </message>
     <message>
+        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <source>macOS pide permiso para el micrófono o la cámara: se espera a que lo contestes</source>
+        <translation>macOS demande l’autorisation d’utiliser le micro ou la caméra : en attente de votre réponse</translation>
+    </message>
+    <message>
+        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <source>Contestá el permiso de macOS para el micrófono o la cámara</source>
+        <translation>Répondez à la demande d’autorisation de macOS pour le micro ou la caméra</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1: apareció el dispositivo, se conecta</source>
         <translation>%1&#xa0;: le périphérique est apparu, connexion</translation>

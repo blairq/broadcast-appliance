@@ -7,6 +7,7 @@
 #include "i18n/I18nTexto.hpp"
 
 #include "Piezas.hpp"
+#include "Permisos.hpp"
 #include "Reloj.hpp"
 
 #include <gst/gst.h>
@@ -244,6 +245,7 @@ json Escucha::estadoYa() const {
 
 json Escucha::dispositivos() {
     json out = json::array();
+    if (!permisoContestado(Permiso::Microfono)) return out; // enumerar abre también los micrófonos
     GstDeviceMonitor* mon = gst_device_monitor_new();
     gst_device_monitor_add_filter(mon, "Audio/Sink", nullptr);
     if (gst_device_monitor_start(mon)) {

@@ -118276,6 +118276,16 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>the “%1” window: waiting for it to open</translation>
     </message>
     <message>
+        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <source>macOS pide permiso para el micrófono o la cámara: se espera a que lo contestes</source>
+        <translation>macOS is asking for permission to use the microphone or the camera: waiting for your answer</translation>
+    </message>
+    <message>
+        <location filename="../src/motor/Entrada.cpp" line="+1"/>
+        <source>Contestá el permiso de macOS para el micrófono o la cámara</source>
+        <translation>Answer the macOS permission request for the microphone or the camera</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1: apareció el dispositivo, se conecta</source>
         <translation>%1: device appeared, connecting</translation>
