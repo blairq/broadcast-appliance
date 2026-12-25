@@ -56960,8 +56960,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+83"/>
-        <source>registro: atención remota %1 («%2») conectada desde %3</source>
-        <translation>регистрация: удалённая помощь %1 («%2») подключена с %3</translation>
+        <source>registro: atención remota %1 conectada desde %2</source>
+        <translation>регистрация: удалённая помощь %1 подключена с %2</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -57435,8 +57435,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+31"/>
-        <source>ws: &apos;%1&apos; entro a la conferencia (%2)</source>
-        <translation>ws: &apos;%1&apos; вошёл в конференцию (%2)</translation>
+        <source>ws: alguien entro a la conferencia (%1)</source>
+        <translation>ws: кто-то вошёл в конференцию (%1)</translation>
     </message>
     <message>
         <location line="+128"/>
@@ -57555,8 +57555,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+4"/>
-        <source>auth: PIN de la conferencia nuevo del día: %1</source>
-        <translation>auth: новый PIN конференции на день: %1</translation>
+        <source>auth: PIN de la conferencia nuevo del día</source>
+        <translation>auth: новый PIN конференции на день</translation>
     </message>
     <message>
         <location line="+2"/>

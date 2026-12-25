@@ -159,7 +159,7 @@ std::string RegistroBorde::altaAtiende(const std::string& nombre, const std::str
         a->aconn = "a" + std::to_string(++siguienteAtiende_);
         atienden_[a->aconn] = a;
     }
-    log_.info(llenar(traducir("gateway", "registro: atención remota %1 («%2») conectada desde %3"), {a->aconn, a->nombre, ip}));
+    log_.info(llenar(traducir("gateway", "registro: atención remota %1 conectada desde %2"), {a->aconn, ip}));
     alApp_({{"tipo", "atiende-conexion"}, {"aconn", a->aconn}, {"nombre", a->nombre}, {"conectado", true}, {"ip", ip},
             {"lugar", lugar}});
     return a->aconn;

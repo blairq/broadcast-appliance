@@ -514,8 +514,8 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    // PIN de la sala: por entorno, o generado al azar y logueado para que el
-    // operador lo lea. Sin PIN configurado no se emite ningun token (el
+    // PIN de la sala: por entorno, o generado al azar y guardado. No va al registro: ese archivo
+    // se copia a la carpeta del evento, que se comparte. Lo muestra la ventana. Sin PIN configurado no se emite ningun token (el
     // validador de TokenAuth rechaza el PIN vacio), asi que la degradacion es
     // segura, pero un PIN aleatorio deja el gateway usable sin volverlo
     // adivinable.
@@ -537,7 +537,7 @@ int main(int argc, char** argv) {
     } else {
         if (randomPin(6, roomPin)) {
             ba::gateway::SignalingServer::guardarPinDeHoy(roomPin);
-            log.info(llenar(traducir("gateway", "auth: PIN de la conferencia nuevo del día: %1"), {roomPin}));
+            log.info(traducir("gateway", "auth: PIN de la conferencia nuevo del día"));
         } else {
             log.error(traducir("gateway", "auth: no se pudo generar un PIN; la conferencia queda cerrada hasta un ChangePin"),
                       -1);

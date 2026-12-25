@@ -56602,8 +56602,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+83"/>
-        <source>registro: atención remota %1 («%2») conectada desde %3</source>
-        <translation>签到：远程协助 %1（「%2」）已从 %3 连接</translation>
+        <source>registro: atención remota %1 conectada desde %2</source>
+        <translation>签到：远程协助 %1 已从 %2 连接</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -57077,8 +57077,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+31"/>
-        <source>ws: &apos;%1&apos; entro a la conferencia (%2)</source>
-        <translation>ws：「%1」加入了会议（%2）</translation>
+        <source>ws: alguien entro a la conferencia (%1)</source>
+        <translation>ws：有人加入了会议（%1）</translation>
     </message>
     <message>
         <location line="+128"/>
@@ -57197,8 +57197,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+4"/>
-        <source>auth: PIN de la conferencia nuevo del día: %1</source>
-        <translation>auth：今天的新会议 PIN：%1</translation>
+        <source>auth: PIN de la conferencia nuevo del día</source>
+        <translation>auth：今天的新会议 PIN</translation>
     </message>
     <message>
         <location line="+2"/>

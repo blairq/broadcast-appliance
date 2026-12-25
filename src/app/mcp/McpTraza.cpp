@@ -78,7 +78,9 @@ json podar(const json& j) {
             // ilegible, con cada parametro —«gate», «umbral», «ataque»— tapado
             // como si fuera una contraseña. Un secreto es largo y de una sola
             // pieza; un identificador de catalogo, no.
-            if (esSecreta(it.key()) && pareceSecreto(it.value())) {
+            // El PIN es corto y es un secreto igual.
+            const bool pin = it.key() == "pin" && it.value().is_string() && !it.value().get_ref<const std::string&>().empty();
+            if (pin || (esSecreta(it.key()) && pareceSecreto(it.value()))) {
                 out[it.key()] = "«tapado»";
                 continue;
             }
