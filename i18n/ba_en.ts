@@ -121250,6 +121250,10 @@ Las demas van `{&quot;accion&quot;: &quot;&lt;accion&gt;&quot;, &quot;datos&quot
         <translation>Sold out</translation>
     </message>
     <message>
+        <source>Cerrado</source>
+        <translation>Closed</translation>
+    </message>
+    <message>
         <location filename="../src/app/oficio/Clase.cpp" line="-84"/>
         <source>Escribí al menos un momento, uno por línea: «Explicación; 15».</source>
         <translation>Write at least one segment, one per line: “Explanation; 15”.</translation>

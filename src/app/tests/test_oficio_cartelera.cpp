@@ -271,6 +271,16 @@ void pantallas() {
     CHECK(r[1]["grafico"] == "avisos" && r[1]["valores"].empty() && r[1]["deEjemplo"]["renglones"] == "" && r[1]["deEjemplo"]["bajada"] == "", "sin avisos, los de ejemplo no quedan a la vista");
     CHECK(v.hacer("aviso", {{"texto", "Hoy cerramos a las 18"}}, m), "un aviso");
     CHECK(buscar("cartelera")->rotulos(v.vista(m))[1]["valores"]["renglones"] == "Hoy cerramos a las 18", "y sale en su gráfico");
+    Local n;
+    CHECK(buscar("cartelera")->rotulos(n.vista(m)).empty(), "sin nada cargado, la plantilla queda como vino");
+    CHECK(n.hacer("lista", {{"titulo", "Almuerzo"}, {"horario", {{"desde", "12:00"}, {"hasta", "16:00"}}}}, m) &&
+              n.hacer("item", {{"lista", n.datos["listas"][0]["id"]}, {"nombre", "Milanesa"}, {"precio", "8000"}}, m),
+          "una lista con horario");
+    const json fuera = buscar("cartelera")->rotulos(n.vista(a(23, 21, 15)))[0], dentro = buscar("cartelera")->rotulos(n.vista(a(23, 13, 0)))[0];
+    CHECK(fuera["grafico"] == "menu" && fuera["valores"].empty() && fuera["deEjemplo"]["renglones"] == "Cerrado" &&
+              fuera["deEjemplo"]["bajada"] == "",
+          "fuera de hora no quedan los textos de ejemplo ni los precios de antes");
+    CHECK(dentro["valores"]["titulo"] == "Almuerzo" && dentro["deEjemplo"]["bajada"] == "12:00 – 16:00", "y a su hora vuelve la lista");
     CHECK(v.hacer("horario", {{"escena", "Menú"}, {"desde", "08:00"}, {"hasta", "12:00"}}, m) && v.hacer("horario", {{"escena", "Cierre"}, {"desde", "22:00"}, {"hasta", "07:00"}}, m), "escenas por horario");
     CHECK(escenaProgramada(v.datos, a(23, 9, 0)) == "Menú" && escenaProgramada(v.datos, a(24, 6, 59)) == "Cierre" && escenaProgramada(v.datos, a(23, 13, 0)).empty(), "la escena que toca");
     CHECK(!v.hacer("horario", {{"escena", "Menú"}, {"desde", "25:00"}, {"hasta", "12:00"}}, m), "una hora que no existe");
