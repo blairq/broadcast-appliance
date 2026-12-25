@@ -340,13 +340,21 @@ void registrarTodo(Dispositivos& d, const Dependencias& dep) {
         QObject::connect(md, &QMediaDevices::audioOutputsChanged, &d, aviso);
         QObject::connect(md, &QMediaDevices::videoInputsChanged, &d, aviso);
         // macOS: lo buscado antes de que la persona conteste el permiso del micrófono salió sin las
-        // entradas de audio; al contestarlo se busca de nuevo.
+        // entradas de audio; al contestarlo se busca de nuevo. Mientras tanto, se le dice que falta eso.
         auto* permiso = new QTimer(&d);
         permiso->setInterval(1000);
-        QObject::connect(permiso, &QTimer::timeout, &d, [yo, permiso, pendiente = false]() mutable {
+        QObject::connect(permiso, &QTimer::timeout, &d, [yo, permiso, mensajes, pendiente = false, aviso = 0]() mutable {
             const bool ahora = ba::motor::permisoPendiente(ba::motor::Permiso::Microfono);
+            // Recién al segundo tic: quien contesta enseguida no lo ve.
+            if (pendiente && ahora && aviso == 0 && mensajes)
+                aviso = mensajes->post({{"kind", "message"},
+                                        {"priority", "warning"},
+                                        {"ttlSec", 0}, // hasta que se conteste
+                                        {"title", QCoreApplication::translate("dispositivos", "macOS pide permiso para el micrófono").toStdString()},
+                                        {"text", QCoreApplication::translate("dispositivos", "Contestá el aviso de macOS, que puede estar detrás de esta ventana. Hasta entonces no se conectan los micrófonos ni las demás entradas de audio.").toStdString()}});
             if (pendiente && !ahora) {
                 permiso->stop();
+                if (aviso != 0 && mensajes) mensajes->dismiss(aviso);
                 if (yo) yo->escanear("local", [](QVariantMap) {});
             }
             pendiente = ahora;

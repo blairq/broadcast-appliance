@@ -52004,6 +52004,16 @@ Données (de %2)&#xa0;: %3</translation>
         <translation>Driver en quarantaine&#xa0;: %1</translation>
     </message>
     <message>
+        <location filename="../src/app/dispositivos/Registro.cpp" line="+1"/>
+        <source>macOS pide permiso para el micrófono</source>
+        <translation>macOS demande l’autorisation d’utiliser le micro</translation>
+    </message>
+    <message>
+        <location filename="../src/app/dispositivos/Registro.cpp" line="+1"/>
+        <source>Contestá el aviso de macOS, que puede estar detrás de esta ventana. Hasta entonces no se conectan los micrófonos ni las demás entradas de audio.</source>
+        <translation>Répondez au message de macOS, qui peut se trouver derrière cette fenêtre. D’ici là, les micros et les autres entrées audio ne se connectent pas.</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>%1. No se vuelve a cargar solo; «Probar de nuevo» en Dispositivos y equipos → Drivers.</source>
         <translation>%1. Il ne se recharge plus tout seul&#xa0;; «&#xa0;Réessayer&#xa0;» dans Appareils → Drivers.</translation>

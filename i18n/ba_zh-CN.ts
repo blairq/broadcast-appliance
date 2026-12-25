@@ -51826,6 +51826,16 @@ Datos (de %2): %3</source>
         <translation>驱动已隔离：%1</translation>
     </message>
     <message>
+        <location filename="../src/app/dispositivos/Registro.cpp" line="+1"/>
+        <source>macOS pide permiso para el micrófono</source>
+        <translation>macOS 正在请求使用麦克风的权限</translation>
+    </message>
+    <message>
+        <location filename="../src/app/dispositivos/Registro.cpp" line="+1"/>
+        <source>Contestá el aviso de macOS, que puede estar detrás de esta ventana. Hasta entonces no se conectan los micrófonos ni las demás entradas de audio.</source>
+        <translation>请答复 macOS 的提示，它可能在此窗口后面。在此之前，麦克风和其他音频输入不会连接。</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>%1. No se vuelve a cargar solo; «Probar de nuevo» en Dispositivos y equipos → Drivers.</source>
         <translation>%1。不会再自动加载；在「设备 → 驱动」中点击「重新测试」。</translation>

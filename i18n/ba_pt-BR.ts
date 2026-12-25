@@ -52004,6 +52004,16 @@ Dados (de %2): %3</translation>
         <translation>Driver em quarentena: %1</translation>
     </message>
     <message>
+        <location filename="../src/app/dispositivos/Registro.cpp" line="+1"/>
+        <source>macOS pide permiso para el micrófono</source>
+        <translation>O macOS está pedindo permissão para usar o microfone</translation>
+    </message>
+    <message>
+        <location filename="../src/app/dispositivos/Registro.cpp" line="+1"/>
+        <source>Contestá el aviso de macOS, que puede estar detrás de esta ventana. Hasta entonces no se conectan los micrófonos ni las demás entradas de audio.</source>
+        <translation>Responda ao aviso do macOS, que pode estar atrás desta janela. Até lá, os microfones e as outras entradas de áudio não se conectam.</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>%1. No se vuelve a cargar solo; «Probar de nuevo» en Dispositivos y equipos → Drivers.</source>
         <translation>%1. Não volta a ser carregado sozinho; “Testar de novo” em Dispositivos e equipamentos → Drivers.</translation>
