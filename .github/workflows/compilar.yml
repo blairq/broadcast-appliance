@@ -64,7 +64,7 @@ on:
         type: string
         default: "no"
       base:
-        description: "Commit, tag o rama de blairq/broadcast-appliance"
+        description: "Commit, tag o rama de la base"
         type: string
         required: true
       etiqueta:
@@ -79,7 +79,8 @@ permissions:
   contents: read
 
 env:
-  BASE_REPO: blairq/broadcast-appliance
+  # El repositorio de la base: esta en la misma cuenta que el que llama.
+  BASE_REPO: ${{ github.repository_owner }}/broadcast-appliance
   # El Makefile los lee del entorno. Sin el detector de acoples (es de desarrollo) y sin simbolos:
   # el almacen de simbolos es de la maquina propia (make publicar), aca se perderian con el runner.
   DIAG_ACOPLES: 0

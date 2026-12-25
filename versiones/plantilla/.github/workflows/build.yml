@@ -1,4 +1,4 @@
-# Builds this edition for Windows and Mac on top of blairq/broadcast-appliance.
+# Builds this edition for Windows and Mac on top of broadcast-appliance/broadcast-appliance.
 #
 #   Only by hand: Actions → Build → Run workflow. Nothing is built or published on its own.
 #
@@ -56,7 +56,7 @@ jobs:
   build:
     name: "Build"
     needs: choose
-    uses: blairq/broadcast-appliance/.github/workflows/compilar.yml@master
+    uses: broadcast-appliance/broadcast-appliance/.github/workflows/compilar.yml@master
     with:
       windows: ${{ inputs.windows }}
       mac: ${{ inputs.mac }}
