@@ -149,8 +149,10 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     // Cada aviso del operador (los de abajo a la derecha) queda en el registro: si no,
     // solo los ve quien está mirando y no hay cómo saber cuáles se apilaron.
     connect(this, &StudioViewModel::notify, this, [](const QString& texto, const QString& nivel) {
+        // Un aviso que habla del PIN lo dice entero en la ventana; en el registro, solo que salió.
+        const QString que = texto.contains(QLatin1String("PIN")) ? QStringLiteral("(PIN)") : texto;
         ba::diag::registro().linea(nivel == "error" ? ba::diag::Nivel::Aviso : ba::diag::Nivel::Info, "aviso-ui", 0,
-                                   (nivel + ": " + texto).toStdString());
+                                   (nivel + ": " + que).toStdString());
     });
     // Lo que usa la máquina: mide en su hilo desde el arranque (las alarmas y el MCP lo leen).
     recursos_ = std::make_unique<RecursosViewModel>(rt, ventanilla_);

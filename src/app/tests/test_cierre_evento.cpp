@@ -66,7 +66,7 @@ int main() {
     // 2. Logs.
     escribir(raiz / "Logs" / "app.log.1", "2026-10-07T10:00:00.000Z info | viejo\n2026-10-07T11:00:00.000Z info | rotado\n");
     escribir(raiz / "Logs" / "app.log",
-             "2026-10-07T11:30:00.000Z info | uno\nba-app: sin hora, sigue\n2026-10-07T13:00:00.000Z info | despues\n");
+             "2026-10-07T11:30:00.000Z info | uno\nba-app: sin hora, sigue\n2026-10-07T11:40:00.000Z info | aviso-ui | 0 | warn: Ana perdió la conexión\n2026-10-07T13:00:00.000Z info | despues\n");
     escribir(raiz / "Logs" / "sesion-remota.jsonl", "{\"ms\":1791372517700,\"que\":\"entro\"}\n{\"ms\":1,\"que\":\"viejo\"}\n");
     escribir(raiz / "Logs" / "nada.txt", "2026-10-07T11:30:00.000Z no es log\n");
     escribir(raiz / "Logs" / "mcp.log", "2026-10-07T11:30:00.000Z --> decision {\"texto\":\"solo para nosotros\"}\n");
@@ -76,7 +76,7 @@ int main() {
     CHECK(r.value("app.log", 0) == 3, "rotado + uno + la línea sin hora");
     CHECK(leer(raiz / "ev" / "registro" / "app.log") ==
               "2026-10-07T11:00:00.000Z info | rotado\n2026-10-07T11:30:00.000Z info | uno\nba-app: sin hora, sigue\n",
-          "en orden y sin lo de afuera");
+          "en orden, sin lo de afuera y sin los avisos de la ventana, que nombran a los invitados");
     CHECK(r.value("sesion-remota.jsonl", 0) == 1, "jsonl por su ms");
     CHECK(!r.contains("nada.txt"), "solo .log y .jsonl");
     CHECK(!r.contains("mcp.log"), "la traza del asistente, con lo que escribió la persona, no viaja con el evento");

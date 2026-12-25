@@ -191,7 +191,8 @@ nlohmann::json CierreEvento::recortarRegistros(const fs::path& logs, std::int64_
             bool dentro = false;
             while (std::getline(f, l)) {
                 const std::int64_t t = horaDeLinea(l);
-                if (t != 0) dentro = t >= desdeMs && (hastaMs == 0 || t <= hastaMs);
+                // Los avisos de la ventana nombran a los invitados y traen su IP: quedan en esta máquina.
+                if (t != 0) dentro = t >= desdeMs && (hastaMs == 0 || t <= hastaMs) && l.find(" | aviso-ui | ") == std::string::npos;
                 if (dentro) lineas.push_back(l);
             }
         }
