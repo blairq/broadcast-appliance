@@ -1731,6 +1731,7 @@ json vista(const json& datos, const Momento& m) {
 json rotulos(const json& v) {
     json out = json::array();
     const json& ahora = v["privado"]["ahora"];
+    bool hayMenu = false;
     for (const json& l : v["listas"]) {
         if (std::find(ahora.begin(), ahora.end(), l["id"]) == ahora.end() || l["items"].empty()) continue;
         std::string r;
@@ -1745,8 +1746,14 @@ json rotulos(const json& v) {
         out.push_back(json{{"grafico", "menu"},
                            {"valores", json{{"titulo", l["titulo"]}, {"renglones", r}}},
                            {"deEjemplo", json{{"bajada", desde.empty() || hasta.empty() ? "" : desde + " – " + hasta}}}});
+        hayMenu = true;
         break;
     }
+    // Fuera del horario de todas: ni los renglones de la plantilla ni los precios de una lista que ya terminó.
+    if (!hayMenu && !v["listas"].empty())
+        out.push_back(json{{"grafico", "menu"},
+                           {"valores", json::object()},
+                           {"deEjemplo", json{{"renglones", ahora.empty() ? traducirEvento("oficio", "Cerrado") : ""}, {"bajada", ""}}}});
     // Los de la sala de espera. Con algo ya cargado, los renglones y el horario de ejemplo no quedan a la vista.
     if (!v["listas"].empty() || !v["avisos"].empty() || v["turno"].is_object()) {
         std::string r;
