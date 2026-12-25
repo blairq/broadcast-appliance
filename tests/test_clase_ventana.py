@@ -84,3 +84,54 @@ def test_la_ventana_usa_acciones_que_existen(repo_root):
         for a in re.findall(r'(?:oficio\.hacer|enLaClase)\("(\w+)"', t):
             assert a in acciones, (p.name, a)
         assert "conLista" not in t, p.name
+
+
+def test_cerrar_la_pregunta_no_empieza_la_clase(repo_root, motor, tmp_path):
+    """«¿Las familias saben…?»: el «no» empieza la clase sin grabar. Solo con su botón: ni Esc ni salir del programa."""
+    v = (repo_root / QML / "Maestros.qml").read_text(encoding="utf-8")
+    assert "soloConBoton: true" in funcion(v, "empezar")
+
+    from PySide6.QtCore import QUrl
+    from PySide6.QtQml import QQmlApplicationEngine
+    dialogo = (repo_root / "src/app/qml/controls/ConfirmDialog.qml").read_text(encoding="utf-8")
+    ba = tmp_path / "BA"
+    ba.mkdir()
+    (ba / "qmldir").write_text("module BA\nsingleton Theme 1.0 Theme.qml\n", encoding="utf-8")
+    colores = sorted(set(re.findall(r"Theme\.(\w+)", dialogo)))
+    (ba / "Theme.qml").write_text("pragma Singleton\nimport QtQuick\nQtObject {\n%s}\n" % "".join(
+        "    property var %s: %s\n" % (c, '"sans"' if "font" in c.lower() else "8" if c.startswith(("radius", "fs", "dur")) else '"gray"')
+        for c in colores), encoding="utf-8")
+    (tmp_path / "ConfirmDialog.qml").write_text(dialogo, encoding="utf-8")
+    (tmp_path / "Main.qml").write_text("""import QtQuick
+import QtQuick.Controls
+ApplicationWindow {
+    id: w
+    width: 800; height: 600; visible: true
+    property string paso: ""
+    function preguntar(solo) { paso = ""; d.ask({ title: "t", text: "x", soloConBoton: solo, action: () => { paso += "si" }, cancelar: () => { paso += "no" } }) }
+    function cerrar() { d.close() }
+    function contestar(ok) { d.finish(ok) }
+    function otra() { d.ask({ title: "otra" }); d.close() }
+    ConfirmDialog { id: d; enter: null; exit: null }
+}
+""", encoding="utf-8")
+    e = QQmlApplicationEngine()
+    e.addImportPath(str(tmp_path))
+    e.load(QUrl.fromLocalFile(str(tmp_path / "Main.qml")))
+    assert e.rootObjects(), "no cargó la ventana de la prueba"
+    w = e.rootObjects()[0]
+
+    def probar(solo, hacer, *a):
+        w.preguntar(solo)
+        motor.app.processEvents()
+        getattr(w, hacer)(*a)
+        motor.app.processEvents()
+        return w.property("paso")
+    assert probar(True, "cerrar") == ""
+    assert probar(True, "otra") == ""
+    assert probar(True, "contestar", False) == "no"
+    assert probar(True, "contestar", True) == "si"
+    # Las demás preguntas siguen igual: cerrarlas es un «no».
+    assert probar(False, "cerrar") == "no"
+    assert probar(False, "otra") == "no"
+    w.close()

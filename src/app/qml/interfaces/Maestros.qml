@@ -39,6 +39,7 @@ Guiada {
             confirm({ title: qsTr("¿Las familias saben que la clase se graba?"),
                       text: qsTr("Todavía no está confirmado en «Si transmitís». Sin eso, la clase no se graba."),
                       accept: qsTr("Las familias lo saben: grabar"), reject: qsTr("Dar la clase sin grabar"), peligro: false,
+                      soloConBoton: true, // cerrarla sin contestar no empieza la clase (ni borra los minutos de la anterior)
                       action: () => { if (enLaClase("permiso_grabar", { si: true })) Qt.callLater(arrancar, true) },
                       cancelar: () => arrancar(false) })
             return
