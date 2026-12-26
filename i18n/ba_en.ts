@@ -28191,6 +28191,26 @@ Benjamin Archer</translation>
         <source>Terminar</source>
         <translation>Finish</translation>
     </message>
+    <message>
+        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+1"/>
+        <source>La clase no empezó</source>
+        <translation>The class did not start</translation>
+    </message>
+    <message>
+        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+1"/>
+        <source>A un paso del plan le falta algo. Revisá los temas en «Preparar», o empezá igual.</source>
+        <translation>One step of the plan is missing something. Check the topics in “Prepare”, or start anyway.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+1"/>
+        <source>Empezar igual</source>
+        <translation>Start anyway</translation>
+    </message>
+    <message>
+        <location filename="../src/app/qml/interfaces/Maestros.qml" line="+1"/>
+        <source>Revisar</source>
+        <translation>Check</translation>
+    </message>
 </context>
 <context>
     <name>Main</name>

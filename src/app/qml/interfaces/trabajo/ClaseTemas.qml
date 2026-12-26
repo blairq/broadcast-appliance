@@ -27,7 +27,7 @@ Bloque {
     /// Los minutos de un tema van en uno de sus pasos: el resto queda sin duración, para que sumen eso.
     function ponerMinutos(i, minutos) {
         const pasos = Array.from(temas[i].cues || [])
-        if (pasos.length === 0) { guionVm.agregarCue(i, "nota"); guionVm.editarCue(i, 0, { duracionSeg: minutos * 60 }); return }
+        if (pasos.length === 0) { guionVm.agregarCue(i, "nota"); guionVm.editarCue(i, 0, { texto: String(temas[i].nombre || ""), duracionSeg: minutos * 60 }); return }
         const cual = Math.max(0, pasos.findIndex(c => c.duracionSeg > 0))
         pasos.forEach((c, j) => { if (j === cual || c.duracionSeg > 0) guionVm.editarCue(i, j, { duracionSeg: j === cual ? minutos * 60 : 0 }) })
     }
@@ -47,7 +47,8 @@ Bloque {
         for (const t of nuevos) {
             guionVm.agregarBloque(t.titulo)
             guionVm.agregarCue(i, "nota")
-            guionVm.editarCue(i, 0, { duracionSeg: t.minutos * 60 })
+            // Una nota sin texto es un problema grave para el guion: la clase no arrancaría. Lleva el título del tema.
+            guionVm.editarCue(i, 0, { texto: t.titulo, duracionSeg: t.minutos * 60 })
             ++i
         }
         if (nuevos.length > 0) guionVm.guardar()
