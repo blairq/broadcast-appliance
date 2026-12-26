@@ -202,3 +202,39 @@ def test_el_corte_no_empieza_antes_de_lo_permitido(plugin, grabacion, tmp_path):
     assert all(v["archivo"] for v in e["videos"]), e
     for v in e["videos"]:
         assert not hay_rojo(tmp_path / "sal" / v["archivo"]) and not hay_tono(tmp_path / "sal" / v["archivo"]), v
+
+
+def _sin_asamblea(grabaciones, falla="{\"modulo_no_incluido\": \"asamblea\"}"):
+    """Como contesta el programa sin el módulo de la asamblea (OurMatch): Plugins.cpp manda como error la
+    estructura que arma McpCore para una herramienta de un módulo que la versión no trae."""
+    def llamar(h, a=None, timeout=30):
+        if h in ("sesion_ver", "orden_del_dia_ver"):
+            raise RuntimeError(falla)
+        return {"evento_grabaciones": {"grabaciones": grabaciones}}[h]
+    return llamar
+
+
+def test_sin_el_modulo_de_la_asamblea_corta_igual(plugin, grabacion, tmp_path):
+    """OurMatch 2.1.0: «Separar en N videos» daba error y no separaba nada, porque pedía la sesión."""
+    g = [{"archivo": str(grabacion), "desde_ms": T0, "hasta_ms": T0 + 60_000}]
+    plugin.plugin.llamar = _sin_asamblea(g)
+    partes = [{"titulo": "Norte - Sur", "desde_ms": T0 + 2_000, "hasta_ms": T0 + 12_000}]
+    plugin.cortar({"partes": partes, "carpeta": str(tmp_path / "sal")})
+    fin = time.monotonic() + 60
+    while plugin.estado()["fase"] == "separando" and time.monotonic() < fin:
+        time.sleep(0.05)
+    e = plugin.estado()
+    assert e["fase"] == "listo" and e["videos"][0]["archivo"] == "01 - Norte - Sur.mp4"
+    # Sin partes y sin orden del día, dice que no hay qué cortar (no el error de la herramienta).
+    with pytest.raises(RuntimeError) as sin:
+        plugin.cortar({})
+    assert "modulo_no_incluido" not in str(sin.value)
+
+
+def test_si_la_sesion_no_se_puede_leer_no_corta(plugin, grabacion):
+    """Con la asamblea presente, una falla al leer la sesión sigue frenando: no se sabe qué fue reservado."""
+    g = [{"archivo": str(grabacion), "desde_ms": T0, "hasta_ms": T0 + 60_000}]
+    plugin.plugin.llamar = _sin_asamblea(g, falla="«sesion_ver» no contestó en 30 s")
+    with pytest.raises(RuntimeError):
+        plugin.cortar({"partes": [{"titulo": "A", "desde_ms": T0 + 2_000, "hasta_ms": T0 + 12_000}]})
+    assert plugin.estado()["fase"] == "error"

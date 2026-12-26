@@ -207,6 +207,21 @@ def _trabajar(partes: list, fuera: list, grabaciones: list, descartadas: list, c
         _poner(fase="error", texto=str(e))
 
 
+def _si_esta(herramienta: str):
+    """Lo que devuelve la herramienta, o None si es de un módulo que esta versión del programa no trae.
+
+    OurMatch no trae la asamblea: no hay sesión ni orden del día, y entonces tampoco nada reservado que dejar
+    afuera. El programa contesta con la estructura del error ({"modulo_no_incluido": "asamblea"}), que llega
+    acá como el texto del RuntimeError. Cualquier otra falla sigue frenando el corte: si hay sesión y no se
+    puede leer, no se sabe qué fue reservado."""
+    try:
+        return plugin.llamar(herramienta)
+    except RuntimeError as e:
+        if "modulo_no_incluido" in str(e):
+            return None
+        raise
+
+
 @plugin.control("cortar", "Separa la grabación en un video por parte. Sin `partes`, usa el orden del día.",
                 parametros={"partes": [], "carpeta": "", "idioma": "es", "antes_s": 2, "despues_s": 2})
 def cortar(args=None):
@@ -220,10 +235,10 @@ def cortar(args=None):
     _parar.clear()
     try:
         # Siempre, aunque las partes vengan de otro lado: lo reservado no va en ningún video.
-        registro = (plugin.llamar("sesion_ver") or {}).get("registro") or []
+        registro = (_si_esta("sesion_ver") or {}).get("registro") or []
         fuera = cortes.excluidos(registro)
         if not partes:
-            partes = cortes.partes_del_orden((plugin.llamar("orden_del_dia_ver") or {}).get("puntos"), registro)
+            partes = cortes.partes_del_orden((_si_esta("orden_del_dia_ver") or {}).get("puntos"), registro)
         partes = [p for p in partes or [] if p.get("desde_ms") and (p.get("hasta_ms") or 0) > p["desde_ms"]]
         if not partes:
             raise RuntimeError(_t("sin_partes", idioma=idioma))
