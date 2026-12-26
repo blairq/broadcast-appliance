@@ -135,3 +135,68 @@ ApplicationWindow {
     assert probar(False, "cerrar") == "no"
     assert probar(False, "otra") == "no"
     w.close()
+
+
+GUION_FALSO = """
+var guionVm = { guion: { bloques: [] }, guardado: 0,
+    agregarBloque(n) { this.guion.bloques.push({ nombre: n, cues: [] }) },
+    agregarCue(i, tipo) { this.guion.bloques[i].cues.push({ tipo: tipo, texto: "", duracionSeg: 0 }) },
+    editarCue(i, j, c) { Object.assign(this.guion.bloques[i].cues[j], c) },
+    guardar() { this.guardado++ } };
+var Studio = { evento: { guionVm: guionVm } };
+var qsTr = (t) => t;
+Object.defineProperty(this, "temas", { get: () => guionVm.guion.bloques });
+"""
+
+
+def test_un_tema_sumado_no_traba_empezar_la_clase(repo_root, motor):  # motor: la QGuiApplication
+    """En la 2.1.0, «Sumar a los temas» dejaba un paso «nota» sin texto: la revisión del guion lo toma como problema
+    grave (Cue::queLeFalta) y «Empezar la clase» no arrancaba. La nota lleva el título del tema; y las clases guardadas
+    así se completan al empezar."""
+    evento = (repo_root / "src/app/evento/Evento.cpp").read_text(encoding="utf-8")
+    assert re.search(r"case Tipo::Nota:.*?if \(texto\.empty\(\)\) return", evento, re.S), "la regla que esto cuida cambió"
+    temas = (repo_root / QML / "trabajo/ClaseTemas.qml").read_text(encoding="utf-8")
+    ventana = (repo_root / QML / "Maestros.qml").read_text(encoding="utf-8")
+    codigo = GUION_FALSO + funcion(temas, "leer") + funcion(temas, "sumar") + funcion(temas, "ponerMinutos") + funcion(ventana, "completarNotas")
+    from PySide6.QtQml import QJSEngine
+    e = QJSEngine()
+    e.installExtensions(QJSEngine.Extension.AllExtensions)
+    r = e.evaluate(codigo)
+    assert not r.isError(), r.toString()
+
+    def notas():
+        import json
+        return json.loads(e.evaluate("JSON.stringify(guionVm.guion.bloques)").toString())
+    assert not e.evaluate('sumar("La célula; 15\\nRepaso")').isError()
+    assert [[c["texto"] for c in b["cues"]] for b in notas()] == [["La célula"], ["Repaso"]]
+    assert notas()[0]["cues"][0]["duracionSeg"] == 900
+    # Un tema sin pasos que recibe minutos.
+    e.evaluate('guionVm.agregarBloque("Cierre"); ponerMinutos(2, 5)')
+    assert notas()[2]["cues"] == [{"tipo": "nota", "texto": "Cierre", "duracionSeg": 300}]
+    # Una clase guardada con la 2.1.0: la nota vacía toma el nombre del tema al empezar.
+    e.evaluate('guionVm.agregarBloque("‹Tema 4›"); guionVm.agregarCue(3, "nota"); guionVm.agregarCue(0, "espera"); completarNotas()')
+    assert notas()[3]["cues"][0]["texto"] == "Tema 4" and notas()[0]["cues"][1]["texto"] == "La célula"
+    assert e.evaluate("guionVm.guardado").toInt() >= 2
+    assert all(c["texto"].strip() for b in notas() for c in b["cues"] if c["tipo"] in ("nota", "espera"))
+
+
+def test_si_la_clase_no_arranca_no_queda_grabando(repo_root):
+    """La grabación se pide después de que la clase arrancó; si no arranca, se dice en palabras del aula."""
+    v = (repo_root / QML / "Maestros.qml").read_text(encoding="utf-8")
+    arrancar = funcion(v, "arrancar")
+    assert "toggleRecording" not in arrancar and arrancar.index("completarNotas()") < arrancar.index("corridaVm.go()")
+    tras = funcion(v, "trasEmpezar")
+    assert tras.index('corridaVm.estado === "corriendo"') < tras.index("grabarAlEmpezarLaClase") and "arrancarUi(true)" in tras
+    assert "toggleRecording" in funcion(v, "grabarAlEmpezarLaClase")
+    # Lo que ya se sabe que no arranca se pregunta sin llamar a la línea (y sin su aviso técnico).
+    assert arrancar.index("pasosIncompletos().length > 0") < arrancar.index("corridaVm.go()")
+    # «La clase empezó sin grabar» solo sale de grabarAlEmpezarLaClase, que corre con la clase ya en marcha.
+    assert v.count('"La clase empezó sin grabar."') == 1 and "La clase empezó sin grabar" in funcion(v, "grabarAlEmpezarLaClase")
+
+
+def test_volver_a_ponerlo_pasa_por_sumar(repo_root):
+    """«Volver a ponerlo» agrega el tema por `sumar`, el mismo camino que «Sumar a los temas»: su nota lleva el título."""
+    temas = (repo_root / QML / "trabajo/ClaseTemas.qml").read_text(encoding="utf-8")
+    boton = re.search(r'qsTr\("Volver a ponerlo"\); onClicked: \{([^}]*)\}', temas)[1]
+    assert "raiz.sumar(" in boton and "agregarCue" not in boton
+    assert temas.count("agregarCue(") == 2 and temas.count("texto:") >= 2

@@ -54,14 +54,56 @@ Guiada {
         if (conGuion && bloques.length === 0) { // una clase en blanco también empieza
             vm.agregarBloque(qsTr("La clase"))
             vm.agregarCue(0, "nota")
+            vm.editarCue(0, 0, { texto: qsTr("La clase") })
             vm.guardar()
         }
+        // Primero la clase y después la grabación: si la clase no arranca, no queda grabando sola.
+        if (conGuion) {
+            completarNotas()
+            // Lo que ya se sabe que traba el arranque se pregunta antes, sin el aviso técnico de la línea.
+            if (pasosIncompletos().length > 0) { trasEmpezar(grabar); return }
+            corridaVm.go()
+            Qt.callLater(trasEmpezar, grabar)
+            return
+        }
+        grabarAlEmpezarLaClase(grabar)
+    }
+    /// Un paso «nota» sin texto es un problema grave para el guion y la clase no arranca: así quedaban los temas
+    /// sumados con «Sumar a los temas» hasta la 2.1.0. Lleva el nombre de su tema.
+    function completarNotas() {
+        const vm = Studio.evento.guionVm
+        let cambio = false
+        Array.from(vm.guion.bloques || []).forEach((b, i) => Array.from(b.cues || []).forEach((c, j) => {
+            if ((c.tipo === "nota" || c.tipo === "espera") && String(c.texto || "").trim() === "") {
+                vm.editarCue(i, j, { texto: String(b.nombre || "").replace(/[‹›]/g, "").trim() || qsTr("La clase") })
+                cambio = true
+            }
+        }))
+        if (cambio) vm.guardar()
+    }
+    /// Los pasos del plan a los que les falta algo (lo que el guion toma como problema grave): [«tema: qué falta»].
+    function pasosIncompletos() {
+        const l = []
+        Array.from(Studio.evento.guionVm.guion.bloques || []).forEach(b => Array.from(b.cues || []).forEach(c => {
+            if (String(c.falta || "") !== "") l.push(String(b.nombre || "").replace(/[‹›]/g, "") + ": " + c.falta)
+        }))
+        return l
+    }
+    /// La clase no arrancó (al plan le falta algo que no es una nota): se dice en palabras del aula, sin grabar.
+    function trasEmpezar(grabar) {
+        if (corridaVm.estado === "corriendo" || corridaVm.estado === "pausado") { grabarAlEmpezarLaClase(grabar); return }
+        confirm({ title: qsTr("La clase no empezó"),
+                  text: qsTr("A un paso del plan le falta algo. Revisá los temas en «Preparar», o empezá igual.")
+                        + (pasosIncompletos().length > 0 ? "\n" + pasosIncompletos().join("\n") : ""),
+                  accept: qsTr("Empezar igual"), reject: qsTr("Revisar"), peligro: false,
+                  action: () => { corridaVm.arrancarUi(true); Qt.callLater(() => { if (enMarcha) grabarAlEmpezarLaClase(grabar) }) } })
+    }
+    function grabarAlEmpezarLaClase(grabar) {
         if (grabar && !Studio.aire.recording) {
             mostrarQr(false)
             Studio.emision.toggleRecording()
             toast(win.faltaParaGrabar ? win.faltaParaGrabar : qsTr("La clase se está grabando en esta computadora"), win.faltaParaGrabar ? "warn" : "ok")
         } else if (!grabar && !Studio.aire.recording) toast(qsTr("La clase empezó sin grabar."), "info")
-        if (conGuion) corridaVm.go()
     }
     /// Tocó el timbre: se deja de grabar y la página dice que la clase terminó. El vivo se corta aparte.
     function terminarClase() {
