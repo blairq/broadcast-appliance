@@ -2,6 +2,7 @@
 // src/motor/Entrada.cpp — ver Entrada.hpp
 // ============================================================================
 #include "Entrada.hpp"
+#include "APedido.hpp"
 #include "GpuPerdida.hpp"
 #include "BuffersAudio.hpp"
 #include "Candado.hpp" // Tramo
@@ -10,6 +11,7 @@
 
 #include "Capturas.hpp"
 #include "OrigenRed.hpp"
+#include "Permisos.hpp"
 #include "Reloj.hpp"
 #include "platform/Paths.hpp"
 
@@ -23,6 +25,7 @@
 #include <map>
 #include <mutex>
 #include <thread>
+#include <utility>
 
 namespace ba::motor {
 
@@ -237,6 +240,9 @@ Entrada::Entrada(Reloj& reloj, const Lienzo& lienzo, std::string id, const json&
     {
         std::lock_guard<std::timed_mutex> l(mu_);
         leer(ajustes);
+        // Desde que nace: sin esto el primer cambio de ajustes, fuera el que fuera, rearmaba la
+        // entrada (una cámara se cortaba un momento y un gráfico quieto desaparecía).
+        firma_ = firmaDeArmado();
         // Cómo nace (Inicio): sin uso, la placa no se arma; un lugar vacío, en READY.
         enUso_ = inicio.enUso;
         if (!inicio.enUso) sinUsoDesdeUs_ = g_get_monotonic_time();
@@ -430,8 +436,26 @@ void Entrada::armarSalida() {
 // La placa puede salir al aire: en el idioma del evento. Se dibuja al armar la salida
 // (armarSalida/rotularPlaca); una ya armada sigue como estaba y la próxima vez que se
 // arme (se rearma al volver a usarse tras el reposo, o con la entrada) sale en el nuevo.
+// Los nombres que pone el programa también: adentro siguen en español, que es como se los busca.
 std::string Entrada::textoPlaca() const {
-    return llenar(ba::i18n::traducirEvento("motor", "%1 — sin señal"), {nombre_.empty() ? id_ : nombre_});
+    std::string visible = nombre_.empty() ? id_ : nombre_;
+    for (const auto& [original, traducido] :
+         {std::pair<std::string, std::string>{"Remoto con la palabra", ba::i18n::traducirEvento("motor", "Remoto con la palabra")},
+          std::pair<std::string, std::string>{"Invitado ", ba::i18n::traducirEvento("motor", "Invitado ")}}) {
+        if (visible.starts_with(original)) {
+            visible.replace(0, original.size(), traducido);
+            break;
+        }
+    }
+    for (const auto& [original, traducido] :
+         {std::pair<std::string, std::string>{" — contenido", ba::i18n::traducirEvento("motor", " — contenido")},
+          std::pair<std::string, std::string>{" — pantalla", ba::i18n::traducirEvento("motor", " — pantalla")}}) {
+        if (visible.ends_with(original)) {
+            visible.replace(visible.size() - original.size(), original.size(), traducido);
+            break;
+        }
+    }
+    return llenar(ba::i18n::traducirEvento("motor", "%1 — sin señal"), {visible});
 }
 
 void Entrada::rotularPlaca() {
@@ -656,6 +680,7 @@ void Entrada::leer(const json& a) {
     // Los tipos: arman su propia cadena (lo que antes daba OBS).
     const std::string tipo = a.value("tipo", std::string());
     deApp_ = tipo == "app";
+    opcional_ = (deApp_ && !a.value("espera", true)) || (tipo == "imagen" && a.value("archivo", std::string()).empty());
     estatica_ = tipo == "color" || tipo == "imagen" || tipo == "texto" || tipo == "app";
     fija_ = tipo == "color" || tipo == "imagen" || tipo == "texto";
     // La clase de sincronía de fábrica: lo que viene de afuera (un invitado por WebRTC, la
@@ -780,20 +805,25 @@ void Entrada::actualizar(const json& ajustes, std::function<void()> despues) {
     });
 }
 
+std::string Entrada::firmaDeArmado() const {
+    return uri_ + "|" + descripcion_ + "|" + descripcionAudio_ + "|" + camara_ + "|" + ventanaApp_ + "/" +
+           ventanaTitulo_ + (ventanaCursor_ ? "+c" : "") + "|" +
+           camaraModo_ + "|" + microfono_ + "|" + rack_ + "|" + (normalizar_ ? "n" : "") +
+           colorReal_ + "/" + desentrelazar_ + "/" + campo_ + "|" +
+           (conAudio_ ? "a" : "") + (medio_ ? "m" : "") + "|" + std::to_string(latenciaMs_) + "|" +
+           transporteRtsp_ + "/" + tlsCa_ + "/" + std::to_string(reconectarMs_) + "|" +
+           superresMotor_ + superresModelo_ + (superres_ ? "s" : "") + "|" +
+           firmaDe(filtrosV_, filtrosA_, alfa_) + "|" +
+           // Lo que dice un rótulo no está en su descripción (se dibuja aparte, ver armar).
+           (rotulo_ ? rotulo_->clave() : std::string());
+}
+
 void Entrada::actualizarYa(const json& ajustes) {
     const std::string firmaAntes = firma_;
     const auto vAntes = filtrosV_;
     const auto aAntes = filtrosA_;
     leer(ajustes);
-    // La firma de lo que obliga a rearmar (todo menos las propiedades vivas de los filtros).
-    const std::string firma = uri_ + "|" + descripcion_ + "|" + descripcionAudio_ + "|" + camara_ + "|" + ventanaApp_ + "/" +
-                              ventanaTitulo_ + (ventanaCursor_ ? "+c" : "") + "|" +
-                              camaraModo_ + "|" + microfono_ + "|" + rack_ + "|" + (normalizar_ ? "n" : "") +
-                              colorReal_ + "/" + desentrelazar_ + "/" + campo_ + "|" +
-                              (conAudio_ ? "a" : "") + (medio_ ? "m" : "") + "|" + std::to_string(latenciaMs_) + "|" +
-                              transporteRtsp_ + "/" + tlsCa_ + "/" + std::to_string(reconectarMs_) + "|" +
-                              superresMotor_ + superresModelo_ + (superres_ ? "s" : "") + "|" +
-                              firmaDe(filtrosV_, filtrosA_, alfa_);
+    const std::string firma = firmaDeArmado();
     if (firma == firmaAntes && pipeline_ != nullptr) {
         // Lo mismo: solo las propiedades que se cambian andando, el desfase y el bucle.
         ponerEnVivo(pipeline_, filtrosV_, "ba_f_");
@@ -927,6 +957,7 @@ void Entrada::armar() {
     desarmar();
     controlEnviado_ = false; // la cadena nueva lo recibe apenas pasen cuadros
     segmentoListo_ = false;
+    medioQuietoNs_ = 0;
     avisos_.clear();
     error_.clear();
     if (uri_.empty() && descripcion_.empty() && descripcionAudio_.empty() && camara_.empty() && ventanaApp_.empty() &&
@@ -941,6 +972,18 @@ void Entrada::armar() {
         genVista_ = Vigia::el().generacion();
         esperaDesdeNs_ = ahoraNs();
     };
+    // macOS: con el aviso del permiso sin contestar, abrir el dispositivo deja trabado este hilo (y
+    // después, el cierre del programa).
+    const auto usa = [this](const char* elemento) {
+        return descripcion_.find(elemento) != std::string::npos || descripcionAudio_.find(elemento) != std::string::npos;
+    };
+    esperaPermiso_ = ((!microfono_.empty() || usa("osxaudiosrc")) && !permisoContestado(Permiso::Microfono)) ||
+                     ((!camara_.empty() || (usa("avfvideosrc") && !usa("capture-screen=true"))) && !permisoContestado(Permiso::Camara));
+    if (esperaPermiso_) {
+        esperar(traducir("motor", "macOS pide permiso para el micrófono o la cámara: se espera a que lo contestes"),
+                traducir("motor", "Contestá el permiso de macOS para el micrófono o la cámara"));
+        return;
+    }
     if (!microfono_.empty() && microfono_ != "default" && !Vigia::el().hay(false, microfono_)) {
         esperar(llenar(traducir("motor", "el micrófono %1: se espera a que se conecte"), {microfono_}),
                 llenar(traducir("motor", "el micrófono %1: esperando que se conecte"), {microfono_}));
@@ -1175,6 +1218,7 @@ void Entrada::armar() {
         registrar(Nivel::Info, llenar(traducir("motor", "%1: cadena: %2"), {id_, completo}));
     }
     GError* err = nullptr;
+    asegurarCadena(completo); // un pipeline escrito a mano puede nombrar cualquiera
     GstElement* p = gst_parse_launch(completo.c_str(), &err);
     if (err != nullptr) {
         error_ = ba::diag::utf8Valido(err->message);
@@ -1225,6 +1269,8 @@ void Entrada::armar() {
                 pad, GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM,
                 [](GstPad*, GstPadProbeInfo* info, gpointer d) -> GstPadProbeReturn {
                     GstEvent* ev = GST_PAD_PROBE_INFO_EVENT(info);
+                    // Tras un salto (o al empezar) la cadena vuelve a precargar: que no le falten cuadros.
+                    if (GST_EVENT_TYPE(ev) == GST_EVENT_SEGMENT) static_cast<Entrada*>(d)->libresMedio_ = kLibresMedio;
                     if (GST_EVENT_TYPE(ev) == GST_EVENT_CAPS) {
                         GstCaps* c = nullptr;
                         gst_event_parse_caps(ev, &c);
@@ -1254,12 +1300,29 @@ void Entrada::armar() {
     // trabajando para nadie atrasaban el programa (bajaba a 15-20 cuadros/s).
     // Como libobs, que solo dibuja lo que se ve. Dos por segundo alcanzan para la
     // miniatura y para saber que hay señal; en uso, todos.
+    // UN ARCHIVO, POR LA HORA DE SUS CUADROS y no por el reloj: su ritmo lo pone más abajo
+    // `ba_ritmo`, así que tirar acá por reloj lo dejaba correr. Y para precargar, videorate
+    // necesita dos cuadros: tirados los de la primera media con el audio ya lleno, el
+    // decodificador se quedaba esperando para siempre, y un video cargado en una escena que
+    // no estaba al aire salía en negro y sin sonido (test_medio_sin_uso).
     if (GstElement* q = gst_bin_get_by_name(GST_BIN(p), "ba_origen")) {
         if (GstPad* pad = gst_element_get_static_pad(q, "src")) {
             gst_pad_add_probe(
                 pad, GST_PAD_PROBE_TYPE_BUFFER,
-                [](GstPad*, GstPadProbeInfo*, gpointer d) -> GstPadProbeReturn {
+                [](GstPad*, GstPadProbeInfo* info, gpointer d) -> GstPadProbeReturn {
                     auto* e = static_cast<Entrada*>(d);
+                    if (e->medio_) {
+                        const GstBuffer* b = GST_PAD_PROBE_INFO_BUFFER(info);
+                        if (b == nullptr || !GST_BUFFER_PTS_IS_VALID(b)) return GST_PAD_PROBE_OK;
+                        const std::uint64_t pts = GST_BUFFER_PTS(b), antes = e->ultimoPtsMedio_.load(std::memory_order_relaxed);
+                        const bool libre = e->libresMedio_.load(std::memory_order_relaxed) > 0;
+                        if (libre) e->libresMedio_.fetch_sub(1, std::memory_order_relaxed);
+                        if (!libre && !e->enUso_.load(std::memory_order_relaxed) &&
+                            (pts > antes ? pts - antes : antes - pts) < 500 * GST_MSECOND)
+                            return GST_PAD_PROBE_DROP;
+                        e->ultimoPtsMedio_.store(pts, std::memory_order_relaxed);
+                        return GST_PAD_PROBE_OK;
+                    }
                     if (e->enUso_.load(std::memory_order_relaxed)) return GST_PAD_PROBE_OK;
                     const std::int64_t ahora = g_get_monotonic_time();
                     if (ahora - e->ultimoPasoUs_.load(std::memory_order_relaxed) < 500'000) return GST_PAD_PROBE_DROP;
@@ -1807,7 +1870,7 @@ void Entrada::tic() {
     if (pipeline_ == nullptr && esperaDispositivo_) {
         // Esperando su dispositivo: se arma cuando el vigía avisa (o cada 15 s, de respaldo). Una
         // ventana que no está abierta no la avisa nadie: se mira cada 2 s.
-        const std::uint64_t cada = (!ventanaApp_.empty() || !ventanaTitulo_.empty()) ? static_cast<std::uint64_t>(ajustes::msANs("entradas.buscarVentanaMs", 2000))
+        const std::uint64_t cada = esperaPermiso_ ? 1'000'000'000ull : (!ventanaApp_.empty() || !ventanaTitulo_.empty()) ? static_cast<std::uint64_t>(ajustes::msANs("entradas.buscarVentanaMs", 2000))
                                                                                               : static_cast<std::uint64_t>(ajustes::sANs("entradas.buscarDispositivoS", 15));
         if (Vigia::el().generacion() != genVista_ || ahoraNs() - esperaDesdeNs_ > cada)
             trabajar([this]() { armar(); });
@@ -1880,6 +1943,7 @@ void Entrada::tic() {
             std::lock_guard<std::mutex> lm(medMu_);
             datos = cuadros_ + bloques_;
         }
+        vigilarMedio(datos);
         // Un salto pedido con la cadena quieta: apenas la rearmada pasa datos.
         if (buscarNs_ >= 0 && datos > 0) {
             irANs(buscarNs_);
@@ -2054,6 +2118,7 @@ bool Entrada::empujar(const std::uint8_t* bgra, int ancho, int alto, int stride)
         gst_buffer_unmap(b, &m);
     }
     GstFlowReturn r = GST_FLOW_OK;
+    estrenada_ = true; // antes de entregarlo: desde acá el TAKE la espera como a cualquiera
     g_signal_emit_by_name(src, "push-buffer", b, &r);
     gst_buffer_unref(b);
     gst_object_unref(src);
@@ -2061,6 +2126,33 @@ bool Entrada::empujar(const std::uint8_t* bgra, int ancho, int alto, int stride)
 }
 
 // --- Medios ---------------------------------------------------------------------------
+
+void Entrada::vigilarMedio(std::uint64_t datos) {
+    if (estadoMedio_ != "playing") {
+        medioQuietoNs_ = 0;
+        return;
+    }
+    const std::uint64_t ahora = ahoraNs();
+    if (medioQuietoNs_ == 0 || datos != medioDatos_) {
+        if (medioAvisado_ && datos != medioDatos_)
+            registrar(Nivel::Info, llenar(traducir("motor", "%1: el archivo volvió a entregar"), {id_}));
+        medioDatos_ = datos;
+        medioQuietoNs_ = ahora;
+        medioAvisado_ = false;
+        return;
+    }
+    if (medioAvisado_ || ahora - medioQuietoNs_ < 3'000'000'000ULL) return;
+    medioAvisado_ = true;
+    GstState esta = GST_STATE_NULL, falta = GST_STATE_VOID_PENDING;
+    gst_element_get_state(pipeline_, &esta, &falta, 0);
+    gint64 pos = -1;
+    gst_element_query_position(pipeline_, GST_FORMAT_TIME, &pos);
+    registrar(Nivel::Aviso,
+              llenar(traducir("motor", "%1: el archivo dice que anda y no entrega hace 3 s (entregó %2, estado %3, posición %4 ms, salto de repetición: %5)"),
+                     {id_, std::to_string(datos),
+                      std::string(gst_element_state_get_name(esta)) + (falta == GST_STATE_VOID_PENDING ? "" : std::string("→") + gst_element_state_get_name(falta)),
+                      std::to_string(pos < 0 ? pos : pos / 1'000'000), !bucle_ ? "no" : segmentoListo_ ? "hecho" : "pendiente"}));
+}
 
 void Entrada::irANs(std::int64_t ns) {
     if (pipeline_ == nullptr) return;

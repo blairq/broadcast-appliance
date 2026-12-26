@@ -86,9 +86,9 @@ Item {
         id: caja
         width: fila.implicitWidth + 24
         height: 44
-        radius: 22
-        color: Qt.rgba(0.07, 0.07, 0.08, 0.82)
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+        radius: Theme.redondeo(22)
+        color: Theme.controlSobreVideo
+        border.color: Theme.velo(0.14)
         opacity: 1
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 250 } }

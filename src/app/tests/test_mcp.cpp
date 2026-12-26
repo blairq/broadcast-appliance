@@ -653,6 +653,10 @@ int main(int argc, char** argv) {
         CHECK(r.find("no se pudo resumir") == std::string::npos, "y no cae en el camino de emergencia");
         CHECK(json(r).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace).size() > 0, "lo que sale se puede serializar");
     }
+    {
+        const std::string r = Traza::resumirSinTextos(json{{"pin", "4821"}, {"canal", "Cam1"}});
+        CHECK(r.find("4821") == std::string::npos && r.find("Cam1") != std::string::npos, "el PIN no va al registro, aunque sea corto");
+    }
 
     {
         // Lo que reinicia el motor o el programa es de aire (pide confirmación al aire). La

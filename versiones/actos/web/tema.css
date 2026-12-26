@@ -1,0 +1,9 @@
+/* Lo escribe tools/web/temas.py con los temas de Actos.qml: no se edita. */
+@font-face { font-family: "Titulo"; src: url("letras/Lora-Bold.ttf"); font-weight: 1 999; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Mulish-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Mulish-Bold.ttf"); font-weight: 700; font-display: swap; }
+:root { --peso-titulo: 700; }
+:root, html[data-tema="patio"] { --fondo: #ffffff; --tinta: #12304a; --tenue: #4b657b; --principal: #8accf2; --sobre-principal: #0d2a42; --acento: #f3b61f; --sobre-acento: #12304a; --tarjeta: #eef7fd; --linea: #cfe5f4; --fuerte: #12304a; --forma: 1; --ilustracion: url("img/patio.jpg"); color-scheme: light; }
+html[data-tema="otono"] { --fondo: #fffbf6; --tinta: #33200f; --tenue: #6f5a49; --principal: #e2a35c; --sobre-principal: #331d08; --acento: #2f5d50; --sobre-acento: #f7fdfa; --tarjeta: #fbf1e4; --linea: #ebd7bd; --fuerte: #2f5d50; --forma: 1; --ilustracion: url("img/otono.jpg"); color-scheme: light; }
+html[data-tema="primavera"] { --fondo: #fdfefb; --tinta: #1d3320; --tenue: #55694f; --principal: #a5d49a; --sobre-principal: #17301b; --acento: #d9518a; --sobre-acento: #1f0511; --tarjeta: #f0f8ec; --linea: #d3e7ca; --fuerte: #1d3320; --forma: 1; --ilustracion: url("img/primavera.jpg"); color-scheme: light; }
+html[data-tema="gala"] { --fondo: #101a2b; --tinta: #f2f5fa; --tenue: #a9b6ca; --principal: #1e365f; --sobre-principal: #f4f7fc; --acento: #e7c56a; --sobre-acento: #201804; --tarjeta: #18253a; --linea: #2f4263; --fuerte: #e7c56a; --forma: 1; --ilustracion: url("img/gala.jpg"); color-scheme: dark; }

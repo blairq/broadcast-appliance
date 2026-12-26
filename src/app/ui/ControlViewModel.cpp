@@ -26,6 +26,7 @@
 #include "ui/ConferenceClient.hpp"
 #include "ui/ConferenceViewModel.hpp"
 #include "ui/ListModels.hpp"
+#include "platform/Paths.hpp"
 #include "ui/PdfEscena.hpp"
 
 #include <QBuffer>
@@ -364,6 +365,33 @@ void ControlViewModel::emparejarControlWebUi() {
                                (aviso.empty() ? QString() : "\n" + QString::fromStdString(aviso)),
                            "verde");
     });
+}
+
+void ControlViewModel::emparejarPaginaUi(const QString& pagina, const QString& nombre, bool mirar, const QString& permiso,
+                                         const QVariantMap& acota) {
+    if (permiso != "oficio" && permiso != "padron") { // una página no pide más que eso
+        emit paginaEmparejada({{"pagina", pagina}, {"error", tr("Una página puede usar «oficio» o «padron».")}});
+        return;
+    }
+    QPointer<ControlViewModel> yo(this);
+    controlWebGw_->emparejar(
+        nlohmann::json::array({permiso.toStdString() + (mirar ? ":ver" : "")}), nombre.toStdString(),
+        [yo, pagina](const nlohmann::json& r) {
+            if (!yo) return;
+            const QJsonDocument d = QJsonDocument::fromJson(
+                QByteArray::fromStdString(r.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace)));
+            QVariantMap m = d.object().toVariantMap();
+            m["pagina"] = pagina;
+            emit yo->paginaEmparejada(m);
+        },
+        pagina.toStdString(), [&]() {
+            nlohmann::json p = control::ControlWeb::permisosDePagina(ba::platform::bundleRoot() / "Web" / "control" / pagina.toStdString() / "permisos.json");
+            // Lo que el teléfono no puede cambiar: va con el aparato y pisa lo que mande la página.
+            if (p.is_object() && !p.contains("error") && !acota.isEmpty())
+                p["acota"] = nlohmann::json::parse(QJsonDocument(QJsonObject::fromVariantMap(acota)).toJson(QJsonDocument::Compact).toStdString(),
+                                                   nullptr, false);
+            return p;
+        }());
 }
 
 void ControlViewModel::emparejarTabletUi(const QString& perfil, const QString& nombre, int venceDias) {

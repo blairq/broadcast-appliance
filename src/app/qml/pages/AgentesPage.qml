@@ -285,7 +285,7 @@ Rectangle {
                                 TextArea {
                                     id: promptTexto
                                     wrapMode: TextEdit.Wrap
-                                    color: Theme.text; font { pixelSize: 12; family: "Menlo" }
+                                    color: Theme.text; font { pixelSize: 12; family: Theme.mono }
                                     placeholderText: qsTr("Sin instrucciones propias: solo las reglas comunes.")
                                     background: Rectangle { color: Theme.field; radius: 8 }
                                 }
@@ -361,7 +361,7 @@ Rectangle {
                     readonly property bool abierta: page.abierta === modelData.id
                     width: lista.width
                     radius: 10
-                    color: abierta ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
+                    color: abierta ? Theme.velo(0.05) : "transparent"
                     implicitHeight: cab.implicitHeight + (abierta ? det.implicitHeight + 16 : 0) + 16
                     Behavior on implicitHeight { NumberAnimation { duration: 120 } }
                     MouseArea {

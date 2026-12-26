@@ -88,7 +88,10 @@ AppViewModel::AppViewModel(Partes p, QObject* parent) : QObject(parent), p_(std:
         const QString aviso = eventoNuevo_ ? tr("Evento «%1» creado: reiniciando para abrirlo").arg(evento)
                                            : tr("Abriendo el evento «%1»: la app se reinicia").arg(evento);
         eventoNuevo_ = false;
-        return reiniciarPrograma(aviso);
+        abreEvento_ = true;
+        const QString error = reiniciarPrograma(aviso);
+        abreEvento_ = false;
+        return error;
     });
     connect(configuraciones_.get(), &Configuraciones::notify, this, &AppViewModel::notify);
     // Terminó un evento nuevo hecho aparte (una copia puede tardar): un solo aviso.
@@ -333,11 +336,14 @@ QString AppViewModel::avisoDeCerrar(const QString& accion) const {
     return tr("%1: volver a la versión anterior cierra la aplicación y %2.").arg(que, enumerar(corta));
 }
 
+bool AppViewModel::eventoElegido() const { return QCoreApplication::arguments().contains("--evento-elegido"); }
+
 QString AppViewModel::reiniciarPrograma(const QString& aviso) {
     // Los modos de esta corrida (--test / --debug) siguen después del reinicio.
     QStringList args{"--reiniciar"};
     for (const QString& a : QCoreApplication::arguments())
         if (a == "--test" || a == "--debug") args << a;
+    if (abreEvento_) args << "--app-arg=--evento-elegido";
     // El emisor aparte sigue después del reinicio: si este launcher lo lanzó (A recibe
     // BA_EMISOR), el nuevo también (aunque haya venido de --emisor-aparte y no del ajuste).
     if (!qEnvironmentVariableIsEmpty("BA_EMISOR")) args << "--emisor-aparte";

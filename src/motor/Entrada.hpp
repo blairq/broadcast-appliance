@@ -197,6 +197,10 @@ class Entrada {
     /// No da video (un micrófono, un tono): su capa en una escena nunca va a tener cuadro y
     /// el TAKE no la espera. Sin candado.
     bool sinVideo() const { return !daVideoSinCandado_.load(); }
+    /// tipo=app con «espera»: false, a la que todavía no se le empujó nada (un zócalo que nadie
+    /// lanzó), o una imagen sin archivo elegido: no se ve y puede no dar cuadros nunca, así que
+    /// el TAKE no la espera. Sin candado.
+    bool sinEstrenar() const { return opcional_.load() && !estrenada_.load(); }
     static constexpr std::int64_t kEsperaSenalUs = 10'000'000;
     /// Lo que dura al aire un cuadro de la placa (sale a 1 cps) y un margen para la composición.
     static constexpr std::int64_t kPlacaCuadroUs = 1'100'000;
@@ -288,6 +292,8 @@ class Entrada {
     void controlYa(const nlohmann::json& campos);
     std::string propiedadYa(const std::string& elemento, const std::string& prop, const std::string& valor);
     void actualizarYa(const nlohmann::json& ajustes); ///< con mu_ tomado
+    /// Lo que obliga a rearmar (todo menos las propiedades vivas de los filtros). Con mu_ tomado.
+    std::string firmaDeArmado() const;
     mutable std::mutex anteriorM_;
     mutable nlohmann::json estadoAnterior_;  ///< bajo anteriorM_: el último estado (para cuando está ocupada)
     mutable std::string medioAnterior_ = "none";
@@ -321,6 +327,8 @@ class Entrada {
     bool deApp_ = false;   ///< tipo=app: los cuadros los empuja la app
     bool estatica_ = false; ///< color, imagen, texto, app: no se caen (sin placa «sin señal»)
     bool fija_ = false;     ///< color, imagen, texto: la imagen no cambia (los cps no importan)
+    std::atomic<bool> opcional_{false};  ///< tipo=app con «espera»: false, o imagen sin archivo (sinEstrenar)
+    std::atomic<bool> estrenada_{false}; ///< tipo=app: ya recibió un cuadro (sinEstrenar)
     int appAncho_ = 0, appAlto_ = 0;
     std::string firma_; ///< lo que obliga a rearmar
 
@@ -339,6 +347,7 @@ class Entrada {
     std::uint64_t errorAnotadoNs_ = 0;
     std::vector<std::string> avisos_;
     bool esperaDispositivo_ = false;
+    bool esperaPermiso_ = false; ///< macOS: falta que la persona conteste el aviso (Permisos.hpp)
     std::uint64_t genVista_ = 0, esperaDesdeNs_ = 0;
     std::uint64_t reintentoNs_ = 0;
     int reintentos_ = 0;
@@ -356,6 +365,11 @@ class Entrada {
     std::string estadoMedio_ = "none";
     std::int64_t buscarNs_ = -1;
     bool segmentoListo_ = false;
+    /// Un archivo que dice que anda y no entrega: se anota una vez, con lo que hace falta para
+    /// saber por qué (no se rearma solo). Con mu_ tomado, desde tic.
+    void vigilarMedio(std::uint64_t datos);
+    std::uint64_t medioDatos_ = 0, medioQuietoNs_ = 0; ///< lo último visto y desde cuándo no cambia (0: sin contar)
+    bool medioAvisado_ = false;
 
     // Lo que se mide al salir (hilos de GStreamer)
     mutable std::mutex medMu_;
@@ -424,6 +438,10 @@ class Entrada {
     };
     Realineo realineoV_, realineoA_;
     std::atomic<std::int64_t> ultimoPasoUs_{0}; ///< el último cuadro que pasó estando sin usar
+    /// Lo mismo para un archivo, que se cuenta por la hora de sus cuadros (ver la sonda en armar).
+    static constexpr int kLibresMedio = 30;
+    std::atomic<int> libresMedio_{kLibresMedio};      ///< los que pasan siempre: al armar y tras cada salto
+    std::atomic<std::uint64_t> ultimoPtsMedio_{0};    ///< la hora del último que pasó
     std::string origenRed_; ///< el origen de red compartido que usa («origen:<n>»; ver OrigenRed.hpp)
     VigiaDatos vigiaDatos_; ///< con mu_ tomado (ReglasEntrada.hpp)
     std::atomic<std::int64_t> pide_{0};

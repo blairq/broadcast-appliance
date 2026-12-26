@@ -105,6 +105,7 @@ class McpService : public QObject {
     void registerRedTools();
     void registerPluginTools();
     void registerDcnTools();
+    void registerMicrofonosTools();
     void registerSesionTools();
     void registerAsambleaTools();
     void registerConfiguracionesTools();

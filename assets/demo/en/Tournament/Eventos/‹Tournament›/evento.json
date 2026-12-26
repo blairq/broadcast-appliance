@@ -1,0 +1,259 @@
+{
+ "nombre": "‹Tournament›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Several matches in a day: scoreboard, fixtures and standings.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b634-g",
+   "nombre": "Pre-game",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c631-g",
+     "tipo": "escena",
+     "texto": "On air: Standby",
+     "datos": {
+      "escena": "Standby"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c632-g",
+     "tipo": "escena",
+     "texto": "Today's matches",
+     "datos": {
+      "escena": "Fixtures"
+     },
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c633-g",
+     "tipo": "escena",
+     "texto": "On air: Commentators",
+     "datos": {
+      "escena": "Commentators"
+     },
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b639-g",
+   "nombre": "‹Match 1›",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c635-g",
+     "tipo": "escena",
+     "texto": "On air: Field",
+     "datos": {
+      "escena": "Field"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c636-g",
+     "tipo": "grafico",
+     "texto": "Scoreboard: kickoff",
+     "datos": {
+      "fuente": "Scoreboard",
+      "grafico": "marcador",
+      "valores": {
+       "local": "‹HOM›",
+       "visitante": "‹AWY›",
+       "golesLocal": 0,
+       "golesVisitante": 0,
+       "tiempo": "1H"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c637-g",
+     "tipo": "nota",
+     "texto": "The match",
+     "datos": {},
+     "duracionSeg": 2400,
+     "automatico": false
+    },
+    {
+     "id": "c638-g",
+     "tipo": "escena",
+     "texto": "The updated table",
+     "datos": {
+      "escena": "Standings"
+     },
+     "duracionSeg": 60,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b644-g",
+   "nombre": "‹Match 2›",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c640-g",
+     "tipo": "escena",
+     "texto": "On air: Field",
+     "datos": {
+      "escena": "Field"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c641-g",
+     "tipo": "grafico",
+     "texto": "Scoreboard: kickoff",
+     "datos": {
+      "fuente": "Scoreboard",
+      "grafico": "marcador",
+      "valores": {
+       "local": "‹HOM›",
+       "visitante": "‹AWY›",
+       "golesLocal": 0,
+       "golesVisitante": 0,
+       "tiempo": "1H"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c642-g",
+     "tipo": "nota",
+     "texto": "The match",
+     "datos": {},
+     "duracionSeg": 2400,
+     "automatico": false
+    },
+    {
+     "id": "c643-g",
+     "tipo": "escena",
+     "texto": "The updated table",
+     "datos": {
+      "escena": "Standings"
+     },
+     "duracionSeg": 60,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b649-g",
+   "nombre": "‹Match 3›",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c645-g",
+     "tipo": "escena",
+     "texto": "On air: Field",
+     "datos": {
+      "escena": "Field"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c646-g",
+     "tipo": "grafico",
+     "texto": "Scoreboard: kickoff",
+     "datos": {
+      "fuente": "Scoreboard",
+      "grafico": "marcador",
+      "valores": {
+       "local": "‹HOM›",
+       "visitante": "‹AWY›",
+       "golesLocal": 0,
+       "golesVisitante": 0,
+       "tiempo": "1H"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c647-g",
+     "tipo": "nota",
+     "texto": "The match",
+     "datos": {},
+     "duracionSeg": 2400,
+     "automatico": false
+    },
+    {
+     "id": "c648-g",
+     "tipo": "escena",
+     "texto": "The updated table",
+     "datos": {
+      "escena": "Standings"
+     },
+     "duracionSeg": 60,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b654-g",
+   "nombre": "Awards",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c650-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c651-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Champion team›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Champion team›",
+       "cargo": "‹Tournament›",
+       "acento": "#2563eb",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c652-g",
+     "tipo": "nota",
+     "texto": "Prize giving",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    },
+    {
+     "id": "c653-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

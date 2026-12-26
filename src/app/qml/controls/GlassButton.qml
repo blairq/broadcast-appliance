@@ -9,6 +9,8 @@ Rectangle {
     property bool active: false
     property color activeColor: Theme.accent
     property bool compact: false
+    property int letra: compact ? 12 : 13
+    property int aire: compact ? 20 : 28 ///< a los costados del texto
     /// El mouse esta encima (para ToolTip.visible, como en los controles de Qt).
     readonly property bool hovered: ma.containsMouse
     /// Apretado ahora (para «mantener para hablar»).
@@ -20,16 +22,27 @@ Rectangle {
     signal released2()
     signal canceled2()
 
+    Accessible.role: Accessible.Button
+    Accessible.name: text || icon
+    Accessible.onPressAction: if (enabled) clicked()
+
     implicitHeight: compact ? 30 : 38
-    implicitWidth: row.implicitWidth + (compact ? 20 : 28)
-    radius: height / 2
-    color: active ? activeColor : (ma.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.07))
-    border.color: active ? Qt.lighter(activeColor, 1.3) : Qt.rgba(1, 1, 1, 0.14)
-    Behavior on color { ColorAnimation { duration: 140 } }
-    // Deshabilitado tiene que VERSE: si no, «Siguiente ▶» naranja sin nadie en la
-    // lista parece que anda y no hace nada.
-    opacity: enabled ? 1 : 0.38
-    Behavior on opacity { NumberAnimation { duration: 140 } }
+    implicitWidth: row.implicitWidth + aire
+    radius: Theme.redondeo(height / 2)
+    color: !enabled ? Theme.velo(0.05) : active ? activeColor : Theme.velo(0.07)
+    border.color: !enabled ? Theme.velo(0.1) : active ? Qt.lighter(activeColor, 1.3) : Theme.velo(0.14)
+    // Solo el mouse encima cambia de a poco: al elegirlo, fondo y letra cambian juntos, o por un instante es
+    // letra negra sobre negro.
+    Rectangle {
+        anchors.fill: parent
+        radius: parent.radius
+        color: Theme.velo(0.07)
+        opacity: btn.enabled && !btn.active && ma.containsMouse ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 140 } }
+    }
+    // Deshabilitado tiene que VERSE: si no, «Siguiente ▶» naranja sin nadie en la lista parece que anda y no hace
+    // nada. Y se tiene que LEER: pierde el color y la letra queda tenue, sin transparentar todo.
+    readonly property color letraColor: !enabled ? Theme.textDim : active ? Theme.sobre(activeColor) : Theme.text
     scale: ma.pressed ? 0.96 : 1.0
     Behavior on scale { NumberAnimation { duration: 90 } }
 
@@ -40,15 +53,15 @@ Rectangle {
         Text {
             visible: btn.icon !== ""
             text: btn.icon
-            color: Theme.text
-            font { pixelSize: btn.compact ? 12 : 14 }
+            color: btn.letraColor
+            font { family: Theme.font; pixelSize: btn.compact ? 12 : btn.letra + 1 }
             anchors.verticalCenter: parent.verticalCenter
         }
         Text {
             visible: btn.text !== ""
             text: btn.text
-            color: Theme.text
-            font { family: Theme.font; pixelSize: btn.compact ? 12 : 13; weight: Font.Medium }
+            color: btn.letraColor
+            font { family: Theme.font; pixelSize: btn.letra; weight: btn.letra > 14 ? Font.Bold : Font.Medium }
             anchors.verticalCenter: parent.verticalCenter
         }
     }

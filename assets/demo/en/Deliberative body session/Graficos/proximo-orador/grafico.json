@@ -1,0 +1,121 @@
+{
+  "nombre": "Next speaker",
+  "descripcion": "The “up next” card: who follows and what they will talk about. It comes in from the right; it usually sits at the top right.",
+  "ancho": 780,
+  "alto": 300,
+  "parametros": [
+    {
+      "clave": "rotulo",
+      "titulo": "Label",
+      "tipo": "texto",
+      "porDefecto": "UP NEXT",
+      "ayuda": "The small line at the top, in the accent color. All caps read better at this size."
+    },
+    {
+      "clave": "nombre",
+      "titulo": "Name",
+      "tipo": "texto",
+      "porDefecto": "First Last",
+      "ayuda": "Up to 22 characters fit comfortably. If it is longer, reduce its size in the description."
+    },
+    {
+      "clave": "tema",
+      "titulo": "Theme",
+      "tipo": "texto",
+      "porDefecto": "The topic of the talk",
+      "ayuda": "It wraps by word onto two lines if needed."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "porDefecto": "#ff6a2b",
+      "ayuda": "The strip at the top and the label."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 5000,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "Milliseconds since it appeared. 0 = stays until taken off."
+    }
+  ],
+  "declarativo": {
+    "ancho": 780,
+    "alto": 300,
+    "entrada": {
+      "efecto": "desliza-derecha",
+      "duracion": 480
+    },
+    "salida": {
+      "efecto": "desaparece",
+      "duracion": 320
+    },
+    "capas": [
+      {
+        "tipo": "panel",
+        "izquierda": 0,
+        "arriba": 0,
+        "ancho": 780,
+        "alto": 300,
+        "color": "#12151a",
+        "opacidad": 0.94
+      },
+      {
+        "tipo": "barra",
+        "izquierda": 0,
+        "arriba": 0,
+        "ancho": 780,
+        "alto": 8,
+        "color": "{acento}"
+      },
+      {
+        "tipo": "texto",
+        "id": "rotulo",
+        "izquierda": 44,
+        "arriba": 48,
+        "valor": "{rotulo}",
+        "tamano": 22,
+        "peso": "semi",
+        "color": "{acento}"
+      },
+      {
+        "tipo": "texto",
+        "id": "nombre",
+        "izquierda": 44,
+        "arriba": 92,
+        "valor": "{nombre}",
+        "tamano": 52,
+        "peso": "negrita",
+        "aparece": 240
+      },
+      {
+        "tipo": "texto",
+        "id": "tema",
+        "izquierda": 44,
+        "arriba": 174,
+        "valor": "{tema}",
+        "tamano": 28,
+        "peso": "liviana",
+        "color": "#9aa4b2",
+        "ancho": 690,
+        "aparece": 420
+      }
+    ]
+  },
+  "acciones": [
+    {
+      "icono": "→",
+      "titulo": "Who's next",
+      "prompt": "Look at the event's rundown, find the next speaker cue and put their name and the topic of their talk on this card. Put it on air."
+    },
+    {
+      "icono": "☎",
+      "titulo": "Next in the room",
+      "prompt": "Look at the guests in the room's lobby and put the next one on the list on this card."
+    }
+  ],
+  "seVa": "al-avanzar"
+}

@@ -82,7 +82,7 @@ Popup {
                     radius: 10
                     readonly property bool esVideo: modelData.tipo === "cámara" || String(modelData.tipo).startsWith("grabador")
                     opacity: esVideo ? 1 : 0.55
-                    color: bus.sel === modelData.ip ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.04)
+                    color: bus.sel === modelData.ip ? Theme.velo(0.12) : Theme.velo(0.04)
                     border.color: bus.sel === modelData.ip ? Theme.accent : "transparent"
                     RowLayout {
                         anchors { fill: parent; margins: 10 }
@@ -167,7 +167,7 @@ Popup {
                             required property var modelData
                             Layout.fillWidth: true
                             Text { text: modelData.codigo === 200 ? "✓" : modelData.codigo === 401 ? "🔒" : "✗"; color: modelData.codigo === 200 ? Theme.ok : Theme.textDim; font.pixelSize: 12 }
-                            Text { Layout.fillWidth: true; Layout.preferredWidth: 1; elide: Text.ElideMiddle; text: modelData.url + "  (" + modelData.perfil + ")"; color: Theme.textDim; font { pixelSize: 11; family: "Menlo" } }
+                            Text { Layout.fillWidth: true; Layout.preferredWidth: 1; elide: Text.ElideMiddle; text: modelData.url + "  (" + modelData.perfil + ")"; color: Theme.textDim; font { pixelSize: 11; family: Theme.mono } }
                             Text { text: modelData.estado + (modelData.codec ? " · " + modelData.codec : ""); color: Theme.textFaint; font.pixelSize: 11 }
                         }
                     }

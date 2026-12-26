@@ -1,0 +1,147 @@
+{
+ "nombre": "‹Charla en vivo›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Vos y los mensajes de quienes miran, sin juego.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b584-g",
+   "nombre": "Inicio",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c580-g",
+     "tipo": "escena",
+     "texto": "Al aire: Espera",
+     "datos": {
+      "escena": "Espera"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c581-g",
+     "tipo": "espera",
+     "texto": "Arrancá la transmisión",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c582-g",
+     "tipo": "escena",
+     "texto": "Al aire: Solo cámara",
+     "datos": {
+      "escena": "Solo cámara"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c583-g",
+     "tipo": "nota",
+     "texto": "Saludá y contá de qué va hoy",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b588-g",
+   "nombre": "Charla",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c585-g",
+     "tipo": "escena",
+     "texto": "Al aire: Charla",
+     "datos": {
+      "escena": "Charla"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c586-g",
+     "tipo": "nota",
+     "texto": "‹Tema 1›",
+     "datos": {},
+     "duracionSeg": 1200,
+     "automatico": false
+    },
+    {
+     "id": "c587-g",
+     "tipo": "nota",
+     "texto": "Preguntas del chat",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b591-g",
+   "nombre": "Miramos algo",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c589-g",
+     "tipo": "escena",
+     "texto": "Al aire: Mirando algo",
+     "datos": {
+      "escena": "Mirando algo"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c590-g",
+     "tipo": "nota",
+     "texto": "‹Video o página›",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b595-g",
+   "nombre": "Cierre",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c592-g",
+     "tipo": "escena",
+     "texto": "Al aire: Charla",
+     "datos": {
+      "escena": "Charla"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c593-g",
+     "tipo": "nota",
+     "texto": "Agradecé y avisá cuándo es la próxima",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    },
+    {
+     "id": "c594-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cierre",
+     "datos": {
+      "escena": "Cierre"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

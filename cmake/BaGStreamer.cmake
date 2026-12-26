@@ -15,6 +15,7 @@
 # Sin GStreamer, todo compila igual (BA_HAVE_GST apagado).
 # ============================================================================
 set(BA_HAVE_GST OFF)
+include("${CMAKE_CURRENT_LIST_DIR}/BaGstPlugins.cmake")
 set(BA_GST_FW "${CMAKE_SOURCE_DIR}/extern/gstreamer-macos/GStreamer.framework")
 if(APPLE AND EXISTS "${BA_GST_FW}/Versions/1.0/lib/libgstreamer-1.0.dylib")
     set(BA_HAVE_GST ON)
@@ -31,7 +32,9 @@ if(APPLE AND EXISTS "${BA_GST_FW}/Versions/1.0/lib/libgstreamer-1.0.dylib")
     target_compile_definitions(ba::gstreamer INTERFACE BA_HAVE_GST=1)
     # El framework entero, con sus enlaces simbólicos, en bin/64bit.
     install(DIRECTORY "${BA_GST_FW}" DESTINATION bin/64bit USE_SOURCE_PERMISSIONS
-            PATTERN "include" EXCLUDE PATTERN "Headers" EXCLUDE PATTERN "pkgconfig" EXCLUDE)
+            PATTERN "include" EXCLUDE PATTERN "Headers" EXCLUDE PATTERN "pkgconfig" EXCLUDE
+            ${BA_GST_PLUGINS_APARTE})
+    ba_gst_a_pedido("${_g}/lib" "bin/64bit/GStreamer.framework/Versions/1.0/lib")
     # libgstpython para el Python 3.12 del bundle (tools/deps/gst-python-mac.sh):
     # elementos de GStreamer escritos en Python. Va con los plugins propios.
     if(EXISTS "${CMAKE_SOURCE_DIR}/extern/gst-python-mac/libgstpython.dylib")
@@ -56,7 +59,8 @@ elseif(UNIX AND NOT APPLE AND EXISTS "${CMAKE_SOURCE_DIR}/extern/gstreamer-linux
     target_compile_definitions(ba::gstreamer INTERFACE BA_HAVE_GST=1)
     install(DIRECTORY "${_g}/" DESTINATION bin/64bit/gstreamer USE_SOURCE_PERMISSIONS
             PATTERN "include" EXCLUDE PATTERN "pkgconfig" EXCLUDE PATTERN ".version" EXCLUDE PATTERN ".version-rs" EXCLUDE
-            PATTERN "*.a" EXCLUDE PATTERN "python3.*" EXCLUDE)
+            PATTERN "*.a" EXCLUDE PATTERN "python3.*" EXCLUDE ${BA_GST_PLUGINS_APARTE})
+    ba_gst_a_pedido("${_g}/lib" "bin/64bit/gstreamer/lib")
     # gst-plugins-rs (tools/deps/gst-plugins-rs-linux.sh): sin intersink/intersrc el motor no
     # puede armar el programa. No es opcional: frena la configuración.
     if(NOT EXISTS "${_g}/lib/gstreamer-1.0/libgstrsinter.so")
@@ -97,8 +101,9 @@ elseif(WIN32 AND EXISTS "${CMAKE_SOURCE_DIR}/extern/gstreamer-win/lib/gstreamer-
             # CUALQUIER códec instalado en el sistema. Así entraban al proceso los LAV
             # Filters del K-Lite Codec Pack (en los 7 volcados de la PC de pruebas,
             # 2026-10-10): código de afuera, adentro de la app. La captura va por Media
-            # Foundation y el audio por WASAPI: no se usa para nada.
-            PATTERN "gstdirectshow.dll" EXCLUDE)
+            # Foundation y el audio por WASAPI: no se usa para nada (va en la lista de repetidos).
+            ${BA_GST_PLUGINS_APARTE})
+    ba_gst_a_pedido("${_g}/lib" "bin/64bit/gstreamer/lib" COMPONENT bundle)
     # gstpython.dll para el Python 3.12 del bundle (tools/deps/gst-python-win.sh).
     file(GLOB _ba_gstpy "${CMAKE_SOURCE_DIR}/extern/gst-python-win/gstpython*.dll")
     if(_ba_gstpy)

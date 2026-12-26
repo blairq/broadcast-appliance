@@ -15,6 +15,7 @@
 #include "evento/LineaIntercambio.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "persist/ColaEscritura.hpp"
+#include "programa/Programa.hpp"
 #include "ui/CorridaViewModel.hpp"
 #include "ui/EventoAbierto.hpp"
 #include <QCoreApplication>
@@ -145,7 +146,7 @@ QString InformeEventoViewModel::acta(const QJsonArray& votaciones) const {
          "\n";
     if (r.conVoto > 0)
         t += "- " +
-             T(QT_TRANSLATE_NOOP("evento", "Con derecho a voto presentes: **%1** de %2 — **quórum**"))
+             T(QT_TRANSLATE_NOOP("evento", "Con derecho a voto presentes: **%1** de %2"))
                  .arg(r.votoPresente)
                  .arg(r.conVoto) +
              "\n";
@@ -212,8 +213,8 @@ QString InformeEventoViewModel::acta(const QJsonArray& votaciones) const {
 
     if (anexoActa_) t += anexoActa_();
     t += "---\n\n_" +
-         T(QT_TRANSLATE_NOOP("evento", "Generada por Broadcast Appliance el %1."))
-             .arg(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm")) +
+         T(QT_TRANSLATE_NOOP("evento", "Generada por %1 el %2."))
+             .arg(QString::fromUtf8(ba::programa::nombre()), QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm")) +
          "_\n";
     return t;
 }

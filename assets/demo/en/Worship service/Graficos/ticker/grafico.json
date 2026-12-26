@@ -1,0 +1,103 @@
+{
+  "nombre": "Ticker",
+  "descripcion": "The bottom strip, with text crossing from right to left without stopping and a fixed label on the left. It spans the full width.",
+  "ancho": 1920,
+  "alto": 120,
+  "parametros": [
+    {
+      "clave": "etiqueta",
+      "titulo": "Label",
+      "tipo": "texto",
+      "porDefecto": "LIVE",
+      "ayuda": "The fixed colored box on the left. One or two words: no more fits."
+    },
+    {
+      "clave": "texto",
+      "titulo": "Running text",
+      "tipo": "texto",
+      "porDefecto": "This text crosses the screen from right to left and starts again  •  ",
+      "ayuda": "It loops. End it with a separator (“  •  ”) so the restart does not look like a cut."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Label color",
+      "tipo": "color",
+      "porDefecto": "#ff6a2b",
+      "ayuda": "The background of the box on the left."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "0 = stays on. A ticker is usually left on and removed by hand."
+    }
+  ],
+  "declarativo": {
+    "ancho": 1920,
+    "alto": 120,
+    "entrada": {
+      "efecto": "aparece",
+      "duracion": 400
+    },
+    "salida": {
+      "efecto": "desaparece",
+      "duracion": 320
+    },
+    "capas": [
+      {
+        "tipo": "panel",
+        "izquierda": 0,
+        "abajo": 0,
+        "ancho": 1920,
+        "alto": 72,
+        "color": "#0d1014",
+        "opacidad": 0.95
+      },
+      {
+        "tipo": "texto",
+        "id": "corre",
+        "arriba": 66,
+        "valor": "{texto}",
+        "tamano": 30,
+        "desplaza": 160
+      },
+      {
+        "tipo": "panel",
+        "izquierda": 0,
+        "abajo": 0,
+        "ancho": 250,
+        "alto": 72,
+        "color": "{acento}"
+      },
+      {
+        "tipo": "texto",
+        "id": "etiqueta",
+        "izquierda": 40,
+        "arriba": 66,
+        "valor": "{etiqueta}",
+        "tamano": 30,
+        "peso": "negrita"
+      }
+    ]
+  },
+  "acciones": [
+    {
+      "icono": "↻",
+      "titulo": "What has happened so far",
+      "prompt": "Write ticker text with the three or four moments of the event so far, separated by “ • ”, and run it in a loop."
+    },
+    {
+      "icono": "☎",
+      "titulo": "Who is here",
+      "prompt": "Write ticker text with the names of the guests connected to the room, separated by “ • ”, and loop it."
+    },
+    {
+      "icono": "✕",
+      "titulo": "Remove it",
+      "prompt": "Take the ticker off the screen."
+    }
+  ]
+}

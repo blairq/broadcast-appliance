@@ -202,8 +202,9 @@ void ControlWebGateway::reconocerConexiones() {
     });
 }
 
-void ControlWebGateway::emparejar(const json& perfil, const std::string& nombre, std::function<void(const json&)> listo) {
-    const json c = cw_.nuevoCodigo(perfil, nombre);
+void ControlWebGateway::emparejar(const json& perfil, const std::string& nombre, std::function<void(const json&)> listo,
+                                  const std::string& pagina, const json& permisos) {
+    const json c = cw_.nuevoCodigo(perfil, nombre, permisos);
     if (c.contains("error")) {
         listo({{"error", texto(c, "error")}});
         return;
@@ -214,7 +215,7 @@ void ControlWebGateway::emparejar(const json& perfil, const std::string& nombre,
     }
     const std::string codigo = texto(c, "codigo");
     const json base = {{"codigo", codigo}, {"vence_ms", c.value("vence_ms", std::int64_t{0})}, {"perfil", c["perfil"]}};
-    BotoneraGateway::baseRedLocal(gw_, "control", [base, codigo, listo](const json& b) {
+    BotoneraGateway::baseRedLocal(gw_, "control", [base, codigo, listo, pagina](const json& b) {
         if (b.value("sin_respuesta", false)) {
             listo({{"error", texto(b, "error")}});
             return;
@@ -227,7 +228,7 @@ void ControlWebGateway::emparejar(const json& perfil, const std::string& nombre,
             return;
         }
         // El código va en el fragmento (#p=): no sale en los registros ni en el Referer.
-        const std::string url = texto(b, "base") + "control/#p=" + codigo;
+        const std::string url = texto(b, "base") + "control/" + (pagina.empty() ? "" : pagina + "/") + "#p=" + codigo;
         out["url"] = url;
         out["qr"] = BotoneraGateway::qrDataUrl(url);
         listo(out);

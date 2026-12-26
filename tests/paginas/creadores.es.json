@@ -1,0 +1,203 @@
+{
+ "nombre": "Noche de finales con Lu",
+ "bajada": "La final del torneo, charla con Lu Ortega y preguntas del chat.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicioMs": "@-65m",
+ "arrancoMs": "@-62m",
+ "publicoUrl": "/publico/",
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "nombre": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": "",
+   "enVivo": true
+  },
+  {
+   "plataforma": "twitch",
+   "nombre": "Twitch",
+   "url": "https://www.twitch.tv/ejemplo",
+   "embed": "",
+   "enVivo": true
+  }
+ ],
+ "preguntas": [
+  {
+   "id": 1,
+   "texto": "¿Lu, cómo empezaste a competir?",
+   "nombre": "Vale",
+   "estado": "al_aire",
+   "votos": 4
+  },
+  {
+   "id": 2,
+   "texto": "¿Van a jugar la revancha?",
+   "nombre": "kiwi",
+   "estado": "elegida",
+   "votos": 2
+  }
+ ],
+ "info": {
+  "proximos": [
+   {
+    "titulo": "Jueves de cooperativo",
+    "detalle": "Con quien quiera sumarse del chat",
+    "dia": "@hoy+2",
+    "hora": "21:00"
+   },
+   {
+    "titulo": "Podcast: vivir de los juegos",
+    "detalle": "Invitada: Caro Medina",
+    "dia": "@hoy+4",
+    "hora": "21:00"
+   }
+  ],
+  "avisos": [
+   {
+    "titulo": "Regalo de mitad de noche",
+    "texto": "A las 22:30 sorteamos dos remeras entre quienes estén en el chat."
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "Semifinal contra Los Pibes",
+    "detalle": "La remontada está en el minuto 48",
+    "dia": "@hoy-3",
+    "enlace": "https://www.youtube.com/"
+   }
+  ],
+  "enlaces": [
+   {
+    "titulo": "Instagram",
+    "detalle": "@nicoenvivo.ejemplo",
+    "enlace": "https://www.instagram.com/"
+   },
+   {
+    "titulo": "TikTok",
+    "detalle": "Los recortes de cada noche",
+    "enlace": "https://www.tiktok.com/"
+   },
+   {
+    "titulo": "Discord",
+    "detalle": "La charla sigue ahí",
+    "enlace": "https://discord.com/"
+   }
+  ],
+  "auspiciantes": [
+   {
+    "nombre": "Periféricos Norte"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "programa",
+  "v": 1,
+  "datos": {
+   "temas": [
+    {
+     "id": "t1",
+     "titulo": "Saludos",
+     "estado": "hecho",
+     "vivoSeg": 0
+    },
+    {
+     "id": "t2",
+     "titulo": "Cómo llegamos a la final",
+     "estado": "hecho",
+     "vivoSeg": 420
+    },
+    {
+     "id": "t3",
+     "titulo": "La final, en vivo",
+     "estado": "actual",
+     "vivoSeg": 1315
+    },
+    {
+     "id": "t4",
+     "titulo": "Entra Lu",
+     "estado": "pendiente",
+     "vivoSeg": -1
+    },
+    {
+     "id": "t5",
+     "titulo": "Preguntas del chat",
+     "estado": "pendiente",
+     "vivoSeg": -1
+    }
+   ],
+   "momentos": [
+    {
+     "id": "m1",
+     "titulo": "Se cae del mapa",
+     "ms": 1,
+     "desdeSeg": 700,
+     "vivoSeg": 754
+    },
+    {
+     "id": "m2",
+     "titulo": "El salto imposible",
+     "ms": 2,
+     "desdeSeg": 2200,
+     "vivoSeg": 2210
+    },
+    {
+     "id": "m3",
+     "titulo": "Lu manda un audio",
+     "ms": 3,
+     "desdeSeg": 3300,
+     "vivoSeg": 3301
+    }
+   ],
+   "meta": {
+    "titulo": "Suscriptores nuevos",
+    "van": 34,
+    "objetivo": 50
+   },
+   "juego": {
+    "tipo": "votacion",
+    "titulo": "¿Qué jugamos ahora?",
+    "estado": "abierto",
+    "hastaMs": 0,
+    "total": 148,
+    "opciones": [
+     {
+      "titulo": "Carreras",
+      "votos": 75,
+      "parte": 51,
+      "gana": true
+     },
+     {
+      "titulo": "Terror",
+      "votos": 49,
+      "parte": 33,
+      "gana": false
+     },
+     {
+      "titulo": "La revancha con Lu",
+      "votos": 24,
+      "parte": 16,
+      "gana": false
+     }
+    ]
+   },
+   "gracias": [
+    {
+     "tipo": "regalo",
+     "nombre": "Mora_Juega",
+     "cantidad": 5
+    },
+    {
+     "tipo": "suscripcion",
+     "nombre": "kiwi",
+     "cantidad": 14
+    },
+    {
+     "tipo": "raid",
+     "nombre": "Santi R.",
+     "cantidad": 80
+    }
+   ]
+  }
+ }
+}

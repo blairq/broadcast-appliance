@@ -46,9 +46,11 @@ struct MandoDeAire {
     // --- El negro y la placa (emision::SeguridadAire) ---
     std::function<std::string(const std::string& salida, bool activar, int ms, const std::string& audio)> ftb;
     std::function<std::string(const std::string& salida, bool activar, const std::string& texto,
-                              const std::string& imagen, int ms)>
+                              const std::string& imagen, int ms, const std::string& audio)>
         placa;
     std::function<json(const std::string& salida)> estadoPlaca;
+    /// Los ids de todas las salidas (el negro con `todas`: la tecla de tapar tapa todo lo que sale).
+    std::function<std::vector<std::string>()> salidas;
 
     /// Lo que de verdad pasó con una orden de grabar o transmitir (el motor la hace en su
     /// hilo de salidas): llega después, en el hilo de la herramienta.

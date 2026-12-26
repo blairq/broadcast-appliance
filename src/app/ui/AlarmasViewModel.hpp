@@ -68,6 +68,9 @@ class AlarmasViewModel : public QObject {
     Q_PROPERTY(bool hayCritica READ hayCritica NOTIFY cambio)
     /// Las críticas por reconocer están todas silenciadas.
     Q_PROPERTY(bool criticasSilenciadas READ criticasSilenciadas NOTIFY cambio)
+    /// La última alarma que se bajó sola, mientras se muestra («Volvió el sonido en
+    /// 'Programa': estuvo en silencio 18 s»); vacío si no hay.
+    Q_PROPERTY(QString volvio READ volvio NOTIFY cambio)
     /// El sonido de las alarmas (volumen, dispositivo, probar).
     Q_PROPERTY(QObject* sonido READ sonido CONSTANT)
    public:
@@ -103,6 +106,7 @@ class AlarmasViewModel : public QObject {
     bool critica() const { return criticas_.sonando; }
     bool hayCritica() const { return criticas_.hay; }
     bool criticasSilenciadas() const { return criticas_.silenciadas; }
+    QString volvio() const { return volvio_; }
     QObject* sonido() const;
 
     /// Reconoce una (por id de evento) o todas (0). Cuántas.
@@ -111,6 +115,9 @@ class AlarmasViewModel : public QObject {
     Q_INVOKABLE bool silenciar(const QString& disparador, bool silenciar);
     /// Silencia (o les devuelve el sonido a) todas las críticas por reconocer.
     Q_INVOKABLE void silenciarCriticas(bool silenciar);
+    /// La imagen queda quieta a propósito (`porque`: «pausa», «cafe», «espera»…): sin alarma de negro,
+    /// de congelado ni de silencio hasta que se suelta. Ver agent::QuietoAProposito.
+    Q_INVOKABLE void quietoAProposito(const QString& porque, bool si);
 
    signals:
     void cambio();
@@ -122,14 +129,19 @@ class AlarmasViewModel : public QObject {
     void releer();
     void enHiloDelVigia(const nlohmann::json& ev); ///< los notificadores
     void enLaInterfaz(const nlohmann::json& ev);   ///< bus, aviso, sonido
+    /// Una alarma que se bajó sola: a los notificadores (que no quede colgada) y al bus.
+    void resueltaEnHiloDelVigia(const nlohmann::json& ev);
+    void resueltaEnLaInterfaz(const nlohmann::json& ev);
     /// Las entradas que se leen en el hilo de la interfaz (van como foto).
     static agent::AlertInputs deLaInterfaz(const Fuentes& f);
     /// Las seguras entre hilos (el motor, la foto de las salidas, la persistencia, los recursos).
-    static agent::AlertInputs directas(const Fuentes& f);
+    static agent::AlertInputs directas(const Fuentes& f, std::shared_ptr<agent::QuietoAProposito> quieto);
     /// Lo de la interfaz que también se le puede preguntar a su dueño (la sala, a B): el
     /// vigía lo usa solo si la interfaz está trabada (su latido, EntradasAlarmas).
     static agent::AlertInputs sinLaInterfaz();
 
+    /// Antes que las entradas: el programa en imagen lo lee.
+    std::shared_ptr<agent::QuietoAProposito> quieto_ = std::make_shared<agent::QuietoAProposito>();
     std::unique_ptr<agent::EntradasAlarmas> entradas_;
     std::unique_ptr<agent::AlertEngine> motor_;
     std::unique_ptr<agent::AlarmaSonora> sonido_;
@@ -137,6 +149,7 @@ class AlarmasViewModel : public QObject {
     std::function<void(const std::string&, const nlohmann::json&)> publicar_;
     bool fotoPendiente_ = false; ///< ver fotoCambio
     QVariantList activas_;
+    QString volvio_;
     agent::AlertEngine::Criticas criticas_;
 };
 

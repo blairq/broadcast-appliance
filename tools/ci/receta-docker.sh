@@ -13,6 +13,13 @@
 #
 # Variables (las pone compilar-en-docker.sh): SHA QUE CORRIDA PERFILAR SIN_CACHE T0
 # PYTEST_ARGS (argumentos de más para pytest, p. ej. un --deselect para medir).
+# VERSION_ARCHIVO: qué versión (relativo a la raíz; vacío, la completa).
+# VERSIONES=maestros,iglesias,…  varias de versiones/<id>, de a una y solo para Windows, en el
+# MISMO build: lo de terceros se verifica una vez y ccache devuelve lo que ya se compiló para la
+# anterior (de una a otra cambia poco: ConModulos.hpp, la ventana y el nombre). Si una falla
+# siguen las demás, y al final se dice cuáles.
+# LLEVAR_A=<carpeta> (tools/ci/compilar-en-notebook.sh): el Windows armado se copia ahí y no se
+# hace el .zip.
 # VALIDAR=1 (la validación nativa arm64): compilar y probar, sin paquetes (ni .tar.gz, ni .zip,
 # ni release/), con INCOMPLETO=1 (lo que no tiene par arm64 queda en la lista de faltantes).
 # ETAPA=tests-win: solo los tests de Windows bajo Wine (el contenedor x86_64 de la validación
@@ -27,6 +34,27 @@ resumen() {
     printf "\n[tiempos] total %d s\n%b" $(( $(date +%s) - T0 )) "$RESUMEN"
     ccache -s 2>/dev/null | grep -iE "hits|misses|cache size" | sed "s/^/  ccache: /" || true
 }
+if [ -n "${VERSIONES:-}" ]; then
+    lista="${VERSIONES//,/ }"
+    for v in $lista; do
+        [ -f "versiones/$v/version.json" ] || { echo "[versiones] no existe versiones/$v/version.json en este commit" >&2; exit 1; }
+    done
+    [ -x .venv/bin/python ] || python3 -m venv .venv
+    VERSION_ARCHIVO="" make deps-win JOBS="$(nproc)" BA_ACCEPT_MSVC_LICENSE=1
+    mal=""; todas="$VERSIONES"; destino="${LLEVAR_A:-}"
+    unset VERSIONES
+    for v in $lista; do
+        t=$(date +%s); rc=0
+        echo "[versiones] === $v ==="
+        T0=$t TE=$t QUE=win SIN_DEPS=1 SOLTAR_ZIP=1 VERSION_ARCHIVO="versiones/$v/version.json" \
+            LLEVAR_A="${destino:+$(dirname "$destino")/$v}" bash "$0" || rc=$?
+        echo "[versiones] $v: $([ "$rc" = 0 ] && echo bien || echo "falló (rc=$rc)"), $(($(date +%s) - t)) s"
+        [ "$rc" = 0 ] || mal="$mal $v"
+    done
+    [ -z "$mal" ] || { echo "[versiones] fallaron:$mal" >&2; exit 1; }
+    echo "[versiones] listas: $todas"
+    exit 0
+fi
 trap resumen EXIT
 # Sin volcados de memoria: bajo Wine sobre Rosetta, un test que se cae dejaba un «core» de
 # ~500 MB en su carpeta (build/win/src/gst-plugins), que es entrada de 24 tests: la caché los
@@ -47,12 +75,19 @@ ETAPA="${ETAPA:-todo}"
 # Solo los paquetes de ESTA versión: el volumen guarda los de versiones viejas y el
 # comodín sin versión los volvía a copiar a dist/.
 VER=$(sed -n "/^project(/,/)/s/.*VERSION \([0-9.]*\).*/\1/p" CMakeLists.txt | head -1)
+export VERSION_ARCHIVO="${VERSION_ARCHIVO:-}"
+# Cómo empiezan los archivos de esta versión (Makefile, BA_PAQUETE): los de las otras también
+# están en dist/ del volumen.
+PAQ=$(sed -n 's/^ *"paquete": *"\([A-Za-z0-9-]*\)".*/\1/p' "${VERSION_ARCHIVO:-versiones/completa/version.json}")
 SUF=""; [ "$PERFILAR" = 1 ] && SUF="-perfil"   # PERFILAR=1: un build que mide (diag/Perfil)
 # SONDAS=1: el build de diagnóstico de los cuadros (src/core/diag/SondasCuadros.hpp), en su propia
 # carpeta (build/win-sondas, release-win-sondas: mk/windows.mk) y con su .zip (…-sondas.zip).
 export SONDAS="${SONDAS:-0}"
 WINB=build/win; WINR=release-win
 [ "$SONDAS" = 1 ] && SUF="$SUF-sondas" && WINB=build/win-sondas && WINR=release-win-sondas
+# SOLO_PROGRAMA=1: los tests ni se compilan (BA_SOLO_PROGRAMA); el .zip sale como …-prueba.
+export SOLO_PROGRAMA="${SOLO_PROGRAMA:-0}"
+[ "$SOLO_PROGRAMA" = 1 ] && SUF="$SUF-prueba" && TESTS_WIN=0
 # TESTS_WIN=0: sin los tests de Windows bajo Wine (un paquete para probar a mano en una PC).
 TESTS_WIN="${TESTS_WIN:-1}"
 [ "$SIN_CACHE" != 0 ] && echo "[compilar-en-docker] SIN_CACHE=1: todo de cero (sin caché de tests ni atajos)"
@@ -84,7 +119,7 @@ compilar_si_cambio() {
     local nombre="$1" dir="$2"; shift 2
     mkdir -p "$dir/atajos"
     python3 tools/ci/huellas.py atajo --nombre "$nombre" --clave-en "$dir/atajos/compilado.json" \
-        --texto "árbol $(git rev-parse "$SHA^{tree}")" --texto "make $* DIAG_ACOPLES=${DIAG_ACOPLES:-} DEPURACION=${DEPURACION:-1}" --centinelas extern \
+        --texto "árbol $(git rev-parse "$SHA^{tree}")" --texto "make $* DIAG_ACOPLES=${DIAG_ACOPLES:-} DEPURACION=${DEPURACION:-1} SOLO_PROGRAMA=$SOLO_PROGRAMA VERSION_ARCHIVO=$VERSION_ARCHIVO" --centinelas extern \
         --salida "$dir/CMakeCache.txt" -- make "$@"
 }
 
@@ -136,7 +171,7 @@ fi
 if [ "$QUE" != win ] && [ "$VALIDAR" != 1 ]; then
     make -o compilado-release dist-linux JOBS=$J PERFILAR=$PERFILAR
     etapa "dist-linux (instalar, strip, manifest, tar)"
-    for f in dist/*-$VER-linux-x64$SUF.tar.gz; do llevar "$f"; done
+    for f in dist/$PAQ-$VER-linux-x64$SUF.tar.gz; do llevar "$f"; done
     etapa "copia a dist/ (linux)"
     # Los .debug de este build (los saca del bundle simbolos-linux.sh, en `release`), al
     # almacén único de la Mac: solo con SIMBOLOS=1 (publicar). Lo que ya está no se copia.
@@ -152,7 +187,7 @@ if [ "$QUE" != win ] && [ "$VALIDAR" != 1 ]; then
     rm -rf dist/simbolos/linux
 fi
 if [ "$QUE" != linux ]; then
-    make deps-win JOBS=$J BA_ACCEPT_MSVC_LICENSE=1
+    [ "${SIN_DEPS:-0}" = 1 ] || make deps-win JOBS=$J BA_ACCEPT_MSVC_LICENSE=1
     etapa "deps-win"
     compilar_si_cambio "compilar (win)" "$WINB" -o deps-win win JOBS=$J BA_ACCEPT_MSVC_LICENSE=1 PERFILAR=$PERFILAR SONDAS=$SONDAS
     etapa "compilar (win)"
@@ -168,7 +203,7 @@ if [ "$QUE" != linux ]; then
     tests_win=0
     touch /tmp/inicio-de-etapa
     if [ "$TESTS_WIN" = 0 ]; then
-        echo "[compilar-en-docker] TESTS_WIN=0: sin los tests de Windows bajo Wine"
+        echo "[compilar-en-docker] sin los tests de Windows bajo Wine (TESTS_WIN=0 o SOLO_PROGRAMA=1)"
     else
         make -o deps-win -o win test-win BA_ACCEPT_MSVC_LICENSE=1 PERFILAR=$PERFILAR || tests_win=$?
     fi
@@ -182,9 +217,17 @@ if [ "$QUE" != linux ]; then
     etapa "tests bajo Wine (con caché)"
     make -o deps-win -o win release-win JOBS=$J BA_ACCEPT_MSVC_LICENSE=1 PERFILAR=$PERFILAR
     etapa "release-win (instalar, chequeo, manifest)"
+    # Compilando en la PC misma: el programa va derecho a su carpeta, sin .zip.
+    if [ -n "${LLEVAR_A:-}" ]; then
+        tools/ci/llevar-a-carpeta.sh "$WINR" "$LLEVAR_A"
+        etapa "copia a la carpeta de prueba"
+        exit 0
+    fi
     make -o release-win dist-win JOBS=$J BA_ACCEPT_MSVC_LICENSE=1 PERFILAR=$PERFILAR
     etapa "zip (7z)"
-    for f in dist/*-$VER-windows-x64$SUF.zip; do llevar "$f"; done
+    for f in dist/$PAQ-$VER-windows-x64$SUF.zip; do llevar "$f"; done
+    # Con varias versiones, el .zip ya copiado no se guarda en el volumen: diez son 8 GB.
+    if [ "${SOLTAR_ZIP:-0}" = 1 ]; then rm -f "dist/$PAQ-$VER-windows-x64$SUF.zip"; fi
     etapa "copia a dist/ (win)"
     # Los binarios y los .pdb de este build, al almacén único de la Mac (BA_SIMBOLOS,
     # montado en /simbolos): para leer después las pilas de sus volcados

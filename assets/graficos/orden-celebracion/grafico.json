@@ -1,0 +1,79 @@
+{
+  "nombre": "El orden de hoy",
+  "versiones": ["iglesias"],
+  "categoria": "Celebraciones",
+  "descripcion": "Qué se canta y qué se lee hoy, por dónde van y qué sigue. Se llena solo con los mismos datos que la página.",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionMs": 500,
+  "cambio": {
+    "duracion": 100
+  },
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Título",
+      "tipo": "texto",
+      "porDefecto": "El orden de hoy",
+      "ayuda": "El nombre de la celebración."
+    },
+    {
+      "clave": "renglones",
+      "titulo": "Renglones",
+      "tipo": "texto",
+      "porDefecto": "- Canto de entrada\n> Primera lectura | Isaías 9\nCanto\nMensaje",
+      "ayuda": "Uno por línea: «título | detalle». «> » adelante marca el de ahora y «- » los que ya pasaron."
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Fondo",
+      "tipo": "color",
+      "porDefecto": "#000000",
+      "ayuda": "Oscuro se lee mejor en una sala con las luces prendidas."
+    },
+    {
+      "clave": "letra",
+      "titulo": "Color de la letra",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "Que contraste con el fondo: se lee desde la última fila."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Color de acento",
+      "tipo": "color",
+      "porDefecto": "#d9ad4f",
+      "ayuda": "El del título y de lo que está pasando ahora."
+    },
+    {
+      "clave": "tipografia",
+      "titulo": "Tipo de letra",
+      "tipo": "texto",
+      "porDefecto": "sans",
+      "ayuda": "sans o serif."
+    },
+    {
+      "clave": "tamano",
+      "titulo": "Tamaño de la letra",
+      "tipo": "numero",
+      "porDefecto": 84,
+      "minimo": 40,
+      "maximo": 160,
+      "ayuda": "Más grande, entran menos renglones."
+    },
+    {
+      "clave": "negro",
+      "titulo": "En negro",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si o no."
+    }
+  ],
+  "acciones": [
+    {
+      "icono": "☰",
+      "titulo": "Revisar el orden",
+      "prompt": "Fijate en el orden de hoy (herramienta oficio) si falta algún canto o lectura de los que están en el guion, y decime cuáles antes de sumarlos."
+    }
+  ]
+}

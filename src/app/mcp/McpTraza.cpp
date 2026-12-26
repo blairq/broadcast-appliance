@@ -6,6 +6,7 @@
 #include "i18n/I18nTexto.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <ctime>
@@ -77,7 +78,9 @@ json podar(const json& j) {
             // ilegible, con cada parametro —«gate», «umbral», «ataque»— tapado
             // como si fuera una contraseña. Un secreto es largo y de una sola
             // pieza; un identificador de catalogo, no.
-            if (esSecreta(it.key()) && pareceSecreto(it.value())) {
+            // El PIN es corto y es un secreto igual.
+            const bool pin = it.key() == "pin" && it.value().is_string() && !it.value().get_ref<const std::string&>().empty();
+            if (pin || (esSecreta(it.key()) && pareceSecreto(it.value()))) {
                 out[it.key()] = "«tapado»";
                 continue;
             }
@@ -169,7 +172,47 @@ void Traza::anotar(const std::string& texto) {
 
 json Traza::limpio(const json& j) { return podar(j); }
 
+namespace {
+std::atomic<bool> callada{false};
+}
+
+void Traza::callar(bool si) { callada = si; }
+
+namespace {
+json sinTextos(const json& j) {
+    if (j.is_object()) {
+        json out = json::object();
+        for (auto it = j.begin(); it != j.end(); ++it) out[it.key()] = sinTextos(it.value());
+        return out;
+    }
+    if (j.is_array()) {
+        json out = json::array();
+        for (const json& x : j) out.push_back(sinTextos(x));
+        return out;
+    }
+    if (j.is_string()) {
+        const std::string s = j.get<std::string>();
+        if (s.size() <= 32 && s.find_first_of(" \t\n") == std::string::npos) return s;
+        std::size_t letras = 0;
+        for (const unsigned char c : s) letras += (c & 0xC0) != 0x80;
+        return "«texto, " + std::to_string(letras) + " letras»";
+    }
+    return j;
+}
+} // namespace
+
+std::string Traza::resumirSinTextos(const json& j, std::size_t tope) {
+    if (callada) return "(…)";
+    if (j.is_null()) return "{}";
+    try {
+        return recortar(sinTextos(podar(j)).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace), tope);
+    } catch (const std::exception& e) {
+        return ba::i18n::llenar(ba::i18n::traducir("mcp", "(no se pudo resumir: %1)"), {e.what()});
+    }
+}
+
 std::string Traza::resumir(const json& j, std::size_t tope) {
+    if (callada) return "(…)";
     if (j.is_null()) return "{}";
     // NO SE LE ESCAPA NADA A QUIEN LLAMA. Esto lo usa el camino de respuesta
     // del servidor: si algo acá lanza, una llamada buena contesta un error que

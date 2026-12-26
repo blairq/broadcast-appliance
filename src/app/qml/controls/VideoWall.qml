@@ -25,7 +25,7 @@ Item {
     property real gap: 0
     property color fondo: "transparent"
     property real borde: 0
-    property color colorBorde: "white"
+    property color colorBorde: Theme.textoEnVideo
     property real tamEtiqueta: 11
     property real escala: 1
     /// Grosor del tally y del aviso «sin señal» (px a 1920, con `escala`); -1 = automático (el de siempre).
@@ -115,7 +115,7 @@ Item {
             Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
             Behavior on height { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
-            Rectangle { anchors.fill: parent; color: "black" }
+            Rectangle { anchors.fill: parent; color: Theme.cajaDeVideo }
             VideoItem { anchors.fill: parent; source: modelData; fillMode: wall.fillMode }
             // Sin señal: borde rojo titilante y el cartel (solo acá, nunca al aire).
             Rectangle {
@@ -128,8 +128,8 @@ Item {
                 // Arriba, no al centro: al centro está el texto de la placa de la entrada.
                 Rectangle {
                     anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
-                    radius: 6; width: sinTxt.implicitWidth + 16; height: sinTxt.implicitHeight + 6
-                    color: Qt.rgba(0, 0, 0, 0.6)
+                    radius: Theme.redondeo(6); width: sinTxt.implicitWidth + 16; height: sinTxt.implicitHeight + 6
+                    color: Theme.sobreVideo(0.6)
                     Text { id: sinTxt; anchors.centerIn: parent; text: qsTr("SIN SEÑAL"); color: Theme.live; font { pixelSize: 16; weight: Font.Black } }
                 }
             }
@@ -154,7 +154,7 @@ Item {
                             required property var modelData
                             radius: 4; height: 16; width: marcaTxt.implicitWidth + 10
                             color: modelData.color
-                            Text { id: marcaTxt; anchors.centerIn: parent; text: modelData.nombre; color: "white"
+                            Text { id: marcaTxt; anchors.centerIn: parent; text: modelData.nombre; color: Theme.textoEnVideo
                                    font { pixelSize: 10; weight: Font.DemiBold } }
                         }
                     }
@@ -170,7 +170,7 @@ Item {
                     anchors { left: parent.left; top: parent.top; margins: 6 }
                     radius: 4; height: 18; width: progTxt.implicitWidth + 12
                     color: parent.tono !== "" ? parent.tono : "transparent"
-                    Text { id: progTxt; anchors.centerIn: parent; text: (Studio.frames.rotulos[modelData] || modelData.replace(/^(entrada|escena):/, "")); color: "white"
+                    Text { id: progTxt; anchors.centerIn: parent; text: (Studio.frames.rotulos[modelData] || modelData.replace(/^(entrada|escena):/, "")); color: Theme.textoEnVideo
                            font { pixelSize: 11; weight: Font.DemiBold } }
                 }
             }
@@ -182,12 +182,12 @@ Item {
                 visible: wall.vumetros && f !== "" && db > -90
                 anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: 6 }
                 width: 6; radius: 3; z: 3
-                color: Qt.rgba(0, 0, 0, 0.5)
+                color: Theme.sobreVideo(0.5)
                 Rectangle {
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                     height: parent.height * Math.max(0, Math.min(1, (vum.db + 60) / 60))
                     radius: 3
-                    color: vum.db > -3 ? "#e53935" : vum.db > -12 ? "#ffb300" : "#2ecc71"
+                    color: vum.db > -3 ? Theme.alarmaMal : vum.db > -12 ? Theme.amber : Theme.ok
                 }
             }
             // Cuenta regresiva del medio que está al aire (roja en los últimos 10 s).
@@ -196,14 +196,14 @@ Item {
                                                                           (modelData === "program" && (Studio.salidas.mediosAlAire || []).length > 0))
                 visible: !!m && wall.operador
                 anchors { right: parent.right; top: parent.top; margins: 8 }
-                radius: 8; height: 30; width: cuenta.implicitWidth + 16; z: 3
-                color: m ? Theme.colorDeEstado(m.estado, Qt.rgba(0, 0, 0, 0.6)) : Qt.rgba(0, 0, 0, 0.6)
+                radius: Theme.redondeo(8); height: 30; width: cuenta.implicitWidth + 16; z: 3
+                color: m ? Theme.colorDeEstado(m.estado, Theme.sobreVideo(0.6)) : Theme.sobreVideo(0.6)
                 Text {
                     id: cuenta
                     anchors.centerIn: parent
                     readonly property int r: parent.m ? parent.m.restante_s : 0
                     text: "−" + Theme.mmss(r)
-                    color: "white"; font.pixelSize: 16; font.weight: Font.DemiBold; font.family: Theme.mono
+                    color: Theme.textoEnVideo; font.pixelSize: 16; font.weight: Font.DemiBold; font.family: Theme.mono
                 }
             }
             // El marco de cada cuadro (multiview).
@@ -215,14 +215,14 @@ Item {
             Rectangle {
                 visible: wall.layout === "pip" && index > 0
                 anchors.fill: parent; color: "transparent"
-                border { color: Qt.rgba(1, 1, 1, 0.35); width: 1 }
+                border { color: Theme.velo(0.35); width: 1 }
             }
             Rectangle {
                 visible: wall.labels
                 anchors { left: parent.left; bottom: parent.bottom; margins: 8 }
-                radius: 8; height: lbl.implicitHeight + 8; width: lbl.implicitWidth + 16; z: 3
-                color: Qt.rgba(0, 0, 0, 0.55)
-                Text { id: lbl; anchors.centerIn: parent; text: (Studio.frames.rotulos[modelData] || modelData.replace(/^(entrada|escena):/, "")); color: "white"
+                radius: Theme.redondeo(8); height: lbl.implicitHeight + 8; width: lbl.implicitWidth + 16; z: 3
+                color: Theme.sobreVideo(0.55)
+                Text { id: lbl; anchors.centerIn: parent; text: (Studio.frames.rotulos[modelData] || modelData.replace(/^(entrada|escena):/, "")); color: Theme.textoEnVideo
                        font.pixelSize: Math.max(9, wall.tamEtiqueta * wall.escala) }
             }
         }

@@ -102,3 +102,25 @@ nada que compilar casi no rehace nada, y cada paso dice qué salteó y por qué
 
 ``SIN_CACHE=1`` hace todo de cero (``make publicar`` lo pone solo, y llega a Docker).
 Si algo raro pasa con un atajo, ``SIN_CACHE=1`` y listo.
+
+Llevar un arreglo a la PC de Windows
+------------------------------------
+
+De más rápido a más lento. Ninguno de los tres corre los tests: son para probar a mano; lo que
+se publica sale siempre de ``make publicar`` o del CI completo.
+
+1. **En la PC misma** (``tools/ci/compilar-en-notebook.sh``, desde la Mac): compila en el WSL
+   de la PC y deja el programa en su carpeta de prueba, sin ``.zip`` y sin mandarlo por la red.
+   La primera vez, ``sembrar`` le copia lo que ya compiló la Mac. No usarlo mientras se mide en
+   esa PC: la compilación ocupa todos los núcleos (``parar`` la corta y después sigue de ahí)::
+
+     BA_NOTEBOOK=usuario@ip tools/ci/compilar-en-notebook.sh sembrar
+     BA_NOTEBOOK=usuario@ip tools/ci/compilar-en-notebook.sh compilar
+
+2. **En la Mac**, con Docker: ``make paquete-windows-rapido`` deja
+   ``dist/…-windows-x64-prueba.zip``.
+3. **En GitHub**: *Actions → CI → Run workflow*, con la casilla «Solo el .zip de Windows».
+
+Los tres usan ``SOLO_PROGRAMA=1`` (``BA_SOLO_PROGRAMA`` de CMake): los ejecutables ``test_*`` y
+``bench_*`` no se compilan. El resto se compila con las mismas banderas, así que ir y volver
+entre el paquete rápido y el completo no recompila el programa.

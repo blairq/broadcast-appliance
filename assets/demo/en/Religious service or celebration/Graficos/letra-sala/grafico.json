@@ -1,0 +1,123 @@
+{
+  "nombre": "Room lyrics",
+  "versiones": [
+    "iglesias"
+  ],
+  "categoria": "Services",
+  "descripcion": "What is being sung or read, full screen, for the projector or TV in the room. It fills itself in with today's songs and readings.",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionMs": 600,
+  "cambio": {
+    "duracion": 400
+  },
+  "parametros": [
+    {
+      "clave": "texto",
+      "titulo": "Lyrics",
+      "tipo": "texto",
+      "porDefecto": "First verse\nSecond verse",
+      "ayuda": "One line per verse. Empty leaves the background still."
+    },
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The song, or who is reading and what. Can be empty."
+    },
+    {
+      "clave": "sigue",
+      "titulo": "What's next",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The first line of what comes next, small, at the bottom."
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Background",
+      "tipo": "color",
+      "porDefecto": "#000000",
+      "ayuda": "Dark reads better in a room with the lights on."
+    },
+    {
+      "clave": "letra",
+      "titulo": "Text color",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "It must contrast with the background: people read it from the back row."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "porDefecto": "#d9ad4f",
+      "ayuda": "For the title and for what is happening now."
+    },
+    {
+      "clave": "tamano",
+      "titulo": "Text size",
+      "tipo": "numero",
+      "porDefecto": 84,
+      "minimo": 40,
+      "maximo": 160,
+      "ayuda": "If a line does not fit, it shrinks by itself."
+    },
+    {
+      "clave": "alineacion",
+      "titulo": "Alignment",
+      "tipo": "texto",
+      "porDefecto": "centro",
+      "ayuda": "centro (center) or izquierda (left)."
+    },
+    {
+      "clave": "lugar",
+      "titulo": "Position",
+      "tipo": "texto",
+      "porDefecto": "centro",
+      "ayuda": "centro (center) or abajo (bottom), if something in front covers it."
+    },
+    {
+      "clave": "tipografia",
+      "titulo": "Typeface",
+      "tipo": "texto",
+      "porDefecto": "sans",
+      "ayuda": "sans or serif."
+    },
+    {
+      "clave": "mayusculas",
+      "titulo": "All caps",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si (yes) or no."
+    },
+    {
+      "clave": "credito",
+      "titulo": "Credit",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Title, author and licence, small, below the first verse."
+    },
+    {
+      "clave": "imagen",
+      "titulo": "Resting picture",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "The file shown while there are no lyrics. Empty leaves the background."
+    },
+    {
+      "clave": "negro",
+      "titulo": "Black",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si (yes) or no."
+    }
+  ],
+  "acciones": [
+    {
+      "icono": "◐",
+      "titulo": "Readable from the back",
+      "prompt": "The projector text cannot be read from the back row: make it larger and give the colors more contrast, with the oficio tool, action sala."
+    }
+  ]
+}

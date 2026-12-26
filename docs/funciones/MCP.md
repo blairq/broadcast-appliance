@@ -39,12 +39,12 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 
 <!-- registro: lo genera tools/docs/mcp-inventario.py --desde-codigo; no se edita a mano -->
 
-**864 herramientas** en 56 categorías: 289 de lectura, 507 de escritura, 50 de aire y 18 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
+**877 herramientas** en 58 categorías: 291 de lectura, 513 de escritura, 54 de aire y 19 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
 
 | Categoría | Herramientas | Lectura | Escritura | Aire | Interfaz |
 |---|---:|---:|---:|---:|---:|
 | Agentes automáticos (`agentes`) | 41 | 13 | 28 | 0 | 0 |
-| Disparadores (alertas) (`alertas`) | 13 | 5 | 8 | 0 | 0 |
+| Disparadores (alertas) (`alertas`) | 14 | 5 | 9 | 0 | 0 |
 | Asamblea (preparar la sesión) (`asamblea`) | 3 | 1 | 2 | 0 | 0 |
 | Pestaña Asistente (`asistente`) | 7 | 2 | 5 | 0 | 0 |
 | Audio (`audio`) | 13 | 4 | 8 | 1 | 0 |
@@ -72,12 +72,14 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 | Histórico (`historico`) | 6 | 1 | 5 | 0 | 0 |
 | Documentos de identidad (`identidad`) | 2 | 2 | 0 | 0 | 0 |
 | Imágenes y video (visión) (`imagenes`) | 11 | 10 | 1 | 0 | 0 |
-| Interfaz de la app (`interfaz`) | 14 | 3 | 2 | 0 | 9 |
+| Interfaz de la app (`interfaz`) | 15 | 3 | 2 | 0 | 10 |
 | Carruseles de láminas (`laminas`) | 10 | 4 | 6 | 0 | 0 |
 | Línea de tiempo del evento (`linea`) | 26 | 7 | 10 | 9 | 0 |
 | Medios (imágenes, videos, música) (`medios`) | 8 | 4 | 4 | 0 | 0 |
+| Micrófonos de mesa (`microfonos`) | 6 | 1 | 3 | 2 | 0 |
+| La herramienta de esta versión (`oficio`) | 1 | 0 | 1 | 0 | 0 |
 | Hablar con el operador (`operador`) | 5 | 2 | 3 | 0 | 0 |
-| Modo oradores (`oradores`) | 29 | 6 | 21 | 2 | 0 |
+| Modo oradores (`oradores`) | 32 | 7 | 22 | 3 | 0 |
 | La gente del evento (`padron`) | 7 | 2 | 5 | 0 | 0 |
 | Pantallas externas (`pantallas`) | 23 | 7 | 14 | 0 | 2 |
 | Plugins de Python (`plugins`) | 18 | 7 | 10 | 0 | 1 |
@@ -89,7 +91,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 | Registro (`registro`) | 5 | 2 | 3 | 0 | 0 |
 | Personas y rostros (`rostros`) | 10 | 5 | 5 | 0 | 0 |
 | Conferencia (videollamada con invitados) (`sala`) | 56 | 23 | 29 | 4 | 0 |
-| Salidas (`salidas`) | 24 | 6 | 13 | 5 | 0 |
+| Salidas (`salidas`) | 25 | 6 | 13 | 6 | 0 |
 | Banca virtual (sesión remota) (`sesion`) | 19 | 5 | 14 | 0 | 0 |
 | Sistema (`sistema`) | 14 | 5 | 8 | 1 | 0 |
 | Tiempos del pipeline (`tiempos`) | 10 | 6 | 4 | 0 | 0 |
@@ -130,6 +132,9 @@ Las de **aire** (con la transmisión o la grabación andando, si las pide algo a
 | `linea_reenganchar` | siempre | vuelve a poner al aire la escena del paso |
 | `linea_repetir` | siempre | vuelve a entrar el paso al aire |
 | `linea_soltar` | siempre | suelta el HOLD tras un corte: lo que se pasó de hora entra solo |
+| `microfonos_palabra` | siempre | cambia quién tiene la palabra: su nombre y su cámara salen en pantalla |
+| `microfonos_seguir` | siempre | hace que un micrófono que se abre en la sala cambie la cámara y el nombre que se ven |
+| `ocultar_rostros` | al cambiar | cambia qué caras se ven en lo que se transmite |
 | `participant_kick` | siempre | saca a un invitado de la conferencia |
 | `participant_talk` | siempre | abre o cierra el micrófono de un invitado |
 | `preview_al_aire` | siempre | pasa el preview al aire |
@@ -145,6 +150,7 @@ Las de **aire** (con la transmisión o la grabación andando, si las pide algo a
 | `scene_cut` | siempre | corta la armada al aire |
 | `scene_delete` | siempre | borra una escena |
 | `scene_switch` | siempre | cambia la escena al aire |
+| `sesion_accion` | siempre | abre, tapa o destapa la sesion que sale al aire |
 | `settings_set` | ajustes que cortan | cambia ajustes (los de video reinician el motor y los de gateway la conferencia: cortan) |
 | `source_remove` | siempre | borra una fuente (puede estar al aire) |
 | `speaker_on_air` | sacar del aire | pone o saca oradores del aire |
@@ -257,6 +263,9 @@ DSK (`dsk_*`), `banca_al_aire`, `foto_programa`, y las de escenas que toman «la
 escena al aire» cuando no se les dice `scene` (pasales `scene`). Las de audio
 que ya usaban `salida` para otra cosa (`audio_patch`, `audio_output_set`,
 `video_cable`) no cambian.
+
+`ocultar_rostros` tapa las caras en lo que se transmite, por todas las salidas a la vez
+([OCULTAR-ROSTROS](OCULTAR-ROSTROS.md)).
 
 ## Conectar las cuentas (YouTube, Twitch, Facebook)
 

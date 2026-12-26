@@ -1,0 +1,17 @@
+{
+  "id": "avisar-afuera",
+  "nombre": "Avisar afuera",
+  "descripcion": "Manda un mensaje (Telegram, correo o webhook) cuando una tele deja de contestar o la planilla de precios no se puede leer. Uno solo por problema, y otro cuando se arregla. / Sends a message when a TV stops answering or the price sheet can't be read.",
+  "version": "1.0",
+  "categoria": "datos",
+  "principal": "plugin.py",
+  "dependencias": [],
+  "herramientas": ["oficio", "notificador_listar", "notificador_enviar"],
+  "config": {
+    "local": "",
+    "minutos": 5,
+    "desde": "",
+    "hasta": "",
+    "idioma": "es"
+  }
+}

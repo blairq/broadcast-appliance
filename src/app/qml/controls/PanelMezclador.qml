@@ -89,11 +89,11 @@ Item {
     function indiceSalida(id) { for (let i = 0; i < todasSalidas.length; ++i) if (todasSalidas[i].id === id) return i; return -1 }
     function colorDestino(s) {
         if (!s) return Theme.accent
-        if (s.tipo === "pista") return s.id === "pista1" ? "#ef4444" : "#f59e0b"
-        if (s.tipo === "salida") return "#a78bfa"
-        if (s.tipo === "escucha") return "#22c55e"
-        if (s.tipo === "fisica") return "#38bdf8"
-        return "#14b8a6"
+        if (s.tipo === "pista") return s.id === "pista1" ? Theme.canalPrograma : Theme.canalPista
+        if (s.tipo === "salida") return Theme.canalSalida
+        if (s.tipo === "escucha") return Theme.canalEscucha
+        if (s.tipo === "fisica") return Theme.canalEquipo
+        return Theme.canalEntrada
     }
     function salidaDe(id) { for (let i = 0; i < todasSalidas.length; ++i) if (todasSalidas[i].id === id) return todasSalidas[i]; return null }
     function abreviar(s) {
@@ -145,9 +145,9 @@ Item {
         readonly property bool elegida: m.elegida === nombre
         width: 92
         height: parent ? parent.height : 400
-        radius: 12
-        color: elegida ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.035)
-        border.color: elegida ? Theme.accent : Qt.rgba(1, 1, 1, 0.08)
+        radius: Theme.redondeo(12)
+        color: elegida ? Theme.velo(0.09) : Theme.velo(0.035)
+        border.color: elegida ? Theme.accent : Theme.velo(0.08)
 
         ColumnLayout {
             anchors { fill: parent; margins: 6 }
@@ -230,11 +230,11 @@ Item {
                 Layout.fillWidth: true
                 spacing: 3
                 Boton { texto: "PFL"; on: Studio.mezcla.pfl === t.nombre && Studio.mezcla.pflModo === "pfl"
-                        colorOn: Theme.canalPfl; textoOn: "#1a1a1a"
+                        colorOn: Theme.canalPfl;
                         ayuda: qsTr("Escucharla sola en los auriculares, antes del fader (lo que entrega la entrada). Lo que ya iba ahí vuelve al soltarla")
                         alTocar: () => { Studio.mezcla.pflUi(t.nombre) } }
                 Boton { texto: "AFL"; on: Studio.mezcla.pfl === t.nombre && Studio.mezcla.pflModo === "afl"
-                        colorOn: Theme.canalPfl; textoOn: "#1a1a1a"
+                        colorOn: Theme.canalPfl;
                         ayuda: Studio.salidas.varias
                                ? qsTr("Escucharla sola en los auriculares con el fader y el mute de «%1». Lo que ya iba ahí vuelve al soltarla").arg(Studio.salidas.activaDatos.nombre || "")
                                : qsTr("Escucharla sola en los auriculares con su fader y su mute. Lo que ya iba ahí vuelve al soltarla")
@@ -281,7 +281,7 @@ Item {
                     delegate: Rectangle {
                         required property string modelData
                         readonly property var s: m.salidaDe(modelData)
-                        width: chipTxt.implicitWidth + 8; height: 16; radius: 8
+                        width: chipTxt.implicitWidth + 8; height: 16; radius: Theme.redondeo(8)
                         color: Qt.alpha(m.colorDestino(s), 0.25)
                         border.color: m.colorDestino(s)
                         Text { id: chipTxt; anchors.centerIn: parent; text: m.abreviar(parent.s); color: Theme.text
@@ -316,25 +316,25 @@ Item {
             anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; bottom: parent.bottom
                       topMargin: perilla.height / 2; bottomMargin: perilla.height / 2 }
             width: 4; radius: 2
-            color: Qt.rgba(0, 0, 0, 0.6)
-            border.color: Qt.rgba(1, 1, 1, 0.08)
+            color: Theme.hueco(0.6)
+            border.color: Theme.velo(0.08)
         }
         Rectangle { // la marca de 0 dB
             x: 2; width: parent.width - 4; height: 1
             y: fd.aY(0) + perilla.height / 2
-            color: Qt.rgba(1, 1, 1, 0.35)
+            color: Theme.velo(0.35)
         }
         Rectangle {
             id: perilla
             width: parent.width; height: 16; radius: 3
             y: fd.aY(fd.mostrado)
             gradient: Gradient {
-                GradientStop { position: 0.0; color: "#d4d4d8" }
-                GradientStop { position: 0.45; color: "#a1a1aa" }
-                GradientStop { position: 0.5; color: "#f4f4f5" }
-                GradientStop { position: 1.0; color: "#71717a" }
+                GradientStop { position: 0.0; color: Theme.perillaClara }
+                GradientStop { position: 0.45; color: Theme.perillaMedia }
+                GradientStop { position: 0.5; color: Theme.perillaBrillo }
+                GradientStop { position: 1.0; color: Theme.perillaOscura }
             }
-            border.color: Qt.rgba(0, 0, 0, 0.5)
+            border.color: Theme.sobreVideo(0.5)
         }
         MouseArea {
             anchors.fill: parent
@@ -368,13 +368,13 @@ Item {
         property string texto
         property bool on: false
         property color colorOn: Theme.accent
-        property color textoOn: "white" // oscuro sobre colores claros (el amarillo del PFL)
+        readonly property color textoOn: Theme.sobre(colorOn)
         property string ayuda
         property var alTocar: null
         Layout.fillWidth: true
         height: 20; radius: 5
-        color: on ? colorOn : Qt.rgba(1, 1, 1, 0.07)
-        border.color: on ? Qt.lighter(colorOn, 1.3) : Qt.rgba(1, 1, 1, 0.12)
+        color: on ? colorOn : Theme.velo(0.07)
+        border.color: on ? Qt.lighter(colorOn, 1.3) : Theme.velo(0.12)
         Text { anchors.centerIn: parent; text: b.texto; color: b.on ? b.textoOn : Theme.textDim
                font { family: Theme.font; pixelSize: 9; weight: Font.Bold } }
         HoverHandler { id: bHov; cursorShape: Qt.PointingHandCursor }
@@ -392,9 +392,9 @@ Item {
         readonly property real db: g.volumenDb !== undefined ? Math.max(-60, g.volumenDb) : 0
         width: 64
         height: parent ? parent.height : 400
-        radius: 12
-        color: Qt.rgba(1, 0.42, 0.17, 0.06)
-        border.color: Qt.rgba(1, 0.42, 0.17, 0.35)
+        radius: Theme.redondeo(12)
+        color: Qt.alpha(Theme.accent, 0.06)
+        border.color: Qt.alpha(Theme.accent, 0.35)
         ColumnLayout {
             anchors { fill: parent; margins: 6 }
             spacing: 5
@@ -450,9 +450,9 @@ Item {
         readonly property int filas: Math.max(1, Math.floor(grilla.height / 26))
         width: Math.max(110, 12 + 24 + Math.ceil(miembros.length / filas) * 38) // márgenes + el VCA parado + las casillas
         height: parent ? parent.height : 400
-        radius: 12
-        color: Qt.rgba(1, 1, 1, 0.035)
-        border.color: Qt.rgba(1, 0.42, 0.17, 0.35)
+        radius: Theme.redondeo(12)
+        color: Theme.velo(0.035)
+        border.color: Qt.alpha(Theme.accent, 0.35)
         ColumnLayout {
             anchors { fill: parent; margins: 6 }
             spacing: 5
@@ -528,7 +528,7 @@ Item {
                             readonly property bool muda: !!(m.tiras[modelData] || {}).mute
                             readonly property real pico: m.nv(m.nE, m.entradas.indexOf(modelData), 0)
                             width: 34; height: 22; radius: 5
-                            color: muda ? Theme.canalMute : Qt.rgba(0.24, 0.86, 0.59, Math.max(0.08, Math.min(0.85, (pico + 50) / 50)))
+                            color: muda ? Theme.canalMute : Qt.alpha(Theme.ok, Math.max(0.08, Math.min(0.85, (pico + 50) / 50)))
                             Text {
                                 anchors.centerIn: parent
                                 // Su número; si el nombre no lo tiene, su lugar en el grupo.
@@ -554,8 +554,8 @@ Item {
         readonly property int i: m.indiceSalida(modelData.id)
         readonly property real ret: Math.max(m.nv(m.nS, i, 4), m.nv(m.nS, i, 5))
         width: 62
-        radius: 12
-        color: Qt.rgba(1, 1, 1, 0.035)
+        radius: Theme.redondeo(12)
+        color: Theme.velo(0.035)
         border.color: Qt.alpha(m.colorDestino(modelData), 0.6)
         ColumnLayout {
             anchors { fill: parent; margins: 6 }
@@ -603,7 +603,7 @@ Item {
                 ToolTip.visible: hovered; ToolTip.delay: 400
                 ToolTip.text: qsTr("Medir la sala con barridos (varios puntos, micrófonos sin calibrar incluidos), ver modos y reverberación, y ecualizar.")
             }
-            Rectangle { width: 1; height: 22; color: Qt.rgba(1, 1, 1, 0.12); visible: m.pestana === "consola" }
+            Rectangle { width: 1; height: 22; color: Theme.velo(0.12); visible: m.pestana === "consola" }
             Text {
                 visible: m.pestana === "consola"
                 text: qsTr("%n entrada", "", m.entradas.length) + " · " + qsTr("%n salida", "", m.salidas.length)
@@ -781,7 +781,7 @@ Item {
                     color: Theme.textFaint
                 }
             }
-            Rectangle { Layout.fillHeight: true; width: 1; color: Qt.rgba(1, 1, 1, 0.1) }
+            Rectangle { Layout.fillHeight: true; width: 1; color: Theme.velo(0.1) }
 
             // Programa: la salida que importa, ancha y con su loudness.
             Rectangle {
@@ -790,13 +790,13 @@ Item {
                 readonly property var obj: m.lu.objetivo || ({})
                 Layout.fillHeight: true
                 Layout.preferredWidth: 196
-                radius: 12
-                color: Qt.rgba(1, 1, 1, 0.045)
-                border.color: "#ef4444"
+                radius: Theme.redondeo(12)
+                color: Theme.velo(0.045)
+                border.color: Theme.canalPrograma
                 ColumnLayout {
                     anchors { fill: parent; margins: 8 }
                     spacing: 6
-                    Text { text: qsTr("PROGRAMA"); color: "#ef4444"; Layout.alignment: Qt.AlignHCenter
+                    Text { text: qsTr("PROGRAMA"); color: Theme.canalPrograma; Layout.alignment: Qt.AlignHCenter
                            font { family: Theme.font; pixelSize: 12; weight: Font.Bold; letterSpacing: 1 } }
                     RowLayout {
                         Layout.fillWidth: true
@@ -858,9 +858,9 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: m.matrizAbierta ? Math.max(300, m.height * 0.5) : 0
             visible: m.matrizAbierta && m.pestana === "consola"
-            radius: 12
-            color: Qt.rgba(1, 1, 1, 0.03)
-            border.color: Qt.rgba(1, 1, 1, 0.08)
+            radius: Theme.redondeo(12)
+            color: Theme.velo(0.03)
+            border.color: Theme.velo(0.08)
             clip: true
             Behavior on Layout.preferredHeight { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             MatrizAudio {

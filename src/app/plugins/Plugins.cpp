@@ -10,6 +10,7 @@
 #include "net/Descargas.hpp"
 
 #include <QPointer>
+#include "Permisos.hpp"
 #include "Piezas.hpp" // motor::resondearSinAviso
 #include "control/BusEventos.hpp"
 #include "plugins/Hijo.hpp"
@@ -234,7 +235,7 @@ json Plugins::leerActivos() const {
 void Plugins::guardarActivos() const {
     json activos = json::array();
     for (const auto& [id, pr] : procesos_)
-        if (pr->estado != "apagado") activos.push_back(id);
+        if (pr->estado != "apagado" && !porHoy_.contains(id)) activos.push_back(id);
     config::guardar(config_, {{"activos", activos}});
 }
 
@@ -1276,6 +1277,12 @@ void Plugins::recibir(const std::string& id, const json& m) {
                     }
                 res = json::parse(texto, nullptr, false);
                 if (res.is_discarded()) res = texto;
+                // Una foto (foto_fuente, foto_programa…): sin esto le llegaba solo su epígrafe.
+                for (const auto& c : r.value("content", json::array()))
+                    if (c.value("type", "") == "image") {
+                        res = {{"texto", texto}, {"imagen", c.value("data", std::string())}, {"tipo", c.value("mimeType", std::string())}};
+                        break;
+                    }
             }
             if (error) {
                 out["ok"] = false;
@@ -1572,7 +1579,8 @@ json camarasGstImpl() {
     if (video::iniciarGStreamer()) {
         GstDeviceMonitor* mon = gst_device_monitor_new();
         gst_device_monitor_add_filter(mon, "Video/Source", nullptr);
-        gst_device_monitor_add_filter(mon, "Audio/Source", nullptr);
+        // macOS: con el permiso sin contestar, enumerar los micrófonos no vuelve.
+        if (ba::motor::permisoContestado(ba::motor::Permiso::Microfono)) gst_device_monitor_add_filter(mon, "Audio/Source", nullptr);
         if (gst_device_monitor_start(mon)) {
             ba::motor::resondearSinAviso(); // lo enchufado con la app abierta (macOS no avisa)
             GList* lista = gst_device_monitor_get_devices(mon);
@@ -1762,7 +1770,17 @@ QVariantMap Plugins::equiposQml() const {
 QString Plugins::carpetaTexto() const { return q(carpeta_); }
 bool Plugins::hayPython() const { return fs::exists(python()); }
 
+void Plugins::prenderPorHoy(const QString& id) {
+    const std::string n = id.toStdString();
+    const auto it = procesos_.find(n);
+    if (it != procesos_.end() && it->second->estado == "corriendo") return; // ya anda: queda como lo dejaron
+    prender(id, true);
+    porHoy_.insert(n);
+    guardarActivos();
+}
+
 void Plugins::prender(const QString& id, bool activo) {
+    porHoy_.erase(id.toStdString());
     activar(id.toStdString(), activo, [this, id, activo](json e) {
         if (activo && e.value("estado", "") != "corriendo")
             avisar(ba::i18n::llenar(ba::i18n::traducir("plugins", "El plugin «%1» no arrancó: %2"), {id.toStdString(), e.value("error", ba::i18n::traducir("plugins", "mirá su registro"))}),

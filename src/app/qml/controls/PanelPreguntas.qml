@@ -102,7 +102,7 @@ Item {
             width: ListView.view.width
             height: cuerpo.implicitHeight + 18
             radius: Theme.radiusSmall
-            color: Qt.rgba(1, 1, 1, 0.04)
+            color: Theme.velo(0.04)
             // La que está al aire se ve de lejos: es la que se está
             // preguntando AHORA y no puede confundirse con las demás.
             border.color: fila.modelData.estado === "al_aire" ? Theme.live

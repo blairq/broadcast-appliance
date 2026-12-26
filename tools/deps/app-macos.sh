@@ -176,10 +176,12 @@ BROADCAST APPLIANCE PARA macOS (Apple Silicon, macOS 13.3 o más nuevo)
    grabaciones y los modelos: para llevarla a otra Mac, llevá las dos cosas.
    No lo abras desde este disco (.dmg): ahí es de solo lectura.
 
-2. La PRIMERA vez: clic derecho sobre BroadcastAppliance -> Abrir -> Abrir.
-   El programa no está firmado con un certificado de Apple, así que un doble
-   clic muestra "no se puede verificar el desarrollador". Después de abrirlo
-   así una vez, se abre normalmente.
+2. La PRIMERA vez macOS lo bloquea, porque el programa no está firmado con un
+   certificado de Apple. Abrilo con doble clic, cerrá el aviso y andá a
+   Ajustes del Sistema -> Privacidad y seguridad: abajo, al lado de
+   BroadcastAppliance, elegí "Abrir igualmente" y confirmá. En macOS 14 o
+   anterior también sirve clic derecho -> Abrir -> Abrir. Después de esa vez,
+   se abre normalmente.
    (Alternativa por terminal:  xattr -dr com.apple.quarantine /Applications/BroadcastAppliance.app)
 
 3. macOS pide permiso para la cámara, el micrófono y la red local: aceptalos.
@@ -201,10 +203,11 @@ BROADCAST APPLIANCE FOR macOS (Apple Silicon, macOS 13.3 or newer)
    the recordings and the models: to take it to another Mac, take both.
    Don't open it from this disk (.dmg): it's read-only.
 
-2. The FIRST time: right-click BroadcastAppliance -> Open -> Open.
-   The program isn't signed with an Apple certificate, so a double-click
-   shows "the developer cannot be verified". Once you've opened it this way,
-   it opens normally from then on.
+2. The FIRST time macOS blocks it, because the program isn't signed with an
+   Apple certificate. Double-click it, close the warning and go to System
+   Settings -> Privacy & Security: at the bottom, next to BroadcastAppliance,
+   choose "Open Anyway" and confirm. On macOS 14 or earlier, right-click ->
+   Open -> Open also works. After that first time, it opens normally.
    (Or from a terminal:  xattr -dr com.apple.quarantine /Applications/BroadcastAppliance.app)
 
 3. macOS asks for permission to use the camera, the microphone and the local
@@ -216,8 +219,32 @@ app (not inside it: that way the app stays sealed and macOS doesn't verify it
 again or ask for the permissions again). The full instructions are in
 Contents/Resources/README.txt (in Spanish: Contents/Resources/LEEME.txt).
 TXT
+# Los dos Léeme, con el nombre de esta versión (el de la .app: de ahí sale también el de sus datos).
+python3 -I - "$(basename "$APP" .app)" "$NOMBRE" "$STAGE/Leeme primero.txt" "$STAGE/Read me first.txt" <<'PY'
+import sys
+
+app, nombre, *archivos = sys.argv[1:]
+for a in archivos:
+    with open(a, encoding="utf-8") as f:
+        titulo, raya, *resto = f.read().replace("BroadcastAppliance", app).split("\n")
+    titulo = titulo.replace("BROADCAST APPLIANCE", nombre.upper())
+    with open(a, "w", encoding="utf-8") as f:
+        f.write("\n".join([titulo, "=" * len(titulo), *resto]))
+PY
 rm -f "$DMG"
 log "armando $(basename "$DMG")"
-hdiutil create -quiet -volname "$NOMBRE" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" ||
+# APFS y no HFS+: HFS+ guarda los nombres con tilde de otra forma («Clase híbrida»), y la firma
+# daba esos archivos por faltantes y sobrantes: adentro del .dmg la .app ya no verificaba.
+hdiutil create -quiet -volname "$NOMBRE" -srcfolder "$STAGE" -fs APFS -format UDZO -ov "$DMG" ||
     morir "hdiutil no pudo armar el .dmg"
+# La firma, en lo que se entrega: la .app de adentro del .dmg.
+MONTADO="$STAGE.montado"
+mkdir -p "$MONTADO"
+trap 'hdiutil detach -quiet -force "$MONTADO" 2>/dev/null || true; rmdir "$MONTADO" 2>/dev/null || true; rm -rf "$STAGE"' EXIT
+hdiutil attach -quiet -readonly -nobrowse -mountpoint "$MONTADO" "$DMG" || morir "el .dmg no se puede abrir"
+if ! codesign --verify --strict "$MONTADO/$(basename "$APP")"; then
+    hdiutil detach -quiet -force "$MONTADO" || true
+    rm -f "$DMG"
+    morir "la firma de la .app no verifica adentro del .dmg"
+fi
 log "listo: $DMG ($(du -sh "$DMG" | cut -f1))"

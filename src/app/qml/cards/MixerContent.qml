@@ -121,7 +121,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 height: 16; radius: 5
-                color: Qt.rgba(1, 1, 1, 0.06)
+                color: Theme.velo(0.06)
                 // La clave («pico», «ppm», «vu») no se traduce: solo su etiqueta.
                 Text { anchors.centerIn: parent; text: Studio.mezcla.balistica === "pico" ? qsTr("PICO") : Studio.mezcla.balistica.toUpperCase(); color: Theme.textDim; font { pixelSize: 9; weight: Font.Bold } }
                 MouseArea {
@@ -168,7 +168,7 @@ Item {
             GlassButton { compact: true; text: qsTr("Reset"); onClicked: Studio.emision.resetLoudnessUi(Studio.salidas.activa)
                           ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Vuelve a cero el integrado y el LRA (arranca solo al transmitir o grabar)") }
         }
-        Rectangle { width: 1; Layout.fillHeight: true; color: Qt.rgba(1, 1, 1, 0.1) }
+        Rectangle { width: 1; Layout.fillHeight: true; color: Theme.velo(0.1) }
 
         ListView {
             id: canales
@@ -296,7 +296,7 @@ Item {
                         Rectangle {
                             visible: tira.primeroDeGrupo
                             width: 22; height: 16; radius: 5
-                            color: grMa.containsMouse ? Theme.accent : Qt.rgba(0.12, 0.13, 0.16, 1)
+                            color: grMa.containsMouse ? Theme.accent : Theme.paletaBoton
                             border { width: 1; color: Theme.accentSoft }
                             Text { anchors.centerIn: parent; text: tira.compacto ? "+" : "−"; color: Theme.text; font { pixelSize: 12; weight: Font.Bold } }
                             MouseArea {
@@ -325,8 +325,8 @@ Item {
                     }
                     Rectangle {
                         Layout.fillWidth: true
-                        height: 22; radius: 8
-                        color: muted ? Theme.canalMute : Qt.rgba(1, 1, 1, 0.08)
+                        height: 22; radius: Theme.redondeo(8)
+                        color: muted ? Theme.canalMute : Theme.velo(0.08)
                         Text { anchors.centerIn: parent; text: muted ? qsTr("MUDO") : qsTr("M", "botón de silenciar un canal"); color: Theme.text; font { pixelSize: 10; weight: Font.Bold } }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Studio.mixer.setMuted(name, !muted) }
                     }
@@ -335,9 +335,9 @@ Item {
                     Rectangle {
                         readonly property bool on: Studio.mezcla.pfl === name && Studio.mezcla.pflModo === "pfl"
                         Layout.fillWidth: true
-                        height: 18; radius: 6
-                        color: on ? Theme.canalPfl : Qt.rgba(1, 1, 1, 0.05)
-                        Text { anchors.centerIn: parent; text: "PFL"; color: parent.on ? "#1a1a1a" : Theme.textFaint; font { pixelSize: 9; weight: Font.Bold } }
+                        height: 18; radius: Theme.redondeo(6)
+                        color: on ? Theme.canalPfl : Theme.velo(0.05)
+                        Text { anchors.centerIn: parent; text: "PFL"; color: parent.on ? Theme.sobre(Theme.canalPfl) : Theme.textFaint; font { pixelSize: 9; weight: Font.Bold } }
                         MouseArea {
                             id: pflMa
                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor; hoverEnabled: true
@@ -350,8 +350,8 @@ Item {
                     Rectangle {
                         readonly property bool on: Studio.escenas.afvFuentes.indexOf(name) >= 0
                         Layout.fillWidth: true
-                        height: 18; radius: 6
-                        color: on ? Theme.canalAfv : Qt.rgba(1, 1, 1, 0.05)
+                        height: 18; radius: Theme.redondeo(6)
+                        color: on ? Theme.canalAfv : Theme.velo(0.05)
                         Text { anchors.centerIn: parent; text: "AFV"; color: parent.on ? Theme.text : Theme.textFaint; font { pixelSize: 9; weight: Font.Bold } }
                         MouseArea {
                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -366,8 +366,8 @@ Item {
                         id: sincBtn
                         readonly property int ms: retardoMs
                         Layout.fillWidth: true
-                        height: 18; radius: 6
-                        color: ms !== 0 ? Theme.canalSinc : Qt.rgba(1, 1, 1, 0.05)
+                        height: 18; radius: Theme.redondeo(6)
+                        color: ms !== 0 ? Theme.canalSinc : Theme.velo(0.05)
                         Text { anchors.centerIn: parent; text: sincBtn.ms !== 0 ? (sincBtn.ms > 0 ? "+" : "") + sincBtn.ms + " ms" : qsTr("SINC")
                                color: sincBtn.ms !== 0 ? Theme.text : Theme.textFaint; font { pixelSize: 9; weight: Font.Bold } }
                         MouseArea { id: sincMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; hoverEnabled: true
@@ -384,7 +384,7 @@ Item {
                         color: Theme.accent
                         visible: tarjeta.activeFocus && index === tarjeta.elegido
                     }
-                    Text { Layout.fillWidth: true; text: name; color: Theme.textDim; elide: Text.ElideRight
+                    Text { Layout.fillWidth: true; text: (Studio.conference.nombresVistos[name] || name); color: Theme.textDim; elide: Text.ElideRight
                            horizontalAlignment: Text.AlignHCenter; font.pixelSize: 10
                            font.bold: tarjeta.activeFocus && index === tarjeta.elegido
                            // Un clic: sincronizarla con su video (como el botón de abajo).
@@ -409,7 +409,7 @@ Item {
                         spacing: 4
                         Rectangle {
                             width: 22; height: 16; radius: 5
-                            color: abrMa.containsMouse ? Theme.accent : Qt.rgba(0.12, 0.13, 0.16, 1)
+                            color: abrMa.containsMouse ? Theme.accent : Theme.paletaBoton
                             border { width: 1; color: Theme.accentSoft }
                             Text { anchors.centerIn: parent; text: "+"; color: Theme.text; font { pixelSize: 12; weight: Font.Bold } }
                             MouseArea { id: abrMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -425,8 +425,8 @@ Item {
                     }
                     Rectangle {
                         Layout.fillWidth: true
-                        height: 22; radius: 8
-                        color: Qt.rgba(1, 1, 1, 0.08)
+                        height: 22; radius: Theme.redondeo(8)
+                        color: Theme.velo(0.08)
                         Text { anchors.centerIn: parent; text: qsTr("M todos"); color: Theme.text; font { pixelSize: 10; weight: Font.Bold } }
                         MouseArea {
                             id: todosMa
@@ -475,7 +475,7 @@ Item {
                             required property bool muted
                             width: 30; height: 20; radius: 5
                             color: muted ? Theme.canalMute
-                                         : Qt.rgba(0.24, 0.86, 0.59, Math.max(0.08, Math.min(0.85, (peakDb + 50) / 50)))
+                                         : Qt.alpha(Theme.ok, Math.max(0.08, Math.min(0.85, (peakDb + 50) / 50)))
                             Text {
                                 anchors.centerIn: parent
                                 // Su número; si el nombre no lo tiene («Remoto con la palabra»), su lugar en el grupo.
@@ -488,7 +488,7 @@ Item {
                                 onClicked: Studio.mixer.setMuted(casilla.name, !casilla.muted)
                             }
                             ToolTip.visible: casMa.containsMouse; ToolTip.delay: 400
-                            ToolTip.text: (casilla.muted ? qsTr("%1 · muda (un clic la silencia)") : qsTr("%1 (un clic la silencia)")).arg(casilla.name)
+                            ToolTip.text: (casilla.muted ? qsTr("%1 · muda (un clic la silencia)") : qsTr("%1 (un clic la silencia)")).arg((Studio.conference.nombresVistos[casilla.name] || casilla.name))
                         }
                     }
                 }

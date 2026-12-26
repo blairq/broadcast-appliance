@@ -1,0 +1,296 @@
+{
+ "nombre": "‹Mass›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Readings, hymns with lyrics on screen and homily, in order.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b442-g",
+   "nombre": "Before starting",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c440-g",
+     "tipo": "escena",
+     "texto": "Standby slate with the start time",
+     "datos": {
+      "escena": "Standby"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c441-g",
+     "tipo": "espera",
+     "texto": "Confirm everything is ready to start",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b446-g",
+   "nombre": "Introductory rites",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c443-g",
+     "tipo": "escena",
+     "texto": "On air: Altar",
+     "datos": {
+      "escena": "Altar"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c444-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: Entrance hymn",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c445-g",
+     "tipo": "nota",
+     "texto": "Greeting and penitential act",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b457-g",
+   "nombre": "Liturgy of the Word",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c447-g",
+     "tipo": "escena",
+     "texto": "On air: Lectern",
+     "datos": {
+      "escena": "Lectern"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c448-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Reader›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Reader›",
+       "cargo": "First reading",
+       "acento": "#8f2a4f",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c449-g",
+     "tipo": "nota",
+     "texto": "First reading",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c450-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: Psalm",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c451-g",
+     "tipo": "grafico",
+     "texto": "Lower third: ‹Reader›",
+     "datos": {
+      "fuente": "Lower third",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Reader›",
+       "cargo": "Second reading",
+       "acento": "#8f2a4f",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c452-g",
+     "tipo": "nota",
+     "texto": "Second reading",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c453-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: Alleluia",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c454-g",
+     "tipo": "nota",
+     "texto": "Gospel",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c455-g",
+     "tipo": "escena",
+     "texto": "On air: Altar",
+     "datos": {
+      "escena": "Altar"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c456-g",
+     "tipo": "nota",
+     "texto": "Homily",
+     "datos": {},
+     "duracionSeg": 720,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b463-g",
+   "nombre": "Liturgy of the Eucharist",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c458-g",
+     "tipo": "escena",
+     "texto": "On air: Altar",
+     "datos": {
+      "escena": "Altar"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c459-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: Offertory hymn",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c460-g",
+     "tipo": "nota",
+     "texto": "Consecration",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    },
+    {
+     "id": "c461-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: Communion hymn",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c462-g",
+     "tipo": "nota",
+     "texto": "Communion",
+     "datos": {},
+     "duracionSeg": 480,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b467-g",
+   "nombre": "Dismissal",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c464-g",
+     "tipo": "nota",
+     "texto": "Parish announcements and blessing",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    },
+    {
+     "id": "c465-g",
+     "tipo": "grafico",
+     "texto": "Lyrics: Recessional hymn",
+     "datos": {
+      "fuente": "Lyrics",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹First line›\n‹Second line›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c466-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

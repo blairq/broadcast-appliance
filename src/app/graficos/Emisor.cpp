@@ -3,6 +3,8 @@
 // ============================================================================
 #include "graficos/Emisor.hpp"
 
+#include "diag/Registro.hpp"
+
 #include <algorithm>
 #include <condition_variable>
 #include <deque>
@@ -183,7 +185,12 @@ class DibujoAire {
             return;
         }
         if (empezado) {
-            graficos::agregar(p.fuente, std::move(cuadros), fin);
+            // Si la fuente ya no lo toma, lo que quedó al aire es la primera tanda (en un gráfico que
+            // entra fundiéndose, casi transparente): que quede en el registro, no en silencio.
+            if (!graficos::agregar(p.fuente, std::move(cuadros), fin))
+                ba::diag::registro().linea(ba::diag::Nivel::Aviso, "graficos", 0,
+                                           QCoreApplication::translate("graficos", "un gráfico dejó de recibir cuadros a mitad de su entrada")
+                                               .toStdString());
             return;
         }
         if (cuadros.empty()) return;
@@ -342,6 +349,7 @@ struct Emisor::Impl {
         QJsonObject valores;
     };
     std::map<std::uint64_t, Ultimo> ultimos;
+    std::map<std::uint64_t, Ultimo> delOficio; ///< lo que llena un oficio
     CapasDeVideo capasVideo;
     /// Por fuente: el video que acompaña al gráfico que se está por ver (o que se ve).
     struct Video {
@@ -599,8 +607,18 @@ std::uint64_t Emisor::fuentePorNombre(const QString& nombre) const {
     return 0;
 }
 
-QString Emisor::mostrar(const QString& grafico, const QJsonObject& valores, std::uint64_t fuente,
-                        int duracionMs, bool repetir) {
+void Emisor::delOficio(std::uint64_t fuente, const QString& grafico, const QJsonObject& valores) {
+    if (grafico.isEmpty()) d_->delOficio.erase(fuente);
+    else d_->delOficio[fuente] = {grafico, valores};
+}
+
+QString Emisor::mostrar(const QString& grafico, const QJsonObject& pedidos, std::uint64_t fuente,
+                        int duracionMs, bool repetir, bool ganaOficio) {
+    emit pedido(fuente, pedidos);
+    QJsonObject valores = pedidos;
+    if (const auto o = d_->delOficio.find(fuente); o != d_->delOficio.end() && o->second.grafico == grafico)
+        for (auto it = o->second.valores.begin(); it != o->second.valores.end(); ++it)
+            if (ganaOficio || !valores.contains(it.key())) valores[it.key()] = it.value();
     if (duracionMs <= 0) duracionMs = ficha(grafico).value("duracionMs").toInt(2000);
     const QSize tam = tamanoDe(fuente);
     if (!tam.isValid()) return tr("esa fuente de gráfico ya no está en ninguna escena");

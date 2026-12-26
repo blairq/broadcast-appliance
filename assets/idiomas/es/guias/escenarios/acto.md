@@ -12,8 +12,8 @@ con nombres en pantalla, cierre. Para familias en la sala y online.
 
 ## Qué armar
 - Bloques del protocolo con sus cues: himno (video o música), discursos con zócalo, entrega.
-- Zócalo por egresado a partir de la lista (un gráfico con el nombre: un cue por nombre o una
-  lista que se va pasando).
+- Los nombres a partir de la lista: con `oficio` y `pegar`, si está esa herramienta (el guion lleva
+  un solo momento de entrega); si no, una cue de zócalo por nombre.
 - Escudo y logo como capa DSK; placas de título por momento.
 - Música para ingresos (playlist_crear) y pantallas del salón.
 

@@ -51826,6 +51826,16 @@ Datos (de %2): %3</source>
         <translation>驱动已隔离：%1</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>macOS pide permiso para el micrófono</source>
+        <translation>macOS 正在请求使用麦克风的权限</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Contestá el aviso de macOS, que puede estar detrás de esta ventana. Hasta entonces no se conectan los micrófonos ni las demás entradas de audio.</source>
+        <translation>请答复 macOS 的提示，它可能在此窗口后面。在此之前，麦克风和其他音频输入不会连接。</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>%1. No se vuelve a cargar solo; «Probar de nuevo» en Dispositivos y equipos → Drivers.</source>
         <translation>%1。不会再自动加载；在「设备 → 驱动」中点击「重新测试」。</translation>
@@ -55208,8 +55218,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+7"/>
-        <source>Generada por Broadcast Appliance el %1.</source>
-        <translation>由 Broadcast Appliance 于 %1 生成。</translation>
+        <source>Generada por %1 el %2.</source>
+        <translation>由 %1 于 %2 生成。</translation>
     </message>
     <message>
         <location filename="../src/app/evento/Corrida.cpp" line="+970"/>
@@ -56602,8 +56612,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+83"/>
-        <source>registro: atención remota %1 («%2») conectada desde %3</source>
-        <translation>签到：远程协助 %1（「%2」）已从 %3 连接</translation>
+        <source>registro: atención remota %1 conectada desde %2</source>
+        <translation>签到：远程协助 %1 已从 %2 连接</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -57077,8 +57087,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+31"/>
-        <source>ws: &apos;%1&apos; entro a la conferencia (%2)</source>
-        <translation>ws：「%1」加入了会议（%2）</translation>
+        <source>ws: alguien entro a la conferencia (%1)</source>
+        <translation>ws：有人加入了会议（%1）</translation>
     </message>
     <message>
         <location line="+128"/>
@@ -57197,8 +57207,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+4"/>
-        <source>auth: PIN de la conferencia nuevo del día: %1</source>
-        <translation>auth：今天的新会议 PIN：%1</translation>
+        <source>auth: PIN de la conferencia nuevo del día</source>
+        <translation>auth：今天的新会议 PIN</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -80778,8 +80788,8 @@ Cerrar una pestaña sacada no pierde nada: la pagina sigue en la ventana princip
     </message>
     <message>
         <location line="+4"/>
-        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas.</source>
-        <translation>程序自带的 GStreamer 视频模块目录，附带中文文档（用途以及在直播中的用法）。不带参数：按类别汇总。`buscar`：按关键词（中文或英文，匹配名称、标题或描述）。`categoria`：某一类别的模块。`elemento`：单个模块的全部信息（类、许可证、包）及其属性。`tarjeta` 表示是否可作为滤镜卡片（video_tarjeta_agregar，类型 gst）；`mezcla` 表示是否合并多个输入（`entradas`：其 pad 模板，按需或固定）：作为工作室的 GStreamer 混合使用（video_tarjeta_agregar，类型 mezcla，带 `elemento`）。其余为来源或输出。</translation>
+        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas. `todos`: busca en TODO GStreamer, no solo en video (voz a texto y texto a voz en la nube, WebRTC, WHIP, SRT, QUIC, HLS, contenedores…), para usarlo en un pipeline; sin `buscar`, lista los que se cargan recién cuando se piden.</source>
+        <translation>程序自带的 GStreamer 视频模块目录，附带中文文档（用途以及在直播中的用法）。不带参数：按类别汇总。`buscar`：按关键词（中文或英文，匹配名称、标题或描述）。`categoria`：某一类别的模块。`elemento`：单个模块的全部信息（类、许可证、包）及其属性。`tarjeta` 表示是否可作为滤镜卡片（video_tarjeta_agregar，类型 gst）；`mezcla` 表示是否合并多个输入（`entradas`：其 pad 模板，按需或固定）：作为工作室的 GStreamer 混合使用（video_tarjeta_agregar，类型 mezcla，带 `elemento`）。其余为来源或输出。`todos`：在整个 GStreamer 中搜索，而不仅限于视频（云端语音转文字和文字转语音、WebRTC、WHIP、SRT、QUIC、HLS、封装格式…），以便在管道中使用；不带 `buscar` 时，列出仅在被请求时才加载的元素。</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -80790,6 +80800,10 @@ Cerrar una pestaña sacada no pierde nada: la pagina sigue en la ventana princip
         <location line="+1"/>
         <source>solo los de varias entradas (van como mezcla)</source>
         <translation>仅限多输入模块（作为混合使用）</translation>
+    </message>
+    <message>
+        <source>cualquier elemento de GStreamer, no solo los de video</source>
+        <translation>任意 GStreamer 元素，不仅限于视频</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -90554,6 +90568,16 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>「%1」的窗口：正在等待打开</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>macOS pide permiso para el micrófono o la cámara: se espera a que lo contestes</source>
+        <translation>macOS 正在请求使用麦克风或摄像头的权限：等待您的答复</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Contestá el permiso de macOS para el micrófono o la cámara</source>
+        <translation>请答复 macOS 关于麦克风或摄像头的权限请求</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1: apareció el dispositivo, se conecta</source>
         <translation>%1：设备已出现，正在连接</translation>
@@ -91094,6 +91118,14 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <location line="+95"/>
         <source>no está el elemento «%1» (filtro %2): pasa sin él</source>
         <translation>元素「%1」不可用（滤镜 %2）：跳过该元素直接通过</translation>
+    </message>
+    <message>
+        <source>GStreamer: el plugin «%1» no se pudo cargar: %2</source>
+        <translation>GStreamer：无法加载插件“%1”：%2</translation>
+    </message>
+    <message>
+        <source>GStreamer: plugin «%1» cargado a pedido (%2 ms)</source>
+        <translation>GStreamer：已按需加载插件“%1”（%2 毫秒）</translation>
     </message>
     <message>
         <location line="+35"/>

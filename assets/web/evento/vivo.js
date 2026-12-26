@@ -60,6 +60,8 @@
 //   mismo («documentos», «documentos-seccion», «documentos-punto»). En el orden del día,
 //   cada punto lleva los suyos. Los datos: e.documentos [{id, titulo, descripcion,
 //   paginas, bytes, puntos, secciones, pdf, miniatura}] (y GET /api/v1/evento/documentos).
+// Lo reservado: si la página pide la clave del enlace (e.conClave), con la clave el estado llega
+// completo (e.abierta) y sin ella no.
 // Enlaces: data-vivo-href="primera | anterior | proxima | publico".
 // Componentes: [data-acordeon] (preguntas), [data-menu] (menú del celular).
 //
@@ -123,6 +125,7 @@
   const DIAS_L = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
   let ultimo = null, desfase = 0, ultimaFirma = "", elegida = "";
   const oyentes = new Set();
+  let llego = 0; // cuándo contestó la sala por última vez, haya cambiado algo o no
   const miSeccion = () => document.body && document.body.dataset.seccion;
   // Un id por pestaña, para que la sala cuente cuántos miran (sin datos: un número al azar).
   const idMirada = (() => {
@@ -365,6 +368,7 @@
     }
     for (const caja of $$('[data-vivo="reproductor"]')) pintarReproductor(caja, vivos);
   }
+  let tocado = false;
   function pintarReproductor(caja, vivos) {
     const pref = elegida || caja.dataset.plataforma;
     const v = vivos.find((x) => x.plataforma === pref) || vivos.find((x) => x.enVivo) || vivos[0];
@@ -398,13 +402,24 @@
     }
     const marco = document.createElement("div");
     marco.className = "reproductor";
+    caja.appendChild(marco);
+    // data-al-tocar: el video de la plataforma se pide recién al tocar (con poca señal, lo demás
+    // de la página carga primero; y la plataforma no se entera de quien no lo quiso ver).
+    if ("alTocar" in caja.dataset && !tocado) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "reproductor-tocar";
+      b.textContent = t("Ver el video acá");
+      b.addEventListener("click", () => { tocado = true; caja.dataset.firma = ""; pintarReproductor(caja, vivos); });
+      marco.appendChild(b);
+      return;
+    }
     const f = document.createElement("iframe");
     f.src = embedDe(v);
     f.title = llenar(t("En vivo por %1"), v.nombre || v.plataforma);
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     f.allowFullscreen = true;
     marco.appendChild(f);
-    caja.appendChild(marco);
   }
 
   // --- Lo que sabe el resto del sistema ------------------------------------------------------
@@ -455,7 +470,7 @@
     lista('[data-vivo="documentos-punto"]', delPunto, tarjetaDoc);
   }
 
-  const ESTADO_PUNTO = () => ({ pendiente: t("Pendiente"), en_tratamiento: t("En tratamiento"), votado: t("Votado"), comision: t("A comisión"), retirado: t("Retirado") });
+  const ESTADO_PUNTO = () => ({ pendiente: t("Pendiente"), en_tratamiento: t("En tratamiento"), tratado: t("Tratado"), votado: t("Votado"), comision: t("A comisión"), retirado: t("Retirado"), sin_decir: "" });
   function datosDelSistema(e) {
     si("invitados", !!e.invitados);
     const aire = e.aire || {};
@@ -485,7 +500,7 @@
       const tx = document.createElement("div");
       const b = document.createElement("b"); b.textContent = p.titulo;
       const m = document.createElement("span"); m.className = "ceja";
-      m.textContent = [p.expediente ? llenar(t("Expte. %1"), p.expediente) : "", ESTADO_PUNTO()[p.estado] || p.estado, p.resultado].filter(Boolean).join(" · ");
+      m.textContent = [p.expediente ? llenar(t("Expte. %1"), p.expediente) : "", ESTADO_PUNTO()[p.estado] ?? p.estado, p.resultado].filter(Boolean).join(" · ");
       tx.append(b, m);
       // Los documentos del punto (si los hay).
       const docs = (e.documentos || []).filter((d) => (d.puntos || []).includes(p.n));
@@ -707,7 +722,7 @@
     si("preguntas-o-participar", preguntas.length > 0 || !!e.publicoUrl);
     poner("n-preguntas", String(preguntas.length));
     for (const ul of $$('[data-vivo="preguntas"]')) {
-      const firma = JSON.stringify(preguntas.map((p) => [p.texto, p.nombre, p.estado, p.votos]));
+      const firma = JSON.stringify([e.estado === "terminado", preguntas.map((p) => [p.texto, p.nombre, p.estado, p.votos])]);
       if (ul.dataset.firma === firma) continue;
       ul.dataset.firma = firma;
       ul.textContent = "";
@@ -716,7 +731,7 @@
         li.className = "pregunta " + p.estado;
         const et = document.createElement("span");
         et.className = "ceja";
-        et.textContent = p.estado === "al_aire" ? t("Respondiendo ahora") : p.estado === "respondida" ? t("Respondida") : t("En la cola");
+        et.textContent = p.estado === "al_aire" && e.estado !== "terminado" ? t("Respondiendo ahora") : p.estado === "respondida" || p.estado === "al_aire" ? t("Respondida") : t("En la cola");
         const tx = document.createElement("p");
         tx.textContent = p.texto;
         li.append(et, tx);
@@ -764,10 +779,106 @@
     }
   }
 
-  const enMarco = window.parent !== window;
-  // Cada estado pasa por acá: primero el idioma (si cambió), después se aplica. En orden.
+  // Adentro del marco (index.html), que ya consulta a la sala y pasa el estado. Metida en la página
+  // de otro (el club que muestra la llave en su sitio) o guardada en una carpeta, se arregla sola.
+  const enMarco = (() => {
+    if (window.parent === window || window.BAEstatico) return false;
+    try { return window.parent.location.origin === location.origin; } catch (err) { return false; }
+  })();
+  // --- Lo que se ve solo con la clave del enlace (/#k=…) -----------------------------------
+  // La página de una reunión no dice nada a quien no tiene el enlace (e.conClave): la sala da lo
+  // demás en /api/v1/evento/reservado. e.abierta: la clave sirve; e.claveMal: vino una y no sirve.
+  const clave = (() => {
+    for (const w of [window, window.parent]) {
+      try {
+        const m = /[#&]k=([0-9a-f]+)/i.exec(w.location.hash);
+        if (m) return m[1];
+      } catch (err) { /* el marco es de otro origen */ }
+    }
+    return "";
+  })();
+  async function conReservado(e) {
+    // e.parteConClave: la página es pública y la clave le suma una parte; con una que no sirve, queda
+    // la de todos.
+    if (!e || !(e.conClave || (e.parteConClave && clave))) return e;
+    if (!clave) return Object.assign({}, e, { abierta: false });
+    const r = await fetch("/api/v1/evento/reservado", { cache: "no-store", headers: { "X-BA-Pagina": clave } });
+    if (r.status === 403) return e.parteConClave ? e : Object.assign({}, e, { abierta: false, claveMal: true });
+    if (!r.ok) throw new Error("reservado: " + r.status); // se reintenta: queda lo que se veía
+    const todo = Object.assign({}, e, await r.json(), { abierta: true });
+    const k = (u) => u && u + (u.includes("?") ? "&" : "?") + "k=" + clave;
+    todo.documentos = (todo.documentos || []).map((d) => Object.assign({}, d, { pdf: k(d.pdf), miniatura: k(d.miniatura) }));
+    return todo;
+  }
+  // Cada estado pasa por acá: primero lo reservado y el idioma (si cambió), después se aplica. En orden.
   let cola = Promise.resolve();
-  const recibir = (e) => { cola = cola.then(() => idioma(e)).catch(() => {}).then(() => aplicar(e)); };
+  const recibir = (e) => {
+    cola = cola.then(() => conReservado(e)).then((x) => idioma(x).catch(() => {}).then(() => { llego = Date.now(); guardar(x); })).catch(() => {});
+  };
+
+  // --- La página espera al video -------------------------------------------------------------
+  // El video llega después (el retardo elegido más lo que tarda la plataforma: e.aire.atrasoS). A
+  // quien lo está mirando acá, todo lo demás le llega con él: si no, la página le cuenta el
+  // resultado antes de que lo vea. A quien no lo mira (está en el lugar, o no lo abrió), en el acto.
+  // Los avisos del operador nunca esperan.
+  const GUARDO_MS = 8 * 60 * 1000;
+  const recibidos = []; // [{ e, t }]: lo que contestó la sala y cuándo
+  let mostrado = null, enElLugar = false, avisado = -1, firmaRecibida = "";
+  function atrasoMs() {
+    const n = recibidos.length ? recibidos[recibidos.length - 1].e : null;
+    if (!n || enElLugar || !$$(".reproductor iframe").length) return 0;
+    // Recién cortada la transmisión, el final todavía está llegando.
+    for (let i = recibidos.length - 1; i >= 0; --i) {
+      const s = ((recibidos[i].e.aire || {}).atrasoS || 0) * 1000;
+      if (s > 0) return recibidos[i] === recibidos[recibidos.length - 1] || Date.now() - recibidos[i + 1].t < s ? s : 0;
+    }
+    return 0;
+  }
+  function guardar(e) {
+    if (!e) return;
+    const firma = JSON.stringify(Object.assign({}, e, { ahoraMs: 0 }));
+    if (firma !== firmaRecibida) recibidos.push({ e, t: Date.now() }); // lo mismo de antes no ocupa lugar
+    firmaRecibida = firma;
+    while (recibidos.length > 1 && recibidos[1].t < Date.now() - GUARDO_MS) recibidos.shift();
+    alDia();
+  }
+  /// Muestra lo que corresponde ver ahora: lo último que llegó hasta `atrasoMs()` atrás.
+  function alDia() {
+    if (!recibidos.length) return;
+    const ms = atrasoMs(), hasta = Date.now() - ms, n = recibidos[recibidos.length - 1];
+    let r = recibidos[0]; // recién abierta: lo más viejo que se sabe
+    for (const x of recibidos) if (x.t <= hasta) r = x;
+    if (enMarco && ms !== avisado) window.parent.postMessage({ tipo: "atraso", ms }, location.origin);
+    avisado = ms;
+    const aviso = JSON.stringify(n.e.aviso || null);
+    if (!mostrado || mostrado.r !== r || mostrado.aviso !== aviso || mostrado.ms !== ms) {
+      mostrado = { r, aviso, ms };
+      // La hora de la sala, menos lo que se espera: las cuentas atrás van con el video.
+      aplicar(Object.assign({}, r.e, { aviso: n.e.aviso, ahoraMs: r.e.ahoraMs ? r.e.ahoraMs + (Date.now() - r.t) - ms : 0 }));
+    }
+    notaDelAtraso();
+  }
+  /// Al pie del video: que la página va con él, y cómo verla sin esperar.
+  function notaDelAtraso() {
+    const n = recibidos.length ? recibidos[recibidos.length - 1].e : null;
+    const hay = !!(n && n.aire && n.aire.atrasoS > 0);
+    for (const caja of $$('[data-vivo="reproductor"]')) {
+      let p = caja.querySelector(".reproductor-nota");
+      if (!hay || !caja.querySelector("iframe")) { if (p) p.remove(); continue; }
+      if (!p) {
+        p = document.createElement("p");
+        p.className = "reproductor-nota";
+        const b = document.createElement("button");
+        b.type = "button";
+        b.addEventListener("click", () => { enElLugar = !enElLugar; alDia(); notaDelAtraso(); });
+        p.append(document.createElement("span"), b);
+        caja.appendChild(p);
+      }
+      const dice = [enElLugar ? t("La página va adelantada al video.") : t("La página va junto con el video."),
+                    enElLugar ? t("Esperar al video") : t("Estoy en el lugar: no esperar")];
+      dice.forEach((x, i) => { if (p.children[i].textContent !== x) p.children[i].textContent = x; });
+    }
+  }
   window.addEventListener("message", (ev) => {
     if (ev.origin === location.origin && ev.data && ev.data.tipo === "evento") recibir(ev.data.estado);
   });
@@ -780,13 +891,29 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", componentes);
   else componentes();
   if (enMarco) window.parent.postMessage({ tipo: "evento?" }, location.origin);
-  else { traer(); setInterval(traer, 3000); }
+  else { traer(); setInterval(traer, window.BAEstatico ? 20000 : 3000); } // guardada en una carpeta no cambia nunca
   setInterval(relojes, 1000);
+  setInterval(alDia, 500);
+
+  // Inscribirse: "" si salió bien; si no, por qué (nombre, correo, cerrada, despues, clave, red).
+  async function inscribir(datos) {
+    try {
+      const r = await fetch("/api/v1/evento/inscripcion", { method: "POST", cache: "no-store",
+        headers: Object.assign({ "Content-Type": "application/json" }, clave ? { "X-BA-Pagina": clave } : {}), body: JSON.stringify(datos) });
+      if (r.ok) return "";
+      return (await r.json()).error_codigo || "red";
+    } catch (err) { return "red"; }
+  }
 
   window.BAEvento = {
+    inscribir,
     on(fn) { oyentes.add(fn); if (ultimo) { try { fn(ultimo); } catch (err) { console.error(err); } } return fn; },
     off(fn) { oyentes.delete(fn); },
     estado: () => ultimo,
+    llego: () => llego,
+    /// Cuánto va atrás la página para ir con el video (ms; 0 sin video). ahora() ya lo descuenta: lo
+    /// que se cierra en la sala a una hora (una votación) le cierra a quien mira a esa hora − atraso().
+    atraso: atrasoMs,
     ahora: () => Date.now() + desfase,
     duracion: mmss,
     hora,

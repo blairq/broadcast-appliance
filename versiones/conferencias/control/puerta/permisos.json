@@ -1,0 +1,49 @@
+{
+  "solo": {
+    "padron_ver": true,
+    "padron_acreditar": true,
+    "padron_anotar": true,
+    "padron_cambiar": true
+  },
+  "recibe": {
+    "padron_ver": [
+      "gente.*.id",
+      "gente.*.nombre",
+      "gente.*.papel",
+      "gente.*.contacto",
+      "gente.*.estado",
+      "gente.*.llegoMs",
+      "gente.*.datos.entradas"
+    ],
+    "padron_acreditar": [
+      "id"
+    ],
+    "padron_anotar": [
+      "id"
+    ],
+    "padron_cambiar": [
+      "id"
+    ]
+  },
+  "campos": {
+    "padron_cambiar": [
+      "id",
+      "estado",
+      "datos.entradas"
+    ],
+    "padron_acreditar": [
+      "id",
+      "porDonde"
+    ],
+    "padron_anotar": [
+      "nombre",
+      "papel",
+      "canal"
+    ]
+  },
+  "dice": {
+    "es": "Ve la lista de inscriptos, anota quién llega y suma a quien no estaba en la lista. No cambia nombres, papeles ni contactos.",
+    "en": "It can see the attendee list, check people in and add someone who was not on it. It cannot change names, roles or contacts."
+  },
+  "vence": "evento"
+}

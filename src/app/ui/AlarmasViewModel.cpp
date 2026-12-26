@@ -26,6 +26,7 @@
 #include <QPointer>
 #include <QQmlEngine>
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -36,7 +37,7 @@ using json = nlohmann::json;
 
 AlarmasViewModel::AlarmasViewModel(Fuentes f, QObject* parent)
     : QObject(parent),
-      entradas_(std::make_unique<agent::EntradasAlarmas>(deLaInterfaz(f), directas(f), sinLaInterfaz(),
+      entradas_(std::make_unique<agent::EntradasAlarmas>(deLaInterfaz(f), directas(f, quieto_), sinLaInterfaz(),
                                                          // El latido de la interfaz: el vigía de su bucle
                                                          // (ui/VigiaInterfaz) da una vuelta cada 50 ms.
                                                          []() { return diag::VigiaBucle::interfaz().edadMs(); })),
@@ -58,6 +59,9 @@ AlarmasViewModel::AlarmasViewModel(Fuentes f, QObject* parent)
     connect(motor_.get(), &agent::AlertEngine::fired, motor_.get(), [this](const json& ev) { enHiloDelVigia(ev); },
             Qt::DirectConnection);
     connect(motor_.get(), &agent::AlertEngine::fired, this, [this](const json& ev) { enLaInterfaz(ev); });
+    connect(motor_.get(), &agent::AlertEngine::resuelta, motor_.get(), [this](const json& ev) { resueltaEnHiloDelVigia(ev); },
+            Qt::DirectConnection);
+    connect(motor_.get(), &agent::AlertEngine::resuelta, this, [this](const json& ev) { resueltaEnLaInterfaz(ev); });
     // La vista se entera por el modelo.
     connect(motor_.get(), &agent::AlertEngine::alarmasCambio, this, &AlarmasViewModel::releer);
     releer();
@@ -99,7 +103,7 @@ agent::AlertInputs AlarmasViewModel::deLaInterfaz(const Fuentes& f) {
     return in;
 }
 
-agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
+agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f, std::shared_ptr<agent::QuietoAProposito> quieto) {
     agent::AlertInputs directas;
     AppRuntime& rt = f.rt;
     // Lo que se lee del motor desde cualquier hilo (los picos, la foto de las salidas, el
@@ -108,12 +112,21 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
     // Cada entrada de audio (el silencio y la saturación de cada micrófono) y la mezcla del
     // programa (lo que sale): de lo que el motor ya publicó (la foto del dueño, con el mute
     // de la por omisión, y el canal de niveles), sin la interfaz: con ella trabada, siguen.
-    directas.audio = [&rt, &motor]() {
+    directas.audio = [&rt, &motor, quieto]() {
         std::vector<agent::AlertInputs::Audio> out;
-        if (const std::shared_ptr<const FotoMotor> f = rt.ultimaFoto())
+        // Callado a propósito (un cuarto intermedio, el negro con sonido): no es una falla.
+        // En una pausa tampoco: se cierran los micrófonos, y puede no haber música.
+        bool callado = quieto->activo();
+        if (const std::shared_ptr<const FotoMotor> f = rt.ultimaFoto()) {
             for (const FotoMotor::CanalAudio& c : f->mezcla.canales)
                 out.push_back({c.nombre, rt.niveles().picoEntrada(c.nombre), f->mezcla.mudo(c.nombre)});
-        out.push_back({"Programa", motor.picoProgramaVigiaDb(), false});
+            // La primera es la de fábrica: la que mide `picoProgramaVigiaDb`.
+            if (!f->salidas.empty()) {
+                const json& p = f->salidas.front().placa;
+                callado = callado || (p.value("ftb", false) && p.value("ftb_audio", false)) || (p.value("placa", false) && p.value("placa_audio", false));
+            }
+        }
+        out.push_back({"Programa", motor.picoProgramaVigiaDb(), callado});
         return out;
     };
     // La foto de la sala: la última que leyó y armó el lector de eventos de la sala en su hilo
@@ -148,6 +161,13 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
         const json salidas = fo.value("salidas", json::object()); // con nombre: UB si no
         for (const auto& [id, x] : salidas.items())
             if (x.value("grabacion", json::object()).value("caida", false)) a.grabacionesCaidas.push_back(id);
+        if (const std::shared_ptr<const FotoMotor> f = rt.ultimaFoto()) {
+            const json extras = fo.value("extras", json::object());
+            for (const json& d : f->destinos) {
+                const std::string id = d.value("id", std::string());
+                if (extras.contains(id) && extras[id].value("reconectando", false)) a.destinosCaidos.push_back(d.value("nombre", id));
+            }
+        }
         return a;
     };
     directas.recursos = [recursos = f.recursos]() {
@@ -157,10 +177,17 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
     directas.persistencia = [&rt]() { return rt.avisosPersistencia(); };
     // El programa de cada salida en imagen, con si sale (transmite o graba): cada una suena
     // por su lado. Arriba, el de la por omisión.
-    directas.programaVideo = [&rt, &motor]() {
+    directas.programaVideo = [&rt, &motor, quieto]() {
         const auto v = motor.programaVideo();
         json out{{"valido", v.valido}, {"luma", v.luma}, {"quieto_s", v.quietoSeg}, {"salidas", json::array()}};
         const json fo = motor.fotoSalidas().value("salidas", json::object());
+        // Tapado a propósito (el negro, una placa quieta): ni está en negro por una falla ni se congeló.
+        const std::shared_ptr<const FotoMotor> foto = rt.ultimaFoto();
+        const auto tapada = [&foto](const std::string& id) {
+            if (!foto) return false;
+            const auto s = std::find_if(foto->salidas.begin(), foto->salidas.end(), [&id](const FotoMotor::Salida& x) { return x.id == id; });
+            return s != foto->salidas.end() && (s->placa.value("ftb", false) || s->placa.value("placa", false));
+        };
         for (const json& s : rt.salidasPublicadas()) {
             const std::string id = s.value("id", std::string());
             const auto pv = motor.programaVideo(id);
@@ -170,12 +197,12 @@ agent::AlertInputs AlarmasViewModel::directas(const Fuentes& f) {
             out["salidas"].push_back({{"id", id},
                                       {"nombre", s.value("nombre", id)},
                                       {"por_omision", s.value("por_omision", false)},
-                                      {"valido", pv.valido},
+                                      {"valido", pv.valido && !tapada(id)},
                                       {"luma", pv.luma},
                                       {"quieto_s", pv.quietoSeg},
                                       {"sale", sale}});
         }
-        return out;
+        return quieto->aplicar(std::move(out), QDateTime::currentMSecsSinceEpoch());
     };
     // Señal de cada entrada de video (las de GStreamer: cuadros que llegan), directa del
     // grafo de video, que es del dueño del motor como este hilo: la alarma sale con la
@@ -302,6 +329,10 @@ void AlarmasViewModel::releer() {
                    .array()
                    .toVariantList();
     criticas_ = agent::AlertEngine::criticasDe(a);
+    const json r = motor_->resueltas();
+    volvio_.clear(); // la franja: la última crítica que se bajó sola (las otras, un aviso)
+    for (const json& e : r)
+        if (e.value("sonido_era", std::string()) == "critico") volvio_ = QString::fromStdString(e.value("text", std::string()));
     sonido_->criticaActiva(criticas_.sonando);
     emit cambio();
 }
@@ -313,6 +344,10 @@ bool AlarmasViewModel::silenciar(const QString& disparador, bool si) {
 }
 
 void AlarmasViewModel::silenciarCriticas(bool si) { motor_->silenciarCriticas(si); }
+
+void AlarmasViewModel::quietoAProposito(const QString& porque, bool si) {
+    quieto_->poner(porque.toStdString(), si, QDateTime::currentMSecsSinceEpoch());
+}
 
 void AlarmasViewModel::enHiloDelVigia(const json& ev) {
     AvisoFueraDeUi* aviso = aviso_.load();
@@ -337,6 +372,38 @@ void AlarmasViewModel::enHiloDelVigia(const json& ev) {
         });
     };
     aviso->avisar(std::move(a));
+}
+
+void AlarmasViewModel::resueltaEnHiloDelVigia(const json& ev) {
+    AvisoFueraDeUi* aviso = aviso_.load();
+    if (aviso == nullptr) return;
+    AvisoFueraDeUi::Alarma a;
+    const json& rid = ev["ruleId"];
+    a.id = "alarma/" + (rid.is_string() ? rid.get<std::string>() : rid.dump());
+    a.activa = false; // la misma alarma, terminada: que no quede colgada en el teléfono
+    a.titulo = ev.value("ruleName", ba::i18n::traducir("alertas", "Disparador"));
+    a.texto = ev.value("llmText", std::string());
+    a.controlWeb = false;
+    a.notificarTodos = false;
+    for (const auto& n : ev.value("notificar", json::array()))
+        if (n.is_string()) a.notificar.push_back(n.get<std::string>());
+    if (a.notificar.empty()) return;
+    aviso->avisar(std::move(a));
+}
+
+void AlarmasViewModel::resueltaEnLaInterfaz(const json& ev) {
+    if (publicar_) {
+        const json& rid = ev["ruleId"];
+        publicar_("alarma/" + (rid.is_string() ? rid.get<std::string>() : rid.dump(-1, ' ', false, json::error_handler_t::replace)),
+                  {{"nombre", ev.value("ruleName", std::string())},
+                   {"tipo", ev.value("type", std::string())},
+                   {"texto", ev.value("llmText", std::string())},
+                   {"reconocer", false},
+                   {"resuelta", true},
+                   {"id", ev.value("id", 0ULL)}});
+    }
+    // Las críticas lo dicen en la franja de arriba; las demás, en un aviso.
+    if (ev.value("sonido_era", std::string()) != "critico") emit notify("✓ " + QString::fromStdString(ev.value("text", "")), "ok");
 }
 
 void AlarmasViewModel::enLaInterfaz(const json& ev) {

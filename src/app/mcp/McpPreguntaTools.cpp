@@ -114,8 +114,10 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
             "- `descartar`: no se va a preguntar. El que la mando lo ve; los demas no, porque "
             "enterarse de que a alguien se la bocharon no le sirve a nadie.\\n"
             "- `limpiar`: borra las respondidas y las descartadas, sin tocar las que esperan.\\n"
-            "- `vaciar`: las borra TODAS. Es para empezar un evento nuevo, no para hacer lugar.\\n\\n"
-            "`limpiar` y `vaciar` no llevan `id`; las demas si.\\n\\n"
+            "- `vaciar`: las borra TODAS. Es para empezar un evento nuevo, no para hacer lugar.\\n"
+            "- `moderar_antes`: las que manda el publico llegan a los demas telefonos recien cuando se "
+            "eligen (quien la mando la sigue viendo). `sin_moderar`: llegan en el acto, como de fabrica.\\n\\n"
+            "`limpiar`, `vaciar`, `moderar_antes` y `sin_moderar` no llevan `id`; las demas si.\\n\\n"
             "Para que la pregunta se vea en pantalla hace falta ademas un grafico: `al_aire` la marca "
             "como la que se esta preguntando, no la dibuja.");
         t.inputSchema = {
@@ -125,7 +127,7 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
              {{"accion",
                {{"type", "string"},
                 {"enum",
-                 {"elegir", "des_elegir", "al_aire", "responder", "descartar", "limpiar", "vaciar"}}}},
+                 {"elegir", "des_elegir", "al_aire", "responder", "descartar", "limpiar", "vaciar", "moderar_antes", "sin_moderar"}}}},
               {"id", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "el id que da preguntas_ver")}}}}}};
         t.run = [&vm, contestarSala](const json& a, Done done) {
             const std::string e = vm.preguntas().moderar(a.value("accion", std::string()), a.value("id", std::string()),
@@ -176,12 +178,14 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
         t.clase = Clase::Escritura;
         t.description = QT_TRANSLATE_NOOP("mcp", "Las reglas del cuerpo: `miembros` (cuantos lo integran; 0 = los del padron con voto), `minimo` para sesionar "
                         "(\"mitad_mas_uno\" o un numero) y la `mayoria` de fabrica para aprobar (simple, absoluta, "
-                        "dos_tercios_presentes, dos_tercios_miembros). Sin argumentos, las muestra.");
+                        "absoluta_miembros, dos_tercios_presentes, dos_tercios_miembros, tres_cuartos_presentes, "
+                        "tres_cuartos_miembros). Sin argumentos, las muestra.");
         t.inputSchema = {{"type", "object"},
                          {"properties",
                           {{"miembros", {{"type", "integer"}, {"minimum", 0}}},
                            {"minimo", {{"description", QT_TRANSLATE_NOOP("mcp", "\"mitad_mas_uno\" o un numero")}}},
-                           {"mayoria", {{"type", "string"}, {"enum", {"simple", "absoluta", "dos_tercios_presentes", "dos_tercios_miembros"}}}}}}};
+                           {"mayoria", {{"type", "string"}, {"enum", {"simple", "absoluta", "absoluta_miembros", "dos_tercios_presentes",
+                                                                 "dos_tercios_miembros", "tres_cuartos_presentes", "tres_cuartos_miembros"}}}}}}};
         t.run = [&vm](const json& a, Done done) {
             if (!a.empty())
                 if (const std::string e = vm.quorum().setRegla(a); !e.empty()) return done(ToolResult::error(e));
@@ -208,21 +212,32 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
         t.description = QT_TRANSLATE_NOOP("mcp", "El resultado OFICIAL (el del tablero del recinto o el que lee Secretaria), que es el que va al "
                         "acta: `asunto`, `afirmativos`, `negativos`, `abstenciones` (o `csv` nominal «nombre;voto» por "
                         "linea), `mayoria` (si no, la de quorum_regla) y `punto` del orden del dia. Calcula si se aprobo "
-                        "y lo publica en el bus (sesion/votacion). La urna del publico es otra cosa (consulta).");
+                        "y lo publica en el bus (sesion/votacion). `desempate`: el voto de quien preside si empato. Con "
+                        "`anular` (1 = la primera) y `motivo` deja sin efecto una mal cargada: queda en el acta "
+                        "con su motivo. La urna del publico es otra cosa (consulta).");
         t.inputSchema = {{"type", "object"},
-                         {"required", {"asunto"}},
                          {"properties",
                           {{"asunto", {{"type", "string"}}},
+                           {"anular", {{"type", "integer"}, {"minimum", 1}}},
+                           {"motivo", {{"type", "string"}}},
+                           {"desempate", {{"type", "string"}, {"enum", {"afirmativo", "negativo"}}}},
                            {"afirmativos", {{"type", "integer"}, {"minimum", 0}}},
                            {"negativos", {{"type", "integer"}, {"minimum", 0}}},
                            {"abstenciones", {{"type", "integer"}, {"minimum", 0}}},
                            {"presentes", {{"type", "integer"}, {"minimum", 0}}},
                            {"csv", {{"type", "string"}}},
-                           {"mayoria", {{"type", "string"}, {"enum", {"simple", "absoluta", "dos_tercios_presentes", "dos_tercios_miembros"}}}},
+                           {"mayoria", {{"type", "string"}, {"enum", {"simple", "absoluta", "absoluta_miembros", "dos_tercios_presentes",
+                                                                 "dos_tercios_miembros", "tres_cuartos_presentes", "tres_cuartos_miembros"}}}},
                            {"punto", {{"type", "integer"}, {"minimum", 1}}}}}};
         t.run = [&vm](const json& a, Done done) {
             // Por el modelo de votaciones: a Quórum y al bus, como la central y los celulares.
             if (vm.votaciones() == nullptr) return done(ToolResult::error(ba::i18n::traducir("mcp", "Las votaciones de la asamblea no están disponibles.")));
+            if (a.contains("anular")) {
+                const std::string e = vm.quorum().anular(a.value("anular", 0), a.value("motivo", std::string()));
+                if (!e.empty()) return done(ToolResult::error(e));
+                return done(ToolResult().data({{"votaciones", vm.quorum().sinReservados()}}));
+            }
+            if (a.value("asunto", std::string()).empty()) return done(ToolResult::error(ba::i18n::traducir("mcp", "Falta el asunto que se voto.")));
             const json r = vm.votaciones()->cargarOficial(a);
             if (r.contains("error")) return done(ToolResult::error(r.value("error", std::string())));
             done(ToolResult().text(ba::i18n::llenar(r.value("aprobado", false) ? ba::i18n::traducir("mcp", "APROBADO: %1 a %2") : ba::i18n::traducir("mcp", "RECHAZADO: %1 a %2"),
@@ -270,10 +285,11 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
                     "resultado dice «votaron 12 de 40» y no solo «12»: sin eso, dos a favor y cero en contra "
                     "parece unanime cuando en realidad no vino nadie.\n\n"
                     "`secreta` no quiere decir anonima: se sigue sabiendo QUIEN voto —hace falta para probar "
-                    "el quorum— y se deja de guardar QUE voto.\n\n"
+                    "el quorum— y se deja de guardar QUE voto. Mientras esta abierta no se ven los numeros.\n\n"
                     "`enVivo` muestra el resultado mientras esta abierta. En una formal conviene que NO: ver "
                     "que va perdiendo cambia lo que vota el que todavia no voto.\n\n"
-                    "Hay UNA por vez: abrir otra reemplaza a la anterior y no arrastra sus votos.");
+                    "Hay UNA por vez. Con una formal abierta no se abre otra (tampoco una encuesta): primero se "
+                    "cierra. Abrir una formal lo confirma una persona en la ventana.");
         t.inputSchema = {
             {"type", "object"},
             {"required", {"pregunta", "opciones"}},
@@ -285,8 +301,13 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
                 {"description", QT_TRANSLATE_NOOP("mcp", "de dos a diez; con una sola no hay nada que decidir")}}},
               {"modo", {{"type", "string"}, {"enum", {"encuesta", "formal"}}}},
               {"secreta", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "no guardar que voto cada uno")}}},
+              {"regla", {{"type", "object"}, {"description", QT_TRANSLATE_NOOP("mcp", "en una formal, con que se decide: la `regla` del asunto que da `oficio` con «ver» ({asunto, mayoria, tipo, voto}); va al acta. {vinculante: false} la deja como consulta")}}},
               {"enVivo",
                {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "mostrar el resultado mientras esta abierta")}}}}}};
+        t.unaPersona = [](const json& a) -> const char* {
+            return a.value("modo", std::string("encuesta")) == "formal" ? QT_TRANSLATE_NOOP("mcp", "abre una votación formal, que decide")
+                                                                         : nullptr;
+        };
         t.run = [&vm](const json& a, Done done) {
             // La operación es del modelo (reglas y padrón), la misma que usa la GUI.
             std::vector<std::string> opciones;
@@ -301,7 +322,7 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
                     res.structured = r;
                     res.text(ba::i18n::traducir("mcp", "Votacion abierta."));
                     done(res);
-                });
+                }, a.value("regla", json::object()));
             if (!e.empty()) done(ToolResult::error(e));
         };
         core.addTool(std::move(t));
@@ -318,7 +339,8 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
         t.details = QT_TRANSLATE_NOOP("mcp", "`votaron` y `podian` juntos son el QUORUM: «votaron 12 de 40». En una formal viene "
                     "ademas `quienes` (con que voto cada uno, salvo que sea secreta) y `faltanVotar`, que es "
                     "con lo que se sale a buscar a los que faltan antes de cerrar.\n\n"
-                    "`cerrar` deja el resultado firme y lo muestra a todos los telefonos. Los votos NO se "
+                    "`cerrar` deja el resultado firme y lo muestra a todos los telefonos; pedido por el asistente, "
+                    "lo confirma una persona. Los votos NO se "
                     "borran al cerrar: el resultado se sigue mirando despues y es lo que va al acta.\n\n"
                     "`enVivo` prende o apaga que el resultado se vea mientras esta abierta, por si se abrio "
                     "con la decision equivocada.\n\n"
@@ -331,6 +353,10 @@ void registerPreguntaTools(McpCore& core, InterfazMcp& vm, AppRuntime& rt) {
               {"historial",
                {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "ademas, TODAS las que se cerraron en este evento")}}},
               {"enVivo", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "mostrar el resultado en vivo")}}}}}};
+        // Cerrar una formal decide el resultado: no lo hace el asistente solo (una encuesta, sí).
+        t.unaPersona = [&vm](const json& a) -> const char* {
+            return a.value("cerrar", false) && vm.votacion().formalAbierta() ? QT_TRANSLATE_NOOP("mcp", "cierra la votación y deja firme el resultado") : nullptr;
+        };
         t.run = [&vm](const json& a, Done done) {
             const auto contestar = [done](const std::string& texto) {
                 return [done, texto](const std::string& err, const json& r) {

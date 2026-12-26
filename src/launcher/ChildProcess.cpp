@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <cwchar>
 #include <fstream>
 #include <iterator>
 
@@ -24,7 +25,7 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include <windows.h> // GetEnvironmentStringsA
+#include <windows.h> // GetEnvironmentStringsW
 #endif
 
 namespace ba::launcher {
@@ -104,9 +105,15 @@ std::string cxxRuntimeDir(const std::filesystem::path& ownBinDir) {
 #endif
 
 #if defined(_WIN32)
+/// En UTF-8, como lo espera Process en el entorno del hijo (TEMP y el perfil llevan el nombre del usuario).
 std::string envOr(const char* name, const std::string& def) {
-    const char* v = std::getenv(name);
-    return (v != nullptr && *v != '\0') ? std::string(v) : def;
+    const std::string v = ba::platform::leerEntorno(name);
+    return !v.empty() ? v : def;
+}
+/// La ruta en UTF-8, como la espera Process en el entorno del hijo.
+std::string u8(const std::filesystem::path& p) {
+    const std::u8string s = p.u8string();
+    return {s.begin(), s.end()};
 }
 #endif
 
@@ -125,7 +132,7 @@ void applyEnvPolicy(ba::platform::ProcessOptions& o, const std::filesystem::path
     const std::string systemRoot = envOr("SystemRoot", "C:\\Windows");
     o.envSet["SystemRoot"] = systemRoot;
     o.envSet["SystemDrive"] = systemRoot.substr(0, 2);
-    o.envSet["PATH"] = systemRoot + "\\system32;" + ownBinDir.string();
+    o.envSet["PATH"] = systemRoot + "\\system32;" + u8(ownBinDir);
     const std::string temp = envOr("TEMP", "");
     if (!temp.empty()) {
         o.envSet["TEMP"] = temp;
@@ -140,17 +147,19 @@ void applyEnvPolicy(ba::platform::ProcessOptions& o, const std::filesystem::path
     // secretos que no deben ir en la linea de comandos (BA_GATEWAY_PIN,
     // BA_TUNNEL_TOKEN, BA_STREAM_KEY, BA_ADMIN_TOKEN...). Con el entorno
     // minimo de arriba no le llegaban a A ni a B.
-    if (LPCH env = GetEnvironmentStringsA()) {
-        for (const char* e = env; *e != '\0'; e += std::strlen(e) + 1) {
-            const char* eq = std::strchr(e, '=');
+    if (wchar_t* env = GetEnvironmentStringsW()) {
+        for (const wchar_t* e = env; *e != L'\0'; e += std::wcslen(e) + 1) {
+            const wchar_t* eq = std::wcschr(e, L'=');
             // También el diagnóstico de GStreamer (GST_DEBUG, GST_DEBUG_FILE,
             // GST_DEBUG_DUMP_DOT_DIR...): sin eso no había forma de ver por qué
             // una cadena no negocia en una máquina del cliente.
-            if (eq != nullptr && (std::strncmp(e, "BA_", 3) == 0 || std::strncmp(e, "GST_DEBUG", 9) == 0)) {
-                o.envSet[std::string(e, eq)] = std::string(eq + 1);
+            if (eq != nullptr && (std::wcsncmp(e, L"BA_", 3) == 0 || std::wcsncmp(e, L"GST_DEBUG", 9) == 0)) {
+                std::string nombre;
+                for (const wchar_t* c = e; c != eq; ++c) nombre += static_cast<char>(*c); // son ASCII
+                o.envSet[nombre] = ba::platform::leerEntorno(nombre.c_str());
             }
         }
-        FreeEnvironmentStringsA(env);
+        FreeEnvironmentStringsW(env);
     }
 #else
     for (const char* n : kDropPosix) {

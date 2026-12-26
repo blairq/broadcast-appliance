@@ -148,6 +148,13 @@ int main() {
         CHECK(igual(p, 0, 0, 255), "lo que pintó la app se ve");
         esperar(1500);
         CHECK(igual(mirar(m, "escena:App", 160, 90), 0, 0, 255), "y sigue viéndose (sin mandar más cuadros)");
+        // Un cambio de ajustes no lo borra: ni el que no rearma nada ni el que rearma la entrada.
+        for (const json& a : {json{{"tipo", "app"}, {"nombre", "otro"}}, json{{"tipo", "app"}, {"normalizar", false}}}) {
+            CHECK(m.actualizarEntrada("lienzo", a).empty(), "cambiar los ajustes de la entrada");
+            esperar(1500);
+            CHECK(igual(mirarHasta(m, "escena:App", 160, 90, [](const Px& q) { return igual(q, 0, 0, 255); }), 0, 0, 255),
+                  "lo que había pintado la app sigue después de cambiar un ajuste");
+        }
         // Cambiar la escena la actualiza en la vista.
         m.definirEscena({{"nombre", "App"}, {"capas", {{{"entrada", "verde"}}}}});
         CHECK(igual(mirarHasta(m, "escena:App", 160, 90, [](const Px& q) { return igual(q, 0, 255, 0); }), 0, 255, 0),

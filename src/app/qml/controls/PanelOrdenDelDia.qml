@@ -22,7 +22,7 @@ ColumnLayout {
             Layout.fillWidth: true
             elide: Text.ElideRight
             opacity: od.o.puntos.length > 0 ? 1 : 0
-            text: od.o.actual && od.o.actual.n ? qsTr("En tratamiento: Punto %1 — %2").arg(od.o.actual.n).arg(od.o.actual.titulo)
+            text: od.o.actual && od.o.actual.n ? qsTr("Se trata el punto %1: %2").arg(od.o.actual.n).arg(od.o.actual.titulo)
                                                : (od.o.puntos.length > 0 ? qsTr("Ningún punto en tratamiento") : qsTr("Sin orden del día"))
             color: od.o.actual && od.o.actual.n ? Theme.text : Theme.textDim
             font.pixelSize: 14
@@ -72,13 +72,13 @@ ColumnLayout {
             id: fila
             required property var modelData
             readonly property var estados: [ { t: qsTr("Pendiente"), v: "pendiente" }, { t: qsTr("En tratamiento"), v: "en_tratamiento" },
-                                             { t: qsTr("Votado"), v: "votado" }, { t: qsTr("A comisión"), v: "comision" },
+                                             { t: qsTr("Tratado"), v: "tratado" }, { t: qsTr("Votado"), v: "votado" }, { t: qsTr("A comisión"), v: "comision" },
                                              { t: qsTr("Retirado"), v: "retirado" } ]
             width: ListView.view.width
             height: cuerpoFila.implicitHeight + 20
-            radius: 8
-            color: modelData.estado === "en_tratamiento" ? Qt.rgba(0.78, 0.16, 0.16, 0.22) : Qt.rgba(1, 1, 1, 0.04)
-            border.color: modelData.estado === "en_tratamiento" ? Theme.live : Theme.glassBorder
+            radius: Theme.redondeo(8)
+            color: modelData.estado === "en_tratamiento" ? Theme.tenida(Theme.destacado, 0.22) : Theme.velo(0.04)
+            border.color: modelData.estado === "en_tratamiento" ? Theme.destacado : Theme.glassBorder
             ColumnLayout {
                 id: cuerpoFila
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
@@ -130,7 +130,7 @@ ColumnLayout {
                     spacing: 8
                     Text { text: qsTr("Estado"); color: Theme.textDim; font.pixelSize: 11 }
                     ComboBox {
-                        implicitWidth: 160
+                        implicitWidth: 180
                         model: fila.estados
                         textRole: "t"
                         currentIndex: Math.max(0, fila.estados.findIndex(o => o.v === fila.modelData.estado))
@@ -157,7 +157,7 @@ ColumnLayout {
         height: 420
         padding: 14
         anchors.centerIn: Overlay.overlay
-        background: Rectangle { color: Theme.bg; border.color: Theme.glassBorder; radius: 12 }
+        background: Rectangle { color: Theme.bg; border.color: Theme.glassBorder; radius: Theme.redondeo(12) }
         contentItem: ColumnLayout {
             spacing: 8
             Text {
@@ -174,13 +174,31 @@ ColumnLayout {
             ScrollView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                TextArea { id: textoOd; color: Theme.text; wrapMode: TextEdit.NoWrap; placeholderText: qsTr("1. Expte. 456/26 – Ley de ...") }
+                TextArea { id: textoOd; color: Theme.text; wrapMode: TextEdit.NoWrap; placeholderText: qsTr("1. Expte. 456/26 – Ley de ...")
+                           onTextChanged: entendido.r = text.trim() === "" ? null : od.o.entenderUi(text) }
+            }
+            // Lo que se va a cargar, antes de reemplazar la lista: así se ve un punto que no entró o un número de más.
+            Text {
+                id: entendido
+                property var r: null // lo pone el texto, al cambiar
+                visible: !!r
+                Layout.fillWidth: true; Layout.maximumHeight: 120; wrapMode: Text.WordWrap; elide: Text.ElideRight; textFormat: Text.PlainText
+                text: !r ? "" : r.error !== "" ? r.error
+                      : qsTr("Entran %1 puntos: ").arg(r.puntos.length) + r.puntos.map(p => p.n + ". " + (p.expediente ? qsTr("Expte. %1: %2").arg(p.expediente).arg(p.titulo) : p.titulo)).join(" · ")
+                color: r && r.error !== "" ? Theme.live : Theme.textDim; font.pixelSize: 11
             }
             RowLayout {
                 GlassButton {
-                    compact: true; text: qsTr("Cargar"); active: true
+                    compact: true; text: qsTr("Cargar"); active: true; enabled: !entendido.r || entendido.r.error === ""
+                    function cargar() { if (od.o.cargarUi(textoOd.text)) { carga.close(); textoOd.text = "" } }
                     onClicked: {
-                        if (od.o.cargarUi(textoOd.text)) { carga.close(); textoOd.text = "" }
+                        const s = Studio.asamblea.sesion
+                        if (s.estado.estado !== "levantada") return cargar()
+                        ApplicationWindow.window.confirm({
+                            title: qsTr("¿Es el orden del día de otra sesión?"),
+                            text: qsTr("La anterior ya se levantó. Se empieza una nueva, sin sus votaciones ni su asistencia. Generá antes el acta."),
+                            accept: qsTr("Empezar la nueva"), reject: qsTr("Cancelar"), action: () => { if (s.nuevaUi()) cargar() }
+                        })
                     }
                 }
                 GlassButton {

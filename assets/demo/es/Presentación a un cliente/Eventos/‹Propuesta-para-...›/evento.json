@@ -1,0 +1,275 @@
+{
+ "nombre": "‹Propuesta para ...›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Tu pantalla y tu cámara para mostrar una propuesta y responder preguntas.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b560-g",
+   "nombre": "Apertura",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c553-g",
+     "tipo": "escena",
+     "texto": "Placa de espera con la hora de inicio",
+     "datos": {
+      "escena": "Espera"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c554-g",
+     "tipo": "espera",
+     "texto": "Confirmá que está todo listo para empezar",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c555-g",
+     "tipo": "escena",
+     "texto": "Al aire: Conducción",
+     "datos": {
+      "escena": "Conducción"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c556-g",
+     "tipo": "grafico",
+     "texto": "Placa: ‹Propuesta para ...›",
+     "datos": {
+      "fuente": "Placa",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Propuesta para ...›",
+       "bajada": "‹Bajada›",
+       "acento": "#e11d48"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c557-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: la apertura",
+     "datos": {
+      "discurso": "0-apertura.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c558-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Quien conduce›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Quien conduce›",
+       "cargo": "‹Cargo o rol›",
+       "acento": "#e11d48",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c559-g",
+     "tipo": "nota",
+     "texto": "Bienvenida y presentación del evento",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b563-g",
+   "nombre": "La necesidad",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c561-g",
+     "tipo": "escena",
+     "texto": "Al aire: Vos",
+     "datos": {
+      "escena": "Vos"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c562-g",
+     "tipo": "nota",
+     "texto": "Repetí con tus palabras lo que te pidieron",
+     "datos": {},
+     "duracionSeg": 180,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b566-g",
+   "nombre": "La propuesta",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c564-g",
+     "tipo": "escena",
+     "texto": "Al aire: Tu pantalla",
+     "datos": {
+      "escena": "Tu pantalla"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c565-g",
+     "tipo": "nota",
+     "texto": "Mostrar la propuesta",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b569-g",
+   "nombre": "Preguntas",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c567-g",
+     "tipo": "escena",
+     "texto": "Al aire: Mosaico",
+     "datos": {
+      "escena": "Mosaico"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c568-g",
+     "tipo": "nota",
+     "texto": "Preguntas del cliente",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b573-g",
+   "nombre": "Próximo paso",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c570-g",
+     "tipo": "escena",
+     "texto": "Al aire: Vos",
+     "datos": {
+      "escena": "Vos"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c571-g",
+     "tipo": "grafico",
+     "texto": "Placa: Próximo paso",
+     "datos": {
+      "fuente": "Placa",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "Próximo paso",
+       "bajada": "‹Qué sigue y cuándo›",
+       "acento": "#e11d48"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c572-g",
+     "tipo": "nota",
+     "texto": "Acordar una fecha",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b579-g",
+   "nombre": "Cierre",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c574-g",
+     "tipo": "escena",
+     "texto": "Al aire: Conducción",
+     "datos": {
+      "escena": "Conducción"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c575-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: el cierre",
+     "datos": {
+      "discurso": "9-cierre.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c576-g",
+     "tipo": "nota",
+     "texto": "Agradecimientos y cierre",
+     "datos": {},
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c577-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cierre",
+     "datos": {
+      "escena": "Cierre"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    },
+    {
+     "id": "c578-g",
+     "tipo": "grafico",
+     "texto": "Placa de cierre: dónde ver la grabación",
+     "datos": {
+      "fuente": "Placa de cierre",
+      "grafico": "cierre",
+      "valores": {
+       "titulo": "¡Gracias por acompañarnos!",
+       "bajada": "‹Dónde queda la grabación›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

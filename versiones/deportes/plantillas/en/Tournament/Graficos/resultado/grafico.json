@@ -1,0 +1,131 @@
+{
+  "nombre": "Result",
+  "descripcion": "The score full screen, for half-time and full time, with the scorers and what comes next.",
+  "categoria": "From the template",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionMs": 1000,
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "Full time",
+      "ayuda": ""
+    },
+    {
+      "clave": "local",
+      "titulo": "Home",
+      "tipo": "texto",
+      "porDefecto": "‹Home›",
+      "ayuda": ""
+    },
+    {
+      "clave": "visitante",
+      "titulo": "Away",
+      "tipo": "texto",
+      "porDefecto": "‹Away›",
+      "ayuda": ""
+    },
+    {
+      "clave": "golesLocal",
+      "titulo": "Home score",
+      "tipo": "numero",
+      "porDefecto": 0,
+      "ayuda": ""
+    },
+    {
+      "clave": "golesVisitante",
+      "titulo": "Away score",
+      "tipo": "numero",
+      "porDefecto": 0,
+      "ayuda": ""
+    },
+    {
+      "clave": "penales",
+      "titulo": "Penalties",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": ""
+    },
+    {
+      "clave": "autoresLocal",
+      "titulo": "Home scorers",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "One per line."
+    },
+    {
+      "clave": "autoresVisitante",
+      "titulo": "Away scorers",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "One per line."
+    },
+    {
+      "clave": "bajada",
+      "titulo": "Bottom line",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": ""
+    },
+    {
+      "clave": "colorLocal",
+      "titulo": "Home color",
+      "tipo": "color",
+      "porDefecto": "#2563eb",
+      "ayuda": ""
+    },
+    {
+      "clave": "colorVisitante",
+      "titulo": "Away color",
+      "tipo": "color",
+      "porDefecto": "#e8eef4",
+      "ayuda": ""
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "ayuda": "The color of the event.",
+      "porDefecto": "#2563eb"
+    },
+    {
+      "clave": "panel",
+      "titulo": "Background color",
+      "tipo": "color",
+      "porDefecto": "#0a1a3a",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
+      "clave": "texto",
+      "titulo": "Text color",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
+      "clave": "texto2",
+      "titulo": "Secondary text color",
+      "tipo": "color",
+      "porDefecto": "#dbeafe",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
+      "clave": "acento2",
+      "titulo": "Score color",
+      "tipo": "color",
+      "porDefecto": "#facc15",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "Milliseconds since it appeared. 0 = stays until removed."
+    }
+  ]
+}

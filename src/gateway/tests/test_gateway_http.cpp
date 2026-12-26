@@ -425,6 +425,7 @@ int main() {
     scfg.controlLan = true; // la puerta de los aparatos de control (efimera)
     const std::string kAdmin = "token-de-operador-de-prueba";
     scfg.adminToken = kAdmin;
+    scfg.publicoKey = "0123456789abcdef0123456789abcdef"; // sin clave no hay enlace para participar
 
     SignalingServer srv(scfg, auth, hub, room, shares, log);
     CHECK(srv.start(), "el servidor arranco");
@@ -686,7 +687,18 @@ int main() {
 
     // --- 12) PIN de la sala ----------------------------------
     {
-        const json pin = jsonBody(httpReq(aport, "POST", "/api/v1/pin", bearer, R"({"pin":"4455"})"));
+        const std::string viejo = extractToken(httpPost(port, "/api/join", "{\"room\":\"sala-test\",\"pin\":\"9182\"}"));
+        Guest adentro = joinGuest(port, "Adentro");
+        const json pin = jsonBody(httpReq(aport, "POST", "/api/v1/pin", bearer, R"({"pin":"4455","sacar_a_todos":true})"));
+        CHECK(pin.value("sacados", 0) >= 1 && waitWsType(adentro.fd, "kicked").is_object(), "y, si se pide, afuera los que estaban");
+        closeTestFd(adentro.fd);
+        CHECK(statusLine(httpPost(port, "/api/join", "{\"room\":\"sala-test\",\"pin\":\"9182\"}")).find("200") == std::string::npos,
+              "el PIN viejo ya no entra");
+        {
+            const TestFd fd = openWs(port, "", {{"token", viejo}, {"room", "sala-test"}, {"name", "Viejo"}});
+            CHECK(fd == kFdInvalid || !waitWsType(fd, "hello").is_object(), "ni el permiso que se sacó con él");
+            if (fd != kFdInvalid) closeTestFd(fd);
+        }
         CHECK(pin.value("pin", "") == "4455", "cambiar el PIN");
         CHECK(statusLine(httpPost(port, "/api/join", "{\"room\":\"sala-test\",\"pin\":\"4455\"}"))
                       .find("200") != std::string::npos,
@@ -695,6 +707,8 @@ int main() {
         CHECK(gen.value("pin", "").size() == 6, "PIN generado de 6 digitos");
         // El PIN es uno por día: queda como el de hoy y una sesión nueva el mismo día no lo cambia.
         CHECK(ba::gateway::SignalingServer::pinDeHoy() == gen.value("pin", ""), "el PIN queda como el de hoy");
+        CHECK(ba::gateway::SignalingServer::pinGuardado() == gen.value("pin", ""),
+              "y es con el que arranca la sala otro día (las invitaciones mandadas siguen entrando)");
         const json mismo = jsonBody(httpReq(aport, "POST", "/api/v1/pin", bearer, R"({"si_cambio_el_dia":true})"));
         CHECK(mismo.value("pin", "") == gen.value("pin", "") && !mismo.value("cambio", true),
               "sesión nueva el mismo día: el mismo PIN");
@@ -736,6 +750,41 @@ int main() {
               "las páginas lo leen");
         CHECK(jsonBody(httpReq(srv.controlPort(), "GET", "/comun/tema.json", "")).value("tema", "") == "neuro-claro",
               "también por la puerta de los aparatos");
+    }
+
+    // --- 12c-bis) La página del evento con una parte reservada: es de todos, y la clave que la completa
+    // no es la del público, que va a la vista en el enlace para participar.
+    {
+        srv.setDirecciones([] { // sin una dirección no hay enlace que dar
+            ba::gateway::direcciones::Entradas e;
+            e.ips = {"192.168.1.50"}, e.bind = "0.0.0.0", e.puertaHttps = 8792;
+            return e;
+        });
+        const json estado = {{"nombre", "Carta"}, {"participacion", true}, {"oficio", {{"datos", {{"proximo", nullptr}}}}}};
+        const json reservado = {{"oficio", {{"datos", {{"proximo", "$ 9"}}}}}};
+        json cuerpo = {{"activo", true}, {"dir", std::filesystem::temp_directory_path().string()}, {"estado", estado},
+                       {"reservado", reservado}, {"parte", true}};
+        const auto link = [&]() {
+            const std::string u = jsonBody(httpReq(aport, "GET", "/api/v1/evento-link?target=local", bearer)).value("url", std::string());
+            const auto p = u.find("#k=");
+            return p == std::string::npos ? std::string() : u.substr(p + 3);
+        };
+        const auto abre = [&](const std::string& k) {
+            return httpReq(port, "GET", "/api/v1/evento/reservado", "X-BA-Pagina: " + k + "\r\n").find("$ 9") != std::string::npos;
+        };
+        httpReq(aport, "POST", "/api/v1/evento-web", bearer, cuerpo.dump());
+        json e = jsonBody(httpReq(port, "GET", "/api/v1/evento", ""));
+        CHECK(e.value("parteConClave", false) && !e.value("conClave", true) && e.dump().find("$ 9") == std::string::npos,
+              "la página es de todos y dice que hay más");
+        const std::string kp = srv.claves().publico, k = link();
+        CHECK(!kp.empty() && e.value("publicoUrl", std::string()) == "/publico/#k=" + kp, "se participa sin la clave de la página");
+        CHECK(!k.empty() && k != kp && abre(k) && !abre(kp), "la clave del público no abre la parte reservada");
+        cuerpo["parte"] = false;
+        httpReq(aport, "POST", "/api/v1/evento-web", bearer, cuerpo.dump());
+        e = jsonBody(httpReq(port, "GET", "/api/v1/evento", ""));
+        CHECK(e.value("conClave", false) && !e.contains("publicoUrl"), "reservada entera: ni el enlace para participar");
+        CHECK(link() == kp && abre(kp), "y su clave es la del público");
+        httpReq(aport, "POST", "/api/v1/evento-web", bearer, "{}");
     }
 
     // --- 12d) El tema del evento: la app lo manda, el gateway arma la hoja ------

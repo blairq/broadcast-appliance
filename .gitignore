@@ -70,3 +70,10 @@ docs/bosch/desassembly/
 # --- Documentos locales (depuración, diagnóstico, detector de acoples) ---------
 # Lo que es de depuración no se publica en GitHub: queda solo en esta carpeta.
 docs/local/
+capturas-interfaz/
+
+# --- Imágenes de los README de las versiones ----------------------------------
+# Las hace tools/generar/portadas_github.py; quedan en los repositorios derivados y en .github.
+/versiones/*/docs/art/
+/versiones/portada/art/
+/versiones/portada/cards/

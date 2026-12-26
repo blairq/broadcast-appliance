@@ -38,7 +38,7 @@
       "alAbrir": true,
       "bucle": false,
       "valores": {
-       "titulo": "‹Ceremony›",
+       "titulo": "‹Service›",
        "bajada": "We start at ‹time›"
       }
      },
@@ -106,6 +106,24 @@
       "grafico": "zocalo",
       "ancho": 900,
       "alto": 220
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Lyrics",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
      },
      "visible": true,
      "volume": 1.0,
@@ -183,11 +201,11 @@
      ],
      "settings": {
       "audio": false,
-      "channel": "remoto",
+      "channel": "guest",
       "estudio": false,
       "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
       "normalizar": false,
-      "pipeline": "bavideoanillo canal=BA.Remoto.1",
+      "pipeline": "bavideoanillo canal=BA.Guest.1",
       "pipeline_audio": "",
       "slot": 1,
       "video_invitado": true
@@ -209,6 +227,24 @@
       "grafico": "zocalo",
       "ancho": 900,
       "alto": 220
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Lyrics",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
      },
      "visible": true,
      "volume": 1.0,
@@ -286,11 +322,11 @@
      ],
      "settings": {
       "audio": false,
-      "channel": "remoto_contenido",
+      "channel": "share",
       "estudio": false,
       "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
       "normalizar": false,
-      "pipeline": "bavideoanillo canal=BA.RemotoContenido.1",
+      "pipeline": "bavideoanillo canal=BA.GuestShare.1",
       "pipeline_audio": "",
       "slot": 1,
       "video_invitado": true
@@ -316,6 +352,24 @@
       "normalizar": true,
       "pipeline": "",
       "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Lyrics",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
      },
      "visible": true,
      "volume": 1.0,
@@ -480,6 +534,24 @@
     },
     {
      "id": "ba_grafico",
+     "name": "Lyrics",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
      "name": "Slate",
      "rect": [
       0,
@@ -622,6 +694,24 @@
      "muted": false
     },
     {
+     "id": "ba_grafico",
+     "name": "Lyrics",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
      "id": "image_source",
      "name": "Flag",
      "rect": [
@@ -707,7 +797,7 @@
    ]
   },
   {
-   "name": "Altar",
+   "name": "At the front",
    "folder": "",
    "sources": [
     {
@@ -727,6 +817,42 @@
       "normalizar": true,
       "pipeline": "",
       "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Lower third",
+     "rect": [
+      0.04,
+      0.7162962962962963,
+      0.46875,
+      0.2037037037037037
+     ],
+     "settings": {
+      "grafico": "zocalo",
+      "ancho": 900,
+      "alto": 220
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Lyrics",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
      },
      "visible": true,
      "volume": 1.0,
@@ -772,7 +898,108 @@
    ]
   },
   {
-   "name": "Lyrics",
+   "name": "Reading",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_gst_fuente",
+     "name": "Camera",
+     "rect": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "settings": {
+      "audio": false,
+      "camara": "default",
+      "camara_modo": "",
+      "filtros": "{\"alfa\":false,\"video\":[{\"elemento\":\"baptz\",\"id\":\"ptz\"}]}",
+      "normalizar": true,
+      "pipeline": "",
+      "pipeline_audio": ""
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Lower third",
+     "rect": [
+      0.04,
+      0.7162962962962963,
+      0.46875,
+      0.2037037037037037
+     ],
+     "settings": {
+      "grafico": "zocalo",
+      "ancho": 900,
+      "alto": 220
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Lyrics",
+     "rect": [
+      0.05,
+      0.7,
+      0.8854166666666666,
+      0.2777777777777778
+     ],
+     "settings": {
+      "grafico": "letra",
+      "ancho": 1700,
+      "alto": 300
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "ba_grafico",
+     "name": "Slate",
+     "rect": [
+      0,
+      0.6,
+      1.0,
+      0.3333333333333333
+     ],
+     "settings": {
+      "grafico": "placa-titulo",
+      "ancho": 1920,
+      "alto": 360
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    },
+    {
+     "id": "image_source",
+     "name": "Flag",
+     "rect": [
+      0.875,
+      0.025,
+      0.11,
+      0.11842735042735042
+     ],
+     "settings": {
+      "file": "Media/bandera-malvinas.png"
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false,
+     "efectos": {
+      "opacidad": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "name": "Wide shot",
    "folder": "",
    "sources": [
     {
@@ -851,6 +1078,78 @@
      "efectos": {
       "opacidad": 0.85
      }
+    }
+   ]
+  },
+  {
+   "name": "For the room",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_grafico",
+     "name": "Room lyrics",
+     "rect": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "settings": {
+      "grafico": "letra-sala",
+      "ancho": 1920,
+      "alto": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "Today's order",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_grafico",
+     "name": "Today's order (graphic)",
+     "rect": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "settings": {
+      "grafico": "orden-celebracion",
+      "ancho": 1920,
+      "alto": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
+    }
+   ]
+  },
+  {
+   "name": "For the choir",
+   "folder": "",
+   "sources": [
+    {
+     "id": "ba_grafico",
+     "name": "Lyrics for the choir",
+     "rect": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "settings": {
+      "grafico": "letra-coro",
+      "ancho": 1920,
+      "alto": 1080
+     },
+     "visible": true,
+     "volume": 1.0,
+     "muted": false
     }
    ]
   }

@@ -34,8 +34,8 @@ ApplicationWindow {
         z: 100000
         anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; bottomMargin: 4 }
         width: avisoTest.implicitWidth + 24; height: 20; radius: 4
-        color: "#c62828"
-        Text { id: avisoTest; anchors.centerIn: parent; color: "white"; font.pixelSize: 11; font.bold: true
+        color: Theme.live
+        Text { id: avisoTest; anchors.centerIn: parent; color: Theme.sobre(Theme.live); font.pixelSize: 11; font.bold: true
                text: qsTr("MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire") }
     }
     // El disco en apuros (controls/AvisoDisco.qml): arriba y a la vista desde cualquier página.
@@ -52,6 +52,9 @@ ApplicationWindow {
     minimumHeight: 700
     title: Qt.application.name
     color: Theme.bg
+    // El fondo también como elemento: la foto de la ventana que toma el asistente (FotoVentana.hpp)
+    // sale del contenido, y el color de la ventana no es parte de él.
+    background: Rectangle { color: Theme.bg }
     font.family: Theme.font
 
     // Los controles de Qt, en oscuro. Los colores salen de Theme porque esta
@@ -65,10 +68,11 @@ ApplicationWindow {
         button: Theme.paletaBoton
         buttonText: Theme.text
         highlight: Theme.accent
-        highlightedText: "#ffffff"
+        highlightedText: Theme.sobre(Theme.accent)
         mid: Theme.paletaMedio
         dark: Theme.paletaOscura
         light: Theme.paletaClara
+        midlight: Theme.paletaResaltada
         placeholderText: Theme.textFaint
         toolTipBase: Theme.paletaBoton
         toolTipText: Theme.text
@@ -82,6 +86,8 @@ ApplicationWindow {
     property real libreDer: 0
     property real libreArr: 0
     property real libreAba: 0
+    /// Dónde van los avisos, desde la derecha y desde arriba; sin decirlo, abajo a la derecha.
+    property var lugarDeAvisos: null
     /// Con una alarma crítica, la franja roja ocupa su lugar arriba: la interfaz se corre
     /// (si no, tapaba el título y la primera fila de botones de cada página).
     readonly property real libreAlarma: franjaAlarma.visible ? franjaAlarma.height : 0
@@ -122,20 +128,50 @@ ApplicationWindow {
     function pedirAlAsistente(texto) {
         if (Studio.modulos.prendidos.asistente && Studio.agent) Studio.agent.send(texto)
     }
-    function openStreamDialog() {
-        if (Studio.streamServer && Studio.streamKeyAvailable) Studio.emision.startStreaming("", "")
-        else streamDlg.open()
-    }
+    /// Cómo transmite el oficio (los datos que pide controls/DialogoTransmitir.qml).
+    property var transmision: ({})
+    /// Lo que falta confirmar para transmitir: el programa no deja salir nada mientras tanto, se pida
+    /// desde esta ventana, desde «Salidas» o por el asistente.
+    readonly property string faltaParaSalir: transmision.falta || ""
+    onFaltaParaSalirChanged: Studio.emision.exigirParaSalirUi(faltaParaSalir)
+    /// Lo mismo para grabar: puede ser la misma condición u otra, y vale para el programa, para cada cámara
+    /// aparte y para la señal limpia a disco.
+    readonly property string faltaParaGrabar: transmision.faltaGrabar || ""
+    onFaltaParaGrabarChanged: Studio.emision.exigirParaGrabarUi(faltaParaGrabar)
+    /// Algún destino se cortó y está volviendo a conectar.
+    readonly property bool reconectando: Studio.aire.reconnecting || Array.from(Studio.emision.destinos).some(d => d.activo && d.reconectando)
+    /// La ventana «Salir en vivo»: para empezar y, ya en vivo, para ver cómo va y terminar.
+    function openStreamDialog() { streamDlg.open() }
     function confirm(opts) { confirmDlg.ask(opts) }
+    /// Grabar, o dejar de grabar, desde los botones de la interfaz. Para cortar siempre se pregunta: de la
+    /// grabación salen los videos de cada charla, de cada partido, de cada egresado.
+    function pedirGrabar() { if (Studio.aire.recording) confirmarDejarDeGrabar(); else empezarAGrabar() }
+    /// La que tiene que avisar antes a la gente la redefine.
+    function empezarAGrabar() { Studio.emision.toggleRecording() }
+    function confirmarDejarDeGrabar() {
+        confirm({
+            title: qsTr("¿Dejar de grabar?"),
+            text: Studio.aire.transmitiendo ? qsTr("Lo que siga no queda en el video. La transmisión sigue.") : qsTr("Lo que siga no queda en el video."),
+            accept: qsTr("Dejar de grabar"), reject: qsTr("Seguir grabando"),
+            // Alterna: si ya se cortó con la pregunta abierta, no se vuelve a grabar.
+            action: function() { if (Studio.aire.recording) Studio.emision.toggleRecording() }
+        })
+    }
     /// La cola de descargas (controls/PanelDescargas.qml).
     function abrirDescargas() { descargasDlg.open() }
     function confirmStopStream() {
         confirm({
-            title: qsTr("¿Cortar la transmisión?"),
-            text: qsTr("La emisión en vivo se va a detener."),
-            accept: qsTr("Cortar"),
+            title: qsTr("¿Terminar la transmisión?"),
+            text: qsTr("Se corta en todos los destinos y los vivos quedan cerrados: no se pueden retomar.")
+                  + (streamDlg.retardo > 0 ? " " + qsTr("Lo de los últimos %1 s todavía no salió: si importa, esperá ese rato.").arg(streamDlg.retardo) : "")
+                  + (Studio.aire.recording ? " " + qsTr("La grabación sigue.") : ""),
+            accept: qsTr("Terminar"),
             reject: qsTr("Cancelar"),
-            action: function() { Studio.emision.stopStreaming() }
+            action: function() {
+                if (Studio.aire.streaming || Studio.aire.reconnecting) Studio.emision.stopStreaming()
+                Studio.cuentas.vivos.cortarUi("todos")
+                streamDlg.close()
+            }
         })
     }
 
@@ -158,6 +194,28 @@ ApplicationWindow {
                 action: function() { Studio.emision.cambiarDestinoStream(nuevoServer, nuevoKey) }
             })
         }
+    }
+    // Un proyecto ya usado sin sus datos (Config/oficio.json falta o está roto): se dice, y se
+    // ofrece la copia de la última vez que se guardó. Uno nuevo no avisa (OficioViewModel).
+    function avisarDatosPerdidos() {
+        const o = Studio.oficio
+        if (!o || !o.datosPerdidos) return
+        confirm(o.hayCopia
+            ? { title: qsTr("No encontramos los datos de este proyecto"),
+                text: o.datosPerdidos + "\n" + qsTr("Está la copia de la última vez que se guardó. ¿Recuperarla?"),
+                accept: qsTr("Recuperar la copia"), reject: qsTr("Empezar de cero"), peligro: false,
+                action: () => { if (!o.recuperarDatos()) toasts.show(qsTr("No se pudo leer la copia."), "error") },
+                cancelar: () => o.seguirSinDatos() }
+            : { title: qsTr("No encontramos los datos de este proyecto"),
+                text: o.datosPerdidos + "\n" + qsTr("No hay una copia para recuperar. Si tenés un respaldo de la carpeta del proyecto, cerrá el programa y copiá de ahí Config/oficio.json."),
+                accept: qsTr("Entendido"), reject: qsTr("Cerrar"), peligro: false,
+                action: () => o.seguirSinDatos(), cancelar: () => o.seguirSinDatos() })
+    }
+    Timer { interval: 800; running: true; onTriggered: win.avisarDatosPerdidos() }
+    Connections {
+        target: Studio.oficio
+        ignoreUnknownSignals: true
+        function onDatosPerdidosCambio() { win.avisarDatosPerdidos() }
     }
     Connections {
         target: Studio
@@ -299,6 +357,7 @@ ApplicationWindow {
 
     // Los carteles que dicen cuál monitor es cuál (Studio.escritorio.identificarPantallas).
     IdentificarPantallas { id: identificar }
+    AvisoDeTecla {}
     Connections {
         target: Studio.escritorio
         function onIdentificarPedido(ids) { identificar.mostrar(ids) }
@@ -325,7 +384,7 @@ ApplicationWindow {
         anchors { left: parent.left; right: parent.right; top: parent.top
                   leftMargin: win.libreIzq; rightMargin: win.libreDer; topMargin: win.libreArr }
         height: 34
-        color: "#dc2626"
+        color: Theme.live
         opacity: lateAlarma.valor
         Latido { id: lateAlarma; running: franjaAlarma.visible; bajo: 0.55; interval: 450 }
         RowLayout {
@@ -338,16 +397,38 @@ ApplicationWindow {
                     const ultima = n > 0 ? franjaAlarma.activas[n - 1].text : ""
                     return n > 1 ? qsTr("⚠ ALARMA: %1  (+%2)").arg(ultima).arg(n - 1) : qsTr("⚠ ALARMA: %1").arg(ultima)
                 }
-                color: "white"; font { pixelSize: 14; weight: Font.Bold }
+                color: Theme.sobre(Theme.live); font { pixelSize: 14; weight: Font.Bold }
             }
             // Corta el sonido de estas alarmas (sus disparadores quedan silenciados: la
             // franja sigue hasta Reconocer). Apretado otra vez, les devuelve el sonido.
+            // Rellenos: el velo de siempre no se lee sobre el rojo.
             GlassButton {
-                compact: true
+                compact: true; active: true; activeColor: Theme.sobre(Theme.live)
                 text: Studio.alarmas.criticasSilenciadas ? qsTr("🔇 Silenciada") : qsTr("Silenciar")
                 onClicked: Studio.alarmas.silenciarCriticas(!Studio.alarmas.criticasSilenciadas)
             }
-            GlassButton { compact: true; text: qsTr("Reconocer (R)"); onClicked: Studio.alarmas.reconocer(0) }
+            GlassButton {
+                compact: true; active: true; activeColor: Theme.sobre(Theme.live)
+                text: qsTr("Reconocer (R)")
+                onClicked: Studio.alarmas.reconocer(0)
+            }
+        }
+    }
+    // La crítica se bajó sola (volvió el sonido, la señal, la imagen): se dice unos
+    // segundos en el mismo lugar, sin rojo ni sonido, y se va. Queda en el historial.
+    Rectangle {
+        id: franjaVolvio
+        visible: !Studio.alarmas.hayCritica && Studio.alarmas.volvio !== ""
+        z: 70
+        anchors { left: parent.left; right: parent.right; top: parent.top
+                  leftMargin: win.libreIzq; rightMargin: win.libreDer; topMargin: win.libreArr }
+        height: 34
+        color: Theme.tenida(Theme.ok, 0.22)
+        Text {
+            anchors { fill: parent; leftMargin: 16; rightMargin: 10 }
+            verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+            text: qsTr("✓ %1").arg(Studio.alarmas.volvio)
+            color: Theme.text; font { pixelSize: 14; weight: Font.Bold }
         }
     }
     Shortcut {
@@ -388,9 +469,9 @@ ApplicationWindow {
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 70 }
         width: Math.min(parent.width - 80, 720)
         height: cartelCol.implicitHeight + 28
-        radius: 14
+        radius: Theme.redondeo(14)
         z: 70
-        color: Qt.rgba(0.1, 0.1, 0.12, 0.96)
+        color: Theme.tenida(Theme.amber, 0.08)
         border.color: Theme.amber
         border.width: 2
         ColumnLayout {
@@ -420,8 +501,11 @@ ApplicationWindow {
     // --- Avisos (toasts) ------------------------------------------------------------
     Column {
         id: toasts
-        anchors { right: parent.right; bottom: opBar.visible ? opBar.top : parent.bottom
-                  rightMargin: win.libreDer + 22
+        anchors { right: parent.right
+                  top: win.lugarDeAvisos ? parent.top : undefined
+                  bottom: win.lugarDeAvisos ? undefined : opBar.visible ? opBar.top : parent.bottom
+                  topMargin: win.lugarDeAvisos ? win.lugarDeAvisos.y + win.libreAlarma : 0
+                  rightMargin: win.lugarDeAvisos ? win.lugarDeAvisos.x : win.libreDer + 22
                   bottomMargin: (opBar.visible ? 0 : win.libreAba) + 22 }
         z: 61
         spacing: 8
@@ -450,8 +534,8 @@ ApplicationWindow {
             function renew() { life.restart() }
             width: 380
             height: tt.implicitHeight + 26
-            radius: 16
-            color: Qt.rgba(0.08, 0.08, 0.09, 0.92)
+            radius: Theme.redondeo(16)
+            color: level === "error" ? Theme.tenida(Theme.live, 0.12) : level === "warn" ? Theme.tenida(Theme.amber, 0.12) : level === "ok" ? Theme.tenida(Theme.ok, 0.10) : Theme.panel
             border.color: level === "error" ? Theme.live : level === "warn" ? Theme.warn : level === "ok" ? Theme.ok : Theme.glassBorder
             opacity: 0
             Component.onCompleted: { opacity = 1; life.start() }
@@ -459,7 +543,10 @@ ApplicationWindow {
             Text {
                 id: tt
                 anchors { fill: parent; margins: 13 }
-                text: t.message; color: Theme.text; wrapMode: Text.WordWrap; font.pixelSize: 12
+                text: t.message; color: Theme.text
+                // Texto plano: el aviso puede traer un nombre elegido por quien pide entrar.
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap; font.pixelSize: 12
             }
             Timer { id: life; interval: t.level === "error" ? 7000 : 3500; onTriggered: { t.opacity = 0; die.start() } }
             Timer { id: die; interval: 250; onTriggered: t.destroy() }
@@ -468,26 +555,9 @@ ApplicationWindow {
     }
 
     // --- Dialogos globales -----------------------------------------------------------
-    Dialog {
-        id: streamDlg
-        title: qsTr("Salir al aire")
-        anchors.centerIn: parent
-        modal: true
-        standardButtons: Dialog.Ok | Dialog.Cancel
-        onOpened: { srvField.text = Studio.streamServer; keyField.text = "" }
-        onAccepted: Studio.emision.startStreaming(srvField.text, keyField.text)
-        ColumnLayout {
-            spacing: 10
-            Label { text: qsTr("Servidor RTMP") }
-            TextField { id: srvField; Layout.preferredWidth: 420; placeholderText: "rtmp://a.rtmp.youtube.com/live2" }
-            Label { text: qsTr("Clave de transmisión (se guarda cifrada en %1)").arg("Credenciales/") }
-            TextField {
-                id: keyField; Layout.preferredWidth: 420; echoMode: TextInput.Password
-                placeholderText: Studio.streamKeySaved ? qsTr("Vacío = la clave de la última vez") : ""
-            }
-        }
-    }
+    DialogoTransmitir { id: streamDlg; datos: win.transmision }
     ConfirmDialog { id: confirmDlg }
+    AbrePanel { paneles: ({ vivo: streamDlg, salir: { open: () => win.askClose(), close: () => confirmDlg.close() } }) }
     // La app está por cerrarse para que el launcher la reabra (otro evento, actualización):
     // el aviso con la cuenta regresiva, encima de todo y sin poder cerrarlo (Studio.app.reinicio).
     Popup {
@@ -498,7 +568,7 @@ ApplicationWindow {
         closePolicy: Popup.NoAutoClose
         visible: !!Studio.app.reinicio.aviso
         padding: 24
-        background: Rectangle { color: Theme.panel; radius: 12; border.color: Theme.glassBorder }
+        background: Rectangle { color: Theme.panel; radius: Theme.redondeo(12); border.color: Theme.glassBorder }
         contentItem: Column {
             spacing: 12
             Text {

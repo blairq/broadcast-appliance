@@ -1,0 +1,739 @@
+{
+  "titulo": "A sitting, from the notice to what residents find",
+  "objetivo": "Run a sitting, a committee or a hearing by its rules, with every vote exact and in full view.",
+  "resultado": "The minutes with those present, votes and results, the full video and a page where anyone finds what was decided.",
+  "roles": [
+    {
+      "id": "secretaria",
+      "nombre": "Clerk",
+      "que": "Prepares the agenda, takes attendance and votes, and writes the minutes. Runs the desk."
+    },
+    {
+      "id": "presidencia",
+      "nombre": "Chair",
+      "que": "Opens, gives the floor, calls votes, announces results and adjourns. Nothing happens without their order."
+    },
+    {
+      "id": "prensa",
+      "nombre": "Press office",
+      "que": "Cameras, sound, streaming and page. Often a single person."
+    },
+    {
+      "id": "integrante",
+      "nombre": "Member",
+      "que": "Holds a seat, asks for the floor and votes."
+    },
+    {
+      "id": "remoto",
+      "nombre": "Remote member",
+      "que": "Takes part and votes from a phone or computer."
+    },
+    {
+      "id": "taquigrafia",
+      "nombre": "Stenographer",
+      "que": "Takes the verbatim record and checks the minutes."
+    },
+    {
+      "id": "publico",
+      "nombre": "Residents and reporters",
+      "que": "Watch the sitting and look up what was decided."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "dias_antes",
+      "nombre": "Days before",
+      "pasos": [
+        {
+          "id": "convocar",
+          "nombre": "Call the sitting",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Start",
+          "que": "Choose a sitting, a committee, a public hearing or a ceremony, and enter its name, day, time and place. If it is like the last one, repeat it.",
+          "toca": "The template under \"Sittings and ceremonies\", or \"Repeat the last sitting\" in the assistant box.",
+          "resultado": "The sitting is created, with its scenes, lower thirds and rundown.",
+          "comprueba": "The top shows the name of the sitting, with the day and time it was called for."
+        },
+        {
+          "id": "integrantes",
+          "nombre": "Enter the members, their seats and the rules",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Members",
+          "que": "The first time, clear the sample ones with \"Start with our own\" and paste the sheet with name, bloc and seat. Set how many are needed to meet and which majority approves, as the rules of procedure say. It stays: only correct it when someone changes.",
+          "toca": "\"Start with our own\", \"Import spreadsheet…\" and, next to it, \"Quorum\" and \"Usual majority\".",
+          "resultado": "The chamber drawn as it is, with the quorum worked out over everyone who has a seat.",
+          "comprueba": "The line below says how many there are and how many are needed. Nobody is left without a seat, except those who do not vote."
+        },
+        {
+          "id": "sala",
+          "nombre": "Draw the room as it is",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Members",
+          "que": "Choose the closest shape: semicircle, horseshoe, facing benches, rows or table. Every seat arranges itself; then drag any that is out of place. It stays for every sitting.",
+          "toca": "The shape, and \"Move the seats\" to drag them. Under \"Work\", the same from \"Room\". Or ask the assistant \"Arrange the seats in a horseshoe\".",
+          "resultado": "The desk, the vote board and the page show the same room.",
+          "comprueba": "Stand at the chair: the first seat on the left is the same one on screen."
+        },
+        {
+          "id": "orden",
+          "nombre": "Load the agenda",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Agenda",
+          "que": "Paste the items in the order they will be discussed. A sheet can also carry who submits each one, the committee, the majority it needs and a summary in everyday words, which is what residents read.",
+          "toca": "\"Load the agenda…\", the text and \"Load\". Or ask the assistant to \"Load the agenda\".",
+          "resultado": "The items ready for the lower thirds, the vote, the page and the minutes.",
+          "comprueba": "The number of items and the file numbers match the signed notice."
+        },
+        {
+          "id": "expedientes",
+          "nombre": "Add the documents for each file",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Prepare",
+          "que": "Add the bill and the committee report for each item, and mark which ones the public may see. Black out personal data first: address, ID number, health.",
+          "toca": "\"Add documents…\", the item it belongs to and \"Public on the event web page\".",
+          "resultado": "Each item with its papers, on the page and for the members.",
+          "comprueba": "A restricted document says \"private\". Open a public one and look for an address or an ID number: there should be none."
+        },
+        {
+          "id": "camaras",
+          "nombre": "Point a camera at each seat",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Members",
+          "que": "Once the member list is done, save the camera position for each seat. When someone gets the floor, the camera goes there by itself. With a single fixed camera, skip this step.",
+          "toca": "\"Members\", then the camera and position on each row.",
+          "resultado": "Whoever speaks is on screen without anyone moving a camera.",
+          "comprueba": "Tap two seats at opposite ends: the camera frames each one."
+        },
+        {
+          "id": "microfonos_mesa",
+          "nombre": "Set up the table microphones",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Members",
+          "que": "Only if the room has Bosch microphones with a button; if not, skip it. Connect the equipment, say whose microphone each one is and which camera shows it, and choose what happens when someone opens theirs: nothing, a notice, or getting the floor by itself. The seats are already there: it only needs to know which microphone belongs to each one. Whoever installed the equipment knows its address. Without the equipment nearby, you can practice with an example one.",
+          "toca": "\"Table microphones\": \"Connect the microphones…\". Then each person's name and the button on their microphone, and \"Test\".",
+          "resultado": "When they open their microphone, whoever speaks appears with their name and their camera. In closed session, during a recess or with a card on, an open microphone changes nothing of what is seen.",
+          "comprueba": "With \"Test\" on, each person presses their button: their name appears and it says what it would do, without changing what is seen."
+        },
+        {
+          "id": "subtitulos",
+          "nombre": "Get the captions ready",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Members",
+          "que": "Download once what is needed to listen, choose the sound of the room and turn them on before going live: otherwise YouTube may not show them. What is said is written to a file and shows on the stream. The address YouTube Studio gives is needed only if the CC button does not appear, and there is one per stream.",
+          "toca": "\"Captions\": \"Download what is needed\", the sound and \"Turn captions on\".",
+          "resultado": "Whoever watches the stream turns captions on with the CC button. What is said stays in a file for whoever takes notes. In a closed session nothing is written or shown.",
+          "comprueba": "Say a member's name: it appears below, spelled right, and it says \"They show on the stream\". Once live, turn CC on from a phone."
+        },
+        {
+          "id": "direccion_fija",
+          "nombre": "Set a permanent internet address",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Finish",
+          "que": "Choose your own address before sending the first link or printing the first code. Without it, the outside link stops after an hour and the next one is different.",
+          "toca": "\"Advanced…\", Settings, \"Internet access\": add the Pinggy account and choose the address.",
+          "resultado": "The link you send today is the same on the day of the event.",
+          "comprueba": "Close and reopen the program: the link is the same and opens on a phone off the venue's Wi-Fi. The page can be seen while the program is open."
+        },
+        {
+          "id": "pagina",
+          "nombre": "Publish the sitting page",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Finish",
+          "que": "Create the page and send its address with the notice. It shows what will be decided and, during the sitting, what is being discussed and how the vote goes. A notice can say where to come in or whether there is a sign language interpreter.",
+          "toca": "Under \"Page to share\", \"Create the missing ones\" and \"Open\".",
+          "resultado": "Anyone knows the day, what is being decided and where to watch.",
+          "comprueba": "A phone shows the day, the time and the items. Search for a street on the agenda: it comes up."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Connect the council's channel",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Go live",
+          "que": "Connect the council's YouTube account, not someone's personal one, just once. If the channel has never streamed, ask for it to be enabled at youtube.com/features.",
+          "toca": "\"Go live\", \"+ YouTube\" and \"Connect\". The browser opens and you accept there.",
+          "resultado": "The program can create live events on the official channel and send them the signal.",
+          "comprueba": "The official channel's name shows next to the account. Enabling it the first time can take up to 24 hours: that is why it is done days before."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Schedule the live event and announce it",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Go live",
+          "que": "Create the public live event with the name of the sitting and the day and time of the notice. Send the link with the summons, to the press and on the page: the sitting is public from the moment it is called.",
+          "toca": "\"Go live\", \"+ YouTube\", \"Create a new one…\" and \"Create and assign\". Then \"Copy link\".",
+          "resultado": "The live event is announced on the channel, with its countdown.",
+          "comprueba": "The link opens on a phone with another account and shows the day and time of the notice."
+        },
+        {
+          "id": "remotos",
+          "nombre": "Invite those joining remotely",
+          "quien": [
+            "secretaria",
+            "remoto"
+          ],
+          "pantalla": "Members",
+          "que": "If the rules allow it, send each one their personal link through one channel and the PIN through another. Have them test camera, microphone and connection the day before.",
+          "toca": "\"Remote access…\", then \"Grant access…\" on each member.",
+          "resultado": "The member knows how to join and with which code.",
+          "comprueba": "In the test, their seat shows as remote with their name, and they can see and hear themselves."
+        },
+        {
+          "id": "consola",
+          "nombre": "Give the chair their own screen",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Members",
+          "que": "This is optional. A tablet on the dais shows who has asked for the floor and grants it with a tap. If the chair prefers not to look at screens, the clerk does the same from the desk.",
+          "toca": "\"Remote access…\", \"Chair console\" and \"New access…\".",
+          "resultado": "The chair sees the requests without anyone passing a note.",
+          "comprueba": "In the test, a member asks for the floor and it shows on the tablet."
+        },
+        {
+          "id": "ensayo",
+          "nombre": "Rehearse a short sitting",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "Mark it as a rehearsal first: the page tells nothing, not who is there nor what was voted. With two or three people acting as members: open, give the floor, vote, have a tie and break it, go into recess and adjourn. Without streaming, or with an \"Unlisted\" live event.",
+          "toca": "\"This is a rehearsal\", under \"The sitting\", then the big button, step by step. At the end, \"Adjourn\" and \"End the rehearsal\".",
+          "resultado": "Everyone knows which button is theirs and no test votes are left.",
+          "comprueba": "While rehearsing, the page open on a phone does not change. When it ends, the items are pending again and nobody shows as present."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "One hour before",
+      "pasos": [
+        {
+          "id": "revisar_sala",
+          "nombre": "Check picture, sound and lower thirds",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Hold the sitting",
+          "que": "Open each seat's microphone and the chair's one by one, and look at each camera. Put up a member's lower third and take it down.",
+          "toca": "The scenes and, under \"Speakers' list\", \"Add someone…\".",
+          "resultado": "Everything that will be used, tested in the room.",
+          "comprueba": "With headphones, each microphone sounds clean. The name and bloc on the lower third are spelled right."
+        },
+        {
+          "id": "transmision_prueba",
+          "nombre": "Test before there is an audience",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Go live",
+          "que": "Check that the chosen live event is the one for this sitting, that the internet is wired and that you can see and hear what will go out. Record one minute and listen to it.",
+          "toca": "\"Go live\" to see the destinations, and \"Record\" for the one-minute test.",
+          "resultado": "Picture, sound and destination are right before going out.",
+          "comprueba": "The recording looks and sounds right, and only today's live event is ticked in the list."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Start the signal with the card",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Go live",
+          "que": "10 to 15 minutes before, start streaming with the card \"The sitting is about to start\". This card covers the picture and the sound: people are already talking in the room. It is still wise to keep the microphones closed.",
+          "toca": "\"Go live\", \"Start with the waiting card\" and \"Start the signal\".",
+          "resultado": "Whoever opens the link knows they are in the right place.",
+          "comprueba": "The destination says \"live\" and \"receiving the signal\". The phone shows the card and nothing is heard: it arrives a few seconds late."
+        },
+        {
+          "id": "acreditar",
+          "nombre": "Take attendance",
+          "quien": [
+            "secretaria",
+            "integrante",
+            "remoto"
+          ],
+          "pantalla": "Check in",
+          "que": "Mark each member as they sit down and let in those joining remotely, after seeing them on camera. The time goes in the minutes.",
+          "toca": "Each seat under \"Who is here\". For remote members, \"Let in\" under \"Waiting to join\".",
+          "resultado": "The quorum works itself out, with the time it was reached.",
+          "comprueba": "The number present is what you count in the room at a glance, plus those connected."
+        },
+        {
+          "id": "avisar_quorum",
+          "nombre": "Tell the chair there is a quorum",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Work",
+          "que": "Say how many are present and how many are needed. The chair decides whether to open, wait or adjourn for lack of quorum.",
+          "toca": "Nothing: it is shown under \"The sitting\".",
+          "resultado": "The chair opens with the number in sight.",
+          "comprueba": "It says \"Quorum met\". If it says \"No quorum yet\", the number missing is next to it."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "transmision_aire",
+          "nombre": "Go on air",
+          "quien": [
+            "prensa",
+            "presidencia"
+          ],
+          "pantalla": "Go live",
+          "que": "When the chair rings the bell, put the room scene on, open the microphones and take the card off. Record too: it is the council's official copy. During a recess or a closed sitting this button does not uncover anything: only the desk does.",
+          "toca": "\"Go live\" and \"Start for real\".",
+          "resultado": "The opening is seen and heard in full, and recorded.",
+          "comprueba": "The button at the top counts the time in red and says it is recording. On the phone, with headphones, you can hear the chair."
+        },
+        {
+          "id": "abrir",
+          "nombre": "Open the sitting",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "The chair declares the sitting open. Only then does the clerk record it.",
+          "toca": "\"Open the sitting\" and, when asked, confirm that the chair opened it.",
+          "resultado": "The sitting is open, with its time and those present for the minutes.",
+          "comprueba": "The sign says \"Sitting open\", and so does the sitting page."
+        },
+        {
+          "id": "tratar",
+          "nombre": "Move to each item",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "When the chair announces it, move to the next item. You can skip one, leave it pending, send it to committee or withdraw it.",
+          "toca": "\"Go to item…\". For anything else, the item under \"Agenda\".",
+          "resultado": "The lower third, the page and the minutes say what is being discussed.",
+          "comprueba": "The marked item is the one the chair has just read, with the same file number."
+        },
+        {
+          "id": "palabra",
+          "nombre": "Give the floor",
+          "quien": [
+            "integrante",
+            "presidencia",
+            "prensa"
+          ],
+          "pantalla": "Work",
+          "que": "The member asks for it from their seat or phone. The chair grants it, to the first or to anyone on the list, and only then do they go on air, with name, bloc and time.",
+          "toca": "\"Give the floor to…\" for the next one, or \"Speak\" on someone else's line; \"▲\" moves them up. If they asked out loud, \"Add someone…\" first. \"+1 min\" if the chair extends it and, at the end, \"Finish\".",
+          "resultado": "One person speaks at a time, for the time set in the rules, the same for all.",
+          "comprueba": "At the top, \"Showing\" changed to their scene. The lower third belongs to whoever is speaking, and the clock started with them."
+        },
+        {
+          "id": "votar_abrir",
+          "nombre": "Call the vote",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "When the chair puts it to the vote, choose how they vote (roll call, show of hands or secret) and which majority it needs. The text you write is the one that goes in the minutes.",
+          "toca": "\"Put item … to the vote\", then \"Open the vote\". A motion goes under \"Vote on a motion…\", with no item.",
+          "resultado": "The vote is open, with the majority in sight before the first vote.",
+          "comprueba": "The majority is the one the rules set for that matter. \"The result belongs to\" shows the right item, or \"a motion\"."
+        },
+        {
+          "id": "votar",
+          "nombre": "Take the votes",
+          "quien": [
+            "integrante",
+            "remoto",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "In a roll call, enter the vote each one says when named; remote members vote from their phone. For a show of hands or a secret ballot, enter the totals. In a secret ballot remote members cannot vote: tell them beforehand.",
+          "toca": "\"In favor\", \"Against\", \"Abstains\" or \"Not voting\" on each seat. With the keyboard, 1, 2, 3 and 4.",
+          "resultado": "One vote for each member present, none missing and none extra.",
+          "comprueba": "At the top you can read which majority is needed and, once all votes are in, \"Enough\" or \"Not enough\". Read the votes aloud before moving on."
+        },
+        {
+          "id": "tablero",
+          "nombre": "Show the vote on screen",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "With the vote open, put the board on screen: it draws the room as it is. Until the result is announced it shows how many have voted, not how; once announced, the votes and the result appear. For a secret ballot it shows only the totals, and in a closed sitting it is not offered.",
+          "toca": "\"Show the vote board\", below the seats. \"⋯\" changes its layout and colors. Then \"Back to the chamber\".",
+          "resultado": "People watching from outside understand what is being voted and how it ended.",
+          "comprueba": "The board shows the matter and the majority it needs. After the announcement, leave it up a few seconds and go back to the chamber."
+        },
+        {
+          "id": "proclamar",
+          "nombre": "Announce the result",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "The chair reads the result. The question says how it will stand, passed or rejected: if that is not what the chair said, do not confirm. Once confirmed it goes on screen and on the page. Nothing is published before.",
+          "toca": "\"Announce result\" and confirm.",
+          "resultado": "The official result of the item, with how each seat voted.",
+          "comprueba": "The three numbers are the ones the chair read. The page shows \"Passed\" or \"Rejected\" with those numbers."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Check it is still going out",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Go live",
+          "que": "At each change of item, look at the state of the destination and at the phone with headphones. The sitting is public: if it is not going out, the chair must be told.",
+          "toca": "The \"Live\" button, which shows each destination.",
+          "resultado": "A problem is seen before a resident reports it.",
+          "comprueba": "The button is red, not yellow, and the destination says \"live\"."
+        },
+        {
+          "id": "notas",
+          "nombre": "Take the verbatim record",
+          "quien": [
+            "taquigrafia"
+          ],
+          "pantalla": "Hold the sitting",
+          "que": "Write down what no button records: clarifications, insertions and who interrupts. Each note is kept with its time, the item and who was speaking, and goes in the minutes. The times of opening, votes and arrivals are already recorded.",
+          "toca": "\"Note…\", under \"The sitting\". To know who is speaking and since when, \"Speakers' list\".",
+          "resultado": "Short notes, because the numbers are already there.",
+          "comprueba": "The draft minutes include the note with its time. In a closed sitting, the note stays out of the public minutes."
+        },
+        {
+          "id": "publico",
+          "nombre": "Follow the sitting from outside",
+          "quien": [
+            "publico"
+          ],
+          "pantalla": "Work",
+          "que": "Residents open the page and see what is being discussed now, in plain words. Reporters see each result as soon as it is announced, with who voted what.",
+          "toca": "On the page, \"Watch live\", the search box and each file. To count votes, \"Download the votes as a spreadsheet\".",
+          "resultado": "Nobody has to call the council to know what was voted.",
+          "comprueba": "The item on the page is the one marked at the desk. If it is not, tell the press office."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "When something goes wrong",
+      "pasos": [
+        {
+          "id": "transmision_corte",
+          "nombre": "The stream drops",
+          "quien": [
+            "prensa",
+            "presidencia"
+          ],
+          "pantalla": "Go live",
+          "cuando": "The \"Live\" button turns yellow and says \"Reconnecting\", or people say they cannot see it.",
+          "que": "Do not stop: the program reconnects by itself and the recording goes on in the computer. Tell the chair, who decides whether to wait. Check the cable, and after more than a few minutes use a phone's internet.",
+          "toca": "Nothing at first. If you need to explain, the \"Technical difficulties\" card in \"Go live\".",
+          "resultado": "The stream returns to the same link, and the recording has what did not go out.",
+          "comprueba": "The button is red again and the phone shows the picture."
+        },
+        {
+          "id": "intermedio",
+          "nombre": "Recess",
+          "quien": [
+            "presidencia",
+            "secretaria",
+            "prensa"
+          ],
+          "pantalla": "Work",
+          "cuando": "The chair orders a recess.",
+          "que": "Record the break and how long it lasts. A card shows the return time, the sound is cut and transcription stops, so nothing said in the room is kept. The stream goes on. On return, count those present again.",
+          "toca": "\"Recess\" and the minutes. If it runs long, \"Change the return time\". To return, \"Resume\"; if it continues another day, \"Adjourn without resuming\".",
+          "resultado": "A break with no open microphones, and both times in the minutes.",
+          "comprueba": "The phone shows the card and nothing is heard. On return, it says \"Quorum met\" before resuming."
+        },
+        {
+          "id": "reservada",
+          "nombre": "Go into closed session",
+          "quien": [
+            "presidencia",
+            "secretaria",
+            "prensa"
+          ],
+          "pantalla": "Work",
+          "cuando": "The council votes to discuss something in private: a sanction, health data, a lawsuit.",
+          "que": "One tap and nothing goes out: every output is covered and muted, and recording, transcription and captions stop. The reason is written afterwards. Ask those who should not be there to leave and turn off phones that are streaming: the program cannot see that.",
+          "toca": "\"Close to the public\", then the reason. To return, \"Back to public\" and answer whether the item goes on in public.",
+          "resultado": "Nothing that is said goes out or is stored.",
+          "comprueba": "The sign says nothing is going out; if it turns red, something was left uncovered. On the phone, card and silence. On the page and in the minutes, the item only shows as discussed in closed session."
+        },
+        {
+          "id": "sin_quorum",
+          "nombre": "The quorum is lost",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Work",
+          "cuando": "A member leaves and does not return, or not enough have arrived by the time set.",
+          "que": "Mark whoever leaves. The chair calls those missing or adjourns. Without a quorum no vote is opened or announced, unless the rules allow it and the reason is written down.",
+          "toca": "The seat of whoever left, two taps: the second one confirms.",
+          "resultado": "The exact time it was lost, in the minutes.",
+          "comprueba": "It says \"No quorum yet\" and how many are needed, and that matches the count in the room."
+        },
+        {
+          "id": "empate",
+          "nombre": "A tie",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "cuando": "There are as many votes in favor as against.",
+          "que": "The program warns you and will not let you announce. The chair casts the deciding vote, if the rules allow it, and that vote is recorded separately.",
+          "toca": "\"Chair votes in favor\" or \"Chair votes against\", and confirm.",
+          "resultado": "The result, with the chair's vote noted in the minutes.",
+          "comprueba": "The minutes say there was a tie and how it was settled."
+        },
+        {
+          "id": "corregir_voto",
+          "nombre": "A vote entered wrong",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Work",
+          "cuando": "A member says they voted something else, or the numbers do not add up.",
+          "que": "Before announcing, tap the right choice on that seat. If it was already announced, tell the chair, void that result with its reason and vote again with the votes filled in, changing only the seat that was wrong. It is never erased: the minutes keep both.",
+          "toca": "The seat and the right vote. If already announced, \"Results\", \"Void…\" and \"Vote again with the votes filled in\".",
+          "resultado": "The right result, and the mistake explained.",
+          "comprueba": "The page stops showing the voided result and shows the new one."
+        },
+        {
+          "id": "audiencia",
+          "nombre": "Give residents the floor",
+          "quien": [
+            "secretaria",
+            "presidencia",
+            "publico"
+          ],
+          "pantalla": "Work",
+          "cuando": "There is a public hearing or the council receives a guest.",
+          "que": "Add the registered speakers in the order they will speak and set how long each turn lasts. They have no seat: they do not count for the quorum and do not vote.",
+          "toca": "\"Add someone…\": the registered speaker, or their name and who they represent. Then \"Give the floor to…\".",
+          "resultado": "Everyone speaks for the same time, with their name on the lower third.",
+          "comprueba": "The list follows the order of registration and the clock starts at the time set."
+        },
+        {
+          "id": "quien_no_aparece",
+          "nombre": "Look after those who must not appear",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "cuando": "A school visits, or someone in the public asks not to be shown.",
+          "que": "Ask the teacher or whoever is with them who must not appear. The safest way is to use the cameras that show only the seats. If the public still gets in the picture, cover the faces: before going live, so the stream is not cut later, and leaving uncovered the cameras that show only the members.",
+          "toca": "The scene that shows only the seats or the chair. To cover, \"Prepare\", \"Faces in the public\": \"Cover the faces in the stream\" and, under \"Cameras that stay uncovered\", the ones on the seats. It is also in \"Go live\".",
+          "resultado": "Whoever does not want to, or cannot, stays out of the stream. The recording is not covered, unless \"Cover them in the recording too\" is on.",
+          "comprueba": "In \"This is what viewers see\", the faces in the public are covered and the members can be seen. It is not infallible: it may miss a face that is far away, sideways or cut by the edge. Check again at every scene change."
+        },
+        {
+          "id": "sobre_tablas",
+          "nombre": "An item that was not on the agenda",
+          "quien": [
+            "integrante",
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone asks to discuss a matter that is not in the notice.",
+          "que": "The member asks for it to be taken up urgently. The motion is voted first, with the majority the rules require. If it passes, the item is added at the end of the list.",
+          "toca": "\"Vote on a motion…\". Then \"Add urgent item\".",
+          "resultado": "The new item comes in with its previous vote on record.",
+          "comprueba": "It is on the agenda and on the page, with who submitted it."
+        },
+        {
+          "id": "remoto_caido",
+          "nombre": "A remote member drops out",
+          "quien": [
+            "remoto",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "cuando": "A remote member's seat turns absent, or they do not answer when named.",
+          "que": "Their seat no longer counts for the quorum. Call them by phone; the same link lets them back in. If a vote was open, the chair decides whether to wait or count them absent.",
+          "toca": "The same link, on the member's side. At the desk, \"Let in\".",
+          "resultado": "They are back in their seat, without voting twice.",
+          "comprueba": "Their seat says \"Remote\" again and they are seen on camera before voting."
+        },
+        {
+          "id": "se_cierra",
+          "nombre": "The program or the computer closes",
+          "quien": [
+            "secretaria",
+            "prensa"
+          ],
+          "pantalla": "Work",
+          "cuando": "The power goes out, or the screen freezes.",
+          "que": "Open the program again. Attendance, the item and the votes entered are where they were, and if the session was closed to the public it comes back covered. Take notes on paper meanwhile.",
+          "toca": "The program and, if needed, \"Go live\" with the same live event.",
+          "resultado": "It resumes at the same item, without voting again.",
+          "comprueba": "The votes on screen are the ones that were taken. If one does not match the paper, correct it before announcing."
+        },
+        {
+          "id": "microfonos_fallan",
+          "nombre": "The table microphones show someone else, or disconnect",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone who is not speaking appears, or a notice says the connection to the microphones was lost.",
+          "que": "Switch to manual and choose who is speaking. The sound in the room does not depend on the program: it keeps going even if the connection drops.",
+          "toca": "Above what is seen: \"Switch to manual\", and the name of whoever is speaking. The camera, in \"Scenes\".",
+          "resultado": "A person decides what is seen until something else is chosen in \"Table microphones\".",
+          "comprueba": "Another microphone opens and nothing changes by itself."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Closing",
+      "pasos": [
+        {
+          "id": "levantar",
+          "nombre": "Adjourn",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "When the chair adjourns, record it. The stream goes on until the press office ends it: say goodbye first. If it was a slip, it reopens where it was.",
+          "toca": "\"Adjourn\" and \"Yes, adjourned\". To undo it, \"Reopen the sitting\".",
+          "resultado": "The closing time in the minutes.",
+          "comprueba": "The sign says \"Adjourned\". Items not discussed stay that way for the next sitting."
+        },
+        {
+          "id": "transmision_fin",
+          "nombre": "End the live event",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Go live",
+          "que": "Put the closing card on and close the microphones: people keep talking in the room. Wait about 15 seconds because of the delay, end the live event and, last, the recording.",
+          "toca": "\"Go live\", \"Put the card on\" and then \"End\". Last, the \"Rec\" button, which stops recording.",
+          "resultado": "The live event is closed on the channel and the recording is saved.",
+          "comprueba": "The button says \"Go live\" again and the video on the phone says it ended."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Afterwards",
+      "pasos": [
+        {
+          "id": "acta",
+          "nombre": "Write the minutes",
+          "quien": [
+            "secretaria",
+            "taquigrafia",
+            "presidencia"
+          ],
+          "pantalla": "Finish",
+          "que": "Generate the draft, which already has those present and absent, times, items, every vote, tie-breaks, voided results and notes. Check it against your own, fill in what is missing and send it for signature.",
+          "toca": "The template under \"Sitting minutes\", \"Refresh preview\" and \"Generate PDF\".",
+          "resultado": "The minutes ready to sign the same day.",
+          "comprueba": "Each vote in the minutes matches the one announced: in favor, against, abstentions and absent add up to the members."
+        },
+        {
+          "id": "transmision_revisar",
+          "nombre": "Check the published video",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Go live",
+          "que": "Open it on YouTube: it must still be public, with the beginning and the end right and no notice about music. Do not trim the beginning: each file's link opens the video at its minute.",
+          "toca": "The live event's link, in the browser. Music notices are shown in YouTube Studio.",
+          "resultado": "The video of the sitting, complete and public.",
+          "comprueba": "It opens from another account. On the page, \"Watch that part of the meeting\" on a file lands where its discussion began."
+        },
+        {
+          "id": "videos",
+          "nombre": "Split one video per file",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Finish",
+          "que": "Once the recording has ended, split it into one file per item debated, to send a reporter or a resident only what they asked for. It is quick, because nothing is compressed again. Closed sessions and recesses are left out, and the full recording is not touched.",
+          "toca": "Under \"One video per item\", \"Split into … videos\", then \"Open the folder\".",
+          "resultado": "One video per item, with its number, its file and its title.",
+          "comprueba": "Open the first and the last: they begin and end where they should. If an item has no video, the reason is next to it. Watch the whole of any item debated close to a closed session before sending it."
+        },
+        {
+          "id": "publicar",
+          "nombre": "Publish the decisions",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Finish",
+          "que": "With the minutes checked, publish them. Each file stays in the page's search with its result, how each seat voted, its public documents and its minute in the video, even after other sittings. Add the signed minutes to the documents.",
+          "toca": "\"Publish decisions\". For the minutes, \"Add documents…\".",
+          "resultado": "Decisions can be found by street, topic or number, all year long.",
+          "comprueba": "On a phone, search for a street: the file comes up with \"Passed\" or \"Rejected\" and the day."
+        },
+        {
+          "id": "consultar",
+          "nombre": "Find what was decided",
+          "quien": [
+            "publico"
+          ],
+          "pantalla": "Finish",
+          "que": "Residents type their street and see what was resolved. Reporters copy a file's link to quote it.",
+          "toca": "On the page, the search box, the file and \"Copy the link\".",
+          "resultado": "The answer without asking for a copy at the front desk.",
+          "comprueba": "The copied link opens the page with that file already found."
+        },
+        {
+          "id": "proxima",
+          "nombre": "Leave the next one ready",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Work",
+          "que": "Save the signed minutes and open the next one. Items left over move to its agenda by themselves.",
+          "toca": "\"Prepare another sitting\", then \"The next one, with the items left over\".",
+          "resultado": "The desk is ready, with the members entered and the pending items.",
+          "comprueba": "Attendance is at zero, the missing items are there and what was published is still on the page."
+        }
+      ]
+    }
+  ]
+}

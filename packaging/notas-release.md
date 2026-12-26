@@ -22,13 +22,13 @@
 ## How to use it
 1. Unpack the whole file into a folder (a disk or USB stick works). Nothing gets installed.
 2. Open `BroadcastAppliance` (`.exe` on Windows; `./BroadcastAppliance` on Linux). On Windows, if "Windows protected your PC" shows up: *More info → Run anyway*.
-   On macOS: open the `.dmg`, drag `BroadcastAppliance` to Applications (or to your disk) and the **first time** open it with *right-click → Open → Open* (it isn't signed with an Apple certificate). Inside the `.dmg` there's a "Read me first".
+   On macOS: open the `.dmg`, drag `BroadcastAppliance` to Applications (or to your disk) and open it. The **first time** macOS blocks it (it isn't signed with an Apple certificate): go to *System Settings → Privacy & Security* and choose *Open Anyway*. Inside the `.dmg` there's a "Read me first".
 3. Read `README.txt` (in Spanish, `LEEME.txt`), which comes inside the folder: first steps, where everything goes and what to do if something goes wrong.
 
 ## If you already had it
 Unpack this version into a **different** folder and pick it in *Settings → System and data → Update from a folder*. Your settings, credentials and recordings are left untouched, and you can go back to the previous version.
 
-Operator manual and guest guide: the [`docs/en/manual`](https://github.com/blairq/broadcast-appliance/tree/master/docs/en/manual) folder.
+Operator manual and guest guide: the [`docs/en/manual`](https://github.com/broadcast-appliance/broadcast-appliance/tree/master/docs/en/manual) folder.
 
 ---
 
@@ -54,12 +54,12 @@ Operator manual and guest guide: the [`docs/en/manual`](https://github.com/blair
 ## Cómo usarlo
 1. Descomprimí el archivo completo en una carpeta (sirve un disco o pen drive). No se instala nada.
 2. Abrí `BroadcastAppliance` (`.exe` en Windows; `./BroadcastAppliance` en Linux). En Windows, si aparece "Windows protegió su PC": *Más información → Ejecutar de todas formas*.
-   En macOS: abrí el `.dmg`, arrastrá `BroadcastAppliance` a Aplicaciones (o a tu disco) y la **primera vez** abrilo con *clic derecho → Abrir → Abrir* (no está firmado con un certificado de Apple). Adentro del `.dmg` hay un "Leeme primero".
+   En macOS: abrí el `.dmg`, arrastrá `BroadcastAppliance` a Aplicaciones (o a tu disco) y abrilo. La **primera vez** macOS lo bloquea (no está firmado con un certificado de Apple): andá a *Ajustes del Sistema → Privacidad y seguridad* y elegí *Abrir igualmente*. Adentro del `.dmg` hay un "Leeme primero".
 3. Leé `LEEME.txt` (en inglés, `README.txt`), que viene dentro de la carpeta: primeros pasos, dónde queda cada cosa y qué hacer si algo falla.
 
 ## Si ya lo tenías
 Descomprimí esta versión en **otra** carpeta y elegila en *Configuración → Sistema y datos → Actualizar desde una carpeta*. Tu configuración, credenciales y grabaciones no se tocan, y se puede volver a la versión anterior.
 
-Manual del operador y guía del invitado: carpeta [`docs/es/manual`](https://github.com/blairq/broadcast-appliance/tree/master/docs/es/manual).
+Manual del operador y guía del invitado: carpeta [`docs/es/manual`](https://github.com/broadcast-appliance/broadcast-appliance/tree/master/docs/es/manual).
 
 ---

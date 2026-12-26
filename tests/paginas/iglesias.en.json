@@ -1,0 +1,126 @@
+{
+ "nombre": "Sunday service",
+ "bajada": "With the community gathered here and those following from home.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicioMs": "@-40m",
+ "arrancoMs": "@-38m",
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "titulo": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": ""
+  }
+ ],
+ "info": {
+  "presenta": "Bridge Community",
+  "lugar": "Community House",
+  "direccion": "480 Linden Street",
+  "mapa": "https://www.openstreetmap.org/",
+  "contacto": "office@example.org",
+  "avisos": [
+   {
+    "titulo": "Clothes bank",
+    "texto": "Tuesdays from 3 to 6 pm. We need blankets and children's shoes."
+   },
+   {
+    "titulo": "Choir rehearsal",
+    "texto": "Thursdays at 7 pm. No need to read music."
+   }
+  ],
+  "proximos": [
+   {
+    "titulo": "Midweek service",
+    "dia": "@hoy+3",
+    "hora": "19:00"
+   },
+   {
+    "titulo": "Sunday service",
+    "dia": "@hoy+7",
+    "hora": "10:00"
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "Last Sunday's service",
+    "dia": "@hoy-7",
+    "enlace": "https://www.youtube.com/"
+   }
+  ],
+  "colaborarTexto": "The collection pays for the gas of the Saturday kitchen.",
+  "colaborarDato": "bridge.community"
+ },
+ "oficio": {
+  "tipo": "cancionero",
+  "v": 1,
+  "datos": {
+   "orden": [
+    {
+     "id": "o1",
+     "tipo": "momento",
+     "titulo": "Welcome",
+     "cita": "",
+     "partes": [],
+     "autor": ""
+    },
+    {
+     "id": "o2",
+     "tipo": "canto",
+     "titulo": "Silent Night",
+     "cita": "",
+     "partes": [
+      "Silent night, holy night,\nall is calm, all is bright",
+      "round yon virgin mother and child.\nHoly infant, so tender and mild,",
+      "sleep in heavenly peace,\nsleep in heavenly peace."
+     ],
+     "autor": "Joseph Mohr and Franz Gruber"
+    },
+    {
+     "id": "o3",
+     "tipo": "lectura",
+     "titulo": "First reading",
+     "cita": "Isaiah 9:2-7",
+     "partes": [],
+     "autor": ""
+    },
+    {
+     "id": "o4",
+     "tipo": "canto",
+     "titulo": "Community song",
+     "cita": "",
+     "partes": [],
+     "autor": ""
+    },
+    {
+     "id": "o5",
+     "tipo": "momento",
+     "titulo": "Message",
+     "cita": "",
+     "partes": [],
+     "autor": ""
+    },
+    {
+     "id": "o6",
+     "tipo": "momento",
+     "titulo": "Silent prayer",
+     "cita": "",
+     "partes": [],
+     "autor": ""
+    },
+    {
+     "id": "o7",
+     "tipo": "canto",
+     "titulo": "Closing song",
+     "cita": "",
+     "partes": [],
+     "autor": ""
+    }
+   ],
+   "actual": {
+    "item": "o2",
+    "parte": 1
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "descripcion": "Vos y los mensajes de quienes miran, sin juego.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "charla-chat",
+  "icono": "❝",
+  "orden": 26
+ }
+}

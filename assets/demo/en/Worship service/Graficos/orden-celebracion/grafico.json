@@ -1,0 +1,81 @@
+{
+  "nombre": "Today's order",
+  "versiones": [
+    "iglesias"
+  ],
+  "categoria": "Services",
+  "descripcion": "What is sung and read today, where you are and what comes next. It fills itself in with the same details as the web page.",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionMs": 500,
+  "cambio": {
+    "duracion": 100
+  },
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "Today's order",
+      "ayuda": "The name of the service."
+    },
+    {
+      "clave": "renglones",
+      "titulo": "Lines",
+      "tipo": "texto",
+      "porDefecto": "- Opening hymn\n> First reading | Isaiah 9\nHymn\nSermon",
+      "ayuda": "One per line: “title | detail”. “> ” in front marks the current one and “- ” those already done."
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Background",
+      "tipo": "color",
+      "porDefecto": "#000000",
+      "ayuda": "Dark reads better in a room with the lights on."
+    },
+    {
+      "clave": "letra",
+      "titulo": "Text color",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "It must contrast with the background: people read it from the back row."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "porDefecto": "#d9ad4f",
+      "ayuda": "For the title and for what is happening now."
+    },
+    {
+      "clave": "tipografia",
+      "titulo": "Typeface",
+      "tipo": "texto",
+      "porDefecto": "sans",
+      "ayuda": "sans or serif."
+    },
+    {
+      "clave": "tamano",
+      "titulo": "Text size",
+      "tipo": "numero",
+      "porDefecto": 84,
+      "minimo": 40,
+      "maximo": 160,
+      "ayuda": "Larger fits fewer lines."
+    },
+    {
+      "clave": "negro",
+      "titulo": "Black",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si (yes) or no."
+    }
+  ],
+  "acciones": [
+    {
+      "icono": "☰",
+      "titulo": "Check the order",
+      "prompt": "Check whether today's order (oficio tool) is missing any song or reading from the rundown, and tell me which ones before adding them."
+    }
+  ]
+}

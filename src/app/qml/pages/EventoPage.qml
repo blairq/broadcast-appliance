@@ -148,7 +148,7 @@ Rectangle {
                     ToolTip.visible: hovered; ToolTip.delay: 400
                     ToolTip.text: qsTr("Las plantillas de evento: orden, nombre, visibilidad, editarlas, guardar este evento como plantilla")
                 }
-                Rectangle { width: 1; Layout.fillHeight: true; Layout.margins: 8; color: Qt.rgba(1, 1, 1, 0.1) }
+                Rectangle { width: 1; Layout.fillHeight: true; Layout.margins: 8; color: Theme.velo(0.1) }
                 ComboBox {
                     id: selector
                     Layout.fillWidth: true
@@ -387,7 +387,7 @@ Rectangle {
                     Layout.fillHeight: true
                     visible: page.corridaId !== ""
                     radius: Theme.radiusSmall
-                    color: Qt.rgba(1, 1, 1, 0.04)
+                    color: Theme.velo(0.04)
                     border.color: Theme.glassBorder
                     Flickable {
                         anchors.fill: parent
@@ -666,7 +666,7 @@ Rectangle {
                         }
                         // Alto fijo: con fillHeight la fila entera pide estirarse (un layout hereda el
                         // fillHeight de sus hijos) y le saca el alto a la escaleta de abajo.
-                        Rectangle { width: 1; Layout.preferredHeight: 20; Layout.margins: 4; color: Qt.rgba(1, 1, 1, 0.1) }
+                        Rectangle { width: 1; Layout.preferredHeight: 20; Layout.margins: 4; color: Theme.velo(0.1) }
                         GlassButton { visible: page.vistaGuion === 0; text: qsTr("+ Bloque"); compact: true; onClicked: page.guionVm.agregarBloque("") }
                         Item { Layout.fillWidth: true }
                         GlassButton {
@@ -726,7 +726,7 @@ Rectangle {
                                     Rectangle {
                                         Layout.fillWidth: true
                                         Layout.preferredHeight: 34
-                                        color: Qt.rgba(1, 1, 1, 0.05)
+                                        color: Theme.velo(0.05)
                                         radius: 6
                                         RowLayout {
                                             anchors { fill: parent; leftMargin: 10; rightMargin: 8 }
@@ -783,8 +783,8 @@ Rectangle {
                                             Layout.fillWidth: true
                                             Layout.preferredHeight: 38
                                             radius: 5
-                                            color: esActual ? Qt.rgba(1, 0.42, 0.17, 0.22)
-                                                            : (elegido ? Qt.rgba(1, 1, 1, 0.09) : "transparent")
+                                            color: esActual ? Qt.alpha(Theme.accent, 0.22)
+                                                            : (elegido ? Theme.velo(0.09) : "transparent")
                                             border.color: esActual ? Theme.accent : "transparent"
 
                                             // La franja del tipo: se lee de un vistazo cual es cual.
@@ -815,7 +815,7 @@ Rectangle {
                                                     Layout.preferredWidth: tipoTxt.implicitWidth + 12
                                                     Layout.preferredHeight: 18
                                                     radius: 3
-                                                    color: Qt.rgba(1, 1, 1, 0.07)
+                                                    color: Theme.velo(0.07)
                                                     Text {
                                                         id: tipoTxt
                                                         anchors.centerIn: parent
@@ -1008,7 +1008,7 @@ Rectangle {
                                     Layout.preferredWidth: tipoInfo.implicitWidth + 12
                                     Layout.preferredHeight: 20
                                     radius: 3
-                                    color: Qt.rgba(1, 1, 1, 0.07)
+                                    color: Theme.velo(0.07)
                                     Text {
                                         id: tipoInfo
                                         anchors.centerIn: parent
@@ -1545,7 +1545,7 @@ Rectangle {
                         anchors { fill: parent; margins: 4 }
                         radius: 8
                         readonly property bool sel: asistenteEvtDlg.plantillaElegida === modelData.carpeta
-                        color: sel ? Qt.rgba(1, 0.42, 0.17, 0.18) : (escMa.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.04))
+                        color: sel ? Qt.alpha(Theme.accent, 0.18) : (escMa.containsMouse ? Theme.velo(0.08) : Theme.velo(0.04))
                         border.color: sel ? Theme.accent : Theme.glassBorder
                         RowLayout {
                             anchors { fill: parent; margins: 8 }
@@ -1695,7 +1695,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 42
                     radius: 5
-                    color: tipoMa.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : "transparent"
+                    color: tipoMa.containsMouse ? Theme.velo(0.09) : "transparent"
                     Rectangle {
                         anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 5 }
                         width: 3

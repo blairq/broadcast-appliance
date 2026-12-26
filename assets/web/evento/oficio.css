@@ -1,0 +1,141 @@
+/* ============================================================================
+   La base de la página propia de cada versión (versiones/<id>/web/).
+   Acá va solo lo que es igual en todas: la caja, la letra, los botones, el video y las piezas de
+   oficio.js. Lo que hace a cada una (la composición, la portada, sus piezas) está en su estilo.css;
+   los colores, la letra y la ilustración, en su tema.css, que sale de la ventana del oficio.
+   Si el evento tiene su propio tema (/comun/tema.css: --ev-*), manda ese.
+   ============================================================================ */
+html {
+  --f: var(--ev-fondo, var(--fondo)); --t: var(--ev-texto, var(--tinta)); --t2: var(--ev-texto-suave, var(--tenue));
+  --p: var(--ev-acento, var(--principal)); --sp: var(--ev-acento-texto, var(--sobre-principal));
+  --a: var(--ev-acento, var(--acento)); --sa: var(--ev-acento-texto, var(--sobre-acento));
+  --c: var(--ev-superficie, var(--tarjeta)); --l: var(--ev-borde, var(--linea)); --k: var(--ev-texto, var(--fuerte));
+  --vivo: #e0281c; --r: var(--ev-radio, calc(10px * var(--forma, 1))); --lado: clamp(18px, 5vw, 72px);
+  -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 72px; background: var(--f);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--f); color: var(--t); font: 400 17px/1.55 "Texto", system-ui, sans-serif; overflow-wrap: break-word; }
+h1, h2, h3 { font-family: "Titulo", system-ui, sans-serif; font-weight: var(--peso-titulo); line-height: 1.08; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); margin-bottom: 24px; }
+h3 { font-size: 1.25rem; }
+p { margin: 0; max-width: 65ch; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--k); outline-offset: 3px; border-radius: 4px; }
+.saltar { position: absolute; left: -9999px; }
+.saltar:focus { left: 12px; top: 12px; z-index: 10; background: var(--f); padding: 10px 14px; }
+main > section { padding: clamp(40px, 7vw, 80px) var(--lado); }
+.num, time, table { font-variant-numeric: tabular-nums; }
+
+/* Lo que publica el operador en el momento. */
+.aviso { background: var(--a); color: var(--sa); padding: 12px var(--lado); font-weight: 700; }
+.aviso-urgente { background: var(--vivo); color: #fff; }
+
+/* El índice: queda arriba al bajar; en el celular se corre con el dedo. */
+.indice { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; overflow-x: auto; padding: 0 calc(var(--lado) - 12px);
+  background: var(--f); border-bottom: 1px solid var(--l); scrollbar-width: none; }
+.indice::-webkit-scrollbar { display: none; }
+.indice a { flex: none; padding: 14px 12px; min-height: 48px; text-decoration: none; font-weight: 700; font-size: 16px; }
+.indice a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 20px; border-radius: var(--r);
+  border: 2px solid var(--p); background: var(--p); color: var(--sp); font: 700 17px/1.2 "Texto", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.boton:hover { filter: brightness(1.08); }
+.boton.segundo { background: transparent; color: var(--t); border-color: var(--l); }
+.boton.segundo:hover { border-color: var(--t2); filter: none; }
+.enlace-boton { flex: none; background: none; border: 0; padding: 12px 0; min-height: 44px; font: 700 16px/1.2 "Texto", system-ui, sans-serif; color: var(--k);
+  text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.botones { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Cómo está el evento. */
+.estado { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; }
+.estado.en_vivo::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--vivo); animation: latido 1.6s infinite; }
+@keyframes latido { 50% { opacity: 0.35; } }
+
+/* El video (vivo.js). */
+.reproductor, .reproductor-vacio { aspect-ratio: 16 / 9; background: #000; border-radius: var(--r); overflow: hidden; }
+.reproductor iframe { width: 100%; height: 100%; border: 0; display: block; }
+.reproductor-vacio { display: none; }
+.reproductor-tocar { width: 100%; height: 100%; border: 0; background: #12161c; color: #fff; font: 700 1.25rem/1.2 "Texto", system-ui, sans-serif; cursor: pointer; }
+.reproductor-tocar::before { content: ""; display: block; width: 0; margin: 0 auto 16px; border: solid transparent; border-width: 22px 0 22px 36px; border-left-color: #fff; }
+.reproductor-tocar:hover { background: #1e242d; }
+.reproductor-nota { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 8px 0 0; font-size: 15px; }
+.reproductor-nota button { min-height: 44px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.pestanas button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--l); border-radius: var(--r); background: none; color: var(--t);
+  font: 700 16px/1.2 "Texto", system-ui, sans-serif; cursor: pointer; }
+.pestanas button[aria-selected="true"] { border-color: var(--k); }
+.plataformas { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; }
+.plataformas a { font-weight: 700; padding: 10px 0; text-underline-offset: 4px; }
+
+/* Los documentos: la hoja de verdad, con su primera página. */
+.papeles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 28px 24px; }
+.papel { display: flex; flex-direction: column; gap: 14px; text-decoration: none; }
+.papel-tapa { aspect-ratio: 4 / 3; overflow: hidden; background: #fff; color: #333; border: 1px solid var(--l); border-radius: 4px;
+  display: grid; place-items: center; font-weight: 700; }
+.papel-tapa img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.papel:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.papel-texto { display: flex; flex-direction: column; gap: 3px; }
+.papel-texto span, .papel-texto small { color: var(--t2); font-size: 15px; }
+@media (max-width: 519px) {
+  .papel { flex-direction: row; align-items: center; }
+  .papel-tapa { flex: none; width: 96px; aspect-ratio: 3 / 4; }
+}
+
+/* Las listas de la ficha. */
+.fechas li { display: grid; grid-template-columns: 10.5em 1fr auto; gap: 4px 20px; align-items: center; padding: 12px 0; border-top: 1px solid var(--l); }
+.fechas li:last-child { border-bottom: 1px solid var(--l); }
+.fechas time { font-weight: 700; }
+.fechas div { display: flex; flex-direction: column; }
+.fechas div span { color: var(--t2); font-size: 16px; }
+@media (max-width: 619px) { .fechas li { grid-template-columns: 1fr auto; } .fechas time { grid-column: 1 / -1; font-size: 16px; } }
+.avisos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px 40px; }
+.avisos p { color: var(--t2); margin-top: 4px; white-space: pre-line; }
+.enlaces li { border-top: 1px solid var(--l); }
+.enlaces li:last-child { border-bottom: 1px solid var(--l); }
+.enlaces a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 14px 0; text-decoration: none; }
+.enlaces a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.enlaces span { color: var(--t2); }
+.lugar { display: flex; flex-direction: column; font-size: 1.15rem; margin-bottom: 18px; }
+.lugar span { color: var(--t2); }
+.auspiciantes { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 44px; font-weight: 700; font-size: 1.15rem; }
+.auspiciantes a { text-decoration: none; display: inline-block; padding: 8px 0; }
+.auspiciantes img { height: 48px; width: auto; }
+.fotos { columns: 3 240px; column-gap: 14px; }
+.fotos figure { margin: 0 0 14px; break-inside: avoid; }
+.fotos img { width: 100%; border-radius: 4px; }
+.fotos figcaption { color: var(--t2); font-size: 15px; padding-top: 6px; }
+.copiable { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 16px 0; }
+.copiable code { font: 700 1.3rem/1.2 "Texto", system-ui, sans-serif; }
+
+.inscripcion { display: grid; gap: 16px; max-width: 460px; }
+.inscripcion label { display: grid; gap: 6px; font-weight: 700; }
+.inscripcion input { min-height: 48px; padding: 10px 14px; border: 2px solid var(--l); border-radius: var(--r); background: var(--f); color: var(--t); font: 400 17px/1.3 "Texto", system-ui, sans-serif; }
+.inscripcion .boton { justify-self: start; }
+.inscripcion .boton:disabled { opacity: 0.6; cursor: wait; }
+.inscripcion-mal { font-weight: 700; }
+.inscripcion-mal:empty, .nota-inscripcion:empty { display: none; }
+.nota-inscripcion { color: var(--t2); font-size: 16px; }
+.inscripto { font-weight: 700; font-size: 1.15rem; }
+
+/* Las preguntas de la gente (vivo.js: solo las que eligió quien modera). */
+.preguntas li { padding: 16px 0; border-top: 1px solid var(--l); }
+.preguntas .ceja { font-size: 15px; font-weight: 700; color: var(--t2); }
+.preguntas .al_aire .ceja { color: var(--k); }
+.preguntas p { font-size: 1.2rem; }
+.preguntas .tenue { color: var(--t2); font-size: 16px; }
+.preguntas + .botones { margin-top: 20px; }
+
+.sin-conexion { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; max-width: none; padding: 12px var(--lado) calc(12px + env(safe-area-inset-bottom)); background: #7a1f12; color: #fff; font-weight: 700; text-align: center; }
+.sin-clave { padding: 14vh var(--lado); max-width: 60ch; }
+.cerrada main > section:not([data-sin-clave]), .cerrada .indice, .cerrada .portada-datos { display: none !important; }
+.pie { padding: 32px var(--lado) 48px; color: var(--t2); font-size: 16px; border-top: 1px solid var(--l); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media print { .indice, .botones, .enlace-boton, #vivo, .pie { display: none !important; } body { color: #000; background: #fff; } }
+/* Una sección sola (?solo=…), aparte o adentro de otro sitio. */
+.sola .fuera { display: none !important; }
+.sola main > section { padding-top: 24px; padding-bottom: 12px; border: 0; }
+.toda { padding: 0 var(--lado) 24px; }
+.toda a { color: var(--k); font-weight: 700; }

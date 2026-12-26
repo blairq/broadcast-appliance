@@ -24,6 +24,8 @@ const idMirada = (() => {
 const $ = (id) => document.getElementById(id);
 let ultimo = null;      // el último estado
 let paginaActual = "";  // lo que muestra el iframe
+let recibido = null;    // el último que contestó la sala (el de adentro lo quiere ya)
+let atraso = 0;         // lo que la página de adentro espera al video (ms): la franja va con ella
 let desfase = 0;        // reloj de la sala - reloj de acá
 
 let idiomaEvento = null; // el idioma del evento con el que se cargaron los textos
@@ -79,7 +81,6 @@ function aplicar(e) {
     paginaActual = p;
     $("pagina").src = "/evento/" + p;
   }
-  try { $("pagina").contentWindow.postMessage({ tipo: "evento", estado: e }, location.origin); } catch (err) {}
 }
 
 async function traer() {
@@ -92,14 +93,18 @@ async function traer() {
       idiomaEvento = e.idioma || "";
       await BAi18n.iniciar({ contexto: "web/evento", evento: idiomaEvento, preferir: "evento" });
     }
-    aplicar(e);
+    recibido = e;
+    try { $("pagina").contentWindow.postMessage({ tipo: "evento", estado: e }, location.origin); } catch (err) {}
+    if (!atraso) aplicar(e);
+    else setTimeout(() => { if (!ultimo || (e.ahoraMs || 0) >= (ultimo.ahoraMs || 0)) aplicar(e); }, atraso);
   } catch (err) { /* sin conexión: se reintenta en la próxima vuelta */ }
 }
 
 // La página nueva pide el estado apenas carga (vivo.js): se lo damos ya.
 window.addEventListener("message", (ev) => {
-  if (ev.origin === location.origin && ev.data && ev.data.tipo === "evento?" && ultimo)
-    ev.source.postMessage({ tipo: "evento", estado: ultimo }, location.origin);
+  if (ev.origin !== location.origin || !ev.data) return;
+  if (ev.data.tipo === "evento?" && recibido) ev.source.postMessage({ tipo: "evento", estado: recibido }, location.origin);
+  if (ev.data.tipo === "atraso") atraso = Math.max(0, Number(ev.data.ms) || 0);
 });
 
 (async () => {

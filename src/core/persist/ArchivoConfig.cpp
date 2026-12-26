@@ -69,6 +69,7 @@ const std::vector<EsquemaConfig>& esquemasConfig() {
         {"correccion-subtitulos.json"},
         {"cuerpo.json"},
         {"debate.json"},
+        {"decisiones.json"},
         {"destinos.json", 2, {listaEn("destinos")}},
         {"disco.json"},
         {"dispositivos.json"},
@@ -78,6 +79,8 @@ const std::vector<EsquemaConfig>& esquemasConfig() {
         {"escenas.json"},
         {"glosario-traduccion.json"},
         {"historico.json"},
+        {"asistente-equipo.json"}, // en la raíz: con qué anda el asistente en toda la instalación
+        {"interfaz-equipo.json"}, // en la raíz: lo de quien usa el programa, no del evento
         {"interfaz.json"},
         {"loudness.json"},
         {"mcp-aire.json"},
@@ -87,6 +90,9 @@ const std::vector<EsquemaConfig>& esquemasConfig() {
         {"monitores.json"},
         {"multiview.json"},
         {"notificadores.json", 2, {listaEn("notificadores")}},
+        {"oficio-equipo.json"}, // en la raíz: lo del oficio que sirve para todos los eventos
+        {"oficio.json"},
+        {"oficio.copia.json"}, // la copia que deja cada guardado del de arriba
         {"orden-del-dia.json"},
         {"pantallas.json", 2, {listaEn("pantallas")}}, // antes, la lista de pantallas a secas
         {"personas-opciones.json"},
@@ -108,6 +114,7 @@ const std::vector<EsquemaConfig>& esquemasConfig() {
         {"salidas.json"},
         {"seguir-microfono.json"},
         {"seguridad.json"},
+        {"sesion-cuerpo.json"},
         {"sesion-remota.json"},
         {"superres-banco.json"},
         {"superres-programador.json"},

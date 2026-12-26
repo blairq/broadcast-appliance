@@ -3,6 +3,7 @@
 #include "i18n/I18nIdioma.hpp"
 #include "persist/Escritor.hpp"
 #include "evento/EventoWeb.hpp"
+#include "evento/PaginaPropia.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -87,6 +88,11 @@ fs::path carpetaPlantillas() { return carpetaPlantillasRef(); }
 SitioWeb SitioWeb::leer(const fs::path& carpetaWeb, const Evento& e) {
     SitioWeb s;
     s.subdominio = subdominioDe(e.nombre);
+    // La página propia de una versión trae sus colores (los temas del oficio): sin uno elegido
+    // para este evento, manda ella. Lo de fábrica de un sitio.json de antes no cuenta como elegido.
+    const bool propia = hayPaginaPropia();
+    const SitioWeb deFabrica;
+    if (propia) s.color = s.fondo = "";
     std::ifstream f(carpetaWeb / "sitio.json");
     const json j = f ? json::parse(f, nullptr, false) : json();
     if (!j.is_object()) return s;
@@ -100,6 +106,10 @@ SitioWeb SitioWeb::leer(const fs::path& carpetaWeb, const Evento& e) {
     s.direccionAlIniciar = j.value("direccion_al_iniciar", s.direccionAlIniciar);
     if (j.contains("vivos") && j["vivos"].is_object()) s.vivos = j["vivos"];
     s.participacion = j.value("participacion", s.participacion);
+    s.privada = j.value("privada", s.privada);
+    s.inscripcion = j.value("inscripcion", s.inscripcion);
+    s.cupo = std::max(0, j.value("cupo", s.cupo));
+    if (propia && s.color == deFabrica.color && s.fondo == deFabrica.fondo) s.color = s.fondo = "";
     return s;
 }
 
@@ -114,6 +124,9 @@ json SitioWeb::aJson() const {
     j["direccion_al_iniciar"] = direccionAlIniciar;
     j["vivos"] = vivos.is_object() ? vivos : json::object();
     j["participacion"] = participacion;
+    j["privada"] = privada;
+    j["inscripcion"] = inscripcion;
+    j["cupo"] = cupo;
     return j;
 }
 
@@ -187,15 +200,26 @@ ResultadoWeb generar(const Evento& e, const fs::path& dir, bool sobrescribir) {
     // evento adentro; la página se arma sola con /api/v1/evento (vivo.js). Acá solo va lo que
     // tiene que estar en el HTML aunque no corra JavaScript: el título, la descripción y,
     // en la página de cada sección, cuál es.
-    const fs::path pl = carpetaPlantillas();
+    // Una versión con página propia trae una sola para todo el evento: ni secciones ni cierre.
+    const bool propia = hayPaginaPropia();
+    const fs::path pl = propia ? carpetaPropia() : carpetaPlantillas();
     const auto plantilla = [&](const char* nombre) -> std::string {
         std::error_code ec2;
         if (pl.empty() || !fs::exists(pl / nombre, ec2)) return {};
         return leerArchivo(pl / nombre);
     };
+    if (propia) {
+        // Las que quedaron del sitio general y nadie tocó se sacan: seguirían publicadas.
+        for (auto it = huellas.begin(); it != huellas.end();) {
+            const std::string rel = it.key();
+            const bool deSeccion = rel == "cierre.html" || (rel.rfind("seccion-", 0) == 0 && rel.find('/') == std::string::npos);
+            if (deSeccion && fs::exists(dir / rel, ec) && it.value() == huella(leerArchivo(dir / rel))) ba::persist::borrar(dir / rel);
+            it = deSeccion ? huellas.erase(it) : std::next(it);
+        }
+    }
     const std::string tPortada = plantilla("portada.html"), tSeccion = plantilla("seccion.html"),
                       tCierre = plantilla("cierre.html"), tEstilo = plantilla("estilo.css");
-    if (tPortada.empty() || tSeccion.empty() || tCierre.empty() || tEstilo.empty()) {
+    if (tPortada.empty() || (!propia && (tSeccion.empty() || tCierre.empty() || tEstilo.empty()))) {
         r.error = ba::i18n::llenar(ba::i18n::traducir("evento", "no encontré las plantillas del sitio en %1"), {pl.string()});
         return r;
     }
@@ -221,8 +245,19 @@ ResultadoWeb generar(const Evento& e, const fs::path& dir, bool sobrescribir) {
         reemplazar(t, "{{fondo}}", s.fondo);
         return t;
     };
-    poner("estilo.css", llenar(tEstilo, titulo, ""));
+    if (propia) {
+        // Privada: ni el nombre ni la bajada quedan en el archivo, que lo abre cualquiera. La página
+        // los pone cuando llegan con la clave.
+        std::string t = tPortada;
+        if (s.privada)
+            for (const char* k : {"{{titulo}}", "{{evento}}", "{{descripcion}}"}) reemplazar(t, k, escapar(en.traducir("evento", "Página privada")));
+        poner("portada.html", llenar(t, titulo, ""));
+        s.resto["plantillas"] = huellas;
+        s.guardar(dir);
+        return r;
+    }
     poner("portada.html", llenar(tPortada, titulo, ""));
+    poner("estilo.css", llenar(tEstilo, titulo, ""));
     for (std::size_t i = 0; i < nSec; ++i) {
         const Bloque& b = e.bloques[i];
         poner(paginaDeBloque(b, i), llenar(tSeccion, nombreDe(b, i, en) + " — " + titulo, b.id.empty() ? std::to_string(i) : b.id));
@@ -346,6 +381,7 @@ json estadoPublico(const Evento& e, const SitioWeb& s, const std::string& estado
     const json& vivos = x.vivos;
     // La sala puede no haber llegado todavía (null): value() sobre null tira una excepción.
     const json sala = x.sala.is_object() ? x.sala : json::object();
+    const bool propia = hayPaginaPropia(); // una sola página, sin la franja de arriba
     json secciones = json::array();
     std::int64_t previsto = inicioMs; // la hora prevista de cada sección, sumando duraciones
     for (std::size_t i = 0; i < e.bloques.size(); ++i) {
@@ -357,7 +393,7 @@ json estadoPublico(const Evento& e, const SitioWeb& s, const std::string& estado
         secciones.push_back({{"id", b.id.empty() ? std::to_string(i) : b.id},
                              {"nombre", nombreDe(b, i, idiomaDe(e))},
                              {"duracionSeg", b.duracionSeg()},
-                             {"pagina", paginaDeBloque(b, i)},
+                             {"pagina", propia ? std::string("portada.html") : paginaDeBloque(b, i)},
                              {"inicioPrevistoMs", inicioMs > 0 ? previsto : 0},
                              {"inicioRealMs", x.inicioReal.count(bi) ? x.inicioReal.at(bi) : 0},
                              {"inicioEstimadoMs", 0},
@@ -382,7 +418,7 @@ json estadoPublico(const Evento& e, const SitioWeb& s, const std::string& estado
     }
     std::string pagina = "portada.html";
     json actual = nullptr, siguiente = nullptr;
-    if (estado == "terminado") pagina = "cierre.html";
+    if (estado == "terminado") pagina = propia ? "portada.html" : "cierre.html";
     else if ((estado == "en_vivo" || estado == "pausa") && bloque >= 0 && bloque < static_cast<int>(secciones.size())) {
         actual = secciones[static_cast<std::size_t>(bloque)];
         pagina = actual["pagina"].get<std::string>();
@@ -403,7 +439,7 @@ json estadoPublico(const Evento& e, const SitioWeb& s, const std::string& estado
             {"siguiente", siguiente},
             {"secciones", secciones},
             {"pagina", pagina},
-            {"barra", s.barra},
+            {"barra", s.barra && !propia},
             {"color", s.color},
             {"vivos", vivos.is_array() ? vivos : json::array()},
             {"aviso", x.aviso.is_object() && !x.aviso.value("texto", std::string()).empty() ? x.aviso : json(nullptr)},
@@ -419,6 +455,16 @@ json estadoPublico(const Evento& e, const SitioWeb& s, const std::string& estado
             {"quorum", sala.value("quorum", json(nullptr))},
             {"votacion", sala.value("votacion", json(nullptr))},
             {"asistencia", sala.value("asistencia", json(nullptr))},
+            // Inscribirse desde la página: solo si está abierta y cuánto queda, nunca quiénes.
+            {"inscripcion", s.inscripcion && estado != "terminado"
+                                ? json{{"abierta", s.cupo == 0 || x.publico < s.cupo},
+                                       {"cupo", s.cupo},
+                                       {"quedan", s.cupo > 0 ? json(std::max(0, s.cupo - x.publico)) : json(nullptr)}}
+                                : json(nullptr)},
+            // Lo propio del oficio (el torneo, la clase…: {tipo, v, datos}) y el tema que eligió
+            // la persona en su programa: los usa la página propia de cada versión.
+            {"oficio", sala.value("oficio", json(nullptr))},
+            {"tema", sala.value("tema", std::string())},
             // La asamblea: solo si el evento lo es (cuerpo, integrantes y presentes, quórum,
             // punto en tratamiento y los resultados oficiales).
             {"asamblea", e.asamblea ? sala.value("asamblea", json(nullptr)) : json(nullptr)}};

@@ -1,0 +1,192 @@
+{
+ "nombre": "Ciencias Naturales, 5.º B",
+ "bajada": "La clase, sus documentos y las tareas.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicioMs": "@-25m",
+ "arrancoMs": "@-25m",
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "enVivo": true,
+   "titulo": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": ""
+  }
+ ],
+ "habla": "Alumna de ejemplo",
+ "preguntas": [
+  {
+   "texto": "¿Por qué el agua del mar no se evapora toda?",
+   "nombre": "Alumno de ejemplo",
+   "estado": "al_aire",
+   "votos": 6
+  },
+  {
+   "texto": "¿La nieve también es parte del ciclo?",
+   "nombre": "",
+   "estado": "respondida",
+   "votos": 3
+  }
+ ],
+ "documentos": [
+  {
+   "id": "a1",
+   "titulo": "El ciclo del agua, lámina",
+   "descripcion": "Para mirar mientras explicamos",
+   "paginas": 1,
+   "bytes": 840000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/a1.pdf",
+   "miniatura": "/evento/docs/a1.jpg"
+  },
+  {
+   "id": "b2",
+   "titulo": "Guía del experimento",
+   "descripcion": "Un vaso, un plato y agua tibia",
+   "paginas": 2,
+   "bytes": 310000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/b2.pdf",
+   "miniatura": "/evento/docs/b2.jpg"
+  },
+  {
+   "id": "c3",
+   "titulo": "Ficha para completar",
+   "descripcion": "Se imprime o se copia en la carpeta",
+   "paginas": 1,
+   "bytes": 120000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/c3.pdf",
+   "miniatura": "/evento/docs/c3.jpg"
+  },
+  {
+   "id": "d4",
+   "titulo": "Programa del trimestre",
+   "descripcion": "",
+   "paginas": 4,
+   "bytes": 260000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/d4.pdf",
+   "miniatura": "/evento/docs/d4.jpg"
+  }
+ ],
+ "info": {
+  "avisos": [
+   {
+    "titulo": "Para el viernes",
+    "texto": "Traer un vaso transparente y film de cocina."
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "Los estados de la materia",
+    "detalle": "Sólido, líquido y gaseoso",
+    "dia": "@hoy-7",
+    "enlace": "https://www.youtube.com/"
+   },
+   {
+    "titulo": "Qué es una mezcla",
+    "detalle": "",
+    "dia": "@hoy-14",
+    "enlace": "https://www.youtube.com/"
+   }
+  ],
+  "proximos": [
+   {
+    "titulo": "El suelo y las plantas",
+    "detalle": "",
+    "dia": "@hoy+7",
+    "hora": "10:00"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "clase",
+  "v": 1,
+  "datos": {
+   "tema": "El ciclo del agua",
+   "objetivo": "Explicar con tus palabras a dónde va el agua cuando se seca un charco.",
+   "momentos": [
+    {
+     "id": "m1",
+     "titulo": "Qué sabemos",
+     "minutos": 10,
+     "estado": "hecho",
+     "videoSeg": 30,
+     "vivoSeg": 95
+    },
+    {
+     "id": "m2",
+     "titulo": "Experimento",
+     "minutos": 20,
+     "estado": "actual",
+     "videoSeg": 640,
+     "vivoSeg": 705
+    },
+    {
+     "id": "m3",
+     "titulo": "Puesta en común",
+     "minutos": 15,
+     "estado": "pendiente"
+    }
+   ],
+   "consigna": {
+    "titulo": "Armen el experimento en grupos",
+    "detalle": "Sigan la guía hasta el paso 4 y anoten qué ven en el vaso.",
+    "hastaMs": "@+494s"
+   },
+   "tareas": [
+    {
+     "id": "t1",
+     "titulo": "Completar la ficha",
+     "detalle": "Con las cuatro etapas del ciclo",
+     "entrega": "@hoy+2"
+    },
+    {
+     "id": "t2",
+     "titulo": "Sacar una foto de una nube y ponerle nombre",
+     "detalle": "",
+     "entrega": "@hoy+7"
+    }
+   ],
+   "materiales": [
+    {
+     "id": "x1",
+     "titulo": "",
+     "documento": "a1",
+     "enlace": "",
+     "momento": "m1"
+    },
+    {
+     "id": "x2",
+     "titulo": "",
+     "documento": "b2",
+     "enlace": "",
+     "momento": "m2"
+    },
+    {
+     "id": "x3",
+     "titulo": "",
+     "documento": "c3",
+     "enlace": "",
+     "momento": "m2"
+    },
+    {
+     "id": "x4",
+     "titulo": "Mapa de lluvias",
+     "documento": "",
+     "enlace": "https://www.smn.gob.ar/",
+     "momento": "m3"
+    }
+   ],
+   "entrada": "https://ejemplo.a.pinggy.link/sala/?r=clase"
+  }
+ },
+ "publicoUrl": "/publico/#k=ejemplo",
+ "votacionAbierta": true
+}

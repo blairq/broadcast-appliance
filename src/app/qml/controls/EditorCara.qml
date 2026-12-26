@@ -132,7 +132,7 @@ Popup {
                 Rectangle {
                     anchors.centerIn: parent
                     width: Math.min(vista.iw, vista.ih); height: width
-                    color: "transparent"; border { color: Qt.rgba(1, 1, 1, 0.5); width: 1 }
+                    color: "transparent"; border { color: Theme.velo(0.5); width: 1 }
                 }
                 onClic: (u, v) => dlg.siNoAlAire(function() { dlg.cc.apuntar(dlg.entrada, u, v, 0, 0) })
                 onCuadro: (u, v, an, al) => dlg.siNoAlAire(function() { dlg.cc.apuntar(dlg.entrada, u, v, an, al) })

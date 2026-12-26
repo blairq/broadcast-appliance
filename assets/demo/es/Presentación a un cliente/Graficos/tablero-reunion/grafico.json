@@ -1,0 +1,100 @@
+{
+  "nombre": "Tablero de la reunión",
+  "versiones": ["reuniones"],
+  "categoria": "Reunión",
+  "descripcion": "El tema de ahora con su hora de cierre, los temas, quién hace qué o lo que se decidió. Se llena solo con lo que se carga en la reunión.",
+  "ancho": 1920,
+  "alto": 1080,
+  "cambio": true,
+  "parametros": [
+    {
+      "clave": "muestra",
+      "titulo": "Qué muestra",
+      "tipo": "texto",
+      "porDefecto": "ahora",
+      "ayuda": "ahora, temas, tareas, decisiones o nada. En OurMeet se elige en «Mostrar» o con la herramienta de la reunión (oficio, acción tablero), que además lo guarda."
+    },
+    {
+      "clave": "lugar",
+      "titulo": "Dónde va",
+      "tipo": "texto",
+      "porDefecto": "derecha",
+      "ayuda": "derecha, izquierda o completo (todo el ancho). Siempre arriba: abajo van los subtítulos."
+    },
+    {
+      "clave": "tema",
+      "titulo": "Tema",
+      "tipo": "texto",
+      "porDefecto": "coral",
+      "ayuda": "coral, bosque, ciruela o noche."
+    },
+    {
+      "clave": "sigue",
+      "titulo": "Seguir el tema de la ventana",
+      "tipo": "texto",
+      "porDefecto": "si",
+      "ayuda": "si: al cambiar el tema del programa cambia el tablero. no: queda el elegido acá."
+    },
+    {
+      "clave": "letra",
+      "titulo": "Tamaño de letra",
+      "tipo": "texto",
+      "porDefecto": "normal",
+      "ayuda": "chica, normal, grande o telefono (todo el ancho y pocos renglones, para quien mira en el teléfono)."
+    },
+    {
+      "clave": "renglones",
+      "titulo": "Cuántos renglones",
+      "tipo": "texto",
+      "porDefecto": "6",
+      "ayuda": "De 1 a 12; si hay más, dice cuántos quedaron afuera."
+    },
+    {
+      "clave": "tanda",
+      "titulo": "Qué tanda",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "Cuando no entran todas: 0 las primeras, 1 las que siguen, y así."
+    },
+    {
+      "clave": "ahora",
+      "titulo": "El tema de ahora",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Lo llena solo la herramienta de la reunión: no hace falta escribirlo."
+    },
+    {
+      "clave": "temas",
+      "titulo": "Los temas",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Lo llena solo la herramienta de la reunión: no hace falta escribirlo."
+    },
+    {
+      "clave": "tareas",
+      "titulo": "Quién hace qué",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Lo llena solo la herramienta de la reunión: no hace falta escribirlo."
+    },
+    {
+      "clave": "decisiones",
+      "titulo": "Lo que se decidió",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Lo llena solo la herramienta de la reunión: no hace falta escribirlo."
+    }
+  ],
+  "acciones": [
+    {
+      "icono": "≣",
+      "titulo": "Mostrar los temas",
+      "prompt": "Mostrá los temas de la reunión en el tablero (herramienta oficio, acción tablero, muestra: temas)."
+    },
+    {
+      "icono": "✓",
+      "titulo": "Repasar quién hace qué",
+      "prompt": "Antes de cerrar, mostrá en el tablero quién hace qué (herramienta oficio, acción tablero, muestra: tareas), y decime si a alguna tarea le falta quién o para cuándo."
+    }
+  ]
+}

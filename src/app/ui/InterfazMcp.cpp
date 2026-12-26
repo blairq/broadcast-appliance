@@ -10,6 +10,7 @@
 #include "ui/StudioViewModel.hpp"
 #include "ui/Animaciones.hpp"
 #include "ui/Fluidez.hpp"
+#include "ui/OficioViewModel.hpp"
 
 namespace ba::app {
 
@@ -99,6 +100,16 @@ MultiviewViewModel& InterfazMcp::multivistas() { return studio_.multivistas(); }
 agent::Notificador& InterfazMcp::notificador() { return studio_.notificador(); }
 void InterfazMcp::notify(const QString& message, const QString& level) { emit studio_.notify(message, level); }
 audio::ObjetivoLoudness& InterfazMcp::objetivoLoudness() { return studio_.objetivoLoudness(); }
+nlohmann::json InterfazMcp::oficioVer(bool conAcciones) const {
+    const OficioViewModel& o = studio_.oficio();
+    nlohmann::json r{{"tipo", o.tipo().toStdString()}, {"vista", o.vistaDeAfuera()},
+                     {"ahoraMs", QDateTime::currentMSecsSinceEpoch()}}; // el reloj de quien mira puede andar corrido
+    if (conAcciones) r["acciones"] = o.acciones();
+    return r;
+}
+std::string InterfazMcp::oficioHacer(const std::string& accion, const nlohmann::json& datos, bool porTelefono) {
+    return studio_.oficio().aplicar(accion, datos, true, porTelefono);
+}
 asamblea::OrdenDelDia& InterfazMcp::ordenDelDia() { return studio_.ordenDelDia(); }
 QObject* InterfazMcp::pantallas() const { return studio_.pantallas(); }
 PdfEscena* InterfazMcp::pdfEscena() const { return studio_.pdfEscena(); }
@@ -132,6 +143,7 @@ SalaViewModel& InterfazMcp::sala() { return studio_.sala(); }
 SalidasViewModel& InterfazMcp::salidas() { return studio_.salidas(); }
 control::SatelliteServidor& InterfazMcp::satellite() { return studio_.satellite(); }
 Seguidor* InterfazMcp::seguidorPtz() const { return studio_.seguidorPtz(); }
+asamblea::IMicrofonos& InterfazMcp::microfonos() { return studio_.microfonos(); }
 asamblea::SeguirMicrofono& InterfazMcp::seguirMicrofono() { return studio_.seguirMicrofono(); }
 sala::SeguridadSala& InterfazMcp::seguridad() { return studio_.seguridad(); }
 emision::SeguridadAire& InterfazMcp::seguridadAire() { return studio_.seguridadAire(); }

@@ -88,7 +88,8 @@ class SalidasViewModel : public QObject {
     /// Las salidas: filas con id, nombre, color, porOmision, alAire, armada,
     /// transmitiendo, grabando, archivo (lo que graba), destinos ([{id, nombre, activo,
     /// reconectando, respaldo}], los suyos), programa (la clave de FrameService de su
-    /// programa) y codificador (el que eligió; "" = el de la configuración).
+    /// programa), codificador (el que eligió; "" = el de la configuración) y cuidado (ocultar
+    /// rostros: {modo, grabacion, ver, estilo, color, detalle, ahora: {estado, motivo}}).
     Q_PROPERTY(QObject* lista READ lista CONSTANT)
     /// Las mismas filas como lista (para buscar en un binding sin pedirle fila por fila al
     /// modelo: el «Mute de» de la matriz). Avisa con `cambio`.
@@ -112,7 +113,7 @@ class SalidasViewModel : public QObject {
     /// transmiteDesdeMs, grabaDesdeMs} (el tiempo lo cuenta la vista). Con la por omisión, lo de
     /// sus pastillas.
     Q_PROPERTY(QVariantMap aire READ aire NOTIFY aireCambio)
-    /// El FTB y la placa de la activa: {ftb, ftb_audio, placa, placa_texto, placa_imagen}.
+    /// El FTB y la placa de la activa: {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio}.
     Q_PROPERTY(QVariantMap placa READ placa NOTIFY placaCambio)
     /// El tally para el multiview, el de la activa: {aire: [fuentes en el programa (con las
     /// capas DSK)], armada: [las del preview], borde: {fuente: color}, salidas: {fuente:
@@ -200,6 +201,9 @@ class SalidasViewModel : public QObject {
     /// El codificador de video de la salida ("" = el de la configuración): rige desde lo
     /// próximo que arranque en ella.
     Q_INVOKABLE void setCodificador(const QString& id, const QString& codificador);
+    /// Ocultar rostros en lo que se transmite por `id`: lo que traiga `cambios` (salidas::
+    /// cuidadoDeJson: modo, grabacion, ver, estilo, color, detalle). Rige en el acto.
+    Q_INVOKABLE void cuidar(const QString& id, const QVariantMap& cambios);
     /// `susDestinos`: "borrar" o el id de otra salida (con destinos guardados hay que decirlo).
     Q_INVOKABLE bool borrar(const QString& id, const QString& susDestinos = {});
     /// Lo mismo, para quien necesita el resultado (el MCP): `listo(error)` en este hilo, con
@@ -219,9 +223,18 @@ class SalidasViewModel : public QObject {
     // Los dos son de la activa (cada salida tiene su negro y su placa).
     /// Fundido a negro; `audio`: "bajar" (de fábrica) o "mantener". El error va por la señal del modelo.
     Q_INVOKABLE void ftbUi(bool activar, int ms = 800, const QString& audio = "bajar");
-    /// La placa con `texto` (y una imagen opcional). El error va por la señal del modelo.
-    Q_INVOKABLE void placaUi(bool activar, const QString& texto = {}, const QString& imagen = {}, int ms = 600);
+    /// El negro en todas las salidas, no solo en la activa: taparse es de todas. La que ya está así, no se toca.
+    Q_INVOKABLE void ftbTodasUi(bool activar, int ms = 0, const QString& audio = "bajar");
+    /// La placa con `texto` (y una imagen opcional); `audio`: "mantener" (de fábrica) o "bajar".
+    /// El error va por la señal del modelo.
+    Q_INVOKABLE void placaUi(bool activar, const QString& texto = {}, const QString& imagen = {}, int ms = 600,
+                             const QString& audio = "mantener");
     QStringList textosPlaca() const { return textosPlaca_; }
+    /// La placa del oficio, en todas las salidas: mientras esté, nadie más la saca, la cambia ni le
+    /// devuelve el sonido, y a quien lo intenta se le contesta `porque`. `audio`: "bajar" (de fábrica
+    /// no se oye nada) o "mantener". Con `activar` false la saca.
+    Q_INVOKABLE void placaDelOficioUi(bool activar, const QString& texto = {}, const QString& porque = {},
+                                      const QString& audio = QStringLiteral("bajar"), int ms = 0);
     /// Rearma los textos de placa (cambió el idioma del evento o la placa usada) y avisa si cambiaron.
     void revisarTextosPlaca();
     /// Los de siempre, con `usado` (la placa que está o estuvo puesta) primero si no es uno de
@@ -256,6 +269,7 @@ class SalidasViewModel : public QObject {
     void alCambiar(unsigned partes);
     /// Las filas de la foto; true si cambiaron (o el tope).
     bool rehacerFilas(QJsonArray* alGateway);
+    void avisarCuidado(const std::string& id, bool transmitiendo, const nlohmann::json& cuidado);
     /// Pide algo que devuelve "" o el error (que vuelve como `notify`).
     void pedir(const char* que, std::function<std::string(AppRuntime&)> orden, std::function<void()> alVolver = {});
     /// Con el error para quien llama (en vez de `notify`).
@@ -268,6 +282,7 @@ class SalidasViewModel : public QObject {
     Partes p_;
     std::unique_ptr<escenas::Conmutadores> conmutadores_; ///< el aire y la armada de cada salida (modelo)
     escenas::Conmutador* conmutador_ = nullptr;           ///< el de la por omisión (de conmutadores_)
+    std::map<std::string, std::string> cuidadoAntes_; ///< cómo iba ocultar rostros en cada salida (para avisar)
     std::unique_ptr<JsonListModel> lista_;
     std::unique_ptr<emision::SeguridadAire> seguridadAire_; ///< FTB y placa (modelo)
     /// La activa: "" = la por omisión.

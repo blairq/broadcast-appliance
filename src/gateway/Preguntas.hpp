@@ -97,19 +97,26 @@ class Preguntas {
     nlohmann::json lista() const;
     /// Lo que ve un teléfono del público: las suyas y el recuento. NO ve las
     /// descartadas de otros —enterarse de que a alguien se la bocharon no le
-    /// sirve a nadie— ni el estado de moderación de las ajenas.
-    nlohmann::json listaPublica(const std::string& quien) const;
+    /// sirve a nadie— ni el estado de moderación de las ajenas. `conNombres` false: tampoco
+    /// quién hizo las ajenas (`nombre`: null).
+    nlohmann::json listaPublica(const std::string& quien, bool conNombres = true) const;
     /// Lo mismo para TODOS los teléfonos (no depende de quién pregunta, así se reparte del
     /// microcaché de ba-web): las que siguen en juego, sin estado de moderación
     /// ({id, nombre, texto, votos, alAire, respondida}), y `enCola`: la marca (marcaDe) de
     /// cada teléfono con cada pregunta suya que eligieron. Cada teléfono reconoce las suyas
     /// (las preguntó o las votó) con su `yo`; los demás no saben de quién son.
-    nlohmann::json listaComun() const;
+    nlohmann::json listaComun(bool conNombres = true) const;
     /// La marca de (pregunta, teléfono): FNV-1a de 32 bits de «id:yo», en hexadecimal (la
     /// misma cuenta hace publico/app.js).
     static std::string marcaDe(const std::string& id, const std::string& quien);
-    /// Cuántas hay en cada estado.
+    /// Cuántas hay en cada estado, y si se moderan antes (`moderadas`).
     nlohmann::json recuento() const;
+
+    /// Moderadas: las ajenas llegan a los teléfonos recién cuando alguien las elige (cola, al aire
+    /// o respondida). Sin eso, un insulto o el nombre de un compañero lo leen todos hasta que
+    /// alguien lo descarta. Quien la mandó la sigue viendo, con su estado.
+    void setModeradas(bool si);
+    bool moderadas() const;
 
     /// Borra las respondidas y descartadas. Devuelve cuántas se fueron.
     std::size_t limpiar();
@@ -128,6 +135,11 @@ class Preguntas {
     std::vector<std::pair<std::string, std::string>> votos_;
     int siguienteTurno_ = 0;
     std::int64_t n_ = 0;
+    bool moderadas_ = false;
+    /// ¿La ven los demás? (con el candado tomado)
+    bool aLaVista(const Pregunta& p) const {
+        return p.estado != Estado::Descartada && (!moderadas_ || p.estado != Estado::Nueva);
+    }
 
     Pregunta* buscar(const std::string& id);
     void hacerLugar();

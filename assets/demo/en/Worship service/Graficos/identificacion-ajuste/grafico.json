@@ -1,0 +1,92 @@
+{
+  "nombre": "Test signal identification",
+  "descripcion": "The band above the color bars: “TEST SIGNAL”, the name of the event and when it starts (canvas size, transparent below the band). Anyone watching the test broadcast knows it is the right one.",
+  "ancho": 1920,
+  "alto": 1080,
+  "parametros": [
+    {
+      "clave": "evento",
+      "titulo": "Event",
+      "tipo": "texto",
+      "porDefecto": "Event name",
+      "ayuda": "The name of the event: it confirms this is the right broadcast."
+    },
+    {
+      "clave": "detalle",
+      "titulo": "Detail",
+      "tipo": "texto",
+      "porDefecto": "Starts at 7:00 pm",
+      "ayuda": "The start date and time."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "0 = stays as long as the bars do."
+    }
+  ],
+  "declarativo": {
+    "ancho": 1920,
+    "alto": 1080,
+    "entrada": {
+      "efecto": "aparece",
+      "duracion": 400
+    },
+    "salida": {
+      "efecto": "desaparece",
+      "duracion": 300
+    },
+    "capas": [
+      {
+        "tipo": "panel",
+        "izquierda": 0,
+        "arriba": 0,
+        "ancho": 1920,
+        "alto": 220,
+        "color": "#000000",
+        "opacidad": 0.85
+      },
+      {
+        "tipo": "texto",
+        "id": "etiqueta",
+        "valor": "SEÑAL DE AJUSTE",
+        "tamano": 30,
+        "peso": "negrita",
+        "color": "#ffd60a",
+        "izquierda": 80,
+        "arriba": 34
+      },
+      {
+        "tipo": "texto",
+        "id": "evento",
+        "valor": "{evento}",
+        "tamano": 56,
+        "peso": "negrita",
+        "izquierda": 80,
+        "arriba": 80,
+        "ancho": 1760
+      },
+      {
+        "tipo": "texto",
+        "id": "detalle",
+        "valor": "{detalle}",
+        "tamano": 30,
+        "peso": "liviana",
+        "color": "#d4d4d8",
+        "izquierda": 82,
+        "arriba": 158,
+        "ancho": 1760
+      }
+    ]
+  },
+  "acciones": [
+    {
+      "icono": "▦",
+      "titulo": "With the event's details",
+      "prompt": "Look at the open event (guion_ver) and put its name on this band and, as the detail, the start date and time."
+    }
+  ]
+}

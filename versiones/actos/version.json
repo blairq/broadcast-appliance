@@ -1,0 +1,11 @@
+{
+  "id": "actos",
+  "nombre": "OurCeremony",
+  "identificador": "io.github.broadcast-appliance.ourceremony",
+  "paquete": "OurCeremony",
+  "repositorio": "broadcast-appliance/ourceremony",
+  "interfaz": "Actos",
+  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "microfonos", "multiview", "personas", "pruebas", "publico", "totems", "twitch"],
+  "asistente": "elegir",
+  "plantillas": ["acto", "colacion"]
+}

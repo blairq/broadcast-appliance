@@ -94,7 +94,7 @@ Item {
                     Layout.fillWidth: true
                     implicitHeight: 46
                     radius: 10
-                    color: modelData.marca ? Qt.rgba(1, 0.42, 0.17, 0.10) : Qt.rgba(1, 1, 1, 0.03)
+                    color: modelData.marca ? Qt.alpha(Theme.accent, 0.10) : Theme.velo(0.03)
                     border.color: modelData.marca ? Theme.accent : "transparent"
                     RowLayout {
                         anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
@@ -119,7 +119,7 @@ Item {
                             id: pista
                             Layout.fillWidth: true
                             Layout.preferredHeight: 18
-                            Rectangle { anchors.fill: parent; radius: 9; color: Qt.rgba(1, 1, 1, 0.05) }
+                            Rectangle { anchors.fill: parent; radius: 9; color: Theme.velo(0.05) }
                             Rectangle {
                                 height: parent.height; radius: 9
                                 width: Math.max(4, pista.width * Math.min(1, (fila.modelData.pide_ms || 0) / latPanel.escala))

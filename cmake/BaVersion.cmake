@@ -17,6 +17,9 @@
 #                  del archivo («interfaz/Clase.qml»; van todos los .qml de esa carpeta)
 #   excluir        ids de módulos que no trae (cmake/BaModulos.cmake). Opcional
 #   plantillas     ids de escenario (assets/idiomas/es/guias/escenarios). Opcional: todas
+#   asistente      con qué motor arranca el asistente (ids de agent/AgentViewModel.cpp: «local»,
+#                  «claude-cuenta»…) o «elegir»: lo elige la persona la primera vez. Se instala y se
+#                  prende solo al abrir. Opcional: lo prende uno
 #   iconos         carpeta al lado del archivo, con los mismos nombres que assets/icons. Opcional
 #
 # Las plantillas propias van en plantillas/<idioma>/<nombre>/, al lado del archivo, con la
@@ -44,7 +47,7 @@ string(JSON _n ERROR_VARIABLE _e LENGTH "${_ba_json}")
 if(_e)
     message(FATAL_ERROR "${_ba_ver}: no es un JSON válido (${_e})")
 endif()
-set(_ba_claves id nombre identificador paquete repositorio interfaz excluir plantillas iconos)
+set(_ba_claves id nombre identificador paquete repositorio interfaz excluir plantillas asistente iconos)
 math(EXPR _n "${_n} - 1")
 foreach(_i RANGE ${_n})
     string(JSON _k MEMBER "${_ba_json}" ${_i})
@@ -86,6 +89,11 @@ _ba_ver_texto(identificador "^[A-Za-z0-9.-]+$" BA_VERSION_IDENTIFICADOR)
 _ba_ver_texto(paquete "^[A-Za-z0-9-]+$" BA_VERSION_PAQUETE)
 _ba_ver_texto(repositorio "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$" BA_VERSION_REPOSITORIO)
 _ba_ver_texto(interfaz "^[A-Za-z0-9_./-]+$" _ba_interfaz)
+set(BA_VERSION_ASISTENTE "")
+string(JSON _t ERROR_VARIABLE _e TYPE "${_ba_json}" asistente)
+if(NOT _e)
+    _ba_ver_texto(asistente "^[a-z][a-z-]*$" BA_VERSION_ASISTENTE)
+endif()
 _ba_ver_lista(excluir BA_VERSION_EXCLUIR)
 _ba_ver_lista(plantillas BA_VERSION_PLANTILLAS)
 
@@ -130,13 +138,20 @@ if(NOT _e)
         message(FATAL_ERROR "${_ba_ver}: no existe la carpeta de íconos ${_ba_iconos}")
     endif()
     set(BA_VERSION_ICONOS "${CMAKE_BINARY_DIR}/generado/iconos")
-    file(GLOB _ba_l CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/icons/broadcast-appliance*")
-    file(COPY ${_ba_l} DESTINATION "${BA_VERSION_ICONOS}")
     file(GLOB _ba_l CONFIGURE_DEPENDS "${_ba_iconos}/broadcast-appliance*")
     if(NOT _ba_l)
         message(FATAL_ERROR "${_ba_ver}: ${_ba_iconos} no tiene ningún broadcast-appliance*.png, .ico, .svg ni .icns")
     endif()
-    file(COPY ${_ba_l} DESTINATION "${BA_VERSION_ICONOS}")
+    # Con configure_file, que mira el contenido: file(COPY) mira la fecha, y dos íconos bajados juntos de git
+    # tienen la misma, así que quedaba el de la versión anterior.
+    file(GLOB _ba_base CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/icons/broadcast-appliance*")
+    foreach(_f IN LISTS _ba_base _ba_l)
+        get_filename_component(_n "${_f}" NAME)
+        if(EXISTS "${_ba_iconos}/${_n}")
+            set(_f "${_ba_iconos}/${_n}")
+        endif()
+        configure_file("${_f}" "${BA_VERSION_ICONOS}/${_n}" COPYONLY)
+    endforeach()
     set_property(DIRECTORY "${CMAKE_SOURCE_DIR}" APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_ba_l})
 endif()
 
@@ -144,11 +159,93 @@ endif()
 configure_file("${CMAKE_SOURCE_DIR}/cmake/BaPrograma.hpp.in" "${CMAKE_BINARY_DIR}/generado/BaPrograma.hpp" @ONLY)
 message(STATUS "Versión: ${BA_VERSION_ID} («${BA_VERSION_NOMBRE}», ${BA_VERSION_QML})")
 
-# Un .rc con el nombre de la versión (los dos .exe): el del árbol trae el de fábrica.
+# Al instalar, CMake saltea un archivo si el que ya está tiene la misma fecha, aunque diga otra cosa. Lo que
+# cambia de una versión a otra (la página, las plantillas) baja junto de git, con la misma fecha: en la misma
+# carpeta quedaba lo de la versión anterior, y una plantilla propia no pisaba a la común. Entre
+# ba_instalar_siempre(ON) y ba_instalar_siempre(OFF) se copia siempre.
+function(ba_instalar_siempre si)
+    if(si)
+        install(CODE "set(ENV{CMAKE_INSTALL_ALWAYS} 1)" COMPONENT bundle)
+    else()
+        install(CODE "unset(ENV{CMAKE_INSTALL_ALWAYS})" COMPONENT bundle)
+    endif()
+endfunction()
+
+# Lo de fábrica que es de un oficio: la ficha (grafico.json, plugin.json) dice «versiones», los ids que
+# lo llevan, y la completa lo lleva siempre. Deja en `salida` los argumentos para que install(DIRECTORY)
+# saltee lo de las otras versiones.
+function(ba_version_ajenos dir ficha salida)
+    set(_r "")
+    file(GLOB _l CONFIGURE_DEPENDS "${dir}/*/${ficha}")
+    foreach(_f IN LISTS _l)
+        file(READ "${_f}" _t)
+        string(JSON _v ERROR_VARIABLE _e GET "${_t}" versiones)
+        if(NOT _e AND NOT BA_VERSION_ID STREQUAL "completa" AND NOT _v MATCHES "\"${BA_VERSION_ID}\"")
+            get_filename_component(_n "${_f}" DIRECTORY)
+            get_filename_component(_n "${_n}" NAME)
+            list(APPEND _r PATTERN "${_n}" EXCLUDE)
+        endif()
+    endforeach()
+    set(${salida} "${_r}" PARENT_SCOPE)
+endfunction()
+
+# Un texto para una cadena L"..." de un .rc, solo con ASCII: cada letra de afuera (ñ, é), como
+# \xNNNN. llvm-rc no acepta otra cosa sin que se le diga la página de códigos, y corta con error.
+function(_ba_rc_texto texto salida)
+    string(HEX "${texto}" _hex)
+    string(LENGTH "${_hex}" _largo)
+    set(_r "")
+    set(_i 0)
+    while(_i LESS _largo)
+        string(SUBSTRING "${_hex}" ${_i} 2 _b)
+        math(EXPR _v "0x${_b}")
+        if(_v LESS 128)
+            string(ASCII ${_v} _c)
+            string(APPEND _r "${_c}")
+            math(EXPR _i "${_i} + 2")
+            continue()
+        elseif(_v LESS 224) # dos bytes en UTF-8
+            math(EXPR _v "${_v} & 0x1F")
+            set(_siguen 1)
+        elseif(_v LESS 240) # tres
+            math(EXPR _v "${_v} & 0x0F")
+            set(_siguen 2)
+        else()
+            message(FATAL_ERROR "«${texto}»: el nombre de la versión tiene un símbolo que no entra en las propiedades del .exe")
+        endif()
+        math(EXPR _i "${_i} + 2")
+        foreach(_k RANGE 1 ${_siguen})
+            string(SUBSTRING "${_hex}" ${_i} 2 _b)
+            math(EXPR _v "(${_v} << 6) | (0x${_b} & 0x3F)")
+            math(EXPR _i "${_i} + 2")
+        endforeach()
+        # Siempre cuatro cifras: con menos, la letra que sigue («a», «e») se leería como otra.
+        math(EXPR _v "${_v} + 0x10000" OUTPUT_FORMAT HEXADECIMAL)
+        string(SUBSTRING "${_v}" 3 4 _v)
+        string(APPEND _r "\\x${_v}")
+    endwhile()
+    set(${salida} "${_r}" PARENT_SCOPE)
+endfunction()
+
+# Un .rc con el nombre y el número de la versión (los dos .exe): el del árbol trae los de fábrica.
 function(ba_version_rc origen salida)
     get_filename_component(_n "${origen}" NAME)
     file(READ "${origen}" _t)
-    string(REPLACE "\"Broadcast Appliance" "\"${BA_VERSION_NOMBRE}" _t "${_t}")
+    _ba_rc_texto("${BA_VERSION_NOMBRE}" _nombre)
+    string(REPLACE "\"Broadcast Appliance" "L\"${_nombre}" _t "${_t}")
+    # Windows pide cuatro números: los que el proyecto no trae van en 0.
+    set(_num "")
+    foreach(_p MAJOR MINOR PATCH TWEAK)
+        if("${PROJECT_VERSION_${_p}}" STREQUAL "")
+            list(APPEND _num 0)
+        else()
+            list(APPEND _num ${PROJECT_VERSION_${_p}})
+        endif()
+    endforeach()
+    list(JOIN _num ", " _comas)
+    list(JOIN _num "." _puntos)
+    string(REPLACE "VERSION 0, 0, 0, 0" "VERSION ${_comas}" _t "${_t}")
+    string(REPLACE "\"0.0.0.0\"" "\"${_puntos}\"" _t "${_t}")
     set(_out "${CMAKE_CURRENT_BINARY_DIR}/generado/${_n}")
     set(_antes "")
     if(EXISTS "${_out}")

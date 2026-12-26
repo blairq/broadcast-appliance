@@ -57,6 +57,38 @@
     setTimeout(() => el.remove(), 4000);
   }
 
+  // --- Se está grabando o transmitiendo -------------------------------------
+  // Quien entra tiene que saberlo antes de hablar y mientras dure. Lo dice el estado del evento
+  // (`aire`); si la sala no lo informa no se muestra nada, y si no contesta queda lo último.
+  const aire = { grabando: false, transmitiendo: false };
+  const textoAire = (a) => a.grabando && a.transmitiendo ? t("Se graba y sale en vivo")
+    : a.grabando ? t("Se está grabando")
+    : a.transmitiendo ? t("Se está transmitiendo en vivo") : "";
+  function pintarAire(nuevo) {
+    const el = $("aviso-aire");
+    const texto = textoAire(nuevo);
+    if (el.textContent !== texto) el.textContent = texto;
+    el.classList.toggle("hidden", !texto);
+    if (state.admitted) {
+      if (nuevo.grabando && !aire.grabando) toast(t("Empezó la grabación"), "bad");
+      if (nuevo.transmitiendo && !aire.transmitiendo) toast(t("Empezó la transmisión en vivo"), "bad");
+      if (aire.grabando && !nuevo.grabando) toast(t("Terminó la grabación"));
+      if (aire.transmitiendo && !nuevo.transmitiendo) toast(t("Terminó la transmisión en vivo"));
+    }
+    Object.assign(aire, nuevo);
+  }
+  async function mirarAire() {
+    try {
+      const r = await fetch("/api/v1/evento", { cache: "no-store" });
+      if (!r.ok) return;
+      const a = (await r.json()).aire || {};
+      pintarAire({ grabando: a.grabando === true, transmitiendo: a.transmitiendo === true });
+    } catch (e) { /* sin red: queda lo último que se supo */ }
+  }
+  mirarAire();
+  setInterval(mirarAire, 3000);
+  window.addEventListener("ba-idioma", () => pintarAire(Object.assign({}, aire)));
+
   /// Cuanto retener antes de mostrar el retorno (ver ../comun/retardo.js).
   /// 0 = lo menos que el navegador acepte.
   const BUFFER_MS = Math.max(
@@ -257,12 +289,23 @@
   // --- 3) El canal de sala (comun/canal.js) ----------------------------------
   // Vuelve solo si se corta (con su id y su clave, al mismo lugar), con espera
   // creciente y apenas vuelve la red o la pestaña al frente.
+  // Un número inventado acá que se queda en este navegador. No es identidad: sirve para que salir
+  // y volver a entrar no cuente como otra persona en una votación del chat.
+  function marcaDelTelefono() {
+    const nueva = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try {
+      let m = localStorage.getItem("ba.guest.marca");
+      if (!m) { m = nueva(); localStorage.setItem("ba.guest.marca", m); }
+      return m;
+    } catch (_) { return nueva(); }
+  }
+
   function connect() {
     if (state.canal) { state.canal.reabrir(); return; }
     state.canal = BAWs.abrir({
       auth: () => (state.id && state.key
         ? { resume: state.id, key: state.key }
-        : { token: state.token, room: state.room, name: state.name, info: state.info, contact: state.contact }),
+        : { token: state.token, room: state.room, name: state.name, info: state.info, contact: state.contact, marca: marcaDelTelefono() }),
       alEntrar: () => { setConn("ok", t("Conectado")); keepAwake(); },
       alMensaje: onMessage,
       alCaer: () => { teardownPeer(); if (!state.left) setConn("bad", t("Reconectando…")); },
@@ -782,7 +825,8 @@
     BAReloj.tomar(msg);
     const prev = state.speakerState;
     state.speakerState = msg.state;
-    if (msg.state === "onair" && prev !== "onair") toast(t("¡Estás al aire!"), "ok");
+    // Sin modo oradores (una reunión, una clase) no hay aire ni tiempo: solo «tenés la palabra».
+    if (msg.state === "onair" && prev !== "onair") toast(msg.mode === false ? t("Tenés la palabra.") : t("¡Estás al aire!"), "ok");
     clearInterval(state.speakerTimer);
     state.speakerTimer = setInterval(renderSpeaker, 200);
     renderSpeaker();
@@ -801,6 +845,15 @@
     bar.classList.toggle("hidden", !visible);
     if (!visible) { clearInterval(state.speakerTimer); return; }
     bar.classList.remove("queued", "onair", "warn", "over", "done");
+    if (m.mode === false) {
+      // Sin modo oradores: ni reloj ni «te pasaste»; al terminar, la barra se va.
+      if (m.state !== "onair") { bar.classList.add("hidden"); clearInterval(state.speakerTimer); return; }
+      bar.classList.add("onair");
+      $("sp-state").textContent = t("Tenés la palabra");
+      $("sp-clock").textContent = "";
+      $("sp-note").textContent = t("Te ven y te escuchan todos los de la sala.");
+      return;
+    }
     if (m.state === "onair") {
       const now = BAReloj.ahora();
       // Al entrar al aire la cuenta arranca; se pasa de cero, sigue en negativo.
@@ -992,7 +1045,11 @@
   // si el servidor tarda o no contesta, el formulario queda como estaba.
   fetch("/api/sala")
     .then((r) => r.json())
-    .then((d) => { if (d && d.ok && d.pedirDatos === false) $("datos").classList.add("hidden"); })
+    .then((d) => {
+      if (!d || !d.ok) return;
+      if (d.pedirDatos === false || !BAQuien.pideDatos(d.version)) $("datos").classList.add("hidden");
+      if (d.version) BAi18n.ajustar((texto, idioma) => BAQuien.conQuien(texto, d.version, idioma));
+    })
     .catch(() => {});
   try {
     $("name").value = hash.get("name") || localStorage.getItem("ba.guest.name") || "";

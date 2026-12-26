@@ -1,0 +1,121 @@
+{
+  "nombre": "Letra en la sala",
+  "versiones": ["iglesias"],
+  "categoria": "Celebraciones",
+  "descripcion": "Lo que se canta o se lee, a pantalla completa, para el proyector o la tele de la sala. Se llena solo con los cantos y las lecturas de hoy.",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionMs": 600,
+  "cambio": {
+    "duracion": 400
+  },
+  "parametros": [
+    {
+      "clave": "texto",
+      "titulo": "Letra",
+      "tipo": "texto",
+      "porDefecto": "Primer verso\nSegundo verso",
+      "ayuda": "Un renglón por verso. Vacío deja el fondo quieto."
+    },
+    {
+      "clave": "titulo",
+      "titulo": "Título",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "El canto, o quién lee y qué. Puede ir vacío."
+    },
+    {
+      "clave": "sigue",
+      "titulo": "Lo que sigue",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "El primer renglón de lo que viene, chico, abajo."
+    },
+    {
+      "clave": "fondo",
+      "titulo": "Fondo",
+      "tipo": "color",
+      "porDefecto": "#000000",
+      "ayuda": "Oscuro se lee mejor en una sala con las luces prendidas."
+    },
+    {
+      "clave": "letra",
+      "titulo": "Color de la letra",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "Que contraste con el fondo: se lee desde la última fila."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Color de acento",
+      "tipo": "color",
+      "porDefecto": "#d9ad4f",
+      "ayuda": "El del título y de lo que está pasando ahora."
+    },
+    {
+      "clave": "tamano",
+      "titulo": "Tamaño de la letra",
+      "tipo": "numero",
+      "porDefecto": 84,
+      "minimo": 40,
+      "maximo": 160,
+      "ayuda": "Si un renglón no entra, se achica solo."
+    },
+    {
+      "clave": "alineacion",
+      "titulo": "Alineación",
+      "tipo": "texto",
+      "porDefecto": "centro",
+      "ayuda": "centro o izquierda."
+    },
+    {
+      "clave": "lugar",
+      "titulo": "Lugar",
+      "tipo": "texto",
+      "porDefecto": "centro",
+      "ayuda": "centro o abajo, si adelante hay algo que tapa."
+    },
+    {
+      "clave": "tipografia",
+      "titulo": "Tipo de letra",
+      "tipo": "texto",
+      "porDefecto": "sans",
+      "ayuda": "sans o serif."
+    },
+    {
+      "clave": "mayusculas",
+      "titulo": "Todo en mayúsculas",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si o no."
+    },
+    {
+      "clave": "credito",
+      "titulo": "Crédito",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Título, autor y licencia, chico, abajo de la primera estrofa."
+    },
+    {
+      "clave": "imagen",
+      "titulo": "Imagen de descanso",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "El archivo que se ve mientras no hay letra. Vacío deja el fondo."
+    },
+    {
+      "clave": "negro",
+      "titulo": "En negro",
+      "tipo": "texto",
+      "porDefecto": "no",
+      "ayuda": "si o no."
+    }
+  ],
+  "acciones": [
+    {
+      "icono": "◐",
+      "titulo": "Que se lea desde el fondo",
+      "prompt": "La letra del proyector no se lee desde la última fila: agrandala y poné los colores con más contraste, con la herramienta oficio, acción sala."
+    }
+  ]
+}

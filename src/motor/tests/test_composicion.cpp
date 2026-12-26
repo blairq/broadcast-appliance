@@ -217,7 +217,7 @@ void probarTakeAtomico(Reloj& reloj, const Lienzo& lz, std::vector<Entrada*>& es
     op.esperarEntrada = [&es](const std::string& id, const std::string&) -> Espera {
         for (const Entrada* e : es)
             if (e->id() == id) {
-                if (e->sinVideo()) return Espera::NoEsperar;
+                if (e->sinVideo() || e->sinEstrenar()) return Espera::NoEsperar;
                 return e->esperandoSenal() ? Espera::Esperar : Espera::Normal;
             }
         return Espera::Normal;
@@ -323,6 +323,43 @@ void probarTakeAtomico(Reloj& reloj, const Lienzo& lz, std::vector<Entrada*>& es
         std::printf("take con una capa oculta sin cuadros: en transición %d\n", prog.enTransicion());
         CHECK(!prog.enTransicion(), "con una capa oculta que no da cuadros, corta sin esperar el tope");
         CHECK(igual(v.en(320, 180), 0, 255, 0), "y sale la nueva");
+    }
+
+    // Un gráfico que nadie lanzó (tipo=app con «espera»: false) no frena el corte; uno que se
+    // espera, sí; y el que ya se lanzó, también: sale con la escena.
+    {
+        Entrada zocalo(reloj, lz, "zocalo", json{{"tipo", "app"}, {"espera", false}});
+        Entrada fijo(reloj, lz, "fijo", json{{"tipo", "app"}});
+        es.push_back(&zocalo);
+        es.push_back(&fijo);
+        CHECK(zocalo.sinEstrenar() && !fijo.sinEstrenar(), "solo el que se lanza a mano no se espera");
+        Escena conZocalo;
+        conZocalo.nombre = "ConZocalo";
+        conZocalo.capas.push_back({"rojo", 0, 0, 0, 0});
+        Capa kz{"zocalo", 0, 270, 160, 90};
+        kz.orden = 1;
+        conZocalo.capas.push_back(kz);
+        prog.mostrar(conZocalo, "corte");
+        esperar(es, prog, 700); // el tope es de 6 s
+        std::printf("take con un gráfico sin lanzar: en transición %d\n", prog.enTransicion());
+        CHECK(!prog.enTransicion(), "con un gráfico que nadie lanzó, corta sin esperar el tope");
+        CHECK(igual(v.en(320, 180), 255, 0, 0) && igual(v.en(80, 315), 255, 0, 0), "y sale la nueva");
+        CHECK(Entrada(reloj, lz, "escudo", json{{"tipo", "imagen"}, {"archivo", ""}}).sinEstrenar(), "una imagen sin archivo elegido tampoco se espera");
+        const std::vector<std::uint8_t> blanco(160 * 90 * 4, 255);
+        CHECK(zocalo.empujar(blanco.data(), 160, 90, 160 * 4) && !zocalo.sinEstrenar(), "lanzado, cuenta como los demás");
+        esperar(es, prog, 700);
+        CHECK(igual(v.en(80, 315), 255, 255, 255), "y se ve en la escena que ya está al aire");
+        Escena conFijo;
+        conFijo.nombre = "ConFijo";
+        conFijo.capas.push_back({"verde", 0, 0, 0, 0});
+        conFijo.capas.push_back({"fijo", 0, 270, 160, 90});
+        prog.mostrar(conFijo, "corte");
+        esperar(es, prog, 700);
+        CHECK(prog.estado().value("armando", false), "el que se espera sí frena el corte");
+        prog.mostrar(nueva, "corte"); // que se vayan antes de soltarlas
+        esperar(es, prog, 700);
+        es.pop_back();
+        es.pop_back();
     }
 
     // Una que no llega nunca: al tope (video.esperaCorteMs) corta igual con lo que hay.

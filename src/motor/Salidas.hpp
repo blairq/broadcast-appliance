@@ -57,6 +57,7 @@
 namespace ba::motor {
 
 class Reloj;
+class RetardoSalida;
 
 /// Cómo reparte los bits el codificador (Configuración → Codificación, «encoder.rateControl»).
 enum class ControlTasa {
@@ -179,6 +180,9 @@ class Grabacion {
     nlohmann::json estado() const;
     /// Los archivos (tramos de todas las partes) que se escribieron.
     std::vector<std::string> archivos() const;
+    /// Olvida los escritos hasta ahora, con el que se está escribiendo (siguen en disco hasta que
+    /// se reusa su nombre): `archivos` da solo los que se abran de acá en más.
+    void olvidarArchivos();
     /// Lo que espera al disco en el colchón, en segundos (el más atrasado).
     double atrasoS() const;
     /// Pausada no entra nada nuevo (una válvula al principio): el archivo sigue
@@ -217,6 +221,7 @@ class Grabacion {
     std::string error_, codificador_;
     mutable std::mutex arMu_; ///< archivos_ y la ruta en curso (las toca el hilo de datos de splitmuxsink)
     std::vector<std::string> archivos_;
+    std::int64_t olvidadoNs_ = 0; ///< cuándo se olvidaron (con arMu_); 0 = nunca
     std::string carpetaParte_, nombreParte_; ///< las de la parte en curso (con arMu_)
     std::int64_t desdeNs_ = 0;
     // El hilo que baja el archivo en curso al disco (F1-09).
@@ -238,6 +243,8 @@ class Transmision {
         /// El punto de ingest de respaldo (la misma clave): sale a los dos a la vez,
         /// con el mismo codificador, y cada uno se reconecta por su lado.
         std::string urlRespaldo;
+        /// Lo que se demora a propósito en salir (Retardo.hpp); 0 = sin retardo.
+        int retardoS = 0;
     };
     Transmision(Reloj& reloj, Config cfg);
     ~Transmision();
@@ -250,6 +257,15 @@ class Transmision {
     bool andando() const;   ///< pedida (aunque esté reconectando)
     bool conectada() const; ///< mandando datos (a alguno de los dos puntos)
     void tic();
+    /// Con retardo: `tapar` tira lo que todavía no salió y sigue con lo de ahora (el programa
+    /// ya está tapado, o lo está cuando termine `fundidoMs`); `destapar` vuelve a retener. Sin
+    /// retardo no hacen nada.
+    void tapar(int fundidoMs);
+    void destapar();
+    /// Un subtítulo oculto adentro del video (Subtitulos608.hpp): quien mira lo prende o no.
+    /// Queda también en la grabación que comparte el codificador. `orden` solo crece: el mismo
+    /// en dos transmisiones con el mismo codificador se escribe una vez. Tapada no lo lleva.
+    void subtitulo(std::uint64_t orden, const std::string& texto, double segundos);
     /// {andando, conectada, reconectando, intentos, kbps, cuadros, perdidos, error, codificador,
     /// url (sin la clave), respaldo: {url, conectada, reconectando, intentos, kbps, error} si hay}
     nlohmann::json estado() const;
@@ -270,7 +286,8 @@ class Transmision {
     mutable std::mutex mu_;
     std::vector<std::unique_ptr<Envio>> envios_; ///< el principal y, si hay, el de respaldo
     std::shared_ptr<Codificacion> codV_, codA_;
-    bool pedida_ = false;
+    std::unique_ptr<RetardoSalida> retardo_; ///< entre los codificadores y los envíos, si se pidió
+    bool pedida_ = false, tapada_ = false;
     std::string codificador_;
     std::uint64_t perdidosBase_ = 0;
     std::atomic<std::uint64_t> perdidos_{0}; ///< lo que tiran las colas (la red o la máquina no dan abasto)
@@ -285,6 +302,9 @@ class Repeticion {
     std::string iniciar(const Fuentes& f);
     /// Junta lo que hay (hasta `segundos`) en `destino`. Bloquea. "" o el error.
     std::string guardar(const std::string& destino);
+    /// Lo guardado hasta ahora ya no se repite (incluido el tramo que se está escribiendo): se
+    /// tapó algo, y repetir no puede volver a mostrar lo de antes del tapado.
+    void descartar();
     bool andando() const;
     void tic();
     int segundos() const { return segundos_; }

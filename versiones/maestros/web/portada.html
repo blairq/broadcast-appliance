@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es" data-ev="publico" data-todo-con-clave>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{titulo}}</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="{{descripcion}}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{titulo}}" />
+  <meta property="og:description" content="{{descripcion}}" />
+  <link rel="stylesheet" href="/evento/_/oficio.css" />
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="/evento/_/propio/estilo.css" />
+  <link rel="stylesheet" href="/comun/tema.css" />
+  <!-- La página de la clase: una sola para antes, durante y después. A un lado, de qué se trata; al
+       otro, lo que el alumno viene a buscar. Las secciones se llenan solas con lo que se carga en el
+       programa (pagina.js) y las que no tienen nada no se ven. -->
+  <script src="/comun/i18n.js" defer></script>
+  <script src="/evento/_/vivo.js" defer></script>
+  <script src="/evento/_/oficio.js" defer></script>
+  <script src="/evento/_/propio/pagina.js" defer></script>
+  <script src="/comun/tema.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido" data-i18n="Saltar al contenido">Saltar al contenido</a>
+
+  <header class="tapa">
+    <div class="tapa-texto">
+      <h1><span data-caja="tema">{{titulo}}</span></h1>
+      <div data-parte hidden><div class="tapa-datos" data-caja="datos"></div></div>
+    </div>
+  </header>
+
+  <div class="hojas">
+    <div class="aviso" data-vivo-si="aviso" data-vivo="aviso" hidden></div>
+    <nav class="indice" aria-label="Secciones" data-i18n-aria-label="Secciones">
+      <a href="#tareas" data-i18n="Tareas">Tareas</a>
+      <a href="#documentos" data-i18n="Documentos">Documentos</a>
+      <a href="#vivo" data-i18n="Ver la clase">Ver la clase</a>
+      <a href="#plan" data-i18n="Plan de la clase">Plan de la clase</a>
+      <a href="#preguntas" data-i18n="Preguntas">Preguntas</a>
+      <a href="#anteriores" data-i18n="Clases anteriores">Clases anteriores</a>
+    </nav>
+
+    <main id="contenido">
+      <!-- Los documentos, los videos y las tareas son del curso: sin la clave del enlace no se ven. -->
+      <section class="sin-clave" data-sin-clave hidden>
+        <h2 data-i18n="Esta página es del curso">Esta página es del curso</h2>
+        <p data-i18n="Abrila con el enlace completo que mandó tu docente, sin recortarlo.">Abrila con el enlace completo que mandó tu docente, sin recortarlo.</p>
+        <p class="clave-mal" data-clave-mal hidden data-i18n="Este enlace ya no sirve. Pedile el nuevo a tu docente.">Este enlace ya no sirve. Pedile el nuevo a tu docente.</p>
+      </section>
+
+      <section id="ahora" class="ahora" hidden>
+        <div data-caja="ahora" aria-live="polite"></div>
+      </section>
+
+      <section id="avisos" hidden>
+        <h2 data-i18n="Para tener en cuenta">Para tener en cuenta</h2>
+        <div data-caja="avisos"></div>
+      </section>
+
+      <section id="tareas" hidden>
+        <h2 data-i18n="Tareas">Tareas</h2>
+        <div data-caja="tareas"></div>
+      </section>
+
+      <section id="documentos" hidden>
+        <h2 data-i18n="Documentos de la clase">Documentos de la clase</h2>
+        <div data-caja="documentos"></div>
+      </section>
+
+      <section id="vivo" data-vivo-si="vivos" hidden>
+        <h2 data-i18n="Ver la clase">Ver la clase</h2>
+        <div data-vivo="reproductor" data-al-tocar></div>
+        <nav class="plataformas" data-vivo="vivos" aria-label="Verla en cada plataforma" data-i18n-aria-label="Verla en cada plataforma"></nav>
+      </section>
+
+      <section id="plan" hidden>
+        <h2 data-i18n="Plan de la clase">Plan de la clase</h2>
+        <div data-caja="plan"></div>
+      </section>
+
+      <section id="preguntas" data-vivo-si="preguntas-o-participar" hidden>
+        <h2 data-i18n="Preguntas">Preguntas</h2>
+        <ul class="preguntas" data-vivo="preguntas" data-vivo-si="preguntas" hidden></ul>
+        <p class="nota" data-i18n="Las preguntas se muestran sin el nombre de quien las hizo.">Las preguntas se muestran sin el nombre de quien las hizo.</p>
+        <div class="botones" data-vivo-si="participar" hidden><a class="boton" data-vivo-href="publico" data-i18n="Hacer una pregunta">Hacer una pregunta</a></div>
+      </section>
+
+      <section id="anteriores" hidden>
+        <h2 data-i18n="Clases anteriores">Clases anteriores</h2>
+        <div data-caja="anteriores"></div>
+      </section>
+
+      <section id="proximas" hidden>
+        <h2 data-i18n="Próximas clases">Próximas clases</h2>
+        <div data-caja="proximas"></div>
+      </section>
+
+      <section id="enlaces" hidden>
+        <h2 data-i18n="Para seguir leyendo">Para seguir leyendo</h2>
+        <div data-caja="enlaces"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

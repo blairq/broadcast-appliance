@@ -21,6 +21,9 @@
 // usuario: se generan una vez y después se editan a mano o con el asistente
 // (`generar` no pisa lo que ya existe salvo que se lo pida).
 //
+// Una versión puede traer su página propia (PaginaPropia.hpp): ahí es una sola, portada.html,
+// para antes, durante y después.
+//
 // Lo que se publica del estado en vivo (`estadoPublico`) es SOLO lo que puede
 // ver cualquiera: nombres de las secciones, en cuál se está, horarios. Nunca el
 // texto de los cues ni las notas (son instrucciones para el operador).
@@ -52,6 +55,13 @@ struct SitioWeb {
     /// La página ofrece preguntar y votar (/publico/, con su clave): la sala agrega el
     /// enlace y si hay una votación abierta.
     bool participacion = false;
+    /// Solo la ve quien entra con el enlace completo (evento/PaginaPropia.hpp, recortar). Pide una
+    /// versión con página propia: las del sitio general llevan los títulos escritos.
+    bool privada = false;
+    /// La página deja inscribirse (nombre y correo, al padrón). El cupo, contra todo el público
+    /// del padrón; 0 = sin límite.
+    bool inscripcion = false;
+    int cupo = 0;
     /// Dónde se ve en vivo, fijado a mano para este evento (pisa lo que se sabe de las
     /// cuentas): {youtube: URL o id del video/vivo o URL del canal, twitch: canal o URL,
     /// facebook: URL del vivo}.
@@ -115,6 +125,8 @@ struct ExtrasVivo {
     nlohmann::json preguntas = nlohmann::json::array();
     /// Cuántos están en la sala (invitados adentro e integrantes conectados).
     int enLaSala = 0;
+    /// Cuánto público hay en el padrón, para el cupo de la inscripción (se publica la cuenta).
+    int publico = 0;
     /// Lo que sabe el resto del sistema y es público (lo arma StudioViewModel; cada uno
     /// puede faltar): aire {transmitiendo, grabando}, oradores {habla: {nombre, bloque,
     /// cargo}, hastaMs (cuándo se le termina el tiempo), asignadoSeg, fila: [{nombre, bloque}]}, ordenDelDia [{n,
@@ -122,7 +134,8 @@ struct ExtrasVivo {
     /// hay}, votacion {pregunta, abierta, modo, votaron, podian, resultado?}, asistencia
     /// {total, presentes}, asamblea {cuerpo, integrantes [{nombre, bloque, cargo, banca,
     /// presente, lugar: sala|remoto, habla}], presentes, total, quorum, punto {n, titulo,
-    /// expediente}, votaciones [{asunto, afirmativos, negativos, abstenciones, aprobado}]}.
+    /// expediente}, votaciones [{asunto, afirmativos, negativos, abstenciones, aprobado}]},
+    /// oficio {tipo, v, datos} (lo propio de la versión), tema (el id del tema elegido).
     nlohmann::json sala = nlohmann::json::object();
 };
 

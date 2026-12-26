@@ -1,0 +1,310 @@
+{
+ "nombre": "Sixth Year Graduation",
+ "bajada": "The graduation ceremony, for families.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicio": "18:00",
+ "arrancoMs": "@-50m",
+ "secciones": [
+  {
+   "id": "b0",
+   "nombre": "Flags and national anthem",
+   "estado": "hecha",
+   "duracionSeg": 600,
+   "inicioEstimadoMs": "@-50m"
+  },
+  {
+   "id": "b1",
+   "nombre": "Words from the principal",
+   "estado": "hecha",
+   "duracionSeg": 600,
+   "inicioEstimadoMs": "@-40m"
+  },
+  {
+   "id": "b2",
+   "nombre": "Presentation of diplomas",
+   "estado": "actual",
+   "duracionSeg": 600,
+   "inicioEstimadoMs": "@-12m"
+  },
+  {
+   "id": "b3",
+   "nombre": "Words from the graduates",
+   "duracionSeg": 600,
+   "inicioEstimadoMs": "@+12m",
+   "estado": "pendiente"
+  },
+  {
+   "id": "b4",
+   "nombre": "Closing",
+   "duracionSeg": 600,
+   "inicioEstimadoMs": "@+22m",
+   "estado": "pendiente"
+  }
+ ],
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "nombre": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": ""
+  }
+ ],
+ "info": {
+  "presenta": "Park School invites you",
+  "lugar": "School hall",
+  "direccion": "450 Linden Street",
+  "mapa": "https://www.openstreetmap.org/",
+  "avisos": [
+   {
+    "titulo": "If it rains",
+    "texto": "It goes ahead in the covered hall."
+   },
+   {
+    "titulo": "Seats",
+    "texto": "Three seats per graduate. The front row is for anyone who needs step-free access."
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "Founders' Day",
+    "dia": "@hoy-160",
+    "enlace": "https://www.youtube.com/"
+   }
+  ],
+  "fotos": []
+ },
+ "oficio": {
+  "tipo": "nombres",
+  "v": 1,
+  "datos": {
+   "grupos": [
+    {
+     "id": "g1",
+     "titulo": "Class 6A",
+     "personas": [
+      {
+       "id": "p1",
+       "nombre": "Abigail Adams",
+       "mencion": "Flag bearer",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1260,
+       "n": 0,
+       "mural": "Abigail Adams"
+      },
+      {
+       "id": "p2",
+       "nombre": "Benjamin Archer",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1302,
+       "n": 0,
+       "mural": "Benjamin Archer"
+      },
+      {
+       "id": "p3",
+       "nombre": "Chloe Bennett",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1344,
+       "n": 0,
+       "mural": "Chloe Bennett"
+      },
+      {
+       "id": "p4",
+       "nombre": "Daniel Brooks",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1386,
+       "n": 0,
+       "mural": "Daniel Brooks"
+      },
+      {
+       "id": "p5",
+       "nombre": "Ella Campbell",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1428,
+       "n": 0,
+       "mural": "Ella Campbell"
+      },
+      {
+       "id": "p6",
+       "nombre": "Finn Carter",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1470,
+       "n": 0,
+       "mural": "Finn Carter"
+      },
+      {
+       "id": "p7",
+       "nombre": "Grace Dawson",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1512,
+       "n": 0,
+       "mural": "Grace Dawson"
+      },
+      {
+       "id": "p8",
+       "nombre": "Henry Ellis",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 1,
+       "seg": -1,
+       "n": 0,
+       "mural": "Henry Ellis"
+      },
+      {
+       "id": "p9",
+       "nombre": "Isla Fletcher",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 2,
+       "seg": -1,
+       "n": 0,
+       "mural": "Isla Fletcher"
+      },
+      {
+       "id": "p10",
+       "nombre": "Jack Garrett",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 3,
+       "seg": -1,
+       "n": 0,
+       "mural": "Jack Garrett"
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "titulo": "Class 6B",
+     "personas": [
+      {
+       "id": "p11",
+       "nombre": "Kate Hayes",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 4,
+       "seg": -1,
+       "n": 0,
+       "mural": "Kate Hayes"
+      },
+      {
+       "id": "p12",
+       "nombre": "Liam Irving",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 5,
+       "seg": -1,
+       "n": 0,
+       "mural": "Liam Irving"
+      },
+      {
+       "id": "p13",
+       "nombre": "Maya Jensen",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 6,
+       "seg": -1,
+       "n": 0,
+       "mural": "Maya Jensen"
+      },
+      {
+       "id": "p14",
+       "nombre": "Noah Knight",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 7,
+       "seg": -1,
+       "n": 0,
+       "mural": "Noah Knight"
+      },
+      {
+       "id": "p15",
+       "nombre": "Olive Lawson",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 8,
+       "seg": -1,
+       "n": 0,
+       "mural": "Olive Lawson"
+      },
+      {
+       "id": "p16",
+       "nombre": "Peter Mills",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 9,
+       "seg": -1,
+       "n": 0,
+       "mural": "Peter Mills"
+      },
+      {
+       "id": "p17",
+       "nombre": "Quinn Norris",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 10,
+       "seg": -1,
+       "n": 0,
+       "mural": "Quinn Norris"
+      },
+      {
+       "id": "p18",
+       "nombre": "Ruby O'Connor",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 11,
+       "seg": -1,
+       "n": 0,
+       "mural": "Ruby O'Connor"
+      },
+      {
+       "id": "p19",
+       "nombre": "Sofia Wojciechowski",
+       "mencion": "Medal for top grades",
+       "estado": "pendiente",
+       "faltan": 12,
+       "seg": -1,
+       "n": 0,
+       "mural": "Sofia Wojciechowski"
+      },
+      {
+       "id": "p20",
+       "nombre": "Zoe Young",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 13,
+       "seg": -1,
+       "n": 0,
+       "mural": "Zoe Young"
+      }
+     ]
+    }
+   ],
+   "actual": "p7",
+   "total": 20,
+   "van": 7,
+   "segundosPorNombre": 40,
+   "video": "https://youtu.be/aaaaaaaaaaa",
+   "mural": {
+    "titulo": "Class of 2026",
+    "tema": "igual",
+    "quienes": "nombrados",
+    "grupo": "",
+    "columnas": 0,
+    "termino": false
+   }
+  }
+ }
+}

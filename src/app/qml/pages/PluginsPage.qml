@@ -411,7 +411,8 @@ Rectangle {
                                 GlassButton {
                                     compact: true; text: qsTr("Borrar"); icon: "✕"
                                     onClicked: {
-                                        if (page.pl.borrarUi(tarjeta.modelData.id)) { Studio.notify(qsTr("Se movió a Plugins/.papelera"), "info"); page.abierto = "" }
+                                        const hoja = page // la tarjeta se va con el plugin y el id deja de resolver
+                                        if (hoja.pl.borrarUi(tarjeta.modelData.id)) { Studio.notify(qsTr("Se movió a Plugins/.papelera"), "info"); hoja.abierto = "" }
                                     }
                                 }
                             }
@@ -510,7 +511,7 @@ Rectangle {
                                             Layout.fillWidth: true
                                             text: ctl.resp ? ctl.resp.texto : ""
                                             color: ctl.resp && !ctl.resp.ok ? Theme.live : Theme.textDim
-                                            font { pixelSize: 11; family: "Menlo" }
+                                            font { pixelSize: 11; family: Theme.mono }
                                             wrapMode: Text.WrapAnywhere; maximumLineCount: 12; elide: Text.ElideRight
                                         }
                                     }
@@ -565,7 +566,7 @@ Rectangle {
                                 TextArea {
                                     readOnly: true
                                     text: page.textoVista
-                                    color: Theme.text; font { pixelSize: 11; family: "Menlo" }
+                                    color: Theme.text; font { pixelSize: 11; family: Theme.mono }
                                     wrapMode: TextEdit.NoWrap
                                     background: Rectangle { color: Theme.field; radius: 6 }
                                 }
@@ -658,7 +659,7 @@ Rectangle {
                                     TextArea {
                                         id: configArea
                                         text: page.vista === "config" ? page.textoVista : ""
-                                        color: Theme.text; font { pixelSize: 12; family: "Menlo" }
+                                        color: Theme.text; font { pixelSize: 12; family: Theme.mono }
                                         background: Rectangle { color: Theme.field; radius: 6 }
                                     }
                                 }
@@ -723,7 +724,7 @@ Rectangle {
                                 }
                                 TextEdit {
                                     text: modelData.gst || ""; readOnly: true; selectByMouse: true
-                                    color: Theme.textDim; font { pixelSize: 10; family: "Menlo" }
+                                    color: Theme.textDim; font { pixelSize: 10; family: Theme.mono }
                                 }
                             }
                         }
@@ -765,7 +766,7 @@ Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true
                                 text: (modelData.recibido || "").slice(11, 19) + "  " + modelData.de + "/" + modelData.canal + "  " + JSON.stringify(modelData.datos)
-                                color: Theme.textDim; font { pixelSize: 11; family: "Menlo" }
+                                color: Theme.textDim; font { pixelSize: 11; family: Theme.mono }
                                 elide: Text.ElideRight
                             }
                         }

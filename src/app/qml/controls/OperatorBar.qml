@@ -24,10 +24,10 @@ Item {
     onCurChanged: if (cur && cur.aire) card.forceActiveFocus()
 
     function colorFor(p) {
-        if (p === "critical") return "#ef4444"
-        if (p === "warning") return "#f59e0b"
-        if (p === "success") return "#22c55e"
-        return "#3b82f6"
+        if (p === "critical") return Theme.live
+        if (p === "warning") return Theme.amber
+        if (p === "success") return Theme.ok
+        return Theme.info
     }
     function label(p) {
         return p === "critical" ? qsTr("Urgente") : p === "warning" ? qsTr("Atención") : p === "success" ? qsTr("Listo") : qsTr("Asistente")
@@ -37,15 +37,16 @@ Item {
         id: card
         width: parent.width
         implicitHeight: col.implicitHeight + 26 + (bar.cur && bar.cur.aire ? 16 : 0)
-        radius: 18
-        color: Qt.rgba(bar.accent.r * 0.16 + 0.05, bar.accent.g * 0.16 + 0.05, bar.accent.b * 0.16 + 0.06, 1)
+        radius: Theme.redondeo(18)
+        // Opaco, y claro u oscuro según el tema: los textos y los botones de adentro usan sus colores.
+        color: Theme.tenida(bar.accent, Theme.oscuro ? 0.16 : 0.08)
         border.width: 2
         border.color: bar.accent
         SequentialAnimation on border.color {
             running: bar.cur !== null && bar.cur.priority === "critical" && bar.visible
             loops: Animation.Infinite
-            ColorAnimation { to: "#ffffff"; duration: 500 }
-            ColorAnimation { to: "#ef4444"; duration: 500 }
+            ColorAnimation { to: Theme.text; duration: 500 }
+            ColorAnimation { to: Theme.live; duration: 500 }
         }
 
         // Una acción de AIRE: banda roja arriba, Enter aprueba y Esc rechaza.
@@ -56,12 +57,12 @@ Item {
         Rectangle {
             visible: bar.cur !== null && bar.cur.aire === true
             anchors { left: parent.left; right: parent.right; top: parent.top }
-            height: 22; radius: 18
-            color: "#dc2626"
+            height: 22; radius: Theme.redondeo(18)
+            color: Theme.live
             Text {
                 anchors.centerIn: parent
                 text: qsTr("ACCIÓN DE AIRE · Enter confirma · Esc rechaza")
-                color: "white"; font { pixelSize: 11; weight: Font.Bold; letterSpacing: 1 }
+                color: Theme.sobre(Theme.live); font { pixelSize: 11; weight: Font.Bold; letterSpacing: 1 }
             }
         }
 
@@ -75,11 +76,11 @@ Item {
                 spacing: 10
                 Rectangle {
                     width: 28; height: 28; radius: 14; color: bar.accent
-                    Text { anchors.centerIn: parent; text: "✦"; color: "white"; font.pixelSize: 14 }
+                    Text { anchors.centerIn: parent; text: "✦"; color: Theme.sobre(bar.accent); font.pixelSize: 14 }
                 }
                 Text {
                     text: bar.cur ? (bar.cur.title !== "" ? bar.cur.title : bar.label(bar.cur.priority)) : ""
-                    color: bar.accent; font { pixelSize: 13; weight: Font.Bold; capitalization: Font.AllUppercase; letterSpacing: 0.8 }
+                    color: Theme.legible(bar.accent); font { pixelSize: 13; weight: Font.Bold; capitalization: Font.AllUppercase; letterSpacing: 0.8 }
                 }
                 Text {
                     visible: bar.cur !== null && (bar.cur.kind === "question" || bar.cur.kind === "credential")
@@ -119,23 +120,23 @@ Item {
                 Layout.fillWidth: true
                 visible: bar.cur !== null && bar.cur.approval === true && bar.cur.details !== ""
                 implicitHeight: Math.min(detailsText.implicitHeight + 14, 180)
-                radius: 10
-                color: Qt.rgba(0, 0, 0, 0.35)
+                radius: Theme.redondeo(10)
+                color: Theme.hueco(0.35)
                 clip: true
                 Text {
                     id: detailsText
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 7 }
                     text: bar.cur ? bar.cur.details : ""
                     textFormat: Text.PlainText
-                    color: "#e5e7eb"; font { family: "JetBrains Mono"; pixelSize: 12 } wrapMode: Text.WrapAnywhere
+                    color: Theme.text; font { family: Theme.mono; pixelSize: 12 } wrapMode: Text.WrapAnywhere
                 }
             }
             Rectangle {
                 Layout.fillWidth: true
                 visible: bar.cur !== null && bar.cur.kind === "reply"
                 implicitHeight: guestCol.implicitHeight + 16
-                radius: 12
-                color: Qt.rgba(1, 1, 1, 0.06)
+                radius: Theme.redondeo(12)
+                color: Theme.velo(0.06)
                 ColumnLayout {
                     id: guestCol
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
@@ -171,7 +172,7 @@ Item {
                         // `cur` puede quedar en null justo cuando el mensaje se
                         // cierra y el delegado todavia existe.
                         active: !bar.cur || !bar.cur.approval || index === 0
-                        activeColor: bar.cur && bar.cur.approval ? "#16a34a" : bar.accent
+                        activeColor: bar.cur && bar.cur.approval ? Theme.ok : bar.accent
                         onClicked: if (bar.cur) bar.msgs.answer(bar.cur.id, modelData)
                     }
                 }
@@ -203,9 +204,9 @@ Item {
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: sugText.implicitHeight + 14
-                            radius: 10
-                            color: sugMa.containsMouse ? Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, 0.35) : Qt.rgba(1, 1, 1, 0.07)
-                            border.color: Qt.rgba(bar.accent.r, bar.accent.g, bar.accent.b, 0.7)
+                            radius: Theme.redondeo(10)
+                            color: sugMa.containsMouse ? Qt.alpha(bar.accent, 0.35) : Theme.velo(0.07)
+                            border.color: Qt.alpha(bar.accent, 0.7)
                             Text {
                                 id: sugText
                                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }

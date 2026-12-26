@@ -169,6 +169,8 @@ const Fila kFamilias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"dcn_", QT_TRANSLATE_NOOP("mcp-etiquetas", "central de conferencia bosch dcn ccu microfonos de banca unidades consola delegados")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_", QT_TRANSLATE_NOOP("mcp-etiquetas", "microfonos de mesa bosch quien habla boton del microfono sala mesa")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"glosario_", QT_TRANSLATE_NOOP("mcp-etiquetas", "glosario terminos traduccion vocabulario palabras del evento como se dice")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"pantallas_distribucion", QT_TRANSLATE_NOOP("mcp-etiquetas", "distribucion de pantallas layout de ventanas acomodar ventanas en los monitores "
@@ -295,6 +297,8 @@ const Fila kPropias[] = {
     {"salidas_listar", QT_TRANSLATE_NOOP("mcp-etiquetas", "salidas programas operadores cuantas salidas varios programas otra salida segundo programa tope multiprograma")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"salida_crear", QT_TRANSLATE_NOOP("mcp-etiquetas", "crear salida nueva otro programa segundo programa otra transmision otro operador sumar salida agregar salida")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"ocultar_rostros", QT_TRANSLATE_NOOP("mcp-etiquetas", "tapar caras ocultar rostros pixelar caras difuminar caras chicos ninos menores alumnos privacidad derecho de imagen que no se vean las caras en youtube anonimizar")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"salida_editar", QT_TRANSLATE_NOOP("mcp-etiquetas", "renombrar salida color de la salida nombre de la salida tope de salidas cambiar salida")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -556,6 +560,7 @@ const Fila kPropias[] = {
     {"notificador_agregar", QT_TRANSLATE_NOOP("mcp-etiquetas", "agregar notificador telegram mail smtp webhook")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"notificador_probar", QT_TRANSLATE_NOOP("mcp-etiquetas", "probar notificador aviso")},
+    {"notificador_enviar", QT_TRANSLATE_NOOP("mcp-etiquetas", "mandar aviso afuera telegram mail webhook confirmado")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"notificador_borrar", QT_TRANSLATE_NOOP("mcp-etiquetas", "borrar notificador")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -594,6 +599,12 @@ const Fila kPropias[] = {
     {"orden_del_dia_cargar", QT_TRANSLATE_NOOP("mcp-etiquetas", "orden del dia puntos expedientes sesion cargar")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"orden_del_dia_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "orden del dia puntos uso de la palabra tiempos capitulos" " que se trata ahora punto actual temario")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"sesion_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "sesion concejo estado presentes bancas votacion en curso faltan votar")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"sesion_accion", QT_TRANSLATE_NOOP("mcp-etiquetas", "sesion abrir cuarto intermedio receso reservada secreta reanudar levantar asistencia presente ausente")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"cuerpo_votacion", QT_TRANSLATE_NOOP("mcp-etiquetas", "votacion nominal mano alzada secreta proclamar desempate votar concejal")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"orden_del_dia_punto", QT_TRANSLATE_NOOP("mcp-etiquetas", "punto orden del dia tratamiento votado comision siguiente")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -1253,6 +1264,8 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"media_find", QT_TRANSLATE_NOOP("mcp-etiquetas", "buscar un archivo de medios encontrar el logo donde esta ese video")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"ui_ir", QT_TRANSLATE_NOOP("mcp-etiquetas", "volver al inicio ir a preparar pantalla de trabajo ir al paso cambiar de paso")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"ui_panel_window", QT_TRANSLATE_NOOP("mcp-etiquetas", "sacar el padron o las preguntas o la urna a su ventana panel en otro "
                         "monitor ventana dedicada para moderar")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
@@ -1890,6 +1903,18 @@ const Fila kPropias[] = {
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"dcn_ajustes", QT_TRANSLATE_NOOP("mcp-etiquetas", "ajustes de la central prioridad cancela pedidos tono ambiente modo")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_estado", QT_TRANSLATE_NOOP("mcp-etiquetas", "estado de los microfonos de mesa de quien es cada microfono esta conectado el equipo quien abrio")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_conectar", QT_TRANSLATE_NOOP("mcp-etiquetas", "conectar los microfonos de la mesa equipo bosch por red por cable de ejemplo practicar")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_asignar", QT_TRANSLATE_NOOP("mcp-etiquetas", "asignar microfono a una persona de quien es el microfono apretar el boton camara de cada microfono")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_seguir", QT_TRANSLATE_NOOP("mcp-etiquetas", "que el microfono abierto de la palabra ponga el nombre elija la camara solo avisar a mano")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_probar", QT_TRANSLATE_NOOP("mcp-etiquetas", "probar los microfonos sin salir al aire prueba de microfonos de la mesa")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"microfonos_palabra", QT_TRANSLATE_NOOP("mcp-etiquetas", "darle la palabra al que abrio el microfono aceptar descartar mostrar al que habla en la mesa")},
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"guion_cue", QT_TRANSLATE_NOOP("mcp-etiquetas", "cue paso accion del guion agregar editar")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"guion_guardar", QT_TRANSLATE_NOOP("mcp-etiquetas", "guardar el guion del evento ponerle fecha hora y huso horario cambiarle el titulo")},
@@ -1951,6 +1976,9 @@ const Fila kPropias[] = {
     // Ojo con «pregunta»: el asistente pregunta, el operador pregunta y el
     // publico pregunta. Lo que desempata son las palabras de al lado —publico,
     // cola, moderar, al aire— y por eso las etiquetas las llevan siempre.
+    //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"oficio", QT_TRANSLATE_NOOP("mcp-etiquetas", "torneo partido resultado gol tabla posiciones llave fixture canto estrofa cancionero agenda charla "
+                                                  "tema tarea acuerdo consigna precio turno cartelera acreditacion poder egresado deshacer lo ultimo")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"preguntas_ver", QT_TRANSLATE_NOOP("mcp-etiquetas", "preguntas del publico que pregunto la gente cola de preguntas ver las "
                       "preguntas que mandaron moderar cual sigue cual es la proxima pregunta")},

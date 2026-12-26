@@ -1,0 +1,275 @@
+{
+ "nombre": "‹Taller›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Todos se ven y participan: demostración, práctica y puesta en común.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b419-g",
+   "nombre": "Apertura",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c412-g",
+     "tipo": "escena",
+     "texto": "Placa de espera con la hora de inicio",
+     "datos": {
+      "escena": "Espera"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c413-g",
+     "tipo": "espera",
+     "texto": "Confirmá que está todo listo para empezar",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c414-g",
+     "tipo": "escena",
+     "texto": "Al aire: Conducción",
+     "datos": {
+      "escena": "Conducción"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c415-g",
+     "tipo": "grafico",
+     "texto": "Placa: ‹Taller›",
+     "datos": {
+      "fuente": "Placa",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Taller›",
+       "bajada": "‹Bajada›",
+       "acento": "#ea580c"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c416-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: la apertura",
+     "datos": {
+      "discurso": "0-apertura.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c417-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Quien conduce›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Quien conduce›",
+       "cargo": "‹Cargo o rol›",
+       "acento": "#ea580c",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c418-g",
+     "tipo": "nota",
+     "texto": "Bienvenida y presentación del evento",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b422-g",
+   "nombre": "Presentación de cada uno",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c420-g",
+     "tipo": "escena",
+     "texto": "Al aire: Todos",
+     "datos": {
+      "escena": "Todos"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c421-g",
+     "tipo": "nota",
+     "texto": "Ronda: nombre y qué espera del taller",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b426-g",
+   "nombre": "Demostración",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c423-g",
+     "tipo": "escena",
+     "texto": "Al aire: Mesa de trabajo",
+     "datos": {
+      "escena": "Mesa de trabajo"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c424-g",
+     "tipo": "grafico",
+     "texto": "Placa: Demostración",
+     "datos": {
+      "fuente": "Placa",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "Demostración",
+       "bajada": "‹Bajada›",
+       "acento": "#ea580c"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c425-g",
+     "tipo": "nota",
+     "texto": "Mostrar el paso a paso",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b429-g",
+   "nombre": "A practicar",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c427-g",
+     "tipo": "escena",
+     "texto": "Al aire: Todos",
+     "datos": {
+      "escena": "Todos"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c428-g",
+     "tipo": "nota",
+     "texto": "Cada uno lo hace; se responden dudas",
+     "datos": {},
+     "duracionSeg": 1500,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b432-g",
+   "nombre": "Puesta en común",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c430-g",
+     "tipo": "escena",
+     "texto": "Al aire: Todos",
+     "datos": {
+      "escena": "Todos"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c431-g",
+     "tipo": "nota",
+     "texto": "Dos o tres muestran lo que hicieron",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b438-g",
+   "nombre": "Cierre",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c433-g",
+     "tipo": "escena",
+     "texto": "Al aire: Conducción",
+     "datos": {
+      "escena": "Conducción"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c434-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: el cierre",
+     "datos": {
+      "discurso": "9-cierre.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c435-g",
+     "tipo": "nota",
+     "texto": "Agradecimientos y cierre",
+     "datos": {},
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c436-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cierre",
+     "datos": {
+      "escena": "Cierre"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    },
+    {
+     "id": "c437-g",
+     "tipo": "grafico",
+     "texto": "Placa de cierre: dónde ver la grabación",
+     "datos": {
+      "fuente": "Placa de cierre",
+      "grafico": "cierre",
+      "valores": {
+       "titulo": "¡Gracias por acompañarnos!",
+       "bajada": "‹Dónde queda la grabación›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

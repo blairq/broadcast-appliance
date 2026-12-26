@@ -175,7 +175,7 @@ ColumnLayout {
                         text: fila.modelData.rotulo || ""
                         placeholderText: qsTr("nombre de la fuente de texto")
                         color: Theme.text; font.pixelSize: 11
-                        background: Rectangle { color: Qt.rgba(1, 1, 1, 0.05); radius: 6 }
+                        background: Rectangle { color: Theme.velo(0.05); radius: 6 }
                         onEditingFinished: if (text !== (fila.modelData.rotulo || "")) panel.tr.ajustarUi(fila.modelData.id, { rotulo: text })
                     }
                     Text { text: qsTr("Archivo (.txt y .srt)"); color: Theme.textDim; font.pixelSize: 11 }
@@ -482,7 +482,7 @@ ColumnLayout {
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap
             color: Theme.textDim; font.pixelSize: 11
-            text: qsTr("El espectador los prende o apaga en su reproductor. 608: dentro del video de la transmisión (y de cada destino). " +
+            text: qsTr("El espectador los prende o apaga en su reproductor. 608: dentro del video, a todos los destinos (en YouTube, prendelos antes de empezar; ni ruso ni chino). " +
                   "YouTube: por la API de subtítulos del evento (la URL de «HTTP POST» de YouTube Studio).")
         }
         RowLayout {

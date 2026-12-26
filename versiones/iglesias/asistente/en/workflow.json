@@ -1,0 +1,688 @@
+{
+  "titulo": "A service, from the days before to the video for the families",
+  "objetivo": "Support the service with lyrics, readings and cameras, without distracting anyone or breaking a silence.",
+  "resultado": "The service streamed and recorded, with a page to follow it, and the video in the hands of those who could not come.",
+  "roles": [
+    {
+      "id": "voluntario",
+      "nombre": "Volunteer",
+      "que": "Arrives twenty minutes early and runs the lyrics, the cameras and the stream alone."
+    },
+    {
+      "id": "reemplazo",
+      "nombre": "Stand-in",
+      "que": "Comes when the volunteer cannot, sometimes for the first time. Follows the list in \"Test\"."
+    },
+    {
+      "id": "preside",
+      "nombre": "Leader of the service",
+      "que": "Decides the order, the readings and the silences. Does not look at the program during the service."
+    },
+    {
+      "id": "musica",
+      "nombre": "Music leader",
+      "que": "Chooses the songs and may repeat a verse without warning."
+    },
+    {
+      "id": "lector",
+      "nombre": "Reader",
+      "que": "Reads aloud. Needs to know what to read and when."
+    },
+    {
+      "id": "secretaria",
+      "nombre": "Office",
+      "que": "Adds the notices, the schedule and how to give."
+    },
+    {
+      "id": "familia",
+      "nombre": "The family",
+      "que": "Asks for the link to a wedding, a baptism or a farewell, and later for the video."
+    },
+    {
+      "id": "lejos",
+      "nombre": "Someone following from home",
+      "que": "Watches and prays from a phone or a TV, sometimes from bed."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "dias_antes",
+      "nombre": "Days before",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Start or repeat a service",
+          "quien": [
+            "voluntario",
+            "preside"
+          ],
+          "pantalla": "Start",
+          "que": "Choose a template the first time, or repeat last week's. Say what you call it: Mass, worship, meeting, service.",
+          "toca": "\"Start a service\". To repeat: \"Prepare\" and \"Repeat and open\". The name already has the next date.",
+          "resultado": "A project with its cameras, moments and lyrics.",
+          "comprueba": "The top of the work screen shows the name with this week's date."
+        },
+        {
+          "id": "orden",
+          "nombre": "Agree on the order and the silences",
+          "quien": [
+            "preside",
+            "voluntario"
+          ],
+          "pantalla": "Music",
+          "que": "Ask what goes first, where there is a silence and which part is not streamed. Add it in that order, with the vows or the baptism as a moment of their own: their video can be separated later. Print it or send it, so that nobody has to come and look at the screen.",
+          "toca": "\"Add a moment\". For silences, tick \"This is a moment of silence\". For what is not streamed, \"Not streamed\": it is covered by itself when you reach it. The arrows change the order. \"Today's sheet\" gets it ready to print.",
+          "resultado": "Today's order complete, with the silences marked.",
+          "comprueba": "Read from top to bottom with the leader of the service, nothing is missing."
+        },
+        {
+          "id": "lecturas",
+          "nombre": "Add the readings and who reads",
+          "quien": [
+            "preside",
+            "lector"
+          ],
+          "pantalla": "Music",
+          "que": "Copy each text from the book or translation you use. Write the reference and who reads. Give that person the sheet. If you repeated a service, last time's readings stay marked until you change or confirm them. A prayer or text that repeats is saved just once.",
+          "toca": "\"Add a reading\", paste the text and \"Save\". \"They are today's\", if they did not change. \"Today's sheet\" has each reading with who reads it. \"New prayer or text\", for what repeats.",
+          "resultado": "The screen first shows who reads, then the text, a little at a time.",
+          "comprueba": "The leader of the service has seen the reference and the first lines on screen, and they are the chosen ones.",
+          "falta": "The readings of the day are not included: each community has its own calendar and translation. The assistant finds them and says where they came from."
+        },
+        {
+          "id": "cantos",
+          "nombre": "Add the songs",
+          "quien": [
+            "musica",
+            "voluntario"
+          ],
+          "pantalla": "Music",
+          "que": "Add the ones already saved. New ones are pasted just once and stay for every week. If you already have them in another program, bring them all together: one text file per song, or the ones from OpenLP.",
+          "toca": "\"Add to today\" on a saved song, or \"New song\", paste the lyrics with an empty line between verses and \"Save and add to today\". \"Bring songs\" shows which ones would go in before saving anything.",
+          "resultado": "The lyrics split into verses, in the order they are sung.",
+          "comprueba": "There is no \"No lyrics added\" notice, and the music leader has read the lyrics: it is the version they sing."
+        },
+        {
+          "id": "permisos",
+          "nombre": "Write down the music permissions",
+          "quien": [
+            "musica",
+            "secretaria"
+          ],
+          "pantalla": "Music",
+          "que": "See which songs have an owner and whether the community has a licence to sing them, show them and stream them: those are three different permissions. A recording played in the background has an owner too.",
+          "toca": "\"Edit\" on the song and \"Permission to sing and stream it\". \"Show the lyrics on the page\", only with permission. \"The lyrics show only in the room, not on the stream or the page\", if they may not be streamed; when bringing many, \"Keep all their lyrics in the room only\". The author and the licence show on the projector from \"The room\". \"What was sung\" gives the list by date for the report: it counts every song shown, in the room or at home, except while \"This is a rehearsal\" is ticked.",
+          "resultado": "You know beforehand which song could make the platform mute or cut the video.",
+          "comprueba": "There is no \"No permission written down\" notice, or you decided together what to do with that song."
+        },
+        {
+          "id": "sala",
+          "nombre": "Put the lyrics on the projector",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "The room",
+          "que": "Connect the projector or the TV with its cable and set the computer to \"Extend\". Choose the colours and the size. Write a short sign and, if you like, a picture for when nobody is singing. Your choices stay for every service. The singers can have their own monitor.",
+          "toca": "\"The room\", \"Lyrics\" on the projector. \"Colours\", \"Lyrics size\", \"Choose a picture\". \"For the choir\", on the singers' monitor.",
+          "resultado": "The same lyrics that go to the stream show in the room, without adding them twice or using another program.",
+          "comprueba": "The projector shows the plain background, with no buttons and no computer desktop."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Connect the community's channel",
+          "quien": [
+            "voluntario",
+            "secretaria"
+          ],
+          "pantalla": "Go live",
+          "que": "This is done just once, with the community's account and not with a person's. On YouTube, first ask for live streaming to be enabled at youtube.com/features.",
+          "toca": "\"Go live\", \"+ YouTube\" and \"Connect\". Also \"Connect\" in \"The stream\". The browser opens and you accept there.",
+          "resultado": "The program can set up live events on the channel.",
+          "comprueba": "The channel name shows next to the account. The first time, YouTube can take up to 24 hours: that is why it is done days before."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Set up this week's live event",
+          "quien": [
+            "voluntario"
+          ],
+          "pantalla": "Go live",
+          "que": "The first time you enter the name, the usual schedule and a picture. After that, each week it is set up with the right date. Setting it up streams nothing.",
+          "toca": "In \"The stream\": \"The weekly one\", \"Add another time\" if there is more than one, \"Choose a picture\", \"Set up the live event\" and \"Copy the link\". With \"Set it up by itself every week\" there is no need to come back. From \"Go live\" you can choose another one or create a single one.",
+          "resultado": "The live event exists on the channel with this week's date and the link can be sent.",
+          "comprueba": "It says \"The live event is ready\" with the day and time. It is ticked in \"Go live\"."
+        },
+        {
+          "id": "privado",
+          "nombre": "A wedding, a baptism or a farewell",
+          "quien": [
+            "voluntario",
+            "familia"
+          ],
+          "pantalla": "The stream",
+          "que": "Talk to the family: who can watch, whether the recording stays and for how long. It is set up with a private link, on YouTube: Facebook has none. The page is closed too: without the full link not even the name shows.",
+          "toca": "\"A single date\", the name, the day and the time. In \"Who can watch\", \"Only with the link\". \"Set up the live event\" and \"Copy the link\". In \"Who can open it\", \"Only people with the link\".",
+          "resultado": "A live event that does not appear on the channel, and the family has the link.",
+          "comprueba": "The link opens on another phone, and the event cannot be seen by visiting the channel."
+        },
+        {
+          "id": "pagina",
+          "nombre": "Add the notices and the schedule",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "The stream",
+          "que": "Update the page people follow from home: notices, upcoming services, address and how to give.",
+          "toca": "\"Add\" on each list. A field is saved when you leave it. \"Copy the link\" or \"Show the QR\" for the notice board.",
+          "resultado": "One page with the live video, what is being sung, the notices and the schedule.",
+          "comprueba": "\"View it\" opens it in the browser with what you added."
+        },
+        {
+          "id": "direccion_fija",
+          "nombre": "Set a permanent internet address",
+          "quien": [
+            "secretaria",
+            "voluntario"
+          ],
+          "pantalla": "The stream",
+          "que": "Choose your own address before sending the first link or printing the first code. Without it, the outside link stops after an hour and the next one is different. The page can be seen while the program is open: for the notices and the schedule to stay all week, save it in a folder and upload it to the community's site.",
+          "toca": "\"Advanced…\", Settings, \"Internet access\": add the Pinggy account and choose the address. To leave it always there: \"Save the page to upload it\".",
+          "resultado": "The link you send today is the same next week.",
+          "comprueba": "Close and reopen the program: the link is the same and opens on a phone off the venue's Wi-Fi."
+        },
+        {
+          "id": "acompanar",
+          "nombre": "Help someone who follows from home",
+          "quien": [
+            "secretaria",
+            "lejos"
+          ],
+          "pantalla": "The stream",
+          "que": "Call whoever is ill or lives far away and open the link together once. They save it and come in alone: with the permanent address, it is the same every week. It can be seen while the program is open.",
+          "toca": "\"Copy the link\" of the page and send it in a message. On the page, \"A+\" makes the text larger. It stays that way on that phone. For anyone watching the video, the lyrics go along with it. Someone in the room taps \"I am there in person: do not wait\".",
+          "resultado": "People who cannot attend know how to get in before it starts.",
+          "comprueba": "The person told you what the page says, without having it read to them."
+        },
+        {
+          "id": "relevo",
+          "nombre": "Leave everything ready for the stand-in",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Test",
+          "que": "Write down who to call. Show them once where things plug in and how to turn them on. The rest is in the list.",
+          "toca": "\"Test\", at the very bottom: \"Who to call\".",
+          "resultado": "Whoever comes can do it without help.",
+          "comprueba": "The stand-in went through the list out loud, without asking."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "The hour before",
+      "pasos": [
+        {
+          "id": "lista",
+          "nombre": "Follow the list before starting",
+          "quien": [
+            "reemplazo",
+            "voluntario"
+          ],
+          "pantalla": "Test",
+          "que": "Go from top to bottom. The program checks the round ones; you tick the square ones yourself. Each point says what to do if it fails.",
+          "toca": "\"Test\" and each square on the list.",
+          "resultado": "There is nothing left to guess once it starts.",
+          "comprueba": "The top says \"All set. You can start.\"."
+        },
+        {
+          "id": "sonido",
+          "nombre": "Test the sound while the choir rehearses",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "Test",
+          "que": "Listen to the leader of the service, the reader and the choir, one at a time. The rehearsal is the test: there will not be another.",
+          "toca": "In \"Sound\", the bar of each microphone. It should move and not reach the red.",
+          "resultado": "The readings are clear and the singing does not distort.",
+          "comprueba": "With headphones you understand every word."
+        },
+        {
+          "id": "camaras",
+          "nombre": "Place the two cameras",
+          "quien": [
+            "voluntario"
+          ],
+          "pantalla": "Test",
+          "que": "A wide one that always works, and a closer one. Ask who should not be shown.",
+          "toca": "Tap each one in \"Scenes\" and look at \"On screen\".",
+          "resultado": "Two steady shots, and one to go back to when in doubt.",
+          "comprueba": "Each scene shows the camera it says, without anyone who asked not to appear."
+        },
+        {
+          "id": "caras",
+          "nombre": "Cover the faces, if someone cannot appear",
+          "quien": [
+            "voluntario",
+            "familia"
+          ],
+          "pantalla": "The stream",
+          "que": "If there are children without permission, or someone asked not to appear and choosing the camera is not enough, the program covers every face on the stream. Leave uncovered only a camera that always shows the leader of the service. It helps, but a face far away or sideways can slip through: it does not replace permission.",
+          "toca": "In \"The stream\", \"Cover the faces in the stream\" and \"See how it looks and choose cameras\". If the recorded video will be shared, \"Cover them in the recording too\".",
+          "resultado": "The service is streamed without showing anyone who does not want to appear.",
+          "comprueba": "In \"This is what viewers see\" the faces are covered. In the room and on the computer everything looks as usual."
+        },
+        {
+          "id": "ultimo_cambio",
+          "nombre": "Confirm last-minute changes",
+          "quien": [
+            "preside",
+            "voluntario"
+          ],
+          "pantalla": "Music",
+          "que": "Ask the leader of the service whether anything changed: a reading, who reads, one song fewer.",
+          "toca": "\"Edit\" to change, \"✕\" to remove, the arrows to move.",
+          "resultado": "The order on screen is the one that will happen.",
+          "comprueba": "The leader of the service confirmed it."
+        },
+        {
+          "id": "sala_prueba",
+          "nombre": "Read the lyrics from the last row",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "The room",
+          "que": "Turn the projector on, show a verse and walk to the back. Look at it with the lights as they will be. While people come in, it can show today's order.",
+          "toca": "The big button to show a verse, and \"Back to the start\" in \"Music\". For the wait, \"Today's order\" on the projector.",
+          "resultado": "People can sing from any seat, and whoever arrives knows what will be sung.",
+          "comprueba": "It reads easily from the last row. If not, make the lyrics bigger or choose \"White on black\"."
+        },
+        {
+          "id": "transmision_prueba",
+          "nombre": "Test before anyone is watching",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Go live",
+          "que": "Check that it is today's live event and that there is internet, wired if possible. Record a minute of the rehearsal and listen to it. If you try the lyrics, tick \"This is a rehearsal\" in \"Music\" and untick it when done.",
+          "toca": "\"Go live\" to see where it goes, and \"Record\" for the one-minute test.",
+          "resultado": "Picture, sound and live event right before going out.",
+          "comprueba": "The recording looks and sounds right, and only today's live event is ticked."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Start the signal with the waiting card",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Go live",
+          "que": "Ten minutes before. Those following from home come in and see they are in the right place. The card covers the picture and the sound: nobody hears the talk beforehand.",
+          "toca": "\"Go live\", \"Start with the waiting card\" and \"Start the signal\".",
+          "resultado": "The live event is open and shows \"We're about to start\".",
+          "comprueba": "The phone shows the card and there is no sound. It arrives a few seconds late: that is normal."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "During",
+      "pasos": [
+        {
+          "id": "transmision_aire",
+          "nombre": "Start for real",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Go live",
+          "que": "When the leader of the service approaches: wide camera, microphones open and take the card off. It must be recording.",
+          "toca": "\"Go live\" and \"Start for real\".",
+          "resultado": "At home they see and hear it from the first word.",
+          "comprueba": "At the top, the button counts the time in red and the one beside it says it is recording. On the phone, with headphones, you can hear it."
+        },
+        {
+          "id": "letras",
+          "nombre": "Move through the lyrics",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "Work",
+          "que": "Show the verse just before it is sung. When the song ends, the same button clears the screen: it never jumps to the next song by itself.",
+          "toca": "The large button at the bottom right, which says what is coming: \"Next lyrics\", \"Take the lyrics off\" or \"Next:\" and the name of what follows. The space bar or a slide clicker also work. \"Previous\" goes back and \"Undo\" corrects an extra tap.",
+          "resultado": "Everyone can sing without looking for the sheet.",
+          "comprueba": "The verse on screen is marked in the list. If people at home cannot see it, a yellow notice says why."
+        },
+        {
+          "id": "leer",
+          "nombre": "Support a reading",
+          "quien": [
+            "lector",
+            "voluntario"
+          ],
+          "pantalla": "Work",
+          "que": "First the reader's name and the reference, with the camera on that person. Then the text, a few sentences at a time, at the reader's pace.",
+          "toca": "The large button, once per part.",
+          "resultado": "People can read and listen at the same time.",
+          "comprueba": "The text on screen does not get ahead of the voice."
+        },
+        {
+          "id": "silencio",
+          "nombre": "Protect a silence",
+          "quien": [
+            "voluntario",
+            "reemplazo",
+            "preside"
+          ],
+          "pantalla": "Work",
+          "que": "Steady camera, clean screen and hands off the keyboard. Before starting, the phone on silent and the computer on \"Do not disturb\": the program only quiets its own alerts. The leader of the service ends the silence, not the program.",
+          "toca": "\"Silence\". The same button ends it. A silence marked in the order starts when you reach it.",
+          "resultado": "Nothing appears on screen and the program's alerts make no sound.",
+          "comprueba": "The button is filled in and says \"In silence\". The large button does nothing until it ends, even if touched by accident."
+        },
+        {
+          "id": "tapar",
+          "nombre": "Cover a part that is not streamed",
+          "quien": [
+            "voluntario",
+            "preside",
+            "familia"
+          ],
+          "pantalla": "Work",
+          "que": "If the family or the leader of the service asked for a while not to go out, the picture and the sound are covered for people at home. In the room everything goes on, the projector too. That part is not in the recording either.",
+          "toca": "In \"At home\", \"Cover for a while\" and, when it ends, \"Show again\". What is marked \"Not streamed\" is covered by itself when you reach it; showing again is always a person's decision.",
+          "resultado": "Nobody outside sees or hears what you were asked to protect.",
+          "comprueba": "It says \"They cannot see or hear it\" and the phone has no picture or sound."
+        },
+        {
+          "id": "marcar",
+          "nombre": "Mark a moment for the family",
+          "quien": [
+            "voluntario",
+            "familia"
+          ],
+          "pantalla": "Work",
+          "que": "Tap when the vows, the baptism or whatever the family will want begins, and again when it ends. It must be recording. If you forgot, you can type the minute afterwards.",
+          "toca": "In \"At home\", \"Mark this moment\" and \"This moment ended\".",
+          "resultado": "The video of that moment is separated in a minute.",
+          "comprueba": "Below the button it says \"Marking\" and the name."
+        },
+        {
+          "id": "proyector_mando",
+          "nombre": "Change what the projector shows",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "Work",
+          "que": "When the service begins, go from today's order to the lyrics. During the message, leave the sign, the community's picture or a black screen. The next verse comes back by itself.",
+          "toca": "In \"The projector\": \"Lyrics\", \"Today's order\", \"The sign\" or \"Black\".",
+          "resultado": "The wall supports the service and does not distract.",
+          "comprueba": "Above the buttons it says what it is showing."
+        },
+        {
+          "id": "camaras_vivo",
+          "nombre": "Change cameras slowly",
+          "quien": [
+            "voluntario"
+          ],
+          "pantalla": "Work",
+          "que": "Rarely, and when the moment changes. Never a close-up of someone crying, praying or of a child.",
+          "toca": "The scene, below the picture.",
+          "resultado": "A stream that does not distract.",
+          "comprueba": "\"On screen\", at the top, names the scene you chose."
+        },
+        {
+          "id": "seguir_casa",
+          "nombre": "Follow it from home",
+          "quien": [
+            "lejos"
+          ],
+          "pantalla": "The stream",
+          "que": "Open the link, with nothing to install and no account. Make the text larger if needed and follow what is read and sung.",
+          "toca": "The link that came in a message, or the QR.",
+          "resultado": "Someone who is ill or far away prays along.",
+          "comprueba": "The page shows the video and, below it, the current moment."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Check it is still going out",
+          "quien": [
+            "voluntario"
+          ],
+          "pantalla": "Go live",
+          "que": "Between moments, never during a silence: look at the colour of the button at the top and at the phone.",
+          "toca": "The \"Live\" button, which shows how each place is doing.",
+          "resultado": "A problem is seen before anyone calls.",
+          "comprueba": "The button is red, not yellow."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "If something goes wrong",
+      "pasos": [
+        {
+          "id": "repiten",
+          "nombre": "They repeat a verse without warning",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "Work",
+          "cuando": "They sing the same thing again, or skip a verse.",
+          "que": "Go back to it with one tap and carry on. If they return to the chorus, the program then continues with the verse that was due. If you got lost, take the lyrics off: better than the wrong ones.",
+          "toca": "\"Repeat verse\", \"Chorus\", or the verse in the list. \"Remove the lyrics\" if in doubt.",
+          "resultado": "The lyrics match the singing again.",
+          "comprueba": "What is marked in the list is what is being sung."
+        },
+        {
+          "id": "otra_lectura",
+          "nombre": "A reading or a song changes on the spot",
+          "quien": [
+            "preside",
+            "voluntario"
+          ],
+          "pantalla": "Work",
+          "cuando": "They start a song that was not planned, or the reader brings another text.",
+          "que": "A saved song is found with three letters and is ready for the large button. Not so a reading: leave the screen clean and the camera on the reader, people can still hear. Then go on with whatever comes, tapping it in the list.",
+          "toca": "\"Search a saved song\" and Enter, or \"This one next\". With a reading, \"Remove the lyrics\" and, afterwards, the next part in the list.",
+          "resultado": "The service does not wait for the program.",
+          "comprueba": "The text that no longer applies is not on screen."
+        },
+        {
+          "id": "silencio_inesperado",
+          "nombre": "A silence nobody announced",
+          "quien": [
+            "reemplazo",
+            "voluntario"
+          ],
+          "pantalla": "Work",
+          "cuando": "Everyone goes quiet and you do not know why.",
+          "que": "Tap \"Silence\" and nothing else. Do not change cameras or fix anything until someone speaks again.",
+          "toca": "\"Silence\".",
+          "resultado": "Nothing breaks it.",
+          "comprueba": "The button says \"In silence\"."
+        },
+        {
+          "id": "sin_sonido",
+          "nombre": "There is a picture but no sound",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Work",
+          "cuando": "Someone writes that they cannot hear.",
+          "que": "See whether the microphone's bar moves. If it does not, it is the microphone: battery or cable. If it does, it is muted in \"Sound\" or the phone is on silent.",
+          "toca": "In \"Sound\", on the left: if it says \"Muted: open\", tap it.",
+          "resultado": "The sound comes back without stopping the stream.",
+          "comprueba": "On the phone, with headphones, you understand it."
+        },
+        {
+          "id": "sin_camara",
+          "nombre": "A camera loses its picture",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Work",
+          "cuando": "The picture goes black or freezes.",
+          "que": "Switch to the other one and stay there. Fix the failed one during a song, not during a prayer.",
+          "toca": "The other camera's scene. Then the cable and the power button of the failed one.",
+          "resultado": "The stream goes on with a single camera.",
+          "comprueba": "There is a picture in \"On screen\"."
+        },
+        {
+          "id": "proyector",
+          "nombre": "The projector does not show the lyrics",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "The room",
+          "cuando": "The wall shows the desktop, or nothing, and on the stream the lyrics look right.",
+          "que": "Do not touch the lyrics: they keep working. Check the cable and that the projector is on that input. If it shows the same as the computer, change \"Duplicate\" to \"Extend\". Do it during a reading, not in a silence.",
+          "toca": "\"Prepare\", \"The room\" and \"Lyrics\" on the projector.",
+          "resultado": "The lyrics come back where they were. Meanwhile, the music leader can say each line before singing it.",
+          "comprueba": "The wall shows the same verse as \"Lyrics and readings\"."
+        },
+        {
+          "id": "transmision_corte",
+          "nombre": "The stream drops",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Go live",
+          "cuando": "The \"Live\" button turns yellow and says \"Reconnecting\", or people say they cannot see it.",
+          "que": "Do not stop or start over: the program reconnects by itself and the recording goes on in the computer. Check the cable. After a few minutes, use the phone's internet and tell people in the community's group.",
+          "toca": "Nothing at first. If you need to explain, the \"Technical difficulties\" card in \"Go live\".",
+          "resultado": "It comes back on the same link, and the whole service is in the recording.",
+          "comprueba": "The button is red again and the phone shows the picture."
+        },
+        {
+          "id": "musica_cortada",
+          "nombre": "The platform mutes or cuts it because of the music",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "Go live",
+          "cuando": "On the phone a song has no sound, or it says the video is unavailable, while everything looks normal here.",
+          "que": "The program cannot know: it shows in YouTube Studio or on the phone. If it mutes a song, carry on. If it cuts the stream, keep recording and upload the video later without that song. Do not open another live event with the same music.",
+          "toca": "The phone. In YouTube Studio, \"Copyright\".",
+          "resultado": "The service is recorded even if the platform cuts it.",
+          "comprueba": "The top still says it is recording."
+        },
+        {
+          "id": "otra_ventana",
+          "nombre": "You touched something and do not know what happened",
+          "quien": [
+            "reemplazo"
+          ],
+          "pantalla": "Work",
+          "cuando": "Something you did not expect appeared.",
+          "que": "Breathe: nothing on this screen deletes the service. Go back to the wide camera and tap \"Silence\" to clear the screen. Then call the person named in \"Test\".",
+          "toca": "The first scene below (\"At the front\", \"Altar\", \"Band\" or whatever the widest one is called) and \"Silence\".",
+          "resultado": "At home they see the wide shot, with nothing odd.",
+          "comprueba": "\"On screen\" shows the wide camera, clean."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Closing",
+      "pasos": [
+        {
+          "id": "transmision_fin",
+          "nombre": "Say goodbye and end the live event",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Go live",
+          "que": "Let the last song finish. Cover the picture and the sound first: people stay and talk. Only then end the live event and, last, the recording.",
+          "toca": "\"Go to \"Finish\"\", which the large button shows when the order is over, or \"Prepare\" and \"Finish\". The steps in order: \"Cover\", \"End the live event\" and \"Stop recording\". You can also end it from \"Go live\".",
+          "resultado": "The live event closed, the recording saved and no private chat published.",
+          "comprueba": "It says \"Nothing is going out any more\", and the phone shows it has ended. Picture and sound come back by themselves for next time."
+        },
+        {
+          "id": "guardar",
+          "nombre": "Check the recording and leave things as they were",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Finish",
+          "que": "Open the video and look at the beginning and the end. Turn the projector off before closing the program. Leave batteries charging, cables in place and a line for the next person if something went wrong.",
+          "toca": "\"Finish\" and, in \"Check the recording\", \"Open the folder\".",
+          "resultado": "Your own copy is sound before switching off.",
+          "comprueba": "The video opens, has sound and lasts as long as the service did."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Days after",
+      "pasos": [
+        {
+          "id": "transmision_revisar",
+          "nombre": "Check what was published",
+          "quien": [
+            "voluntario",
+            "secretaria"
+          ],
+          "pantalla": "Go live",
+          "que": "Open the video on the channel: who can see it, whether there is a music notice, and whether a private chat was left at the beginning or the end.",
+          "toca": "The live event's link, in the browser. Music notices are in YouTube Studio.",
+          "resultado": "The video is as it should be, or it is taken down.",
+          "comprueba": "The link opens from another account. A private one does not appear on the channel."
+        },
+        {
+          "id": "video_familia",
+          "nombre": "Give the family the video",
+          "quien": [
+            "familia",
+            "voluntario"
+          ],
+          "pantalla": "Finish",
+          "que": "Send the link to whoever asked for it. If they want to keep it, give them the file: on a USB stick or, if it does not fit in a message, uploaded to YouTube as \"Unlisted\". First, check that nobody who asked not to appear can be seen. Ask whether it may stay published and until when.",
+          "toca": "In \"Finish\", \"Copy the link\". For just the vows or the baptism: \"Choose the moment\", correct the minute it starts and ends, \"Separate\" and \"Show the video\". If nobody marked it, \"Another moment\".",
+          "resultado": "The family has it, and only what they want stays published.",
+          "comprueba": "The video of the moment opens and its beginning is not missing. The family replied that they could open it."
+        },
+        {
+          "id": "sumar_grabada",
+          "nombre": "Add it to the page",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Finish",
+          "que": "Add the video to the services to watch again, remove old notices and add the coming dates. A wedding or a farewell does not go here.",
+          "toca": "In \"Page to share\", \"Services to watch again\": the name, the day and the link are already there. \"Add\". If the page is uploaded to a site, \"Save the page to upload it\" again.",
+          "resultado": "Anyone who could not connect finds it on the page, while the program is open or if you uploaded it to a site.",
+          "comprueba": "It shows on the page with its date, and it opens."
+        },
+        {
+          "id": "aprender",
+          "nombre": "Keep what you learned",
+          "quien": [
+            "voluntario",
+            "reemplazo",
+            "musica"
+          ],
+          "pantalla": "Prepare",
+          "que": "Talk for five minutes: which verse was missing, where a silence was not marked, what was hard. Fix it now, in the project you will repeat.",
+          "toca": "\"Prepare\" and \"Repeat and open\", for next week. \"Edit\" on the song that had a mistake.",
+          "resultado": "Next week starts better than this one.",
+          "comprueba": "The new project already has the date and the corrections."
+        }
+      ]
+    }
+  ]
+}

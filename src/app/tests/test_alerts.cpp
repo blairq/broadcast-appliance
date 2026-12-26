@@ -8,7 +8,8 @@
 //   program_black / program_frozen (solo al aire), record_down, recursos (la
 //   máquina al límite: aviso, sube a crítico, se rearma al bajar),
 //   timer (in / every), once, persistencia, alert_wait (evento y vencimiento),
-//   validaciones.
+//   la alarma que se arregla sola se baja sola (y un sonido que va y viene no la hace
+//   parpadear; la de batería espera a Reconocer), validaciones.
 
 #include <QCoreApplication>
 #include <QTemporaryDir>
@@ -122,6 +123,16 @@ int main(int argc, char** argv) {
     CHECK(fired.size() == 1 && fired[0]["type"] == "audio_silence", "al aire, avisa el silencio");
     step(10000);
     CHECK(fired.size() == 1, "una sola vez mientras sigue el silencio");
+    // Callado a propósito (un cuarto intermedio): ni avisa, ni se cuenta ese rato al volver.
+    w.audio[0].peakDb = -20;
+    step(100);
+    fired.clear();
+    w.audio[0].peakDb = -80;
+    w.audio[0].muted = true;
+    step(30000);
+    w.audio[0].muted = false;
+    step(100);
+    CHECK(fired.empty(), "lo callado a proposito no es silencio, tampoco al volver");
     w.audio[0].peakDb = -20;
     w.status.streaming = false;
     eng.clear();
@@ -217,9 +228,11 @@ int main(int argc, char** argv) {
     w.status = {true, true, 0, 1000};
     step(250);
     w.status.totalFrames = 1300;
-    w.status.droppedFrames = 30; // 10%
+    w.status.droppedFrames = 900; // salieron 300 y se perdieron 900: 75 %, nunca más de 100
     step(1000);
     CHECK(fired.size() == 1 && fired[0]["type"] == "stream_health", "cuadros perdidos");
+    CHECK(fired.size() == 1 && fired[0]["text"].get<std::string>().find("75") != std::string::npos,
+          "el porcentaje es sobre salidos y perdidos");
     w.disk = 3;
     step(250);
     CHECK(fired.size() == 2 && fired[1]["type"] == "disk", "poco disco grabando");
@@ -305,6 +318,21 @@ int main(int argc, char** argv) {
     w.status.transmisionPedida = false;
     step(250);
     CHECK(fired.empty(), "pararla mientras reintenta no dice que se dio por vencida");
+    // Un destino caído con los demás al aire: avisa con su nombre, una vez, y se olvida al volver.
+    step(61000);
+    w.status = {true, false, 0, 1000, false};
+    w.status.destinosCaidos = {"Twitch"};
+    step(5000);
+    step(5000);
+    CHECK(fired.empty(), "un destino que reintenta unos segundos todavía no avisa");
+    step(16000);
+    CHECK(fired.size() == 1 && fired[0]["text"].get<std::string>().find("«Twitch»") != std::string::npos, "un destino caído: dice cuál");
+    w.status.destinosCaidos.clear();
+    step(61000);
+    w.status.destinosCaidos = {"Twitch"};
+    step(250);
+    CHECK(fired.size() == 1, "volvió y se cayó de nuevo: se cuenta de cero");
+    w.status.destinosCaidos.clear();
     eng.clear();
     fired.clear();
 
@@ -328,6 +356,40 @@ int main(int argc, char** argv) {
     step(250);
     eng.clear();
     fired.clear();
+    // Quieto a propósito (la pausa de OurShow, el café de OurSummit, la espera): grabando y con la
+    // imagen quieta un minuto, no avisa; al soltarlo, se cuenta desde ahí.
+    {
+        ba::app::agent::QuietoAProposito quieto;
+        eng.create(json{{"type", "program_frozen"}, {"params", {{"forSec", 30}}}});
+        w.status = {};
+        w.status.recording = true;
+        double crudo = 0; // lo que mide el motor: no sabe de pausas
+        const auto segundos = [&](int n) {
+            for (int i = 0; i < n; ++i) {
+                crudo += 1;
+                w.prog = quieto.aplicar(json{{"valido", true}, {"luma", 90.0}, {"quieto_s", crudo},
+                                             {"salidas", {{{"id", "principal"}, {"por_omision", true}, {"valido", true}, {"luma", 90.0}, {"quieto_s", crudo}, {"sale", true}}}}},
+                                        w.now + 1000);
+                step(1000);
+            }
+        };
+        quieto.poner("pausa", true, w.now);
+        quieto.poner("espera", true, w.now);
+        segundos(60);
+        CHECK(fired.empty() && quieto.activo(), "en pausa, un minuto quieto: sin alarma");
+        quieto.poner("pausa", false, w.now);
+        segundos(40);
+        CHECK(fired.empty(), "la pausa terminó, pero la espera de otro sigue");
+        quieto.poner("espera", false, w.now);
+        segundos(29);
+        CHECK(fired.empty(), "recién soltado: lo quieto se cuenta desde ahí");
+        segundos(3);
+        CHECK(fired.size() == 1 && fired[0]["type"] == "program_frozen", "30 s después sigue igual: eso sí avisa");
+        eng.clear();
+        fired.clear();
+        w.prog = {{"valido", true}, {"luma", 120.0}, {"quieto_s", 0.0}};
+        w.status = {};
+    }
     // Cada salida por su lado: la «tv» en negro y saliendo avisa (con su nombre); la por
     // omisión anda bien y la «sala», en negro pero sin salir, no.
     eng.create(json{{"type", "program_black"}, {"params", {{"forSec", 3}, {"umbral", 16}}}});
@@ -546,6 +608,151 @@ int main(int argc, char** argv) {
               "novedades: grabación y alguien que se va");
         paso(500);
         CHECK(nov.size() == 6, "novedades: sin cambios, nada");
+    }
+
+    // --- La alarma que se arregla sola se baja sola; la que pide hacer algo, espera -----------
+    {
+        QTemporaryDir d3;
+        World v;
+        std::vector<std::pair<std::string, bool>> senales{{"Cámara", true}};
+        AlertInputs in = v.inputs();
+        in.senales = [&senales]() { return senales; };
+        AlertEngine e(in, (d3.path() + "/alertas.json").toStdString());
+        e.clear();
+        std::vector<json> disparos, bajadas;
+        int cambios = 0;
+        QObject::connect(&e, &AlertEngine::fired, [&](const json& x) { disparos.push_back(x); });
+        QObject::connect(&e, &AlertEngine::resuelta, [&](const json& x) { bajadas.push_back(x); });
+        QObject::connect(&e, &AlertEngine::alarmasCambio, [&cambios]() { ++cambios; });
+        const auto paso = [&](int ms) { // de a 100 ms, como el reloj (250) pero más fino
+            for (int t = 0; t < ms; t += 100) {
+                v.now += 100;
+                e.tick();
+            }
+        };
+        e.create(json{{"type", "audio_silence"},
+                      {"params", {{"source", "Mic"}, {"belowDb", -55}, {"forSec", 5}}},
+                      {"sonido", "critico"},
+                      {"reconocer", true}});
+        v.status.streaming = true;
+        v.audio[0].peakDb = -80;
+        paso(5100);
+        CHECK(disparos.size() == 1 && e.activas().size() == 1 && e.criticas().hay, "volver: suena el silencio");
+        // Un sonido que va y viene: la franja no parpadea ni se dispara otra.
+        const int cambiosAntes = cambios;
+        for (int i = 0; i < 3; ++i) {
+            v.audio[0].peakDb = -20;
+            paso(2000);
+            v.audio[0].peakDb = -80;
+            paso(1000);
+        }
+        CHECK(e.activas().size() == 1 && e.criticas().hay, "volver: va y viene, la alarma sigue arriba");
+        CHECK(disparos.size() == 1 && bajadas.empty() && cambios == cambiosAntes,
+              "volver: va y viene, ni otra alarma ni parpadeo");
+        CHECK(e.resueltas().empty(), "volver: nada que decir todavía");
+        // Vuelve y se queda: a los 5 s bien se baja sola y dice cuánto duró.
+        v.audio[0].peakDb = -20;
+        paso(4900);
+        CHECK(e.activas().size() == 1, "volver: antes de los 5 s bien, sigue");
+        paso(200);
+        CHECK(e.activas().empty() && !e.criticas().hay, "volver: siguió bien, deja de estar en rojo y de sonar");
+        // El silencio empezó en 0 y volvió (para quedarse) a los 5,1 + 9 = 14,1 s.
+        CHECK(bajadas.size() == 1 && bajadas[0]["text"] == "Volvió el sonido en 'Mic': estuvo en silencio 14 s." &&
+                  bajadas[0]["data"]["duroSeg"] == 14,
+              "volver: dice cuánto estuvo en silencio");
+        CHECK(bajadas.size() == 1 && bajadas[0].value("actions", json::array()).empty() &&
+                  disparos.size() == 1,
+              "volver: no es un disparo (no corre acciones)");
+        CHECK(e.resueltas().size() == 1, "volver: el aviso se muestra");
+        const json hist = e.events(0, 50);
+        CHECK(!hist.empty() && hist.back().value("resuelta", false), "volver: queda en el historial");
+        paso(AlertEngine::kMostrarResueltaMs + 100);
+        CHECK(e.resueltas().empty(), "volver: el aviso se va solo");
+        // Se repite: suena como alarma nueva.
+        v.audio[0].peakDb = -80;
+        paso(5100);
+        CHECK(disparos.size() == 2 && e.activas().size() == 1 && e.criticas().hay, "volver: si se repite, suena de nuevo");
+        // Reconocida antes de volver: al volver no hay nada que bajar ni que decir.
+        e.reconocer(0);
+        v.audio[0].peakDb = -20;
+        paso(6000);
+        CHECK(bajadas.size() == 1 && e.resueltas().empty(), "volver: la reconocida no se anuncia al volver");
+        // Deja de importar: se calla a propósito (una pausa) o ya no sale nada. Se baja enseguida, sin decir que volvió.
+        const auto bajaSinVolver = [&](const char* que) {
+            CHECK(e.activas().empty() && bajadas.size() == 1 &&
+                      bajadas[0]["text"].get<std::string>().find("Volvió") == std::string::npos, que);
+            bajadas.clear();
+        };
+        paso(60000); // el respiro de la reconocida
+        bajadas.clear();
+        v.audio[0].peakDb = -80;
+        paso(5100);
+        CHECK(e.activas().size() == 1, "ya no: suena");
+        v.audio[0].muted = true;
+        paso(200);
+        bajaSinVolver("ya no: callado a propósito, se baja");
+        v.audio[0].muted = false;
+        paso(4900);
+        CHECK(e.activas().empty(), "ya no: al volver se cuenta de cero");
+        paso(300);
+        CHECK(e.activas().size() == 1, "ya no: y si sigue en silencio, avisa");
+        v.status.streaming = false;
+        paso(200);
+        bajaSinVolver("ya no: paró de salir, se baja");
+        v.status.streaming = true;
+        v.audio[0].peakDb = -20;
+        paso(100);
+        bajadas.resize(1); // las que siguen cuentan desde una
+        e.clear();
+
+        // Entrada sin señal: lo mismo.
+        e.create(json{{"type", "input_signal"}, {"params", {{"entrada", "*"}, {"forSec", 3}}},
+                      {"sonido", "critico"}, {"reconocer", true}});
+        senales[0].second = false;
+        paso(3100);
+        CHECK(e.activas().size() == 1, "volver: la entrada sin señal suena");
+        senales[0].second = true;
+        paso(5100);
+        CHECK(e.activas().empty() && bajadas.size() == 2 &&
+                  bajadas[1]["text"].get<std::string>().find("Volvió la señal de 'Cámara'") == 0,
+              "volver: volvió la señal, se baja sola");
+        e.clear();
+
+        // Con volverSec 0 espera a Reconocer, aunque se arregle.
+        e.create(json{{"type", "input_signal"}, {"params", {{"entrada", "*"}, {"forSec", 3}, {"volverSec", 0}}},
+                      {"sonido", "critico"}, {"reconocer", true}});
+        senales[0].second = false;
+        paso(3100);
+        senales[0].second = true;
+        paso(10000);
+        CHECK(e.activas().size() == 1 && bajadas.size() == 2, "volver: con volverSec 0 espera a Reconocer");
+        e.reconocer(0);
+        e.clear();
+
+        // La que pide hacer algo (en batería) espera a Reconocer aunque vuelva la luz.
+        e.create(json{{"type", "energia"}, {"params", json::object()}, {"sonido", "critico"}, {"reconocer", true}});
+        v.energia = {{"en_bateria", true}, {"porcentaje", 80}, {"accion", "avisar"}};
+        paso(500);
+        CHECK(e.activas().size() == 1, "volver: en batería suena");
+        v.energia = {{"en_bateria", false}};
+        paso(10000);
+        CHECK(e.activas().size() == 1 && bajadas.size() == 2, "volver: la que pide hacer algo espera a Reconocer");
+        e.reconocer(0);
+        e.clear();
+
+        // La transmisión que vuelve sola.
+        e.create(json{{"type", "stream_down"}, {"params", {{"forSec", 10}}}, {"sonido", "critico"}, {"reconocer", true}});
+        v.status.streaming = false;
+        v.status.transmisionPedida = true;
+        v.status.reconnecting = true;
+        paso(10100);
+        CHECK(e.activas().size() == 1, "volver: la transmisión cortada suena");
+        v.status.reconnecting = false;
+        v.status.streaming = true;
+        paso(5100);
+        CHECK(e.activas().empty() && bajadas.size() == 3 &&
+                  bajadas[2]["text"] == "Volvió la transmisión: estuvo cortada 10 s.",
+              "volver: volvió la transmisión, se baja sola");
     }
 
     // --- Las críticas por reconocer: una sola regla (la franja, el control web, el MCP) ---

@@ -78,6 +78,7 @@
 #include "arranque/AppSettings.hpp"
 #include "emision/ConfigAire.hpp"
 #include "emision/MotorFwd.hpp"
+#include "emision/ReglasAire.hpp"
 #include "json/JsonFwd.hpp"
 
 namespace ba::app::salidas {
@@ -220,6 +221,8 @@ class AppRuntime {
     /// Cambia nombre, color y/o codificador ({nombre, color, codificador}; el codificador
     /// rige desde lo próximo que arranque). "" o por qué no.
     std::string editarSalida(const std::string& id, const nlohmann::json& cambios);
+    /// Ver ServicioSalidas::conocerCaras.
+    void conocerCaras(std::map<std::string, std::vector<std::vector<float>>> caras);
     /// Para todo lo que sale de ella y la saca (la por omisión no). Sus destinos guardados
     /// van a donde diga `susDestinos`: "borrar" o el id de otra salida (con destinos y
     /// sin decirlo, no la borra: SalidasConfig::destinosDeBorrada). "" o por qué no.
@@ -440,6 +443,9 @@ class AppRuntime {
     /// Algo de lo que sale cambió por fuera del runtime (el negro, la placa: SeguridadAire):
     /// la sección de las salidas se vuelve a poner (el documento compara).
     void aireCambio();
+    /// Lo que un oficio pone como condición sobre lo que sale: la placa con dueño y lo que falta
+    /// para transmitir (emision/ReglasAire.hpp). Seguro entre hilos.
+    salidas::ReglasAire& reglasAire() { return reglasAire_; }
     /// Lo que el operador tiene que saber de la persistencia (el estado de aire dañado,
     /// la carpeta de datos en FAT/exFAT): lo levanta la alarma «persistencia».
     std::vector<std::string> avisosPersistencia() const;
@@ -510,6 +516,7 @@ class AppRuntime {
     static std::string& errorDelHilo();
 
     AppConfig cfg_;
+    salidas::ReglasAire reglasAire_;
     GatewaySettings gateway_;
     LauncherSettings launcher_;
     std::filesystem::path root_; // datos (BA_DATA_ROOT)

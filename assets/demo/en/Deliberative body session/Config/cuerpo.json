@@ -1,0 +1,299 @@
+{
+ "ejemplo": true,
+ "integrantes": [
+  {
+   "banca": "P",
+   "bloque": "Chair",
+   "cargo_oficial": "Council President",
+   "dcn_unidad": "1",
+   "distrito": "City of Port Example",
+   "id": "l1",
+   "nombre": "Margaret Ellwood",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Chair"
+   }
+  },
+  {
+   "banca": "1",
+   "bloque": "Citizens' Front",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "2",
+   "distrito": "Central District",
+   "id": "l2",
+   "nombre": "Julian Farrow",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 1"
+   }
+  },
+  {
+   "banca": "2",
+   "bloque": "Citizens' Front",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "3",
+   "distrito": "Central District",
+   "id": "l3",
+   "nombre": "Caroline Bennett",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 2"
+   }
+  },
+  {
+   "banca": "3",
+   "bloque": "Citizens' Front",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "4",
+   "distrito": "Central District",
+   "id": "l4",
+   "nombre": "Russell Quigley",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 3"
+   }
+  },
+  {
+   "banca": "4",
+   "bloque": "Citizens' Front",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "5",
+   "distrito": "Central District",
+   "id": "l5",
+   "nombre": "Valerie Mountford",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 4"
+   }
+  },
+  {
+   "banca": "5",
+   "bloque": "Neighbors' Union",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "6",
+   "distrito": "North District",
+   "id": "l6",
+   "nombre": "Andrew Villiers",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 5"
+   }
+  },
+  {
+   "banca": "6",
+   "bloque": "Neighbors' Union",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "7",
+   "distrito": "North District",
+   "id": "l7",
+   "nombre": "Sylvia Parrish",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 6"
+   }
+  },
+  {
+   "banca": "7",
+   "bloque": "Neighbors' Union",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "8",
+   "distrito": "North District",
+   "id": "l8",
+   "nombre": "Thomas Eckersley",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 7"
+   }
+  },
+  {
+   "banca": "8",
+   "bloque": "Neighbors' Union",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "9",
+   "distrito": "North District",
+   "id": "l9",
+   "nombre": "Lucy Farnham",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 8"
+   }
+  },
+  {
+   "banca": "9",
+   "bloque": "Harbor Alliance",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "10",
+   "distrito": "Harbor District",
+   "id": "l10",
+   "nombre": "Gabriel Stokes",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 9"
+   }
+  },
+  {
+   "banca": "10",
+   "bloque": "Harbor Alliance",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "11",
+   "distrito": "Harbor District",
+   "id": "l11",
+   "nombre": "Natalie Corbin",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 10"
+   }
+  },
+  {
+   "banca": "11",
+   "bloque": "Harbor Alliance",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "12",
+   "distrito": "Harbor District",
+   "id": "l12",
+   "nombre": "Stephen Galway",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 11"
+   }
+  },
+  {
+   "banca": "12",
+   "bloque": "Harbor Alliance",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "13",
+   "distrito": "Harbor District",
+   "id": "l13",
+   "nombre": "Agnes Hartwell",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 12"
+   }
+  },
+  {
+   "banca": "13",
+   "bloque": "Independents",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "14",
+   "distrito": "South District",
+   "id": "l14",
+   "nombre": "Martin Lucas",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 13"
+   }
+  },
+  {
+   "banca": "14",
+   "bloque": "Independents",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "15",
+   "distrito": "South District",
+   "id": "l15",
+   "nombre": "Paula Denholm",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 14"
+   }
+  },
+  {
+   "banca": "15",
+   "bloque": "Independents",
+   "cargo_oficial": "Councilor",
+   "dcn_unidad": "16",
+   "distrito": "South District",
+   "id": "l16",
+   "nombre": "Raymond Ackerley",
+   "preset_ptz": {
+    "camara": "Chamber camera",
+    "posicion": "Seat 15"
+   }
+  }
+ ],
+ "nombre": "Port Example City Council",
+ "recinto": {
+  "bancas": [
+   {
+    "banca": "1",
+    "columna": 0,
+    "fila": 0
+   },
+   {
+    "banca": "2",
+    "columna": 1,
+    "fila": 0
+   },
+   {
+    "banca": "3",
+    "columna": 2,
+    "fila": 0
+   },
+   {
+    "banca": "4",
+    "columna": 3,
+    "fila": 0
+   },
+   {
+    "banca": "5",
+    "columna": 4,
+    "fila": 0
+   },
+   {
+    "banca": "6",
+    "columna": 5,
+    "fila": 0
+   },
+   {
+    "banca": "7",
+    "columna": 6,
+    "fila": 0
+   },
+   {
+    "banca": "8",
+    "columna": 7,
+    "fila": 0
+   },
+   {
+    "banca": "9",
+    "columna": 8,
+    "fila": 0
+   },
+   {
+    "banca": "10",
+    "columna": 1,
+    "fila": 1
+   },
+   {
+    "banca": "11",
+    "columna": 2,
+    "fila": 1
+   },
+   {
+    "banca": "12",
+    "columna": 3,
+    "fila": 1
+   },
+   {
+    "banca": "13",
+    "columna": 5,
+    "fila": 1
+   },
+   {
+    "banca": "14",
+    "columna": 6,
+    "fila": 1
+   },
+   {
+    "banca": "15",
+    "columna": 7,
+    "fila": 1
+   }
+  ],
+  "columnas": 9,
+  "distribucion": "hemiciclo",
+  "filas": 2,
+  "presidencia": {
+   "banca": "P"
+  }
+ }
+}

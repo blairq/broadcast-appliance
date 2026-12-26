@@ -93,15 +93,16 @@ void Invitados::agregar() {
     ApiMotor& engine = rt_.motorPropio();
     // Audio de invitados: global (canal propio), siempre en la mezcla.
     for (int slot = 1; slot <= cfg.guests; ++slot) audioDeInvitado(engine, cfg.guestAudio, slot);
-    // Video: si ninguna escena tiene invitados (config nueva o vieja), se
-    // agregan a la primera escena en fila; despues el operador los mueve.
+    // Video: si ninguna escena tiene invitados y hay una sola (config nueva o vieja), se
+    // agregan a esa en fila; despues el operador los mueve. Con varias escenas es una plantilla
+    // que no los usa: van ocultos (abajo), que no tapen su placa de espera.
     bool any = false;
     for (const auto& sc : cfg.scenes) {
         for (const auto& s : sc.sources) {
             any = any || inputs::esVideoInvitado(s.id, s.settingsJson);
         }
     }
-    if (!any && cfg.guestVideo && !cfg.scenes.empty()) {
+    if (!any && cfg.guestVideo && cfg.scenes.size() == 1) {
         for (int slot = 1; slot <= cfg.guests; ++slot) {
             SourceSpec spec = inputs::videoInvitadoSpec(slot, "guest", "Invitado " + std::to_string(slot));
             spec.rect = guestRect(slot, cfg.guests);

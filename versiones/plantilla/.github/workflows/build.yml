@@ -1,0 +1,65 @@
+# Builds this edition for Windows and Mac on top of broadcast-appliance/broadcast-appliance.
+#
+#   Only by hand: Actions → Build → Run workflow. Nothing is built or published on its own.
+#
+#   release   no       the files stay for 7 days on the page of the run, under Artifacts
+#             draft    also prepares the release, without publishing it
+#             publish  publishes it
+#
+# BASE is one line: the tag, commit or branch of the main repository to build with.
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      windows:
+        description: "Windows (.zip)"
+        type: boolean
+        default: true
+      mac:
+        description: "Mac with Apple Silicon (.dmg)"
+        type: boolean
+        default: true
+      release:
+        description: "Release: no, as a draft or published"
+        type: choice
+        options: ["no", draft, publish]
+        default: "no"
+      base:
+        description: "Tag, commit or branch of the main repository (empty: the one in BASE)"
+        type: string
+        default: ""
+      tag:
+        description: "Tag of the release (empty: v<version>)"
+        type: string
+        default: ""
+
+# The called workflow makes the release: this one has to grant the permission.
+permissions:
+  contents: write
+
+jobs:
+  choose:
+    name: "Base"
+    runs-on: ubuntu-24.04
+    outputs:
+      base: ${{ steps.e.outputs.base }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: e
+        env:
+          REQUESTED: ${{ inputs.base }}
+        run: |
+          pinned="$(tr -d '[:space:]' < BASE)"
+          echo "base=${REQUESTED:-$pinned}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: "Build"
+    needs: choose
+    uses: broadcast-appliance/broadcast-appliance/.github/workflows/compilar.yml@master
+    with:
+      windows: ${{ inputs.windows }}
+      mac: ${{ inputs.mac }}
+      publicar: ${{ inputs.release == 'publish' && 'publicar' || inputs.release == 'draft' && 'borrador' || 'no' }}
+      base: ${{ needs.choose.outputs.base }}
+      etiqueta: ${{ inputs.tag }}

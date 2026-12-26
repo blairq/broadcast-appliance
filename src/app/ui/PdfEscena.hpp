@@ -39,7 +39,9 @@ class PdfEscena : public QObject {
         if (!e.isEmpty() && !::ba::app::CapturaError::tomar(e)) emit notify(e, "error");
     }
     void avisarError(const std::string& e) { avisarError(QString::fromStdString(e)); }
-    /// [{nombre, documento, archivo, titulo, pagina, paginas, zoom, x, y, error}]
+    /// [{nombre, escenas, documento, archivo, titulo, alAire, pagina, paginas, imagenes, zoom, x, y, error}]; `alAire`: se ve en
+    /// lo que sale. `imagenes` + una página es su imagen para `Image.source` (ui/ProveedorPaginas): cualquiera,
+    /// sin cambiar la que se ve; "" si no hay PDF.
     Q_PROPERTY(QVariantList fuentes READ fuentes NOTIFY cambio)
     /// Los PDF de la documentación del evento: [{id, titulo, paginas, url_miniatura}]
     Q_PROPERTY(QVariantList documentos READ documentos NOTIFY documentosCambio)
@@ -55,10 +57,10 @@ class PdfEscena : public QObject {
     json estado() const;
 
     /// Muestra en la fuente `fuente` ("" = la primera) el documento `id` de la
-    /// documentación del evento, desde la página 1. El error va por la señal del modelo.
-    Q_INVOKABLE void elegir(const QString& fuente, const QString& id);
+    /// documentación del evento, desde la página `pagina` (se acota a las que tiene). El error va por la señal del modelo.
+    Q_INVOKABLE void elegir(const QString& fuente, const QString& id, int pagina = 1);
     /// Ídem con un PDF cualquiera (ruta o URL file://).
-    Q_INVOKABLE void elegirArchivo(const QString& fuente, const QString& ruta);
+    Q_INVOKABLE void elegirArchivo(const QString& fuente, const QString& ruta, int pagina = 1);
     /// A la página `pagina` (1 = la primera; se acota a las que tiene).
     Q_INVOKABLE void irA(const QString& fuente, int pagina);
     /// `delta` páginas para adelante (o para atrás, negativo).

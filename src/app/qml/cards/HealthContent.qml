@@ -83,7 +83,7 @@ Item {
                                         }
                                         c.stroke()
                                     }
-                                    linea(filaRec.f.historia2, Qt.rgba(1, 1, 1, 0.28), 1)
+                                    linea(filaRec.f.historia2, Theme.velo(0.28), 1)
                                     // Sin umbral (la red sin la velocidad del enlace): la línea, neutra.
                                     linea(filaRec.f.historia, filaRec.f.estado === "desconocido" ? Theme.textDim : filaRec.tono, 1.4)
                                 }
@@ -91,7 +91,7 @@ Item {
                             Rectangle {
                                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                                 height: 3; radius: 1.5
-                                color: Qt.rgba(1, 1, 1, 0.1)
+                                color: Theme.velo(0.1)
                                 Rectangle {
                                     height: parent.height; radius: parent.radius
                                     visible: (filaRec.f.pct ?? -1) >= 0

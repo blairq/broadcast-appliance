@@ -6,14 +6,18 @@
 #include "platform/GstEntorno.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <map>
 #include <cstdlib>
 #include <fstream>
 #include <mutex>
+#include <set>
+#include <vector>
 
 #if defined(BA_HAVE_GST)
 #include <gst/gst.h>
 
+#include "APedido.hpp"
 #include "Sondas.hpp"
 #endif
 
@@ -176,6 +180,47 @@ json entradasDeVideo(GstElementFactory* f) {
     return out;
 }
 
+/// Lo que dice un elemento de sí mismo, esté en el registro o sea de los que se cargan a pedido.
+struct Ficha {
+    std::string elemento, nombre, clase, descripcion, documentacion, plugin, licencia, paquete;
+    json entradas = json::array(); ///< solo de los de video (ver entradasDeVideo)
+    bool aPedido = false;
+};
+
+/// Todos los elementos: los del registro y los de motor/APedido que todavía no se cargaron.
+std::vector<Ficha> fichas() {
+    std::vector<Ficha> out;
+    const auto& aPedido = ::ba::motor::elementosAPedido();
+    std::set<std::string> cargados;
+    GList* lista = gst_registry_get_feature_list(gst_registry_get(), GST_TYPE_ELEMENT_FACTORY);
+    for (GList* l = lista; l != nullptr; l = l->next) {
+        auto* f = GST_ELEMENT_FACTORY(l->data);
+        Ficha x{GST_OBJECT_NAME(f), meta(f, GST_ELEMENT_METADATA_LONGNAME), meta(f, GST_ELEMENT_METADATA_KLASS),
+                meta(f, GST_ELEMENT_METADATA_DESCRIPTION), meta(f, GST_ELEMENT_METADATA_DOC_URI), {}, {}, {}};
+        if (GstPlugin* p = gst_plugin_feature_get_plugin(GST_PLUGIN_FEATURE(f))) {
+            const auto texto = [](const gchar* s) { return std::string(s != nullptr ? s : ""); };
+            x.plugin = texto(gst_plugin_get_name(p));
+            x.licencia = texto(gst_plugin_get_license(p));
+            x.paquete = texto(gst_plugin_get_source(p));
+            gst_object_unref(p);
+        }
+        if (esDeVideo(x.clase)) x.entradas = entradasDeVideo(f);
+        x.aPedido = aPedido.count(x.elemento) != 0;
+        if (x.aPedido) cargados.insert(x.elemento);
+        out.push_back(std::move(x));
+    }
+    gst_plugin_feature_list_free(lista);
+    for (const auto& [nombre, e] : aPedido) {
+        if (cargados.count(nombre) != 0) continue;
+        Ficha x{nombre, e.titulo, e.clase, e.descripcion, {}, e.plugin, e.licencia, e.paquete};
+        x.aPedido = true;
+        for (const std::string& pad : e.entradas) x.entradas.push_back({{"nombre", pad}, {"pedido", false}});
+        if (x.entradas.empty() && esDeVideo(e.clase)) x.entradas.push_back({{"nombre", "sink"}, {"pedido", false}});
+        out.push_back(std::move(x));
+    }
+    return out;
+}
+
 /// Una propiedad de GObject como la ve el formulario: {nombre, descripcion, enVivo, defecto,
 /// tipo, min?, max?, opciones?}; null si no tiene formulario (caps, objetos, punteros).
 json describirPropiedad(GParamSpec* p, const GValue* defecto) {
@@ -278,47 +323,38 @@ const json& CatalogoGst::modulos() const {
     json out = json::array();
 #if defined(BA_HAVE_GST)
     if (!disponible_) return modulos_ = out;
-    GList* lista = gst_registry_get_feature_list(gst_registry_get(), GST_TYPE_ELEMENT_FACTORY);
-    for (GList* l = lista; l != nullptr; l = l->next) {
-        auto* f = GST_ELEMENT_FACTORY(l->data);
-        const std::string clase = meta(f, GST_ELEMENT_METADATA_KLASS);
-        if (!esDeVideo(clase)) continue;
-        const std::string elemento = GST_OBJECT_NAME(f);
-        json m{{"elemento", elemento},
-               {"nombre", meta(f, GST_ELEMENT_METADATA_LONGNAME)},
-               {"clase", clase},
-               {"rol", rolDe(clase)},
-               {"categoria", categoriaDe(elemento, clase)},
-               {"descripcion", meta(f, GST_ELEMENT_METADATA_DESCRIPTION)},
-               {"documentacion", meta(f, GST_ELEMENT_METADATA_DOC_URI)}};
-        if (GstPlugin* p = gst_plugin_feature_get_plugin(GST_PLUGIN_FEATURE(f))) {
-            m["plugin"] = gst_plugin_get_name(p);
-            m["licencia"] = gst_plugin_get_license(p) ? gst_plugin_get_license(p) : "";
-            m["paquete"] = gst_plugin_get_source(p) ? gst_plugin_get_source(p) : "";
-            gst_object_unref(p);
-        }
+    for (const Ficha& f : fichas()) {
+        if (!esDeVideo(f.clase)) continue;
+        json m{{"elemento", f.elemento},
+               {"nombre", f.nombre},
+               {"clase", f.clase},
+               {"rol", rolDe(f.clase)},
+               {"categoria", categoriaDe(f.elemento, f.clase)},
+               {"descripcion", f.descripcion},
+               {"documentacion", f.documentacion},
+               {"plugin", f.plugin},
+               {"licencia", f.licencia},
+               {"paquete", f.paquete}};
         // Sin documentación: va como tarjeta si es un filtro.
         m["tarjeta"] = m["rol"] == "filtro";
-        if (docs_.contains(elemento))
+        if (docs_.contains(f.elemento))
             for (const char* k : {"titulo", "para", "uso", "categoria", "tarjeta", "comoTarjeta"})
-                if (docs_[elemento].contains(k)) m[k] = docs_[elemento][k];
+                if (docs_[f.elemento].contains(k)) m[k] = docs_[f.elemento][k];
         // De VARIAS entradas (una plantilla a pedido, o dos o más fijas: compositor, smpte,
         // shapewipe, glmosaic…): va como «Mezcla de GStreamer» del estudio. smpte dice
         // «Filter» y pasaba por tarjeta de una entrada: no lo es.
-        const json ents = entradasDeVideo(f);
         bool pedido = false;
-        for (const auto& e : ents) pedido = pedido || e.value("pedido", false);
-        m["entradas"] = ents;
+        for (const auto& e : f.entradas) pedido = pedido || e.value("pedido", false);
+        m["entradas"] = f.entradas;
         // (Los que la documentación marca como internos, como glmixerbin, no.)
         m["mezcla"] = m.value("comoTarjeta", std::string()).empty() && m.value("categoria", std::string()).rfind("Internos", 0) != 0 &&
-                      (pedido || ents.size() >= 2);
+                      (pedido || f.entradas.size() >= 2);
         if (m["mezcla"].get<bool>()) m["tarjeta"] = false;
         // Se puede agregar (como tarjeta, como tarjeta propia o como mezcla).
         m["va"] = m.value("tarjeta", false) || !m.value("comoTarjeta", std::string()).empty() || m["mezcla"].get<bool>();
         m["color"] = colorDeCategoria(m.value("categoria", std::string()));
         out.push_back(std::move(m));
     }
-    gst_plugin_feature_list_free(lista);
     std::sort(out.begin(), out.end(), [](const json& a, const json& b) {
         const std::string ca = a.value("categoria", ""), cb = b.value("categoria", "");
         return ca != cb ? ca < cb : a.value("elemento", "") < b.value("elemento", "");
@@ -332,33 +368,51 @@ const json& CatalogoGst::modulosAudio() const {
     json out = json::array();
 #if defined(BA_HAVE_GST)
     if (!disponible_) return modulosAudio_ = out;
-    GList* lista = gst_registry_get_feature_list(gst_registry_get(), GST_TYPE_ELEMENT_FACTORY);
-    for (GList* l = lista; l != nullptr; l = l->next) {
-        auto* f = GST_ELEMENT_FACTORY(l->data);
-        const std::string clase = meta(f, GST_ELEMENT_METADATA_KLASS);
+    for (const Ficha& f : fichas()) {
         // Un filtro de audio: entra audio y sale audio (efectos, filtros, dinámica, conversión de nivel).
-        if (clase.find("Audio") == std::string::npos) continue;
-        if (clase.find("Filter") == std::string::npos && clase.find("Effect") == std::string::npos) continue;
+        if (f.clase.find("Audio") == std::string::npos) continue;
+        if (f.clase.find("Filter") == std::string::npos && f.clase.find("Effect") == std::string::npos) continue;
         bool no = false;
         for (const char* x : {"Source", "Sink", "Demuxer", "Muxer", "Parser", "Decoder", "Encoder", "Payloader",
                               "Depayloader", "Video", "Mixer"})
-            if (clase.find(x) != std::string::npos) no = true;
+            if (f.clase.find(x) != std::string::npos) no = true;
         if (no) continue;
-        const std::string elemento = GST_OBJECT_NAME(f);
-        json m{{"elemento", elemento},
-               {"nombre", meta(f, GST_ELEMENT_METADATA_LONGNAME)},
-               {"clase", clase},
-               {"descripcion", meta(f, GST_ELEMENT_METADATA_DESCRIPTION)}};
-        if (docs_.contains(elemento))
+        json m{{"elemento", f.elemento}, {"nombre", f.nombre}, {"clase", f.clase}, {"descripcion", f.descripcion}};
+        if (docs_.contains(f.elemento))
             for (const char* k : {"titulo", "para", "uso"})
-                if (docs_[elemento].contains(k)) m[k] = docs_[elemento][k];
+                if (docs_[f.elemento].contains(k)) m[k] = docs_[f.elemento][k];
         out.push_back(std::move(m));
     }
-    gst_plugin_feature_list_free(lista);
     std::sort(out.begin(), out.end(),
               [](const json& a, const json& b) { return a.value("elemento", "") < b.value("elemento", ""); });
 #endif
     return modulosAudio_ = out;
+}
+
+json CatalogoGst::elementos(const std::string& buscar) const {
+    json out = json::array();
+#if defined(BA_HAVE_GST)
+    if (!disponible_) return out;
+    const auto minus = [](std::string s) {
+        for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        return s;
+    };
+    const std::string b = minus(buscar);
+    for (const Ficha& f : fichas()) {
+        if (b.empty() ? !f.aPedido : minus(f.elemento + " " + f.nombre + " " + f.clase + " " + f.descripcion + " " + f.plugin).find(b) == std::string::npos)
+            continue;
+        out.push_back({{"elemento", f.elemento},
+                       {"nombre", f.nombre},
+                       {"clase", f.clase},
+                       {"descripcion", f.descripcion},
+                       {"plugin", f.plugin}});
+    }
+    std::sort(out.begin(), out.end(),
+              [](const json& x, const json& y) { return x.value("elemento", "") < y.value("elemento", ""); });
+#else
+    (void)buscar;
+#endif
+    return out;
 }
 
 json CatalogoGst::modulo(const std::string& elemento) const {
@@ -369,7 +423,7 @@ json CatalogoGst::modulo(const std::string& elemento) const {
 
 json CatalogoGst::interior(const std::string& elemento) const {
 #if defined(BA_HAVE_GST)
-    if (!disponible_) return {{"existe", false}};
+    if (!disponible_ || !::ba::motor::asegurarElemento(elemento)) return {{"existe", false}};
     GstElementFactory* f = gst_element_factory_find(elemento.c_str());
     if (f == nullptr) return {{"existe", false}};
     const auto meta = [f](const char* k) {
@@ -425,7 +479,7 @@ json CatalogoGst::descripcion(const std::string& elemento, const std::string& pl
     }
     json out = json::array();
 #if defined(BA_HAVE_GST)
-    if (!disponible_) return out;
+    if (!disponible_ || !::ba::motor::asegurarElemento(elemento)) return out;
     if (!plantilla.empty()) {
         // Sin crear pads: la clase del pad sale de la plantilla del elemento (los valores de
         // fábrica, de la especificación de cada propiedad).

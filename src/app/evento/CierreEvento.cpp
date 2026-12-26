@@ -89,15 +89,50 @@ std::string shaDeArchivo(const fs::path& p, const std::atomic<bool>* cancelar, b
 const std::vector<std::string>& CierreEvento::archivosAsamblea() {
     static const std::vector<std::string> a{"orden-del-dia.json", "quorum.json",       "votaciones-oficiales.json",
                                             "cuerpo.json",        "sesion-remota.json", "conferencia.json",
-                                            "seguir-microfono.json"};
+                                            "seguir-microfono.json", "sesion-cuerpo.json"};
     return a;
+}
+
+bool CierreEvento::tieneReservado(const std::string& a) {
+    return a == "orden-del-dia.json" || a == "votaciones-oficiales.json" || a == "sesion-cuerpo.json" || a.rfind("sesiones/", 0) == 0;
+}
+
+nlohmann::json CierreEvento::sinReservado(const std::string& archivo, json j) {
+    if (!tieneReservado(archivo) || !j.is_object()) return j;
+    const auto lista = [&](const char* k) { return j.contains(k) && j[k].is_array(); };
+    if (lista("votaciones"))
+        for (json& v : j["votaciones"])
+            if (v.is_object() && v.value("reservada", false)) v = {{"reservada", true}, {"ms", v.value("ms", 0LL)}};
+    if (lista("puntos"))
+        for (json& p : j["puntos"]) {
+            if (!p.is_object()) continue;
+            if (p.value("oculto", false)) p = {{"n", p.value("n", 0)}, {"estado", "reservado"}, {"reservado", true}};
+            else if (p.value("reservado", false) && !p.value("por_votacion", false))
+                for (const char* k : {"resultado", "inicio_ms", "fin_ms", "publico_ms", "veces"}) p.erase(k);
+            else if (p.value("resultado_reservado", false)) p.erase("resultado");
+        }
+    if (lista("registro")) {
+        json queda = json::array();
+        bool cerrada = false;
+        for (json& r : j["registro"]) {
+            const std::string que = r.value("que", std::string());
+            if (que == "reservada") cerrada = true;
+            else if (que == "publica" || que == "reanuda" || que == "intermedio") cerrada = false;
+            else if (cerrada && (que == "aprobado" || que == "rechazado" || que == "votacion_anulada" || que == "nota")) continue;
+            else if (cerrada && que == "votacion_abre") r["que"] = "votacion_reservada", r["detalle"] = "";
+            queda.push_back(std::move(r));
+        }
+        j["registro"] = std::move(queda);
+        if (cerrada) j["votacion"] = nullptr;
+    }
+    return j;
 }
 
 int CierreEvento::copiarAsamblea(const fs::path& config, const fs::path& evento) {
     int n = 0;
     for (const std::string& a : archivosAsamblea()) {
         // Lo último (aunque esté encolado y no haya llegado al disco), en su esquema.
-        const json j = ba::app::config::leerObjeto(config / a);
+        const json j = sinReservado(a, ba::app::config::leerObjeto(config / a));
         if (j.empty()) continue;
         if (ba::persist::escribir(evento / "asamblea" / a,
                                   FotosConfig::sinSecretos(j).dump(1, '\t', false, nlohmann::json::error_handler_t::replace)))
@@ -146,6 +181,9 @@ nlohmann::json CierreEvento::recortarRegistros(const fs::path& logs, std::int64_
                                                const fs::path& destino) {
     json out = json::object();
     for (const auto& [nombre, archivos] : logsPorNombre(logs)) {
+        // La traza del asistente (mcp.log) lleva lo que la persona le pidió, con sus palabras: es para
+        // revisar esta máquina, no viaja con la carpeta del evento, que se comparte.
+        if (nombre.rfind("mcp", 0) == 0) continue;
         std::vector<std::string> lineas;
         for (const fs::path& a : archivos) {
             std::ifstream f(a, std::ios::binary);
@@ -153,7 +191,8 @@ nlohmann::json CierreEvento::recortarRegistros(const fs::path& logs, std::int64_
             bool dentro = false;
             while (std::getline(f, l)) {
                 const std::int64_t t = horaDeLinea(l);
-                if (t != 0) dentro = t >= desdeMs && (hastaMs == 0 || t <= hastaMs);
+                // Los avisos de la ventana nombran a los invitados y traen su IP: quedan en esta máquina.
+                if (t != 0) dentro = t >= desdeMs && (hastaMs == 0 || t <= hastaMs) && l.find(" | aviso-ui | ") == std::string::npos;
                 if (dentro) lineas.push_back(l);
             }
         }

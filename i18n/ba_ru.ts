@@ -52182,6 +52182,16 @@ Datos (de %2): %3</source>
         <translation>Драйвер в карантине: %1</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>macOS pide permiso para el micrófono</source>
+        <translation>macOS запрашивает доступ к микрофону</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Contestá el aviso de macOS, que puede estar detrás de esta ventana. Hasta entonces no se conectan los micrófonos ni las demás entradas de audio.</source>
+        <translation>Ответьте на запрос macOS: он может быть за этим окном. До этого микрофоны и другие аудиовходы не подключатся.</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>%1. No se vuelve a cargar solo; «Probar de nuevo» en Dispositivos y equipos → Drivers.</source>
         <translation>%1. Сам больше не загрузится; «Повторить попытку» в «Устройства и оборудование» → «Драйверы».</translation>
@@ -55566,8 +55576,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+7"/>
-        <source>Generada por Broadcast Appliance el %1.</source>
-        <translation>Сформировано Broadcast Appliance %1.</translation>
+        <source>Generada por %1 el %2.</source>
+        <translation>Сформировано %1 %2.</translation>
     </message>
     <message>
         <location filename="../src/app/evento/Corrida.cpp" line="+970"/>
@@ -56960,8 +56970,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+83"/>
-        <source>registro: atención remota %1 («%2») conectada desde %3</source>
-        <translation>регистрация: удалённая помощь %1 («%2») подключена с %3</translation>
+        <source>registro: atención remota %1 conectada desde %2</source>
+        <translation>регистрация: удалённая помощь %1 подключена с %2</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -57435,8 +57445,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+31"/>
-        <source>ws: &apos;%1&apos; entro a la conferencia (%2)</source>
-        <translation>ws: &apos;%1&apos; вошёл в конференцию (%2)</translation>
+        <source>ws: alguien entro a la conferencia (%1)</source>
+        <translation>ws: кто-то вошёл в конференцию (%1)</translation>
     </message>
     <message>
         <location line="+128"/>
@@ -57555,8 +57565,8 @@ Datos (de %2): %3</source>
     </message>
     <message>
         <location line="+4"/>
-        <source>auth: PIN de la conferencia nuevo del día: %1</source>
-        <translation>auth: новый PIN конференции на день: %1</translation>
+        <source>auth: PIN de la conferencia nuevo del día</source>
+        <translation>auth: новый PIN конференции на день</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -81172,8 +81182,8 @@ Cerrar una pestaña sacada no pierde nada: la pagina sigue en la ventana princip
     </message>
     <message>
         <location line="+4"/>
-        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas.</source>
-        <translation>Каталог видеомодулей GStreamer, входящих в программу, с документацией (для чего они и как использовать их в прямом эфире). Без аргументов: сводка по категориям. `buscar`: по слову (на испанском или английском, в имени, заголовке или описании). `categoria`: модули одной категории. `elemento`: один модуль полностью (класс, лицензия, пакет) и его свойства. `tarjeta` говорит, ставится ли он как карточка фильтра (video_tarjeta_agregar тип gst); `mezcla` — объединяет ли он несколько входов (`entradas`: его шаблоны падов, по запросу или постоянные): ставится как микс GStreamer студии (video_tarjeta_agregar тип mezcla с `elemento`). Остальные — источники или выходы.</translation>
+        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas. `todos`: busca en TODO GStreamer, no solo en video (voz a texto y texto a voz en la nube, WebRTC, WHIP, SRT, QUIC, HLS, contenedores…), para usarlo en un pipeline; sin `buscar`, lista los que se cargan recién cuando se piden.</source>
+        <translation>Каталог видеомодулей GStreamer, входящих в программу, с документацией (для чего они и как использовать их в прямом эфире). Без аргументов: сводка по категориям. `buscar`: по слову (на испанском или английском, в имени, заголовке или описании). `categoria`: модули одной категории. `elemento`: один модуль полностью (класс, лицензия, пакет) и его свойства. `tarjeta` говорит, ставится ли он как карточка фильтра (video_tarjeta_agregar тип gst); `mezcla` — объединяет ли он несколько входов (`entradas`: его шаблоны падов, по запросу или постоянные): ставится как микс GStreamer студии (video_tarjeta_agregar тип mezcla с `elemento`). Остальные — источники или выходы. `todos`: ищет по ВСЕМУ GStreamer, а не только по видео (облачные распознавание и синтез речи, WebRTC, WHIP, SRT, QUIC, HLS, контейнеры…), чтобы использовать в конвейере; без `buscar` перечисляет те, что загружаются только по запросу.</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -81184,6 +81194,10 @@ Cerrar una pestaña sacada no pierde nada: la pagina sigue en la ventana princip
         <location line="+1"/>
         <source>solo los de varias entradas (van como mezcla)</source>
         <translation>только многовходовые (ставятся как микс)</translation>
+    </message>
+    <message>
+        <source>cualquier elemento de GStreamer, no solo los de video</source>
+        <translation>любой элемент GStreamer, а не только видео</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -90948,6 +90962,16 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <translation>окно «%1»: ждём открытия</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>macOS pide permiso para el micrófono o la cámara: se espera a que lo contestes</source>
+        <translation>macOS запрашивает доступ к микрофону или камере: ожидается ваш ответ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Contestá el permiso de macOS para el micrófono o la cámara</source>
+        <translation>Ответьте на запрос macOS о доступе к микрофону или камере</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1: apareció el dispositivo, se conecta</source>
         <translation>%1: устройство появилось, подключается</translation>
@@ -91488,6 +91512,14 @@ PROPONÉ, NO APLIQUES: mostrale a la persona lo que cambia y aplicá solo si con
         <location line="+95"/>
         <source>no está el elemento «%1» (filtro %2): pasa sin él</source>
         <translation>элемента «%1» нет (фильтр %2): проходит без него</translation>
+    </message>
+    <message>
+        <source>GStreamer: el plugin «%1» no se pudo cargar: %2</source>
+        <translation>GStreamer: не удалось загрузить плагин «%1»: %2</translation>
+    </message>
+    <message>
+        <source>GStreamer: plugin «%1» cargado a pedido (%2 ms)</source>
+        <translation>GStreamer: плагин «%1» загружен по запросу (%2 мс)</translation>
     </message>
     <message>
         <location line="+35"/>

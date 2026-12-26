@@ -188,7 +188,7 @@ endif()
 # Rostros: YuNet + SFace (src/core/rostros, el mismo de Personas) con el ONNX
 # Runtime de la plataforma; en la Mac, además el detector de Apple (Vision).
 if(EXISTS "${BA_ORT_DIR}/include/onnxruntime_cxx_api.h" AND EXISTS "${_ba_ort}")
-    set(_ros rostros/plugin.cpp rostros/barostros.cpp rostros/seguir.cpp "${CMAKE_SOURCE_DIR}/src/core/rostros/Rostros.cpp" "${CMAKE_SOURCE_DIR}/src/core/ajustes/Ajustes.cpp"
+    set(_ros rostros/plugin.cpp rostros/barostros.cpp rostros/seguir.cpp rostros/baocultar.cpp "${CMAKE_SOURCE_DIR}/src/core/rostros/Rostros.cpp" "${CMAKE_SOURCE_DIR}/src/core/rostros/Ocultar.cpp" "${CMAKE_SOURCE_DIR}/src/core/rostros/SeVe.cpp" "${CMAKE_SOURCE_DIR}/src/core/ajustes/Ajustes.cpp"
              "${CMAKE_SOURCE_DIR}/src/core/diag/Utf8.cpp") # los mensajes de ONNX Runtime (cp1252 en Windows)
     if(APPLE)
         list(APPEND _ros rostros/vision_mac.mm)
@@ -249,6 +249,19 @@ if(TARGET gstbarostros)
 endif()
 add_test(NAME test_eventos COMMAND test_eventos)
 target_include_directories(test_eventos PRIVATE "${CMAKE_SOURCE_DIR}/src/core") # tests/Puntualidad.hpp (bajoWine)
+
+# Cuántas caras deja sin tapar «Ocultar rostros» en un video (a mano: docs/funciones/OCULTAR-ROSTROS.md).
+if(TARGET gstbarostros)
+    add_executable(medir_ocultar EXCLUDE_FROM_ALL tests/medir_ocultar.cpp "${CMAKE_SOURCE_DIR}/src/core/rostros/Rostros.cpp"
+        "${CMAKE_SOURCE_DIR}/src/core/ajustes/Ajustes.cpp" "${CMAKE_SOURCE_DIR}/src/core/diag/Utf8.cpp")
+    target_link_libraries(medir_ocultar PRIVATE ba::gstreamer "${_ba_ort}" nlohmann_json::nlohmann_json)
+    target_include_directories(medir_ocultar PRIVATE "${BA_ORT_DIR}/include" "${CMAKE_SOURCE_DIR}/src/core")
+    if(DEFINED BA_GST_LIBDIR)
+        set_target_properties(medir_ocultar PROPERTIES BUILD_RPATH "${BA_GST_LIBDIR};${BA_ORT_DIR}/lib")
+    endif()
+    target_compile_definitions(medir_ocultar PRIVATE BA_TEST_GST_PLUGINS="${CMAKE_CURRENT_BINARY_DIR}" BA_TEST_MODELOS="${CMAKE_SOURCE_DIR}/extern/rostros/modelos")
+    add_dependencies(medir_ocultar gstbarostros)
+endif()
 
 # baptzgl con el video andando: de quieto (pasante) a moverse y vuelta, sin caerse.
 add_executable(test_ptz_gl tests/test_ptz_gl.cpp)

@@ -1,0 +1,789 @@
+{
+ "nombre": "Regular meeting",
+ "bajada": "The council meeting, its items and how every seat voted.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicioMs": "@-80m",
+ "arrancoMs": "@-75m",
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "titulo": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": ""
+  }
+ ],
+ "oradores": {
+  "fila": [],
+  "habla": {
+   "nombre": "Sample councillor 6",
+   "bloque": "City Union"
+  },
+  "asignadoSeg": 300,
+  "hastaMs": "@+3m"
+ },
+ "quorum": {
+  "configurado": true,
+  "presentes": 11,
+  "necesarios": 7,
+  "hay": true
+ },
+ "ordenDelDia": [
+  {
+   "n": 1,
+   "titulo": "Repaving Poplar Street",
+   "expediente": "0412",
+   "estado": "votado",
+   "resultado": "Approved: 10 in favor, 1 against, 0 abstentions"
+  },
+  {
+   "n": 2,
+   "titulo": "Paid parking downtown",
+   "expediente": "0398",
+   "estado": "votado",
+   "resultado": "Approved: 5 in favor, 5 against, 1 abstentions"
+  },
+  {
+   "n": 3,
+   "titulo": "Land for the North Side club",
+   "expediente": "0405",
+   "estado": "votado",
+   "resultado": "Rejected: 6 in favor, 4 against, 1 abstentions"
+  },
+  {
+   "n": 4,
+   "titulo": "Next year’s budget",
+   "expediente": "0420",
+   "estado": "en_tratamiento",
+   "resultado": ""
+  },
+  {
+   "n": 5,
+   "titulo": "Public library hours",
+   "expediente": "0422",
+   "estado": "pendiente",
+   "resultado": ""
+  },
+  {
+   "n": 6,
+   "titulo": "A name for the square on Ceibo Street",
+   "expediente": "0425",
+   "estado": "pendiente",
+   "resultado": ""
+  }
+ ],
+ "documentos": [
+  {
+   "id": "od",
+   "titulo": "Agenda",
+   "descripcion": "The six items of this meeting",
+   "paginas": 2,
+   "bytes": 84000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/od.pdf",
+   "miniatura": "/evento/docs/od.jpg"
+  },
+  {
+   "id": "pre",
+   "titulo": "Draft budget",
+   "descripcion": "The full text, with the tables",
+   "paginas": 84,
+   "bytes": 3528000,
+   "puntos": [
+    4
+   ],
+   "secciones": [],
+   "pdf": "/evento/docs/pre.pdf",
+   "miniatura": "/evento/docs/pre.jpg"
+  }
+ ],
+ "asamblea": {
+  "cuerpo": "Sampletown City Council",
+  "integrantes": [
+   {
+    "nombre": "Sample councillor 1",
+    "banca": "1",
+    "bloque": "Neighbors Together",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Sample councillor 2",
+    "banca": "2",
+    "bloque": "Neighbors Together",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Sample councillor 3",
+    "banca": "3",
+    "bloque": "Neighbors Together",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Sample councillor 4",
+    "banca": "4",
+    "bloque": "Neighbors Together",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Sample councillor 5",
+    "banca": "5",
+    "bloque": "Neighbors Together",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Sample councillor 6",
+    "banca": "6",
+    "bloque": "City Union",
+    "presente": true,
+    "lugar": "sala",
+    "habla": true
+   },
+   {
+    "nombre": "Sample councillor 7",
+    "banca": "7",
+    "bloque": "City Union",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Sample councillor 8",
+    "banca": "8",
+    "bloque": "City Union",
+    "presente": true,
+    "lugar": "remoto",
+    "habla": false
+   },
+   {
+    "nombre": "Sample councillor 9",
+    "banca": "9",
+    "bloque": "City Union",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Sample councillor 10",
+    "banca": "10",
+    "bloque": "Local Movement",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Sample councillor 11",
+    "banca": "11",
+    "bloque": "Local Movement",
+    "presente": false,
+    "lugar": "",
+    "habla": false
+   },
+   {
+    "nombre": "Sample councillor 12",
+    "banca": "12",
+    "bloque": "Local Movement",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   }
+  ],
+  "presentes": 11,
+  "total": 12,
+  "bloques": [
+   {
+    "bloque": "Neighbors Together",
+    "presentes": 5,
+    "total": 5
+   },
+   {
+    "bloque": "City Union",
+    "presentes": 4,
+    "total": 4
+   },
+   {
+    "bloque": "Local Movement",
+    "presentes": 2,
+    "total": 3
+   }
+  ],
+  "recinto": {
+   "distribucion": "hemiciclo",
+   "filas": 2,
+   "columnas": 6,
+   "bancas": [
+    {
+     "nombre": "Sample councillor 1",
+     "banca": "1",
+     "bloque": "Neighbors Together",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 0,
+     "columna": 0,
+     "x": -2.4,
+     "y": -0.9
+    },
+    {
+     "nombre": "Sample councillor 2",
+     "banca": "2",
+     "bloque": "Neighbors Together",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 0,
+     "columna": 1,
+     "x": -2.4,
+     "y": -2.15
+    },
+    {
+     "nombre": "Sample councillor 3",
+     "banca": "3",
+     "bloque": "Neighbors Together",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 0,
+     "columna": 2,
+     "x": -2.4,
+     "y": -3.4
+    },
+    {
+     "nombre": "Sample councillor 4",
+     "banca": "4",
+     "bloque": "Neighbors Together",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 0,
+     "columna": 3,
+     "x": -1.95,
+     "y": -4.65
+    },
+    {
+     "nombre": "Sample councillor 5",
+     "banca": "5",
+     "bloque": "Neighbors Together",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 0,
+     "columna": 4,
+     "x": -0.65,
+     "y": -5
+    },
+    {
+     "nombre": "Sample councillor 6",
+     "banca": "6",
+     "bloque": "City Union",
+     "presente": true,
+     "lugar": "sala",
+     "habla": true,
+     "fila": 0,
+     "columna": 5,
+     "x": 0.65,
+     "y": -5
+    },
+    {
+     "nombre": "Sample councillor 7",
+     "banca": "7",
+     "bloque": "City Union",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 1,
+     "columna": 0,
+     "x": 1.95,
+     "y": -4.65
+    },
+    {
+     "nombre": "Sample councillor 8",
+     "banca": "8",
+     "bloque": "City Union",
+     "presente": true,
+     "lugar": "remoto",
+     "habla": false,
+     "fila": 1,
+     "columna": 1,
+     "x": 2.4,
+     "y": -3.4
+    },
+    {
+     "nombre": "Sample councillor 9",
+     "banca": "9",
+     "bloque": "City Union",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 1,
+     "columna": 2,
+     "x": 2.4,
+     "y": -2.15
+    },
+    {
+     "nombre": "Sample councillor 10",
+     "banca": "10",
+     "bloque": "Local Movement",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 1,
+     "columna": 3,
+     "x": 2.4,
+     "y": -0.9
+    },
+    {
+     "nombre": "Sample councillor 11",
+     "banca": "11",
+     "bloque": "Local Movement",
+     "presente": false,
+     "lugar": "",
+     "habla": false,
+     "fila": 1,
+     "columna": 4,
+     "x": 3.9,
+     "y": -1.5
+    },
+    {
+     "nombre": "Sample councillor 12",
+     "banca": "12",
+     "bloque": "Local Movement",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 1,
+     "columna": 5,
+     "x": 3.9,
+     "y": -2.8
+    }
+   ],
+   "presidencia": {
+    "nombre": "Sample chair",
+    "banca": "P",
+    "bloque": "Neighbors Together",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false,
+    "fila": 0,
+    "columna": 0
+   }
+  },
+  "quorum": {
+   "presentes": 11,
+   "necesarios": 7,
+   "hay": true,
+   "miembros": 12
+  },
+  "votaciones": [
+   {
+    "asunto": "Repaving Poplar Street",
+    "punto": 1,
+    "afirmativos": 10,
+    "negativos": 1,
+    "abstenciones": 0,
+    "aprobado": true
+   },
+   {
+    "asunto": "Paid parking downtown",
+    "punto": 2,
+    "afirmativos": 5,
+    "negativos": 5,
+    "abstenciones": 1,
+    "aprobado": true
+   },
+   {
+    "asunto": "Land for the North Side club",
+    "punto": 3,
+    "afirmativos": 6,
+    "negativos": 4,
+    "abstenciones": 1,
+    "aprobado": false
+   }
+  ],
+  "punto": {
+   "n": 4,
+   "titulo": "Next year’s budget",
+   "expediente": "0420"
+  },
+  "sesion": {
+   "estado": "abierta",
+   "desdeMs": "@-75m",
+   "vuelveMs": 0
+  }
+ },
+ "info": {
+  "detalle": "Sampletown City Council",
+  "lugar": "Council chamber",
+  "direccion": "1 Central Square",
+  "mapa": "https://www.openstreetmap.org/",
+  "avisos": [
+   {
+    "titulo": "Sign language",
+    "texto": "There is an interpreter in the room and on the video."
+   }
+  ],
+  "proximos": [
+   {
+    "titulo": "Regular meeting",
+    "detalle": "Called 48 hours ahead",
+    "dia": "@hoy+14",
+    "hora": "18:00"
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "Previous regular meeting",
+    "detalle": "The full video",
+    "dia": "@hoy-14",
+    "enlace": "https://www.youtube.com/"
+   }
+  ],
+  "enlaces": [
+   {
+    "titulo": "City code",
+    "detalle": "Every ordinance in force",
+    "enlace": "https://example.org/"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "expedientes",
+  "v": 1,
+  "datos": {
+   "expedientes": [
+    {
+     "id": "p1",
+     "numero": "0412",
+     "titulo": "Repaving Poplar Street",
+     "resumen": "Eight blocks of Poplar Street, from the avenue to the creek, get fixed before March.",
+     "autor": "Neighbors Together",
+     "comision": "Public Works",
+     "mayoria": "simple",
+     "estado": "votado",
+     "resultado": "Approved: 10 in favor, 1 against, 0 abstentions",
+     "votos": {
+      "si": 10,
+      "no": 1,
+      "abstenciones": 0
+     },
+     "aprobado": true,
+     "nominal": [
+      {
+       "nombre": "Sample councillor 1",
+       "bloque": "Neighbors Together",
+       "banca": "1",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 2",
+       "bloque": "Neighbors Together",
+       "banca": "2",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 3",
+       "bloque": "Neighbors Together",
+       "banca": "3",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 4",
+       "bloque": "Neighbors Together",
+       "banca": "4",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 5",
+       "bloque": "Neighbors Together",
+       "banca": "5",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 6",
+       "bloque": "City Union",
+       "banca": "6",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 7",
+       "bloque": "City Union",
+       "banca": "7",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 8",
+       "bloque": "City Union",
+       "banca": "8",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 9",
+       "bloque": "City Union",
+       "banca": "9",
+       "voto": "no"
+      },
+      {
+       "nombre": "Sample councillor 10",
+       "bloque": "Local Movement",
+       "banca": "10",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 11",
+       "bloque": "Local Movement",
+       "banca": "11",
+       "voto": "ausente"
+      },
+      {
+       "nombre": "Sample councillor 12",
+       "bloque": "Local Movement",
+       "banca": "12",
+       "voto": "si"
+      }
+     ],
+     "video": {
+      "youtube": "aaaaaaaaaaa",
+      "s": 600
+     }
+    },
+    {
+     "id": "p2",
+     "numero": "0398",
+     "titulo": "Paid parking downtown",
+     "resumen": "You pay by the hour on twenty blocks, Monday to Friday, 8 to 6. People who live there do not pay.",
+     "autor": "City Manager",
+     "comision": "Traffic",
+     "mayoria": "simple",
+     "estado": "votado",
+     "resultado": "Approved: 5 in favor, 5 against, 1 abstentions",
+     "votos": {
+      "si": 5,
+      "no": 5,
+      "abstenciones": 1
+     },
+     "aprobado": true,
+     "nominal": [
+      {
+       "nombre": "Sample councillor 1",
+       "bloque": "Neighbors Together",
+       "banca": "1",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 2",
+       "bloque": "Neighbors Together",
+       "banca": "2",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 3",
+       "bloque": "Neighbors Together",
+       "banca": "3",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 4",
+       "bloque": "Neighbors Together",
+       "banca": "4",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 5",
+       "bloque": "Neighbors Together",
+       "banca": "5",
+       "voto": "abstencion"
+      },
+      {
+       "nombre": "Sample councillor 6",
+       "bloque": "City Union",
+       "banca": "6",
+       "voto": "no"
+      },
+      {
+       "nombre": "Sample councillor 7",
+       "bloque": "City Union",
+       "banca": "7",
+       "voto": "no"
+      },
+      {
+       "nombre": "Sample councillor 8",
+       "bloque": "City Union",
+       "banca": "8",
+       "voto": "no"
+      },
+      {
+       "nombre": "Sample councillor 9",
+       "bloque": "City Union",
+       "banca": "9",
+       "voto": "no"
+      },
+      {
+       "nombre": "Sample councillor 10",
+       "bloque": "Local Movement",
+       "banca": "10",
+       "voto": "no"
+      },
+      {
+       "nombre": "Sample councillor 11",
+       "bloque": "Local Movement",
+       "banca": "11",
+       "voto": "ausente"
+      },
+      {
+       "nombre": "Sample councillor 12",
+       "bloque": "Local Movement",
+       "banca": "12",
+       "voto": "si"
+      }
+     ],
+     "video": {
+      "youtube": "aaaaaaaaaaa",
+      "s": 2100
+     },
+     "desempate": "afirmativo"
+    },
+    {
+     "id": "p3",
+     "numero": "0405",
+     "titulo": "Land for the North Side club",
+     "resumen": "The lot at 900 Acacia Street goes to the club for twenty years, for a playing field.",
+     "autor": "Local Movement",
+     "comision": "Land",
+     "mayoria": "dos_tercios_miembros",
+     "estado": "votado",
+     "resultado": "Rejected: 6 in favor, 4 against, 1 abstentions",
+     "votos": {
+      "si": 6,
+      "no": 4,
+      "abstenciones": 1
+     },
+     "aprobado": false,
+     "nominal": [
+      {
+       "nombre": "Sample councillor 1",
+       "bloque": "Neighbors Together",
+       "banca": "1",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 2",
+       "bloque": "Neighbors Together",
+       "banca": "2",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 3",
+       "bloque": "Neighbors Together",
+       "banca": "3",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 4",
+       "bloque": "Neighbors Together",
+       "banca": "4",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 5",
+       "bloque": "Neighbors Together",
+       "banca": "5",
+       "voto": "si"
+      },
+      {
+       "nombre": "Sample councillor 6",
+       "bloque": "City Union",
+       "banca": "6",
+       "voto": "no"
+      },
+      {
+       "nombre": "Sample councillor 7",
+       "bloque": "City Union",
+       "banca": "7",
+       "voto": "no"
+      },
+      {
+       "nombre": "Sample councillor 8",
+       "bloque": "City Union",
+       "banca": "8",
+       "voto": "no"
+      },
+      {
+       "nombre": "Sample councillor 9",
+       "bloque": "City Union",
+       "banca": "9",
+       "voto": "no"
+      },
+      {
+       "nombre": "Sample councillor 10",
+       "bloque": "Local Movement",
+       "banca": "10",
+       "voto": "abstencion"
+      },
+      {
+       "nombre": "Sample councillor 11",
+       "bloque": "Local Movement",
+       "banca": "11",
+       "voto": "ausente"
+      },
+      {
+       "nombre": "Sample councillor 12",
+       "bloque": "Local Movement",
+       "banca": "12",
+       "voto": "si"
+      }
+     ],
+     "video": {
+      "youtube": "aaaaaaaaaaa",
+      "s": 3600
+     }
+    },
+    {
+     "id": "p4",
+     "numero": "0420",
+     "titulo": "Next year’s budget",
+     "resumen": "How much goes to health, public works, cleaning and culture next year.",
+     "autor": "City Manager",
+     "comision": "Finance",
+     "mayoria": "absoluta_miembros",
+     "estado": "en_tratamiento",
+     "resultado": "",
+     "votos": null
+    },
+    {
+     "id": "p5",
+     "numero": "0422",
+     "titulo": "Public library hours",
+     "resumen": "It would also open on Saturday mornings.",
+     "autor": "City Union",
+     "comision": "Culture",
+     "mayoria": "simple",
+     "estado": "pendiente",
+     "resultado": "",
+     "votos": null
+    },
+    {
+     "id": "p6",
+     "numero": "0425",
+     "titulo": "A name for the square on Ceibo Street",
+     "resumen": "The proposal is to ask the neighbors before choosing it.",
+     "autor": "Neighbors Together",
+     "comision": "Culture",
+     "mayoria": "simple",
+     "estado": "pendiente",
+     "resultado": "",
+     "votos": null
+    }
+   ]
+  }
+ }
+}

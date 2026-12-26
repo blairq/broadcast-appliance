@@ -54,9 +54,9 @@ std::string marcaDeTiempo() {
 /// Lo que leen las salidas del programa de una salida: su video y su audio (pista 1
 /// y las pedidas: las pistas 2-6 de ESA salida, con su mezcla; ver Motor).
 motor::Fuentes fuentesDelPrograma(motor::Motor& m, const std::string& salida, const std::vector<int>& pistasExtra,
-                                  bool limpio = false) {
+                                  const char* bus = "programa") {
     motor::Fuentes f;
-    f.video = m.productorDeVideo(limpio ? "limpio" : "programa", &f.latVideoNs, salida);
+    f.video = m.productorDeVideo(bus, &f.latVideoNs, salida);
     std::int64_t lat = 0;
     f.audios.push_back(m.productorDeBus("programa", &lat, salida));
     f.latAudioNs = lat;
@@ -83,6 +83,7 @@ motor::Transmision::Config configTransmision(const std::string& url, const Encod
     c.fps = std::max(1, video.fpsNum / std::max(1, video.fpsDen));
     c.codificadores = std::move(codificadores);
     c.control = motor::controlTasaDe(enc.rateControl);
+    c.retardoS = ajustes::entero("stream.retardoS", 0);
     return c;
 }
 
@@ -98,9 +99,10 @@ bool saleAlgo(const json& f, bool contarGrabacion) {
     const json extras = f.value("extras", json::object()); // con nombre: .items() de un temporal lo usa destruido
     for (const auto& [id, x] : extras.items())
         if (x.value("andando", false)) return true;
-    // La señal limpia se transmite (tiene destino) o se graba.
+    // La señal limpia se transmite o se graba. Grabando, `destino` es la ruta del archivo: no es estar en vivo.
     const json limpio = f.value("limpio", json::object());
-    if (limpio.value("activa", false) && (contarGrabacion || !limpio.value("destino", std::string()).empty()))
+    if (limpio.value("activa", false) && (contarGrabacion || (!limpio.value("destino", std::string()).empty() &&
+                                                                limpio.value("archivo", std::string()).empty())))
         return true;
     return contarGrabacion && f.value("grabacion", json::object()).value("activa", false);
 }
@@ -512,6 +514,8 @@ bool EmisionSalidas::startStreaming(const StreamConfig& stream, const EncoderCon
 }
 
 std::string EmisionSalidas::startStreamingYa(SalidaEmision& s, const StreamConfig& stream, const EncoderConfig& enc) {
+    s.streamPedido = stream;
+    s.streamEnc = enc;
     anotarAac(s, enc.audioBitrateKbps);
     if (s.emisor) {
         // Al emisor aparte: la misma configuración. Si ya transmite a ese destino (la app
@@ -526,12 +530,94 @@ std::string EmisionSalidas::startStreamingYa(SalidaEmision& s, const StreamConfi
     }
     auto tx = std::make_unique<motor::Transmision>(m_.motor_->reloj(), configTransmision(urlConClave(stream.server, stream.key), enc, m_.video_,
                                                                                          BroadcastEngine::videoEncoderCandidates(enc)));
-    const motor::Fuentes f = fuentesDelPrograma(*m_.motor_, s.id, {});
-    s.fuenteVideo = f.video;
+    motor::Fuentes f;
+    if (const std::string ef = fuentesPublicas(s, false, {}, f); !ef.empty()) return ef;
+    s.fuenteVideo = s.fuenteStream = f.video;
+    if (s.tapada) tx->tapar(0);
     const std::string e = tx->iniciar(f);
     if (!e.empty()) return ba::i18n::llenar(ba::i18n::traducir("emision", "no se pudo iniciar la transmisión: %1"), {e});
     s.stream = std::move(tx);
     return {};
+}
+
+std::string EmisionSalidas::fuentesPublicas(const SalidaEmision& s, bool grabacion, const std::vector<int>& pistas, motor::Fuentes& f) const {
+    const bool tapado = grabacion ? s.cuidar && s.cuidarGrabacion : s.cuidar;
+    if (tapado) m_.motor_->esperarCola(); // el pedido de tapar va en la cola del motor
+    f = fuentesDelPrograma(*m_.motor_, s.id, pistas, tapado ? "cuidado" : "programa");
+    return tapado && f.video.empty() ? ba::i18n::traducir("emision", "ocultar rostros no está andando: no sale nada sin tapar") : std::string();
+}
+
+void EmisionSalidas::cuidar(const std::string& salida) {
+    std::shared_ptr<SalidaAire> s = m_.laSalidaCompartida(salida);
+    if (!s || !m_.motor_) return;
+    const auto it = m_.cuidados_.find(s->id);
+    json c = it != m_.cuidados_.end() ? it->second : json::object();
+    const std::string modo = c.value("modo", std::string("apagado"));
+    const bool pide = modo != "apagado";
+    // Apagado con algo saliendo: el que lee el tapado lo sigue leyendo, sin tapar.
+    if (pide || s->stream.si || s->grabacion.si || !s->extras.empty()) {
+        c["tapar"] = modo == "tapar";
+        json sin = json::array();
+        for (const auto& [n, f] : m_.escenas_->todasLasFuentes())
+            if (EscenasYFuentes::sinCaras(f.spec.id)) sin.push_back(n);
+        c["sin_caras"] = std::move(sin);
+        // (apagado y sin haberlo usado: nada que mantener)
+        if (pide || !m_.cuidadoEstado(s->id).empty()) m_.motor_->cuidar(s->id, c);
+    } else {
+        m_.motor_->cuidar(s->id, json());
+    }
+    enSalidas("cuidar", [this, e = s->emision, pide, grab = c.value("grabacion", false), limpia = s->limpio.orden]() {
+        e->cuidar = pide;
+        e->cuidarGrabacion = grab;
+        if (!pide || !m_.motor_) return std::string();
+        std::string error;
+        const auto anotar = [&](const std::string& x) {
+            if (error.empty()) error = x;
+        };
+        // La señal limpia que salía a la red, afuera; y se dice, que del otro lado se quedan sin imagen.
+        bool cortada = false;
+        if (e->emisor && e->pedidoEmisor && e->pedidoEmisor->limpio && e->pedidoEmisor->limpio->transmision) {
+            anotar(m_.emisor_->limpioAl(*e, nullptr));
+            cortada = true;
+        }
+        if (e->clean && e->clean->tx) {
+            e->clean->tx->parar();
+            e->clean.reset();
+            cortada = true;
+        }
+        if (cortada) {
+            contarAlDueno({MensajeSalida::Tipo::NoLimpia, e->id, {}, limpia});
+            anotar(ba::i18n::traducir("emision", "se cortó la señal limpia que salía a la red: va sin tapar las caras, y «Ocultar rostros» está prendido"));
+        }
+        if (e->emisor) return error; // su canal ya cambió solo (EmisorAparte::publicarCanal)
+        // Lo que sale del programa limpio: primero se corta todo, después vuelve tapado.
+        m_.motor_->esperarCola();
+        const std::string tapado = m_.motor_->productorDeVideo("cuidado", nullptr, e->id);
+        const bool otra = e->stream && e->fuenteStream != tapado;
+        if (otra) {
+            e->stream->parar();
+            e->stream.reset();
+        }
+        std::vector<std::pair<std::string, SalidaEmision::Extra>> vuelven;
+        for (auto x = e->extras.begin(); x != e->extras.end();) {
+            if (!x->second.tx || x->second.fuente == tapado) {
+                ++x;
+                continue;
+            }
+            x->second.tx->parar();
+            x->second.tx.reset();
+            vuelven.emplace_back(x->first, std::move(x->second));
+            x = e->extras.erase(x);
+        }
+        if (otra) anotar(startStreamingYa(*e, StreamConfig(e->streamPedido), EncoderConfig(e->streamEnc)));
+        for (const auto& [id, x] : vuelven) anotar(startExtraYa(*e, id, x.server, x.key, x.enc, x.serverRespaldo));
+        return error;
+    });
+}
+
+void EmisionSalidas::cuidarSinCaras() {
+    for (const auto& [id, c] : m_.cuidados_)
+        if (m_.salidas_.count(id) > 0 && c.value("modo", std::string("apagado")) != "apagado") cuidar(id);
 }
 
 void EmisionSalidas::stopStreaming(const std::string& salida) {
@@ -544,6 +630,58 @@ void EmisionSalidas::stopStreaming(const std::string& salida) {
         e->transmisionViva = false;
         if (e->emisor) return m_.emisor_->pedir(*e, [](emisor::Pedido& p) { p.transmision.reset(); });
         return std::string();
+    });
+}
+
+void EmisionSalidas::tapar(const SalidaAire& salida, bool tapada, int ms) {
+    enSalidas("tapar", [this, e = salida.emision, tapada, ms]() {
+        if (e->tapada == tapada) return std::string();
+        e->tapada = tapada;
+        std::vector<motor::Transmision*> todas;
+        if (e->stream) todas.push_back(e->stream.get());
+        for (auto& [id, x] : e->extras)
+            if (x.tx) todas.push_back(x.tx.get());
+        for (motor::Transmision* t : todas) {
+            if (tapada) t->tapar(ms);
+            else t->destapar();
+        }
+        // La repetición tampoco vuelve a mostrar lo de antes del tapado (lo que se tapó).
+        if (tapada && e->replay && e->replay->rep) e->replay->rep->descartar();
+        if (!e->emisor) return std::string();
+        // En su emisor: el pedido lo lleva solo si hay algo que retener o una repetición que descartar.
+        m_.emisor_->leer(*e);
+        const emisor::Pedido& p = *e->pedidoEmisor;
+        bool conRetardo = p.transmision && p.transmision->retardoS > 0;
+        for (const auto& [id, c] : p.extras) conRetardo = conRetardo || c.retardoS > 0;
+        const bool conRepeticion = tapada && p.repeticion.has_value();
+        if (!conRetardo && !conRepeticion) return std::string();
+        return m_.emisor_->pedir(*e, [&](emisor::Pedido& q) {
+            if (conRetardo) q.tapadoMs = ms;
+            if (conRepeticion && q.repeticion) ++q.repeticion->descartarSeq;
+        });
+    });
+}
+
+void EmisionSalidas::subtitulo(const SalidaAire& salida, const std::string& texto, double segundos) {
+    // La hora: crece también si la app se cae y vuelve con un emisor que siguió andando.
+    static std::atomic<std::uint64_t> ultimo{0};
+    const auto ahora = static_cast<std::uint64_t>(
+        std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::system_clock::now().time_since_epoch()).count());
+    std::uint64_t antes = ultimo.load(), orden = 0;
+    do orden = std::max(ahora, antes + 1);
+    while (!ultimo.compare_exchange_weak(antes, orden));
+    enSalidas("subtitulo", [this, e = salida.emision, texto, segundos, orden]() {
+        if (e->tapada) return std::string();
+        if (e->stream) e->stream->subtitulo(orden, texto, segundos);
+        for (auto& [id, x] : e->extras)
+            if (x.tx) x.tx->subtitulo(orden, texto, segundos);
+        if (!e->emisor) return std::string();
+        m_.emisor_->leer(*e);
+        if (!e->pedidoEmisor->transmision && e->pedidoEmisor->extras.empty()) return std::string();
+        return m_.emisor_->pedir(*e, [&](emisor::Pedido& q) {
+            q.subtitulos.push_back({orden, texto, segundos});
+            if (q.subtitulos.size() > emisor::Pedido::kSubtitulos) q.subtitulos.erase(q.subtitulos.begin());
+        });
     });
 }
 
@@ -595,8 +733,11 @@ std::string EmisionSalidas::startExtraYa(SalidaEmision& s, const std::string& id
     x.key = key;
     x.serverRespaldo = serverRespaldo;
     x.tx = std::make_unique<motor::Transmision>(m_.motor_->reloj(), c);
-    const motor::Fuentes f = fuentesDelPrograma(*m_.motor_, s.id, {});
-    s.fuenteVideo = f.video;
+    motor::Fuentes f;
+    if (const std::string ef = fuentesPublicas(s, false, {}, f); !ef.empty()) return ef;
+    s.fuenteVideo = x.fuente = f.video;
+    x.enc = enc;
+    if (s.tapada) x.tx->tapar(0);
     const std::string e = x.tx->iniciar(f);
     if (!e.empty()) return ba::i18n::llenar(ba::i18n::traducir("emision", "el destino «%1» no arrancó: %2"), {id, e});
     s.extras[id] = std::move(x);
@@ -648,6 +789,7 @@ nlohmann::json EmisionSalidas::saludSalidas() const {
                     {"bytes", st.value("bytes", std::uint64_t{0})},
                     {"perdidos", st.value("perdidos", 0)},
                     {"cuadros", st.value("cuadros", 0)},
+                    {"retardo", st.value("retardo", json())}, // {pedido_s, s, tapado}, o null
                     {"congestion", 0.0}};
     };
     const json f = fotoSalidas();
@@ -773,7 +915,8 @@ std::string EmisionSalidas::startRecordingYa(SalidaEmision& s, const RecordConfi
         return {};
     }
     auto g = std::make_unique<motor::Grabacion>(m_.motor_->reloj(), c);
-    const motor::Fuentes f = fuentesDelPrograma(*m_.motor_, s.id, pistas);
+    motor::Fuentes f;
+    if (const std::string ef = fuentesPublicas(s, true, pistas, f); !ef.empty()) return ef;
     s.fuenteVideo = f.video;
     const std::string e = g->iniciar(f);
     if (!e.empty()) return ba::i18n::llenar(ba::i18n::traducir("emision", "no se pudo iniciar la grabación: %1"), {e});
@@ -972,7 +1115,9 @@ std::string EmisionSalidas::setReplayYa(SalidaEmision& s, int segundos, const st
     r->dir = dir;
     r->rep = std::make_unique<motor::Repeticion>(m_.motor_->reloj(), (std::filesystem::path(dir) / ".tramos").string(), segundos,
                                                  enc.videoBitrateKbps);
-    const std::string e = r->rep->iniciar(fuentesDelPrograma(*m_.motor_, s.id, {}));
+    motor::Fuentes f;
+    if (const std::string ef = fuentesPublicas(s, true, {}, f); !ef.empty()) return ef;
+    const std::string e = r->rep->iniciar(f);
     if (!e.empty()) return ba::i18n::llenar(ba::i18n::traducir("emision", "no arrancó la repetición: %1"), {e});
     if (m_.disco_->prioridad()) r->rep->pausar(true);
     s.replay = std::move(r);
@@ -1134,6 +1279,12 @@ bool EmisionSalidas::startCleanFeed(const std::string& destino, const std::strin
     std::shared_ptr<SalidaAire> s = m_.laSalidaCompartida(salida);
     if (!s) return false;
     if (s->limpio.si) return true;
+    // Se contesta ya, a quien la pidió (en el hilo de salidas se vuelve a mirar: startCleanFeedYa).
+    if (const auto c = m_.cuidados_.find(s->id); !destino.empty() && c != m_.cuidados_.end() && c->second.value("modo", std::string("apagado")) != "apagado") {
+        m_.setError(ba::i18n::llenar(ba::i18n::traducir("emision", "no arrancó la señal limpia: %1"),
+                                     {ba::i18n::traducir("emision", "sale sin tapar las caras, y esta salida las oculta; se puede grabar en el equipo")}));
+        return false;
+    }
     const std::uint64_t orden = s->limpio.poner(true, ordenes_);
     enSalidas("startCleanFeed", [this, e = s->emision, destino, clave, dir, enc, orden]() {
         std::string err = startCleanFeedYa(*e, destino, clave, dir, enc);
@@ -1147,8 +1298,11 @@ std::string EmisionSalidas::startCleanFeedYa(SalidaEmision& s, const std::string
                                              const std::string& dir, const EncoderConfig& enc) {
     if (s.clean) return {};
     const auto fallo = [](const std::string& e) { return ba::i18n::llenar(ba::i18n::traducir("emision", "no arrancó la señal limpia: %1"), {e}); };
+    // La señal limpia va antes de «Ocultar rostros»: con eso prendido no se le manda a nadie.
+    if (s.cuidar && !destino.empty())
+        return fallo(ba::i18n::traducir("emision", "sale sin tapar las caras, y esta salida las oculta; se puede grabar en el equipo"));
     auto r = std::make_unique<GrabacionAparte>();
-    const motor::Fuentes f = fuentesDelPrograma(*m_.motor_, s.id, {}, true); // el programa SIN capas
+    const motor::Fuentes f = fuentesDelPrograma(*m_.motor_, s.id, {}, "limpio"); // el programa SIN capas
     const int fps = std::max(1, m_.video_.fpsNum / std::max(1, m_.video_.fpsDen));
     if (!destino.empty()) {
         motor::Transmision::Config c;

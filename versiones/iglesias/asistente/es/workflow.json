@@ -1,0 +1,688 @@
+{
+  "titulo": "Una celebración, de los días antes al video para las familias",
+  "objetivo": "Acompañar la celebración con las letras, las lecturas y las cámaras, sin distraer a nadie ni interrumpir un silencio.",
+  "resultado": "La celebración transmitida y grabada, con su página para seguirla, y el video en manos de quien no pudo ir.",
+  "roles": [
+    {
+      "id": "voluntario",
+      "nombre": "Voluntario",
+      "que": "Llega veinte minutos antes y maneja solo las letras, las cámaras y la transmisión."
+    },
+    {
+      "id": "reemplazo",
+      "nombre": "Reemplazante",
+      "que": "Viene cuando falta el voluntario, a veces por primera vez. Sigue la lista de «Probar»."
+    },
+    {
+      "id": "preside",
+      "nombre": "Quien preside",
+      "que": "Decide el orden, las lecturas y los silencios. Durante la celebración no mira el programa."
+    },
+    {
+      "id": "musica",
+      "nombre": "Quien dirige la música",
+      "que": "Elige los cantos y puede repetir una estrofa sin avisar."
+    },
+    {
+      "id": "lector",
+      "nombre": "Quien lee",
+      "que": "Lee en público. Necesita saber qué lee y cuándo."
+    },
+    {
+      "id": "secretaria",
+      "nombre": "Secretaría",
+      "que": "Carga los avisos, los horarios y cómo colaborar."
+    },
+    {
+      "id": "familia",
+      "nombre": "La familia",
+      "que": "Pide el enlace de un casamiento, un bautismo o una despedida, y después el video."
+    },
+    {
+      "id": "lejos",
+      "nombre": "Quien la sigue desde su casa",
+      "que": "Mira y reza desde el celular o la tele, a veces desde la cama."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "dias_antes",
+      "nombre": "Días antes",
+      "pasos": [
+        {
+          "id": "plan",
+          "nombre": "Empezar o repetir una celebración",
+          "quien": [
+            "voluntario",
+            "preside"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir una plantilla la primera vez, o repetir la de la semana pasada. Decir cómo le dicen ustedes: misa, culto, reunión, servicio.",
+          "toca": "«Empezar una celebración». Para repetir: «Preparar» y «Repetir y abrir». El nombre ya trae la fecha que sigue.",
+          "resultado": "Un proyecto con sus cámaras, sus momentos y sus letras.",
+          "comprueba": "Arriba de la pantalla de trabajo se lee el nombre con la fecha de esta semana."
+        },
+        {
+          "id": "orden",
+          "nombre": "Acordar el orden y los silencios",
+          "quien": [
+            "preside",
+            "voluntario"
+          ],
+          "pantalla": "Música",
+          "que": "Preguntar qué va primero, dónde hay un silencio y qué parte no se transmite. Cargarlo en ese orden, con los votos o el bautismo como un momento aparte: después se puede separar su video. Imprimirlo o mandarlo, para que nadie tenga que venir a mirar la pantalla.",
+          "toca": "«Sumar un momento». En los silencios, tildar «Es un momento de silencio». En lo que no se transmite, «No se transmite»: se tapa solo al llegar. Las flechas cambian el orden. «Hoja del día» lo deja listo para imprimir.",
+          "resultado": "El orden de hoy completo, con los silencios marcados.",
+          "comprueba": "Leído de arriba abajo con quien preside, no falta nada."
+        },
+        {
+          "id": "lecturas",
+          "nombre": "Cargar las lecturas y quién lee",
+          "quien": [
+            "preside",
+            "lector"
+          ],
+          "pantalla": "Música",
+          "que": "Copiar cada texto del libro o la traducción que usan. Escribir la cita y quién lee. Pasarle la hoja a esa persona. Si repitieron una celebración, las de la vez anterior quedan marcadas hasta cambiarlas o confirmarlas. Una oración o un texto que se repite se guarda una vez.",
+          "toca": "«Sumar una lectura», pegar el texto y «Guardar». «Son las de hoy», si no cambiaron. «Hoja del día» trae cada lectura con quién lee. «Oración o texto nuevo», para lo que se repite.",
+          "resultado": "En pantalla sale primero quién lee y después el texto, de a poco.",
+          "comprueba": "Quien preside leyó la cita y el comienzo en la pantalla, y son los que eligió.",
+          "falta": "Las lecturas del día no vienen incluidas: cada comunidad usa su calendario y su traducción. El asistente las busca y dice de dónde salieron."
+        },
+        {
+          "id": "cantos",
+          "nombre": "Poner los cantos",
+          "quien": [
+            "musica",
+            "voluntario"
+          ],
+          "pantalla": "Música",
+          "que": "Sumar los que ya están guardados. Los nuevos se pegan una sola vez y quedan para todas las semanas. Si ya los tienen en otro programa, se traen todos juntos: un archivo de texto por canto, o los de OpenLP.",
+          "toca": "«Sumar a hoy» en un canto guardado, o «Canto nuevo», pegar la letra con un renglón vacío entre estrofas y «Guardar y sumar a hoy». «Traer cantos» muestra cuáles entran antes de guardar nada.",
+          "resultado": "Las letras cortadas por estrofa, en el orden en que se cantan.",
+          "comprueba": "No aparece ningún «Sin letra cargada», y quien dirige la música leyó la letra: es la versión que cantan ellos."
+        },
+        {
+          "id": "permisos",
+          "nombre": "Anotar los permisos de la música",
+          "quien": [
+            "musica",
+            "secretaria"
+          ],
+          "pantalla": "Música",
+          "que": "Ver qué cantos tienen dueño y si la comunidad tiene licencia para cantarlos, mostrarlos y transmitirlos: son tres permisos distintos. También una grabación que suena de fondo tiene dueño.",
+          "toca": "«Editar» en el canto y «Permiso para cantarlo y transmitirlo». «Mostrar la letra en la página», solo con permiso. «La letra se ve solo en la sala, no en la transmisión ni en la página», si no se puede transmitir; al traer muchos, «La letra de todos, solo en la sala». El autor y la licencia salen en el proyector desde «La sala». «Lo que se cantó» da la lista por fecha para el informe: cuenta cada canto que se muestra, en la sala o en las casas, salvo con «Ahora es un ensayo» tildado.",
+          "resultado": "Se sabe antes qué canto puede hacer que la plataforma silencie o corte el video.",
+          "comprueba": "No queda ningún «Sin permiso anotado», o decidieron juntos qué hacer con ese canto."
+        },
+        {
+          "id": "sala",
+          "nombre": "Poner la letra en el proyector",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "La sala",
+          "que": "Conectar el proyector o la tele con su cable y poner la computadora en «Extender». Elegir los colores y el tamaño. Escribir un cartel corto y, si quieren, una imagen para cuando no se canta. Lo elegido queda para todas las celebraciones. Quienes cantan pueden tener su propio monitor.",
+          "toca": "«La sala», «La letra» en el proyector. «Colores», «Tamaño de la letra», «Elegir una imagen». «Para el coro», en el monitor de quienes cantan.",
+          "resultado": "La misma letra que va a la transmisión se ve en la sala, sin cargarla dos veces ni usar otro programa.",
+          "comprueba": "En el proyector se ve el fondo liso, sin botones ni el escritorio de la computadora."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Conectar el canal de la comunidad",
+          "quien": [
+            "voluntario",
+            "secretaria"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Se hace una sola vez, con la cuenta de la comunidad y no con la de una persona. En YouTube hay que pedir antes la habilitación para transmitir en youtube.com/features.",
+          "toca": "«Salir en vivo», «+ YouTube» y «Conectar». También «Conectar» en «El vivo». Se abre el navegador y ahí se acepta.",
+          "resultado": "El programa puede armar los vivos en el canal.",
+          "comprueba": "Al lado de la cuenta se lee el nombre del canal. La primera habilitación de YouTube puede tardar hasta 24 horas: por eso se hace días antes."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Armar el vivo de esta semana",
+          "quien": [
+            "voluntario"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "La primera vez se cargan el nombre, los horarios de siempre y una imagen. Después, cada semana se arma con la fecha que toca. Armarlo no transmite nada.",
+          "toca": "En «El vivo»: «La de todas las semanas», «Sumar otro horario» si hay más de uno, «Elegir una imagen», «Armar el vivo» y «Copiar el enlace». Con «Armarlo solo cada semana» no hace falta volver. Desde «Salir en vivo» se elige otro o se crea uno suelto.",
+          "resultado": "El vivo existe en el canal con la fecha de esta semana y el enlace se puede mandar.",
+          "comprueba": "Dice «El vivo está listo» con el día y la hora. En «Salir en vivo» aparece tildado."
+        },
+        {
+          "id": "privado",
+          "nombre": "Un casamiento, un bautismo o una despedida",
+          "quien": [
+            "voluntario",
+            "familia"
+          ],
+          "pantalla": "El vivo",
+          "que": "Hablar con la familia: quién lo puede ver, si queda grabado y cuánto tiempo. Se arma con enlace privado, en YouTube: Facebook no tiene. La página también se cierra: sin el enlace completo no se ve ni el nombre.",
+          "toca": "«Una fecha única», el nombre, el día y la hora. En «Quién puede verlo», «Solo con el enlace». «Armar el vivo» y «Copiar el enlace». En «Quién la puede abrir», «Solo quien recibe el enlace».",
+          "resultado": "Un vivo que no aparece en el canal, y la familia tiene el enlace.",
+          "comprueba": "El enlace abre en otro celular, y el vivo no se ve entrando al canal."
+        },
+        {
+          "id": "pagina",
+          "nombre": "Cargar los avisos y los horarios",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "El vivo",
+          "que": "Poner al día la página que siguen desde su casa: avisos, próximas celebraciones, dirección y cómo colaborar.",
+          "toca": "«Sumar» en cada lista. Al salir de un campo queda guardado. «Copiar el enlace» o «Mostrar el QR» para la cartelera.",
+          "resultado": "Una sola página con el vivo, lo que se canta, los avisos y los horarios.",
+          "comprueba": "«Verla» la abre en el navegador con lo que se cargó."
+        },
+        {
+          "id": "direccion_fija",
+          "nombre": "Dejar fija la dirección de internet",
+          "quien": [
+            "secretaria",
+            "voluntario"
+          ],
+          "pantalla": "El vivo",
+          "que": "Elegir una dirección propia antes de mandar el primer enlace o imprimir el primer código. Sin eso, el enlace de afuera se corta a la hora y el siguiente es otro. La página se ve mientras el programa está abierto: para que los avisos y los horarios queden toda la semana, se guarda en una carpeta y se sube al sitio de la comunidad.",
+          "toca": "«Avanzado…», Configuración, «Acceso desde internet»: cargar la cuenta de Pinggy y elegir la dirección. Para dejarla siempre: «Guardar la página para subirla».",
+          "resultado": "El enlace que se manda hoy es el mismo la semana que viene.",
+          "comprueba": "Cerrar y volver a abrir el programa: el enlace es el mismo y se abre en un teléfono sin el wifi del lugar."
+        },
+        {
+          "id": "acompanar",
+          "nombre": "Acompañar a quien la sigue desde su casa",
+          "quien": [
+            "secretaria",
+            "lejos"
+          ],
+          "pantalla": "El vivo",
+          "que": "Llamar a quien está enfermo o vive lejos y abrir juntos el enlace una vez. Después lo guarda y entra solo: con la dirección fija, es el mismo todas las semanas. Se ve mientras el programa está abierto.",
+          "toca": "«Copiar el enlace» de la página y mandarlo por mensaje. En la página, «A+» agranda la letra. Queda así en ese celular. Para quien mira el video, la letra va junto con él. Quien está en la sala toca «Estoy en el lugar: no esperar».",
+          "resultado": "Quien no puede ir sabe por dónde entrar antes de que empiece.",
+          "comprueba": "La persona contó qué dice la página, sin que se lo lean."
+        },
+        {
+          "id": "relevo",
+          "nombre": "Dejar todo listo para el reemplazante",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Probar",
+          "que": "Escribir a quién llamar. Mostrarle una vez dónde se enchufa y por dónde se prende. El resto está en la lista.",
+          "toca": "«Probar», abajo de todo: «A quién llamar».",
+          "resultado": "Quien venga puede hacerlo sin ayuda.",
+          "comprueba": "El reemplazante contó en voz alta la lista, sin preguntar."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "La hora antes",
+      "pasos": [
+        {
+          "id": "lista",
+          "nombre": "Seguir la lista de antes de empezar",
+          "quien": [
+            "reemplazo",
+            "voluntario"
+          ],
+          "pantalla": "Probar",
+          "que": "Ir de arriba abajo. Lo del círculo lo revisa el programa; lo del cuadrado se tilda a mano. Cada punto dice qué hacer si falla.",
+          "toca": "«Probar» y cada cuadrado de la lista.",
+          "resultado": "No queda nada para adivinar cuando empieza.",
+          "comprueba": "Arriba dice «Está todo. Podés empezar.»."
+        },
+        {
+          "id": "sonido",
+          "nombre": "Probar el sonido mientras ensaya el coro",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "Probar",
+          "que": "Escuchar a quien preside, a quien lee y al coro, uno por vez. El coro ensayando es la prueba: después no hay otra.",
+          "toca": "En «Sonido», la barra de cada micrófono. Que suba y no llegue al rojo.",
+          "resultado": "Se entiende lo que se lee y el canto no satura.",
+          "comprueba": "Con auriculares se entiende cada palabra."
+        },
+        {
+          "id": "camaras",
+          "nombre": "Acomodar las dos cámaras",
+          "quien": [
+            "voluntario"
+          ],
+          "pantalla": "Probar",
+          "que": "Una bien abierta, que sirva siempre, y otra más cerca. Preguntar a quién no mostrar.",
+          "toca": "Tocar cada una en «Escenas» y mirar «Lo que se ve».",
+          "resultado": "Dos tomas quietas y una a la que volver cuando hay duda.",
+          "comprueba": "Cada escena muestra la cámara que dice, sin nadie de los que pidieron no salir."
+        },
+        {
+          "id": "caras",
+          "nombre": "Tapar las caras, si alguien no puede salir",
+          "quien": [
+            "voluntario",
+            "familia"
+          ],
+          "pantalla": "El vivo",
+          "que": "Si hay chicos sin permiso, o alguien que pidió no aparecer y no alcanza con elegir la cámara, el programa tapa todas las caras en la transmisión. Dejar sin tapar solo una cámara que muestre siempre a quien preside. Ayuda, pero se le puede escapar una cara lejana o de costado: no reemplaza el permiso.",
+          "toca": "En «El vivo», «Tapar las caras en la transmisión» y «Ver cómo queda y elegir cámaras». Si el video de la grabación se va a compartir, «Taparlas también en la grabación».",
+          "resultado": "La celebración se transmite sin mostrar a quien no quiere.",
+          "comprueba": "En «Así se ve afuera» las caras salen tapadas. En la sala y en la computadora se ven igual que siempre."
+        },
+        {
+          "id": "ultimo_cambio",
+          "nombre": "Confirmar los cambios de último momento",
+          "quien": [
+            "preside",
+            "voluntario"
+          ],
+          "pantalla": "Música",
+          "que": "Preguntarle a quien preside si cambió algo: una lectura, quien lee, un canto menos.",
+          "toca": "«Editar» para cambiar, «✕» para quitar, las flechas para mover.",
+          "resultado": "El orden de la pantalla es el que va a pasar.",
+          "comprueba": "Quien preside lo confirmó."
+        },
+        {
+          "id": "sala_prueba",
+          "nombre": "Leer la letra desde el fondo de la sala",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "La sala",
+          "que": "Prender el proyector, pasar una estrofa y caminar hasta el fondo. Mirarla con las luces como van a estar. Mientras la gente entra, puede verse el orden de hoy.",
+          "toca": "El botón grande para pasar una estrofa, y «Volver al principio» en «Música». Para la espera, «El orden de hoy» en el proyector.",
+          "resultado": "Se puede cantar desde cualquier lugar, y quien llega sabe qué se va a cantar.",
+          "comprueba": "Desde el fondo se lee sin esfuerzo. Si no, agrandar la letra o elegir «Blanco sobre negro»."
+        },
+        {
+          "id": "transmision_prueba",
+          "nombre": "Probar antes de que haya público",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Mirar que el vivo sea el de hoy y que haya internet, por cable si se puede. Grabar un minuto del ensayo y escucharlo. Si se prueban las letras, con «Ahora es un ensayo» tildado en «Música», y destildarlo al terminar.",
+          "toca": "«Salir en vivo» para ver adónde sale, y «Grabar» para el minuto de prueba.",
+          "resultado": "Imagen, sonido y vivo correctos antes de salir.",
+          "comprueba": "La grabación se ve y se oye bien, y está tildado solo el vivo de hoy."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Empezar la señal con la placa de espera",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Diez minutos antes. Quien la sigue desde su casa entra y ve que está en el lugar correcto. La placa tapa la imagen y el sonido: lo que se habla antes no se oye.",
+          "toca": "«Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal».",
+          "resultado": "El vivo está abierto y muestra «Ya empezamos».",
+          "comprueba": "En el celular se ve la placa y no se oye nada. Llega con unos segundos de atraso: es normal."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "transmision_aire",
+          "nombre": "Empezar de verdad",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Cuando quien preside se acerca: la cámara más abierta, micrófonos abiertos y sacar la placa. Tiene que quedar grabando.",
+          "toca": "«Salir en vivo» y «Empezar de verdad».",
+          "resultado": "En las casas se ve y se oye desde la primera palabra.",
+          "comprueba": "Arriba, el botón cuenta el tiempo en rojo y el de al lado dice que graba. En el celular, con auriculares, se oye."
+        },
+        {
+          "id": "letras",
+          "nombre": "Pasar las letras",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Mostrar la estrofa un instante antes de que se cante. Al terminar el canto, el mismo botón limpia la pantalla: nunca salta solo al canto siguiente.",
+          "toca": "El botón grande, abajo a la derecha, que dice qué viene: «Sigue la letra», «Sacar la letra» o «Sigue:» y el nombre de lo próximo. También la barra espaciadora o un pasador de láminas. «Anterior» vuelve y «Deshacer» corrige un toque de más.",
+          "resultado": "Todos pueden cantar sin buscar el papel.",
+          "comprueba": "La estrofa que se ve queda marcada en la lista. Si en las casas no aparece, un aviso amarillo dice por qué."
+        },
+        {
+          "id": "leer",
+          "nombre": "Acompañar una lectura",
+          "quien": [
+            "lector",
+            "voluntario"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Primero sale quién lee y la cita, con la cámara en esa persona. Después el texto, de a unas frases, al ritmo de quien lee.",
+          "toca": "El botón grande, una vez por parte.",
+          "resultado": "Se puede leer y escuchar a la vez.",
+          "comprueba": "El texto en pantalla no se adelanta a la voz."
+        },
+        {
+          "id": "silencio",
+          "nombre": "Cuidar un silencio",
+          "quien": [
+            "voluntario",
+            "reemplazo",
+            "preside"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Cámara quieta, pantalla limpia y las manos lejos del teclado. Antes de empezar, el celular en silencio y la computadora en «No molestar»: el programa solo calla sus propios avisos. El silencio lo termina quien preside, no el programa.",
+          "toca": "«Silencio». Para terminarlo, el mismo botón. Un silencio marcado en el orden empieza al llegar.",
+          "resultado": "No aparece nada en pantalla y los avisos del programa no suenan.",
+          "comprueba": "El botón queda lleno y dice «En silencio». El botón grande no hace nada hasta terminarlo, aunque se toque sin querer."
+        },
+        {
+          "id": "tapar",
+          "nombre": "Tapar una parte que no se transmite",
+          "quien": [
+            "voluntario",
+            "preside",
+            "familia"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Si la familia o quien preside pidió que un rato no salga, se tapan la imagen y el sonido para las casas. En la sala todo sigue igual, también el proyector. Esa parte tampoco queda en la grabación.",
+          "toca": "En «En las casas», «Tapar un rato» y, al terminar, «Volver a mostrar». Lo marcado «No se transmite» se tapa solo al llegar; mostrar de nuevo lo decide siempre una persona.",
+          "resultado": "Nadie ve ni oye desde afuera lo que se pidió cuidar.",
+          "comprueba": "Dice «No se ve ni se oye» y en el celular no hay imagen ni sonido."
+        },
+        {
+          "id": "marcar",
+          "nombre": "Marcar un momento para la familia",
+          "quien": [
+            "voluntario",
+            "familia"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Tocar al empezar los votos, el bautismo o lo que la familia va a querer, y otra vez al terminar. Tiene que estar grabando. Si te olvidaste, después se escribe el minuto a mano.",
+          "toca": "En «En las casas», «Marcar este momento» y «Terminó este momento».",
+          "resultado": "El video de ese momento se separa en un minuto.",
+          "comprueba": "Abajo del botón dice «Se está marcando» y el nombre."
+        },
+        {
+          "id": "proyector_mando",
+          "nombre": "Cambiar lo que muestra el proyector",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Cuando empieza la celebración, pasar del orden de hoy a la letra. En el mensaje, dejar el cartel, la imagen de la comunidad o la pantalla en negro. La próxima estrofa vuelve sola.",
+          "toca": "En «El proyector»: «La letra», «El orden de hoy», «El cartel» o «Negro».",
+          "resultado": "La pared acompaña y no distrae.",
+          "comprueba": "Arriba de los botones dice qué está mostrando."
+        },
+        {
+          "id": "camaras_vivo",
+          "nombre": "Cambiar de cámara despacio",
+          "quien": [
+            "voluntario"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Pocas veces y en un cambio de momento. Nunca de cerca a quien llora, a quien reza ni a un chico.",
+          "toca": "La escena, abajo del programa.",
+          "resultado": "Una transmisión que no distrae.",
+          "comprueba": "«Se ve» dice, arriba, la escena que elegiste."
+        },
+        {
+          "id": "seguir_casa",
+          "nombre": "Seguirla desde casa",
+          "quien": [
+            "lejos"
+          ],
+          "pantalla": "El vivo",
+          "que": "Abrir el enlace, sin instalar nada ni tener cuenta. Agrandar la letra si hace falta y seguir lo que se lee y se canta.",
+          "toca": "El enlace que llegó por mensaje, o el QR.",
+          "resultado": "Quien está enfermo o lejos reza a la par.",
+          "comprueba": "En la página se ve el video y, abajo, el momento en que van."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Mirar que siga saliendo",
+          "quien": [
+            "voluntario"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Entre un momento y otro, nunca en un silencio: mirar el color del botón de arriba y el celular.",
+          "toca": "El botón «En vivo», que muestra cómo va cada lugar.",
+          "resultado": "Un problema se ve antes de que llame alguien.",
+          "comprueba": "El botón está rojo, no amarillo."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "Si algo se complica",
+      "pasos": [
+        {
+          "id": "repiten",
+          "nombre": "Repiten una estrofa sin avisar",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Cantan otra vez lo mismo, o se saltean una estrofa.",
+          "que": "Volver a ella con un toque y seguir. Si vuelven al estribillo, después el programa sigue en la estrofa que tocaba. Si te perdiste, sacá la letra: es mejor que una equivocada.",
+          "toca": "«Repetir estrofa», «Estribillo», o la estrofa en la lista. «Quitar la letra» si hay duda.",
+          "resultado": "La letra vuelve a ir con el canto.",
+          "comprueba": "Lo marcado en la lista es lo que se está cantando."
+        },
+        {
+          "id": "otra_lectura",
+          "nombre": "Cambian una lectura o un canto en el momento",
+          "quien": [
+            "preside",
+            "voluntario"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Empiezan un canto que no estaba, o quien lee trae otro texto.",
+          "que": "Un canto guardado se encuentra con tres letras y queda listo para el botón grande. Una lectura, no: dejar la pantalla limpia y la cámara en quien lee, que se escucha igual. Después seguir con lo que venga, tocándolo en la lista.",
+          "toca": "«Buscar un canto guardado» y Enter, o «Que siga este». Con una lectura, «Quitar la letra» y, después, la parte que sigue en la lista.",
+          "resultado": "La celebración no espera al programa.",
+          "comprueba": "En pantalla no queda el texto que ya no va."
+        },
+        {
+          "id": "silencio_inesperado",
+          "nombre": "Un silencio que nadie avisó",
+          "quien": [
+            "reemplazo",
+            "voluntario"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Todos callan y no sabés por qué.",
+          "que": "Tocar «Silencio» y nada más. No cambiar de cámara ni arreglar otra cosa hasta que vuelvan a hablar.",
+          "toca": "«Silencio».",
+          "resultado": "Nada lo interrumpe.",
+          "comprueba": "El botón dice «En silencio»."
+        },
+        {
+          "id": "sin_sonido",
+          "nombre": "Se ve pero no se oye",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Alguien escribe que no escucha.",
+          "que": "Mirar si se mueve la barra del micrófono. Si no se mueve, es el micrófono: pila o cable. Si se mueve, está callado en «Sonido» o el celular está en silencio.",
+          "toca": "En «Sonido», a la izquierda: si dice «Silenciado: abrir», tocarlo.",
+          "resultado": "Vuelve el sonido sin cortar el vivo.",
+          "comprueba": "En el celular, con auriculares, se entiende."
+        },
+        {
+          "id": "sin_camara",
+          "nombre": "Una cámara se queda sin imagen",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "La imagen queda negra o congelada.",
+          "que": "Pasar a la otra y quedarse ahí. Arreglar la que falló en un canto, no en una oración.",
+          "toca": "La escena de la otra cámara. Después, el cable y el botón de encendido de la que falló.",
+          "resultado": "La transmisión sigue con una sola cámara.",
+          "comprueba": "En «Lo que se ve» hay imagen."
+        },
+        {
+          "id": "proyector",
+          "nombre": "El proyector no muestra la letra",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "La sala",
+          "cuando": "En la pared aparece el escritorio, o nada, y en la transmisión la letra se ve bien.",
+          "que": "No tocar las letras: siguen andando. Mirar el cable y que el proyector esté en esa entrada. Si muestra lo mismo que la computadora, pasar de «Duplicar» a «Extender». Hacerlo en una lectura, no en un silencio.",
+          "toca": "«Preparar», «La sala» y «La letra» en el proyector.",
+          "resultado": "La letra vuelve donde iba. Mientras tanto, quien dirige la música puede decir el verso antes de cantarlo.",
+          "comprueba": "En la pared se ve la misma estrofa que en «Letras y lecturas»."
+        },
+        {
+          "id": "transmision_corte",
+          "nombre": "Se corta la transmisión",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Salir en vivo",
+          "cuando": "El botón «En vivo» se pone amarillo y dice «Reconectando», o avisan que no se ve.",
+          "que": "No cortar ni volver a empezar: el programa se conecta solo y la grabación sigue en la computadora. Revisar el cable. Si pasan unos minutos, usar el internet del celular y avisar por el grupo de la comunidad.",
+          "toca": "Nada al principio. Si hay que explicar, la placa «Dificultades técnicas» en «Salir en vivo».",
+          "resultado": "Vuelve en el mismo enlace, y la celebración queda completa en la grabación.",
+          "comprueba": "El botón vuelve a rojo y en el celular se ve otra vez."
+        },
+        {
+          "id": "musica_cortada",
+          "nombre": "La plataforma silencia o corta por la música",
+          "quien": [
+            "voluntario",
+            "musica"
+          ],
+          "pantalla": "Salir en vivo",
+          "cuando": "En el celular no se oye un canto, o dice que el video no está disponible, y acá todo parece normal.",
+          "que": "El programa no puede saberlo: se ve en YouTube Studio o en el celular. Si silencia un canto, seguir. Si corta el vivo, seguir grabando y subir el video después sin ese canto. No abrir otro vivo con la misma música.",
+          "toca": "El celular. En YouTube Studio, «Derechos de autor».",
+          "resultado": "La celebración queda grabada aunque la plataforma la corte.",
+          "comprueba": "Arriba sigue diciendo que graba."
+        },
+        {
+          "id": "otra_ventana",
+          "nombre": "Tocaste algo y no sabés qué pasó",
+          "quien": [
+            "reemplazo"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Apareció algo que no esperabas.",
+          "que": "Respirar: nada de lo que hay en esta pantalla borra la celebración. Volver a la cámara más abierta y tocar «Silencio» para limpiar la pantalla. Después, llamar a quien figura en «Probar».",
+          "toca": "La primera escena de abajo («Al frente», «Altar», «Banda» o como se llame la más abierta) y «Silencio».",
+          "resultado": "En las casas se ve la toma abierta, sin nada raro.",
+          "comprueba": "En «Lo que se ve» está esa cámara, limpia."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "El cierre",
+      "pasos": [
+        {
+          "id": "transmision_fin",
+          "nombre": "Despedir y terminar el vivo",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Dejar que termine el último canto. Tapar la imagen y el sonido antes que nada: la gente se queda conversando. Recién ahí terminar el vivo y, al final, la grabación.",
+          "toca": "«Ir a «Terminar»», que aparece en el botón grande cuando se acaba el orden, o «Preparar» y «Terminar». Los pasos en orden: «Tapar», «Terminar el vivo» y «Dejar de grabar». También se puede terminar desde «Salir en vivo».",
+          "resultado": "El vivo cerrado, la grabación guardada y ninguna conversación publicada.",
+          "comprueba": "Dice «Ya no sale nada», y el celular muestra que terminó. La imagen y el sonido vuelven solos para la próxima."
+        },
+        {
+          "id": "guardar",
+          "nombre": "Comprobar la grabación y dejar todo como estaba",
+          "quien": [
+            "voluntario",
+            "reemplazo"
+          ],
+          "pantalla": "Terminar",
+          "que": "Abrir el video y mirar el principio y el final. Apagar el proyector antes de cerrar el programa. Dejar pilas cargando, cables en su lugar y una línea para el próximo si algo anduvo mal.",
+          "toca": "«Terminar» y, en «Mirar la grabación», «Abrir la carpeta».",
+          "resultado": "La copia propia está sana antes de apagar.",
+          "comprueba": "El video se abre, se oye y dura lo que duró la celebración."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Días después",
+      "pasos": [
+        {
+          "id": "transmision_revisar",
+          "nombre": "Revisar lo que quedó publicado",
+          "quien": [
+            "voluntario",
+            "secretaria"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Abrir el video en el canal: quién lo puede ver, si hay un aviso por la música y si quedó una conversación al principio o al final.",
+          "toca": "El enlace del vivo, en el navegador. Los avisos por música están en YouTube Studio.",
+          "resultado": "El video queda como corresponde, o se retira.",
+          "comprueba": "El enlace se abre desde otra cuenta. Uno privado no aparece en el canal."
+        },
+        {
+          "id": "video_familia",
+          "nombre": "Darle el video a la familia",
+          "quien": [
+            "familia",
+            "voluntario"
+          ],
+          "pantalla": "Terminar",
+          "que": "Mandar el enlace a quien lo pidió. Si quieren guardarlo, pasarles el archivo: en un pendrive o, si no entra en un mensaje, subido a YouTube como «No listado». Antes, mirar que no se vea a nadie que pidió no salir. Preguntar si lo dejan publicado y hasta cuándo.",
+          "toca": "En «Terminar», «Copiar el enlace». Para los votos o el bautismo solos: «Elegir el momento», corregir el minuto en que empieza y termina, «Separar» y «Mostrar el video». Si nadie lo marcó, «Otro momento».",
+          "resultado": "La familia lo tiene, y queda publicado solo lo que ella quiere.",
+          "comprueba": "El video del momento se abre y no le falta el principio. La familia contestó que lo pudo abrir."
+        },
+        {
+          "id": "sumar_grabada",
+          "nombre": "Sumarla a la página",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Terminar",
+          "que": "Agregar el video a las celebraciones para volver a ver, sacar los avisos viejos y cargar las próximas fechas. Un casamiento o una despedida no va acá.",
+          "toca": "En «Página para compartir», «Celebraciones para volver a ver»: ya trae el nombre, el día y el enlace. «Sumar». Si la página está subida a un sitio, volver a «Guardar la página para subirla».",
+          "resultado": "Quien no pudo conectarse la encuentra en la página, mientras el programa está abierto o si la subieron a un sitio.",
+          "comprueba": "En la página aparece con su fecha y se abre."
+        },
+        {
+          "id": "aprender",
+          "nombre": "Guardar lo aprendido",
+          "quien": [
+            "voluntario",
+            "reemplazo",
+            "musica"
+          ],
+          "pantalla": "Preparar",
+          "que": "Hablar cinco minutos: qué estrofa faltó, dónde hubo un silencio sin marcar, qué costó. Corregirlo ahora, en el proyecto que se va a repetir.",
+          "toca": "«Preparar» y «Repetir y abrir», para la semana que viene. «Editar» en el canto que tenía un error.",
+          "resultado": "La semana que viene empieza mejor que esta.",
+          "comprueba": "El proyecto nuevo ya tiene la fecha y las correcciones."
+        }
+      ]
+    }
+  ]
+}

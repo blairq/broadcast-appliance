@@ -33,12 +33,12 @@ Item {
         Layout.fillWidth: true
         implicitHeight: 44
         radius: 10
-        color: prendida ? Qt.rgba(tono.r, tono.g, tono.b, 0.22) : Qt.rgba(1, 1, 1, 0.05)
-        border.color: prendida ? Qt.rgba(tono.r, tono.g, tono.b, 0.6) : Qt.rgba(1, 1, 1, 0.08)
+        color: prendida ? Qt.rgba(tono.r, tono.g, tono.b, 0.22) : Theme.velo(0.05)
+        border.color: prendida ? Qt.rgba(tono.r, tono.g, tono.b, 0.6) : Theme.velo(0.08)
         RowLayout {
             anchors { fill: parent; leftMargin: 10; rightMargin: 6 }
             spacing: 8
-            Rectangle { id: luz; width: 9; height: 9; radius: 5; color: f.prendida ? f.tono : Qt.rgba(1, 1, 1, 0.2)
+            Rectangle { id: luz; width: 9; height: 9; radius: 5; color: f.prendida ? f.tono : Theme.velo(0.2)
                         opacity: lateLuz.valor
                         Latido { id: lateLuz; running: f.prendida && luz.visible } }
             ColumnLayout {
@@ -68,13 +68,13 @@ Item {
             Rectangle {
                 Layout.fillWidth: true; Layout.preferredWidth: 1
                 implicitHeight: 42; radius: 10
-                color: t.placa.ftb ? "#000000" : Qt.rgba(1, 0.42, 0.17, 0.85)
+                color: t.placa.ftb ? "#000000" : Qt.alpha(Theme.accent, 0.85)
                 border.color: t.placa.ftb ? Theme.live : "transparent"
                 ColumnLayout {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 8; topMargin: 4; bottomMargin: 4 }
                     spacing: 0
                     Text { text: t.placa.ftb ? qsTr("AL AIRE · EN NEGRO") : t.placa.placa ? qsTr("AL AIRE · CON PLACA") : qsTr("AL AIRE")
-                           color: Qt.rgba(1, 1, 1, 0.8); font { family: Theme.font; pixelSize: 10; weight: Font.DemiBold; letterSpacing: 1 } }
+                           color: Theme.velo(0.8); font { family: Theme.font; pixelSize: 10; weight: Font.DemiBold; letterSpacing: 1 } }
                     Text { Layout.fillWidth: true; text: Studio.currentScene || "—"; color: Theme.text; elide: Text.ElideRight
                            font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
                 }
@@ -86,7 +86,7 @@ Item {
                 ColumnLayout {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 8; topMargin: 4; bottomMargin: 4 }
                     spacing: 0
-                    Text { text: qsTr("ARMADA"); color: Qt.rgba(1, 1, 1, 0.75); font { family: Theme.font; pixelSize: 10; weight: Font.DemiBold; letterSpacing: 1 } }
+                    Text { text: qsTr("ARMADA"); color: Theme.velo(0.75); font { family: Theme.font; pixelSize: 10; weight: Font.DemiBold; letterSpacing: 1 } }
                     Text { Layout.fillWidth: true; text: Studio.escenaArmada || qsTr("nada"); elide: Text.ElideRight
                            color: Studio.escenaArmada !== "" ? Theme.text : Theme.textFaint
                            font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold } }
@@ -111,8 +111,8 @@ Item {
                      : t.aire.transmitiendo ? Studio.aire.streamKbps + " kbps" : (Studio.streamServer || qsTr("sin servidor configurado"))
             prendida: !!t.aire.transmitiendo
             tono: Theme.live
-            accion: !t.porOmision ? "" : t.aire.transmitiendo ? qsTr("Cortar") : qsTr("Salir al aire")
-            onTocar: t.aire.transmitiendo ? ApplicationWindow.window.confirmStopStream() : ApplicationWindow.window.openStreamDialog()
+            accion: !t.porOmision ? "" : t.aire.transmitiendo ? qsTr("En vivo…") : qsTr("Salir al aire")
+            onTocar: ApplicationWindow.window.openStreamDialog()
         }
         Fila {
             id: filaGrabacion

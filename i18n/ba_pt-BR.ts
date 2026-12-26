@@ -52004,6 +52004,16 @@ Dados (de %2): %3</translation>
         <translation>Driver em quarentena: %1</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>macOS pide permiso para el micrófono</source>
+        <translation>O macOS está pedindo permissão para usar o microfone</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Contestá el aviso de macOS, que puede estar detrás de esta ventana. Hasta entonces no se conectan los micrófonos ni las demás entradas de audio.</source>
+        <translation>Responda ao aviso do macOS, que pode estar atrás desta janela. Até lá, os microfones e as outras entradas de áudio não se conectam.</translation>
+    </message>
+    <message>
         <location line="+3"/>
         <source>%1. No se vuelve a cargar solo; «Probar de nuevo» en Dispositivos y equipos → Drivers.</source>
         <translation>%1. Não volta a ser carregado sozinho; “Testar de novo” em Dispositivos e equipamentos → Drivers.</translation>
@@ -55387,8 +55397,8 @@ Dados (de %2): %3</translation>
     </message>
     <message>
         <location line="+7"/>
-        <source>Generada por Broadcast Appliance el %1.</source>
-        <translation>Gerada pelo Broadcast Appliance em %1.</translation>
+        <source>Generada por %1 el %2.</source>
+        <translation>Gerada pelo %1 em %2.</translation>
     </message>
     <message>
         <location filename="../src/app/evento/Corrida.cpp" line="+970"/>
@@ -56781,8 +56791,8 @@ Dados (de %2): %3</translation>
     </message>
     <message>
         <location line="+83"/>
-        <source>registro: atención remota %1 («%2») conectada desde %3</source>
-        <translation>credenciamento: atendimento remoto %1 (“%2”) conectado de %3</translation>
+        <source>registro: atención remota %1 conectada desde %2</source>
+        <translation>credenciamento: atendimento remoto %1 conectado de %2</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -57256,8 +57266,8 @@ Dados (de %2): %3</translation>
     </message>
     <message>
         <location line="+31"/>
-        <source>ws: &apos;%1&apos; entro a la conferencia (%2)</source>
-        <translation>ws: &apos;%1&apos; entrou na conferência (%2)</translation>
+        <source>ws: alguien entro a la conferencia (%1)</source>
+        <translation>ws: alguém entrou na conferência (%1)</translation>
     </message>
     <message>
         <location line="+128"/>
@@ -57376,8 +57386,8 @@ Dados (de %2): %3</translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>auth: PIN de la conferencia nuevo del día: %1</source>
-        <translation>auth: novo PIN da conferência do dia: %1</translation>
+        <source>auth: PIN de la conferencia nuevo del día</source>
+        <translation>auth: novo PIN da conferência do dia</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -81009,8 +81019,8 @@ Fechar uma aba levada para fora não perde nada: a página continua na janela pr
     </message>
     <message>
         <location line="+4"/>
-        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas.</source>
-        <translation>O catálogo de módulos de vídeo do GStreamer que o programa traz, com sua documentação em espanhol (para que servem e como são usados ao vivo). Sem argumentos: um resumo por categoria. `buscar`: por palavra (em espanhol ou em inglês, no nome, no título ou na descrição). `categoria`: os de uma. `elemento`: um só com tudo (classe, licença, pacote) e suas propriedades. `tarjeta` diz se vai como cartão de filtro (video_tarjeta_agregar tipo gst); `mezcla`, se junta várias entradas (`entradas`: seus templates de pads, sob demanda ou fixos): vai como Mixagem do GStreamer do estúdio (video_tarjeta_agregar tipo mezcla com `elemento`). Os demais são fontes ou saídas.</translation>
+        <source>El catálogo de módulos de video de GStreamer que trae el programa, con su documentación en castellano (para qué sirven y cómo se usan en vivo). Sin argumentos: un resumen por categoría. `buscar`: por palabra (en castellano o en inglés, en el nombre, el título o la descripción). `categoria`: los de una. `elemento`: uno solo con todo (clase, licencia, paquete) y sus propiedades. `tarjeta` dice si va como tarjeta de filtro (video_tarjeta_agregar tipo gst); `mezcla`, si junta varias entradas (`entradas`: sus plantillas de pads, a pedido o fijas): va como Mezcla de GStreamer del estudio (video_tarjeta_agregar tipo mezcla con `elemento`). Los demás son fuentes o salidas. `todos`: busca en TODO GStreamer, no solo en video (voz a texto y texto a voz en la nube, WebRTC, WHIP, SRT, QUIC, HLS, contenedores…), para usarlo en un pipeline; sin `buscar`, lista los que se cargan recién cuando se piden.</source>
+        <translation>O catálogo de módulos de vídeo do GStreamer que o programa traz, com sua documentação em espanhol (para que servem e como são usados ao vivo). Sem argumentos: um resumo por categoria. `buscar`: por palavra (em espanhol ou em inglês, no nome, no título ou na descrição). `categoria`: os de uma. `elemento`: um só com tudo (classe, licença, pacote) e suas propriedades. `tarjeta` diz se vai como cartão de filtro (video_tarjeta_agregar tipo gst); `mezcla`, se junta várias entradas (`entradas`: seus templates de pads, sob demanda ou fixos): vai como Mixagem do GStreamer do estúdio (video_tarjeta_agregar tipo mezcla com `elemento`). Os demais são fontes ou saídas. `todos`: busca em TODO o GStreamer, não só em vídeo (voz para texto e texto para voz na nuvem, WebRTC, WHIP, SRT, QUIC, HLS, contêineres…), para usar em um pipeline; sem `buscar`, lista os que só são carregados quando alguém os pede.</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -81021,6 +81031,10 @@ Fechar uma aba levada para fora não perde nada: a página continua na janela pr
         <location line="+1"/>
         <source>solo los de varias entradas (van como mezcla)</source>
         <translation>só os de várias entradas (vão como mixagem)</translation>
+    </message>
+    <message>
+        <source>cualquier elemento de GStreamer, no solo los de video</source>
+        <translation>qualquer elemento do GStreamer, não só os de vídeo</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -90785,6 +90799,16 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>a janela de “%1”: aguardando que seja aberta</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>macOS pide permiso para el micrófono o la cámara: se espera a que lo contestes</source>
+        <translation>O macOS está pedindo permissão para usar o microfone ou a câmera: aguardando sua resposta</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Contestá el permiso de macOS para el micrófono o la cámara</source>
+        <translation>Responda ao pedido de permissão do macOS para o microfone ou a câmera</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>%1: apareció el dispositivo, se conecta</source>
         <translation>%1: o dispositivo apareceu, conectando</translation>
@@ -91325,6 +91349,14 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <location line="+95"/>
         <source>no está el elemento «%1» (filtro %2): pasa sin él</source>
         <translation>o elemento “%1” não existe (filtro %2): passa sem ele</translation>
+    </message>
+    <message>
+        <source>GStreamer: el plugin «%1» no se pudo cargar: %2</source>
+        <translation>GStreamer: não foi possível carregar o plugin «%1»: %2</translation>
+    </message>
+    <message>
+        <source>GStreamer: plugin «%1» cargado a pedido (%2 ms)</source>
+        <translation>GStreamer: plugin «%1» carregado sob demanda (%2 ms)</translation>
     </message>
     <message>
         <location line="+35"/>

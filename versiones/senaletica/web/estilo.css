@@ -1,0 +1,29 @@
+/* La carta: se lee parado, con una mano y a veces al sol. Una columna, los precios alineados a la derecha. */
+body { max-width: 760px; margin: 0 auto; font-size: 18px; }
+.carta-cabeza { padding: 34px var(--lado) 18px; }
+.carta-cabeza h1 { font-size: clamp(2.1rem, 9vw, 3.4rem); }
+.corte { margin-top: 10px; font-weight: 700; }
+.avisos-locales p { max-width: none; background: var(--p); color: var(--sp); padding: 14px var(--lado); font-weight: 700; }
+.avisos-locales p + p { border-top: 1px solid currentColor; }
+.avisos-locales p.urgente { background: var(--a); color: var(--sa); }
+.turno > div { display: flex; align-items: center; gap: 18px; background: var(--p); color: var(--sp); margin: 0 var(--lado) 18px; padding: 16px 20px; border-radius: var(--r); }
+.turno b { font: 700 3.2rem/1 "Titulo", system-ui, sans-serif; white-space: nowrap; }
+.turno span { display: flex; flex-direction: column; }
+.turno strong { font-size: 1.2rem; }
+.indice > div { display: flex; }
+main > div section { padding: 30px var(--lado) 6px; }
+main > section { padding: 40px var(--lado) 10px; }
+.lista-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; border-bottom: 3px solid var(--k); padding-bottom: 8px; }
+.lista-cabeza h2 { margin: 0; font-size: 1.8rem; }
+.lista-cabeza p { color: var(--t2); font-size: 16px; }
+.renglones li { display: flex; justify-content: space-between; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--l); }
+.renglones b, .renglones small { display: block; }
+.renglones small { color: var(--t2); font-size: 16px; }
+.valor { text-align: right; white-space: nowrap; font-weight: 700; }
+.valor s { display: block; font-weight: 400; font-size: 16px; color: var(--t2); }
+.destacado .valor { background: var(--a); color: var(--sa); border-radius: 6px; padding: 2px 10px; }
+.destacado .valor s { color: inherit; }
+.agotado.destacado .valor { background: none; color: var(--t2); }
+.agotado b { text-decoration: line-through; font-weight: 400; }
+.agotado .valor { font-weight: 400; color: var(--t2); }
+.vacia { padding: 30px var(--lado); }

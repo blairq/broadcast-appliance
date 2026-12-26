@@ -55,11 +55,11 @@ Item {
     function onEn(cr, b) { const c = cr ? cr[b] : undefined; return !!(c && c.activo) }
     function colorBus(c) {
         if (!c) return Theme.accent
-        if (c.tipo === "pista") return c.indice === 0 ? "#ef4444" : "#f59e0b"
-        if (c.tipo === "salida") return "#a78bfa"
-        if (c.tipo === "escucha") return "#22c55e"
-        if (c.tipo === "fisica") return "#38bdf8"
-        return "#14b8a6"
+        if (c.tipo === "pista") return c.indice === 0 ? Theme.canalPrograma : Theme.canalPista
+        if (c.tipo === "salida") return Theme.canalSalida
+        if (c.tipo === "escucha") return Theme.canalEscucha
+        if (c.tipo === "fisica") return Theme.canalEquipo
+        return Theme.canalEntrada
     }
     // Índices de las columnas (una vez por cambio de las columnas): cada cruce los lee en O(1).
     readonly property var idxColDe: { const r = {}; for (let i = 0; i < cols.length; ++i) r[cols[i].id] = i; return r }
@@ -107,8 +107,8 @@ Item {
                 // En ventanas angostas la leyenda se esconde antes que pisar los botones.
                 visible: mx.width > 1150
                 Repeater {
-                    model: [ { c: "#ef4444", t: qsTr("programa") }, { c: "#f59e0b", t: qsTr("pistas (nativo, sin retardo)") },
-                             { c: "#a78bfa", t: qsTr("salida virtual") }, { c: "#14b8a6", t: qsTr("entrada virtual (~25 ms)") } ]
+                    model: [ { c: Theme.canalPrograma, t: qsTr("programa") }, { c: Theme.canalPista, t: qsTr("pistas (nativo, sin retardo)") },
+                             { c: Theme.canalSalida, t: qsTr("salida virtual") }, { c: Theme.canalEntrada, t: qsTr("entrada virtual (~25 ms)") } ]
                     delegate: Row {
                         required property var modelData
                         spacing: 5
@@ -117,11 +117,11 @@ Item {
                     }
                 }
             }
-            GlassButton { compact: true; text: qsTr("+ Entrada virtual"); activeColor: "#14b8a6"; active: true; onClicked: entradaPop.open() }
-            GlassButton { compact: true; text: qsTr("+ Salida virtual"); activeColor: "#a78bfa"; active: true; onClicked: salidaPop.open() }
+            GlassButton { compact: true; text: qsTr("+ Entrada virtual"); activeColor: Theme.canalEntrada; active: true; onClicked: entradaPop.open() }
+            GlassButton { compact: true; text: qsTr("+ Salida virtual"); activeColor: Theme.canalSalida; active: true; onClicked: salidaPop.open() }
             GlassButton {
                 compact: true; icon: "🔌"; text: qsTr("Equipo")
-                active: !!mx.mz && mx.mz.mostrarEquipo; activeColor: "#38bdf8"
+                active: !!mx.mz && mx.mz.mostrarEquipo; activeColor: Theme.canalEquipo
                 onClicked: equipoPop.open()
                 ToolTip.visible: hovered; ToolTip.delay: 400
                 ToolTip.text: qsTr("Las entradas y salidas de lo que está enchufado (bocinas, monitores con audio, placas USB): mostrarlas u ocultarlas, todas o una por una.")
@@ -139,8 +139,8 @@ Item {
             radius: Theme.radius
             // Un panel oscuro con una luz de arriba, como el frente de una consola.
             gradient: Gradient {
-                GradientStop { position: 0; color: "#1a1a1f" }
-                GradientStop { position: 1; color: "#0e0e11" }
+                GradientStop { position: 0; color: Theme.paletaAlterna }
+                GradientStop { position: 1; color: Theme.paletaBase }
             }
             border.color: Theme.glassBorder
             clip: true
@@ -171,9 +171,9 @@ Item {
                             Behavior on opacity { NumberAnimation { duration: 140 } }
                             Rectangle {
                                 anchors { fill: parent; margins: 3; bottomMargin: 6 }
-                                radius: 10
-                                color: cab.lit ? Qt.rgba(cab.col.r, cab.col.g, cab.col.b, 0.22) : Qt.rgba(1, 1, 1, 0.04)
-                                border.color: cab.lit ? cab.col : Qt.rgba(1, 1, 1, 0.08)
+                                radius: Theme.redondeo(10)
+                                color: cab.lit ? Qt.alpha(cab.col, 0.22) : Theme.velo(0.04)
+                                border.color: cab.lit ? cab.col : Theme.velo(0.08)
                                 Behavior on color { ColorAnimation { duration: 140 } }
                                 // Franja de color arriba, como la tira de un canal.
                                 Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 } height: 4; radius: 2; color: cab.col }
@@ -212,12 +212,12 @@ Item {
                                 visible: cab.modelData.tipo === "pista" && cab.modelData.indice === 0
                                 anchors { right: parent.right; top: parent.top; rightMargin: 1; topMargin: 1 }
                                 width: 22; height: 16; radius: 8
-                                color: plegar.containsMouse ? "#f59e0b" : Qt.rgba(0.96, 0.62, 0.04, 0.25)
-                                border.color: "#f59e0b"
+                                color: plegar.containsMouse ? Theme.canalPista : Qt.alpha(Theme.amber, 0.25)
+                                border.color: Theme.canalPista
                                 Text {
                                     anchors.centerIn: parent
                                     text: mx.pistasPlegadas ? "+5" : "−"
-                                    color: plegar.containsMouse ? "black" : "#f59e0b"
+                                    color: plegar.containsMouse ? Theme.cajaDeVideo : Theme.canalPista
                                     font { pixelSize: 9; weight: Font.Bold }
                                 }
                                 MouseArea {
@@ -287,16 +287,16 @@ Item {
                                 Behavior on opacity { NumberAnimation { duration: 140 } }
                                 Rectangle {
                                     anchors { fill: parent; margins: 3; rightMargin: 8 }
-                                    radius: 10
-                                    color: fila.lit ? Qt.rgba(1, 0.42, 0.17, 0.16) : Qt.rgba(1, 1, 1, 0.035)
-                                    border.color: fila.lit ? Theme.accent : Qt.rgba(1, 1, 1, 0.07)
+                                    radius: Theme.redondeo(10)
+                                    color: fila.lit ? Qt.alpha(Theme.accent, 0.16) : Theme.velo(0.035)
+                                    border.color: fila.lit ? Theme.accent : Theme.velo(0.07)
                                     Behavior on color { ColorAnimation { duration: 140 } }
                                     RowLayout {
                                         anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                                         spacing: 8
                                         Rectangle {
                                             visible: fila.esVirtual
-                                            width: 8; height: 8; radius: 4; color: "#14b8a6"
+                                            width: 8; height: 8; radius: 4; color: Theme.canalEntrada
                                         }
                                         ColumnLayout {
                                             Layout.fillWidth: true
@@ -355,14 +355,14 @@ Item {
                                         visible: x0.hTramo
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: parent.width; height: 8
-                                        color: Qt.rgba(1, 0.42, 0.17, 0.18)
+                                        color: Qt.alpha(Theme.accent, 0.18)
                                         Rectangle { anchors.centerIn: parent; width: parent.width; height: 2; color: Theme.accent }
                                     }
                                     Rectangle {
                                         visible: x0.vTramo
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         width: 8; height: parent.height
-                                        color: Qt.rgba(x0.col.r, x0.col.g, x0.col.b, 0.2)
+                                        color: Qt.alpha(x0.col, 0.2)
                                         Rectangle { anchors.centerIn: parent; width: 2; height: parent.height; color: x0.col }
                                     }
                                     // Cuánto retardo suma este cruce (los buses virtuales pasan por la mezcla propia).
@@ -380,9 +380,9 @@ Item {
                                         height: width
                                         radius: width / 2
                                         Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
-                                        color: x0.activo ? x0.col : "#15151a"
+                                        color: x0.activo ? x0.col : Theme.paletaBase
                                         border.width: x0.activo ? 0 : 1
-                                        border.color: ma.containsMouse ? x0.col : Qt.rgba(1, 1, 1, 0.16)
+                                        border.color: ma.containsMouse ? x0.col : Theme.velo(0.16)
                                         opacity: mx.hayHover && !(fila.lit && mx.colLit(x0.b)) && !ma.containsMouse ? 0.4 : 1
                                         Behavior on opacity { NumberAnimation { duration: 140 } }
                                         // Brillo de LED encendido.
@@ -392,19 +392,19 @@ Item {
                                             width: parent.width + 12; height: width; radius: width / 2
                                             color: "transparent"
                                             border.width: 4
-                                            border.color: Qt.rgba(x0.col.r, x0.col.g, x0.col.b, 0.25)
+                                            border.color: Qt.alpha(x0.col, 0.25)
                                         }
                                         Rectangle {
                                             visible: x0.activo
                                             x: parent.width * 0.22; y: parent.height * 0.18
                                             width: parent.width * 0.32; height: width; radius: width / 2
-                                            color: Qt.rgba(1, 1, 1, 0.35)
+                                            color: Theme.velo(0.35)
                                         }
                                         Text {
                                             visible: x0.activo && !!x0.c.ajustes
                                             anchors.centerIn: parent
                                             text: x0.c.mute ? qsTr("M", "mute") : (x0.c.nivelDb > 0 ? "+" : "") + Math.round(x0.c.nivelDb || 0)
-                                            color: "#0b0b0d"; font { pixelSize: 9; weight: Font.Bold; family: Theme.mono }
+                                            color: Theme.sobre(x0.col); font { pixelSize: 9; weight: Font.Bold; family: Theme.mono }
                                         }
                                     }
                                     // En solo (PFL/AFL: escuchar un canal solo un rato; la escucha fija
@@ -636,7 +636,7 @@ Item {
         anchors.centerIn: parent
         padding: 16
         modal: true
-        background: Rectangle { color: Theme.panel; radius: Theme.radius; border.color: "#38bdf8" }
+        background: Rectangle { color: Theme.panel; radius: Theme.radius; border.color: Theme.canalEquipo }
         ColumnLayout {
             spacing: 10
             width: 460
@@ -685,7 +685,7 @@ Item {
         anchors.centerIn: parent
         padding: 16
         modal: true
-        background: Rectangle { color: Theme.panel; radius: Theme.radius; border.color: "#14b8a6" }
+        background: Rectangle { color: Theme.panel; radius: Theme.radius; border.color: Theme.canalEntrada }
         ColumnLayout {
             width: 340
             spacing: 10
@@ -699,7 +699,7 @@ Item {
                 Item { Layout.fillWidth: true }
                 GlassButton { compact: true; text: qsTr("Cancelar"); onClicked: entradaPop.close() }
                 GlassButton {
-                    compact: true; text: qsTr("Agregar"); active: true; activeColor: "#14b8a6"
+                    compact: true; text: qsTr("Agregar"); active: true; activeColor: Theme.canalEntrada
                     onClicked: { mx.msg = ""; mx.mz.agregarEntradaVirtual(nombreEntrada.text); nombreEntrada.text = ""; entradaPop.close() }
                 }
             }
@@ -710,7 +710,7 @@ Item {
         anchors.centerIn: parent
         padding: 16
         modal: true
-        background: Rectangle { color: Theme.panel; radius: Theme.radius; border.color: "#a78bfa" }
+        background: Rectangle { color: Theme.panel; radius: Theme.radius; border.color: Theme.canalSalida }
         ColumnLayout {
             width: 360
             spacing: 10
@@ -725,7 +725,7 @@ Item {
                 Item { Layout.fillWidth: true }
                 GlassButton { compact: true; text: qsTr("Cancelar"); onClicked: salidaPop.close() }
                 GlassButton {
-                    compact: true; text: qsTr("Agregar"); active: true; activeColor: "#a78bfa"
+                    compact: true; text: qsTr("Agregar"); active: true; activeColor: Theme.canalSalida
                     onClicked: {
                         const d = dispSalida.currentIndex >= 0 ? dispSalida.model[dispSalida.currentIndex].id : ""
                         mx.msg = ""; mx.mz.agregarSalidaVirtual(nombreSalida.text, d)

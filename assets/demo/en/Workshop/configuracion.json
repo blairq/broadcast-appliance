@@ -1,0 +1,10 @@
+{
+ "descripcion": "Everyone sees each other and takes part: demonstration, practice and sharing.",
+ "generada": true,
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "taller",
+  "icono": "✂",
+  "orden": 20
+ }
+}

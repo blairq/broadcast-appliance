@@ -13,6 +13,7 @@ Rectangle {
     color: Theme.bg
     property real leftInset: 92
     readonly property var yt: Studio.youtube
+    AbrePanel { pagina: "youtube"; pieza: page; paneles: ({ nuevo_evento: newDlg }) }
 
     function day(iso) { return iso ? new Date(iso).toLocaleString(Qt.locale(), "dd/MM/yyyy HH:mm") : "" }
     readonly property var privacyNames: ({ "public": qsTr("Público"), "unlisted": qsTr("No listado"), "private": qsTr("Privado") })
@@ -90,7 +91,7 @@ Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: stepCol.implicitHeight + 24
                         radius: 14
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         border.color: Theme.glassBorder
                         RowLayout {
                             id: stepCol
@@ -126,8 +127,8 @@ Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: pasteCol.implicitHeight + 28
                     radius: 14
-                    color: Qt.rgba(1, 0.42, 0.17, 0.08)
-                    border.color: Qt.rgba(1, 0.42, 0.17, 0.45)
+                    color: Qt.alpha(Theme.accent, 0.08)
+                    border.color: Qt.alpha(Theme.accent, 0.45)
                     ColumnLayout {
                         id: pasteCol
                         anchors { fill: parent; margins: 14 }
@@ -174,7 +175,7 @@ Rectangle {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     color: Theme.textFaint; font.pixelSize: 12
-                    text: qsTr("Cuota: Google da 10.000 unidades por día y proyecto. Crear y administrar eventos consume poco; subir un video cuesta alrededor de 1.600 unidades, y leer el chat en vivo unas 5 por lectura (la app lee cada 6 segundos o más).")
+                    text: qsTr("Cuota: Google da 10.000 unidades por día y proyecto, y aparte 100 subidas de video por día. Crear y administrar eventos consume poco; leer el chat en vivo usa unas 5 por lectura (la app lee cada 6 segundos o más).")
                 }
             }
         }
@@ -247,7 +248,7 @@ Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 48
                 radius: 12
-                color: Qt.rgba(1, 1, 1, 0.05)
+                color: Theme.velo(0.05)
                 RowLayout {
                     anchors { fill: parent; margins: 10 }
                     Text { text: qsTr("Subiendo «%1»").arg(yt.upload.title || ""); color: Theme.text; font.pixelSize: 13 }
@@ -283,7 +284,7 @@ Rectangle {
                         width: ListView.view.width
                         height: 96
                         radius: 12
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         RowLayout {
                             anchors { fill: parent; margins: 8 }
                             spacing: 12
@@ -355,7 +356,7 @@ Rectangle {
                             width: ListView.view.width
                             height: 84
                             radius: 12
-                            color: status === "live" ? Qt.rgba(1, 0.2, 0.2, 0.10) : Qt.rgba(1, 1, 1, 0.04)
+                            color: status === "live" ? Qt.rgba(1, 0.2, 0.2, 0.10) : Theme.velo(0.04)
                             border.color: fromHere ? Theme.live : "transparent"
                             RowLayout {
                                 anchors { fill: parent; margins: 8 }
@@ -436,7 +437,7 @@ Rectangle {
                             width: ListView.view.width
                             height: 50
                             radius: 10
-                            color: Qt.rgba(1, 1, 1, 0.04)
+                            color: Theme.velo(0.04)
                             RowLayout {
                                 anchors { fill: parent; margins: 10 }
                                 Text { text: name; color: Theme.text; font.pixelSize: 13; elide: Text.ElideMiddle; Layout.fillWidth: true }

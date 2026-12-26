@@ -139,7 +139,7 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             radius: 8; height: 18; width: textoInsignia.implicitWidth + 12
-            color: Qt.rgba(1, 1, 1, 0.08)
+            color: Theme.velo(0.08)
             Text {
                 id: textoInsignia
                 anchors.centerIn: parent
@@ -268,7 +268,7 @@ Item {
         id: colorC
         RowLayout {
             spacing: 8
-            Rectangle { Layout.preferredWidth: 26; Layout.preferredHeight: 26; radius: 6; color: campo.valorTexto || "#ffffff"; border.color: Theme.glassBorder }
+            Rectangle { Layout.preferredWidth: 26; Layout.preferredHeight: 26; radius: 6; color: campo.valorTexto || "#ffffff"; border.color: Theme.glassBorder } // color fijo: la muestra del que se elige
             Escrito { cf: campo; Layout.preferredWidth: 110; placeholderText: "#RRGGBB"; onListo: (t) => campo.cambio(t) }
             Item { Layout.fillWidth: true }
         }

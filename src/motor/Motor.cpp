@@ -27,6 +27,8 @@
 #include <gst/app/gstappsink.h>
 
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <chrono>
 #include "ajustes/Ajustes.hpp"
 #include "platform/Hilo.hpp"
@@ -130,7 +132,7 @@ std::string Motor::iniciar() {
         BA_CON_CANDADO(mu_);
         // «programa», «preview», «limpio» (la salida por omisión) o con «:<salida>».
         const std::string bus = clave.substr(0, clave.find(':'));
-        if (bus == "programa" || bus == "preview" || bus == "limpio" || clave == "multiview")
+        if (bus == "programa" || bus == "preview" || bus == "limpio" || bus == "cuidado" || bus == "publico" || clave == "multiview")
             return productorDeVideoYa(clave, lat, "");
         // «escena:X» la composición de la escena; «mini:X», la chica de la línea de tiempo.
         const bool mini = clave.rfind("mini:", 0) == 0;
@@ -217,6 +219,9 @@ void Motor::detener() {
     directo_.reset();
     seleccion_.reset();
     afl_.reset();
+    // Las cámaras de red, cuando ya no las usa nadie: sin esto seguían recibiendo hasta que el
+    // proceso salía, y se caía ahí.
+    origen_red::cerrar(*reloj_);
 }
 
 // ============================================================================
@@ -387,7 +392,7 @@ std::string Motor::pistasAlEmisorYa(const std::string& salida, const std::set<in
 std::shared_future<void> Motor::desarmarSalida(Salida& s, bool aparte) {
     // Todo junto y en orden: lo que la lee (la toma, el puente) antes que lo que la
     // hace. La toma va con su estructura: GStreamer la nombra hasta pasar a NULL.
-    auto desarmar = [toma = std::move(s.toma), puente = std::exchange(s.puente, nullptr),
+    auto desarmar = [toma = std::move(s.toma), cuidado = std::shared_ptr<Cuidado>(std::move(s.cuidado)), puente = std::exchange(s.puente, nullptr),
                      puenteEmisor = std::exchange(s.puenteEmisor, nullptr),
                      puentesPistas = std::exchange(s.puentesPistas, {}),
                      programa = std::shared_ptr<Composicion>(std::move(s.programa)),
@@ -405,6 +410,7 @@ std::shared_future<void> Motor::desarmarSalida(Salida& s, bool aparte) {
             gst_object_unref(pl.first);
         }
         toma.reset();
+        cuidado.reset();
         retornos.reset();
         pistas.reset();
         preview.reset();
@@ -528,6 +534,11 @@ void Motor::bucle() {
                     }
                 }
                 descansarPreviews();
+                for (auto& [sid, s] : salidas_)
+                    if (s.cuidado) {
+                        zonasCuidado(s);
+                        s.cuidado->tic();
+                    }
                 if (vMulti_) vMulti_->tic();
                 for (auto* comps : {&vEscenas_, &vMinis_})
                     for (auto& [n, c] : *comps)
@@ -727,6 +738,11 @@ std::string Motor::actualizarEntradaYa(const std::string& id, const json& ajuste
         encolar("actualizarEntrada (aplicar)", [this, id]() {
             auto e = canales_.find(id);
             if (e == canales_.end()) return std::string();
+            {
+                // Si se rearmó, perdió lo que mostraba: un gráfico quieto se pinta una sola vez.
+                std::lock_guard<std::mutex> l(buzonesM_);
+                if (auto b = buzones_.find(id); b != buzones_.end() && !b->second.px.empty()) b->second.hay = true;
+            }
             indexarDeApp(id, e->second.entrada); // pudo dejar de ser (o pasar a ser) de la app
             aplicarLugar(*e->second.entrada);    // pudo pasar a leer otro canal
             aplicar(id, 0);                      // pudo pasar a tener (o dejar de tener) audio
@@ -846,7 +862,7 @@ std::string Motor::ponerPistasYa(const std::string& id, const std::vector<int>& 
 std::function<Composicion::Espera(const std::string&, const std::string&)> Motor::Interno::esperaDeCapas(Motor& m) {
     // El TAKE no saca al aire una capa con la placa de una entrada cuya señal está llegando
     // (se rearmó al volver a usarse), ni una escena interna con capas así: se esperan como
-    // una sin cuadro. Una entrada sin video (un micrófono en la escena) no se espera. Lo
+    // una sin cuadro. Una sin video (un micrófono) o un gráfico que nadie lanzó no se espera. Lo
     // llama Composicion::tic, en el hilo del motor y con su candado (canales_, vEscenas_).
     using Espera = Composicion::Espera;
     return [&m](const std::string& id, const std::string& productor) -> Espera {
@@ -861,7 +877,7 @@ std::function<Composicion::Espera(const std::string&, const std::string&)> Motor
         if (!productor.empty() && productor != id + ":video") return Espera::Normal;
         auto it = m.canales_.find(id);
         if (it == m.canales_.end() || !it->second.entrada) return Espera::Normal;
-        if (it->second.entrada->sinVideo()) return Espera::NoEsperar;
+        if (it->second.entrada->sinVideo() || it->second.entrada->sinEstrenar()) return Espera::NoEsperar;
         return it->second.entrada->esperandoSenal() ? Espera::Esperar : Espera::Normal;
     };
 }
@@ -1127,14 +1143,81 @@ std::string Motor::productorDeVideoYa(const std::string& clave, std::int64_t* la
         if (latenciaNs != nullptr) *latenciaNs = s->programa->latenciaSalidaNs();
         return s->programa->productorLimpio();
     }
+    if ((bus == "cuidado" || bus == "publico") && s != nullptr && s->programa && s->cuidado) {
+        if (latenciaNs != nullptr) *latenciaNs = s->programa->latenciaSalidaNs() + s->cuidado->demoraNs();
+        return s->cuidado->productor();
+    }
     const Composicion* c = bus == "multiview" ? vMulti_.get()
                            : s == nullptr     ? nullptr
-                           : bus == "programa" ? s->programa.get()
+                           : bus == "programa" || bus == "publico" ? s->programa.get()
                            : bus == "preview"  ? s->preview.get()
                                                : nullptr;
     if (c == nullptr) return {};
     if (latenciaNs != nullptr) *latenciaNs = c->latenciaSalidaNs();
     return c->productor();
+}
+
+std::string Motor::cuidarYa(const std::string& salida, const json& ajustes) {
+    BA_CON_CANDADO(mu_);
+    Salida* s = laSalida(salida);
+    if (s == nullptr) return noHaySalida(salida);
+    if (!ajustes.is_object()) {
+        if (s->cuidado) desarmarAparte([c = std::shared_ptr<Cuidado>(std::move(s->cuidado))]() mutable { c.reset(); });
+        s->cuidado.reset();
+        return {};
+    }
+    if (!s->programa) return traducir("motor", "el motor está sin video");
+    const auto lista = [&](const char* k) {
+        std::set<std::string> out;
+        if (const auto it = ajustes.find(k); it != ajustes.end() && it->is_array())
+            for (const json& x : *it)
+                if (x.is_string()) out.insert(x.get<std::string>());
+        return out;
+    };
+    s->cuidadoVer = lista("ver");
+    s->cuidadoSinCaras = lista("sin_caras");
+    if (!s->cuidado) s->cuidado = std::make_unique<Cuidado>(*reloj_, s->programa->productor());
+    s->cuidado->poner(ajustes);
+    zonasCuidado(*s);
+    return s->cuidado->error();
+}
+
+void Motor::zonasCuidado(Salida& s) {
+    std::string ver, tapar;
+    const auto it = escenas_.find(s.alAire);
+    if (!s.cuidadoVer.empty() && it != escenas_.end() && s.programa && s.programa->manualHacia().empty()) {
+        const double W = std::max(1, cfg_.lienzo.ancho), H = std::max(1, cfg_.lienzo.alto);
+        const auto caja = [&](const Capa& c) {
+            char t[96];
+            const auto mil = [](double v) { return static_cast<int>(std::lround(v * 10000)); }; // sin la coma del idioma
+            const int n[4] = {mil(c.x / W), mil(c.y / H), mil((c.ancho > 0 ? c.ancho : W) / W), mil((c.alto > 0 ? c.alto : H) / H)};
+            std::string r;
+            for (int i = 0; i < 4; ++i) {
+                std::snprintf(t, sizeof t, "%s%s%d.%04d", i > 0 ? "," : "", n[i] < 0 ? "-" : "", std::abs(n[i]) / 10000, std::abs(n[i]) % 10000);
+                r += t;
+            }
+            return r + ";";
+        };
+        std::vector<const Capa*> capas;
+        for (const Capa& c : it->second.capas)
+            if (c.visible) capas.push_back(&c);
+        std::stable_sort(capas.begin(), capas.end(), [](const Capa* a, const Capa* b) { return a->orden < b->orden; });
+        bool hayAbajo = false;
+        for (const Capa* c : capas) {
+            // Una que se mueve sola (claves) no tiene una zona fija: se tapa como todas.
+            if (s.cuidadoVer.count(c->entrada) > 0 && c->claves.empty() && c->productor.empty()) {
+                ver += caja(*c);
+                hayAbajo = true;
+            } else if (hayAbajo && s.cuidadoSinCaras.count(c->entrada) == 0) {
+                tapar += c->claves.empty() ? caja(*c) : std::string("0,0,1,1;");
+            }
+        }
+        // Mientras se ve la escena de antes (o las dos), solo vale lo que es igual en las dos.
+        if ((s.programa->armando() || s.programa->enTransicion() || s.programa->escena() != s.alAire) && !s.cuidado->mismas(ver, tapar))
+            ver.clear();
+        if (ver.empty()) tapar.clear();
+    }
+    s.cuidado->zonas(ver, tapar);
 }
 
 std::string Motor::multiviewYa(bool activo, int ancho, int alto) {
@@ -1518,7 +1601,28 @@ std::string Motor::tbarHacia(const std::string& salida) const {
 
 void Motor::masterVolumenYa(double lineal, int ms, const std::string& salida) {
     BA_CON_CANDADO(mu_);
-    if (Salida* s = laSalida(salida); s != nullptr && s->mezcla) s->mezcla->ponerMaster(lineal, ms);
+    Salida* s = laSalida(salida);
+    if (s == nullptr) return;
+    if (s->mezcla) s->mezcla->ponerMaster(lineal, ms);
+    // Lo que oyen los invitados sale de otra mezcla (los retornos), sin este máster: con el
+    // programa callado, también ellos dejan de oír la sala. Sin fundido: es lo que se tapa.
+    s->callada = lineal <= 0.0;
+    aplicarCallados(*s);
+}
+
+void Motor::oyenCalladoYa(const std::set<int>& invitados) {
+    BA_CON_CANDADO(mu_);
+    oyenCallado_ = invitados;
+    for (auto& [sid, s] : salidas_) aplicarCallados(s);
+}
+
+void Motor::aplicarCallados(Salida& s) {
+    if (!s.retornos) return;
+    std::set<int> callados;
+    if (s.callada)
+        for (const auto& [n, r] : retornos_)
+            if (oyenCallado_.count(n) == 0) callados.insert(n);
+    s.retornos->ponerCallados(callados);
 }
 
 GstFlowReturn Motor::Interno::alAudio(GstElement* sink, gpointer d) {
@@ -1835,6 +1939,7 @@ bool Motor::armarRetornos(Salida& s) {
         for (const auto& [id, c] : canales_) s.retornos->ponerOyente(id, oyenteDe(id));
     }
     s.retornos->ponerAnillos(anillos);
+    aplicarCallados(s); // uno que entra con el programa tapado tampoco oye
     return true;
 }
 
@@ -2206,6 +2311,7 @@ json Motor::estadoYa() const {
                         {"armada", s.armada},
                         {"tbar_hacia", s.programa ? s.programa->manualHacia() : std::string()},
                         {"dsk", s.dskEscenas},
+                        {"cuidado", s.cuidado ? s.cuidado->foto() : json()},
                         {"en_escena", enEscena},
                         {"mandos", mandos},
                         {"programa", s.mezcla ? s.mezcla->estado() : sinParte(s.errorMezcla.empty() ? sinArrancar : s.errorMezcla)},
@@ -2643,6 +2749,13 @@ void Motor::escuchaNivel(double lineal) {
         return std::string();
     });
 }
+void Motor::oyenCallado(const std::set<int>& invitados) {
+    orden("oyenCallado", [=, this]() {
+        oyenCalladoYa(invitados);
+        return std::string();
+    });
+}
+
 void Motor::masterVolumen(double lineal, int ms, const std::string& salida) {
     orden("masterVolumen", [=, this]() {
         masterVolumenYa(lineal, ms, salida);
@@ -2656,6 +2769,9 @@ bool Motor::ponerLimitador(bool activo, double techoDb, const std::string& salid
 }
 std::string Motor::ponerLoudness(bool agc, double objetivoLufs, double techoDb, const std::string& salida) {
     return orden("ponerLoudness", [=, this]() { return ponerLoudnessYa(agc, objetivoLufs, techoDb, salida); });
+}
+std::string Motor::cuidar(const std::string& salida, const json& ajustes) {
+    return orden("cuidar", [=, this]() { return cuidarYa(salida, ajustes); });
 }
 std::string Motor::multiview(bool activo, int ancho, int alto) {
     return orden("multiview", [=, this]() { return multiviewYa(activo, ancho, alto); });

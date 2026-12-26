@@ -87,6 +87,10 @@ struct Instancia {
 
 /// Alta o cambio de ajustes (lo llama BroadcastEngine).
 void alta(const std::string& nombre, const std::string& tipo, const nlohmann::json& ajustes);
+/// A quién avisarle que a una fuente YA dada de alta le cambiaron los ajustes (una sola
+/// escucha; vacío = nadie). Se llama en el hilo del dueño del motor, sin candados: volver
+/// enseguida (la interfaz encola).
+void ponerAvisoAjustes(std::function<void(const Instancia& antes, const Instancia& ahora)> fn);
 void baja(const std::string& nombre);
 void bajaTodas();
 /// Las vivas de un tipo (copia).

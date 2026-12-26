@@ -151,12 +151,16 @@ struct FotoMotor {
         /// Pedido y el motor todavía no dijo si arrancó (AppRuntime: lo pedido de cada salida).
         bool grabacionPendiente = false, transmisionPendiente = false;
         std::int64_t grabaDesdeMs = 0, transmiteDesdeMs = 0; ///< como en EstadoAire (0 = no)
+        /// Cuándo empezó la parte que se está grabando (comun/Tramos.hpp): igual a `grabaDesdeMs`,
+        /// salvo que la grabación se haya cortado y vuelto. 0 = no se graba.
+        std::int64_t parteDesdeMs = 0;
         nlohmann::json destinos = nlohmann::json::array(); ///< los suyos: [{id, nombre, activo, reconectando, respaldo}]
-        nlohmann::json placa = nlohmann::json::object();   ///< {ftb, ftb_audio, placa, placa_texto, placa_imagen}
+        nlohmann::json placa = nlohmann::json::object();   ///< {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio}
         std::vector<std::string> afv;  ///< las fuentes que siguen al video en ella
         std::vector<std::string> dsk;  ///< las fuentes de sus capas DSK
         double tbar = 0;               ///< por dónde va la T-bar (0 = quieta)
         std::string manualHacia;       ///< la escena hacia la que va la T-bar
+        nlohmann::json cuidado = nlohmann::json::object(); ///< ocultar rostros: lo elegido y `ahora` (cuidadoEstado)
         bool operator==(const Salida&) const = default;
     };
     std::vector<Salida> salidas; ///< la por omisión primera
@@ -182,6 +186,7 @@ struct FotoMotor {
         /// que empezó, así que no miente con la interfaz trabada ni al rehacerse la vista;
         /// una grabación caída que el motor rearma (grabacionCaida) sigue con su inicio.
         std::int64_t grabaDesdeMs = 0, transmiteDesdeMs = 0;
+        std::int64_t enVivoDesdeMs = 0; ///< lo mismo para `hayTransmision`: la principal o cualquier destino
         bool operator==(const EstadoAire&) const = default;
     };
     EstadoAire estado;

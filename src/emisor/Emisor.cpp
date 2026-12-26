@@ -314,6 +314,9 @@ void Emisor::aplicarEntradas() {
 // --- Lo pedido ----------------------------------------------------------------------
 
 void Emisor::aplicar(const Pedido& p) {
+    // Los subtítulos que ya estaban cuando arrancó son de antes: no se dicen de nuevo.
+    if (!hayPedido_)
+        for (const auto& s : p.subtitulos) subtituloHecho_ = std::max(subtituloHecho_, s.orden);
     pedido_ = p;
     hayPedido_ = true;
     aplicarEntradas();
@@ -375,6 +378,22 @@ void Emisor::aplicarSalidas() {
     }
     for (const auto& [id, c] : p.extras)
         conciliar(extras_[id], aJson(c), llenar(traducir("emisor", "el destino «%1»"), {id}), transmitir(c, fuentes()));
+    // En negro, lo que una con retardo no mandó todavía no sale.
+    const auto taparTx = [&p](const Armada<motor::Transmision>& a) {
+        if (!a.salida) return;
+        if (p.tapado) a.salida->tapar(p.tapadoMs);
+        else a.salida->destapar();
+    };
+    taparTx(tx_);
+    for (const auto& [id, x] : extras_) taparTx(x);
+    // Los subtítulos ocultos, a lo que se transmite del programa.
+    for (const auto& s : p.subtitulos) {
+        if (s.orden <= subtituloHecho_) continue;
+        subtituloHecho_ = s.orden;
+        if (tx_.salida) tx_.salida->subtitulo(s.orden, s.texto, s.segundos);
+        for (const auto& [id, x] : extras_)
+            if (x.salida) x.salida->subtitulo(s.orden, s.texto, s.segundos);
+    }
     // La grabación y su copia (con las pistas 2-6 pedidas): con la misma configuración,
     // sigue en el mismo archivo.
     conciliar(grab_, cfgGrabacion(p.grabacion, p.pistas), traducir("emisor", "la grabación"),
@@ -406,7 +425,13 @@ void Emisor::aplicarSalidas() {
             rep_.cfg = repQuiere;
             // Lo que se pidió guardar antes de esta repetición (otra corrida) ya pasó.
             rep_.guardadoSeq = p.repeticion->guardarSeq;
+            rep_.descartadoSeq = p.repeticion->descartarSeq;
         }
+    }
+    // Se tapó: lo de antes ya no se repite (antes que guardar: un clip pedido después del tapado no lo trae).
+    if (rep_.rep && p.repeticion && p.repeticion->descartarSeq > rep_.descartadoSeq) {
+        rep_.rep->descartar();
+        rep_.descartadoSeq = p.repeticion->descartarSeq;
     }
     // Guardar: el pedido sube `guardarSeq` (uno a la vez; el que llega mientras se guarda
     // espera a la vuelta siguiente).

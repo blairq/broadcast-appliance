@@ -1,0 +1,26 @@
+/* Los colores son los de la versión (versiones/actos/web/tema.css); los cuida tests/test_fila_egresados.py. */
+:root, html[data-tema="patio"] { --fondo: #ffffff; --tinta: #12304a; --tenue: #4b657b; --acento: #f3b61f; --sobre-acento: #12304a; --tarjeta: #eef7fd; --linea: #cfe5f4; color-scheme: light; }
+html[data-tema="otono"] { --fondo: #fffbf6; --tinta: #33200f; --tenue: #6f5a49; --acento: #2f5d50; --sobre-acento: #f7fdfa; --tarjeta: #fbf1e4; --linea: #ebd7bd; color-scheme: light; }
+html[data-tema="primavera"] { --fondo: #fdfefb; --tinta: #1d3320; --tenue: #55694f; --acento: #d9518a; --sobre-acento: #1f0511; --tarjeta: #f0f8ec; --linea: #d3e7ca; color-scheme: light; }
+html[data-tema="gala"] { --fondo: #101a2b; --tinta: #f2f5fa; --tenue: #a9b6ca; --acento: #e7c56a; --sobre-acento: #201804; --tarjeta: #18253a; --linea: #2f4263; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--fondo); color: var(--tinta); font: 600 18px/1.35 system-ui, sans-serif; max-width: 640px; margin: 0 auto;
+  padding: max(14px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 0 14px; }
+h1 { font: 700 24px/1.2 Georgia, serif; }
+h2 { font: 700 19px/1.2 Georgia, serif; margin: 26px 0 8px; }
+#cuenta, .chico { color: var(--tenue); font-size: 16px; }
+#aviso { background: var(--tinta); color: var(--fondo); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+.ahora { background: var(--tarjeta); border-radius: 18px; padding: 14px 16px; }
+.ahora strong, .sigue strong { display: block; font: 700 27px/1.2 Georgia, serif; overflow-wrap: anywhere; }
+.sigue { border: 3px solid var(--acento); border-radius: 18px; padding: 14px 16px; margin-top: 12px; }
+ul { list-style: none; padding: 0; }
+li { border-top: 1px solid var(--linea); padding: 12px 0; }
+li:first-child { border-top: 0; }
+li strong { overflow-wrap: anywhere; }
+.botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+button { flex: 1 1 130px; min-height: 52px; border: 2px solid var(--linea); border-radius: 26px; background: var(--fondo); color: var(--tinta); font: inherit; padding: 8px 14px; }
+button[aria-pressed="true"], button.fuerte { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+button:disabled { opacity: .45; }
+button:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.pregunta { flex-basis: 100%; }

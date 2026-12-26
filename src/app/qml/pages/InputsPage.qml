@@ -214,7 +214,7 @@ Rectangle {
                     Rectangle {
                         anchors { fill: parent; margins: 6 }
                         radius: 14
-                        color: Qt.rgba(1, 1, 1, 0.04)
+                        color: Theme.velo(0.04)
                         border.color: modelData.receiving ? Qt.rgba(0.2, 0.77, 0.42, 0.5) : Qt.rgba(1, 0.23, 0.19, 0.5)
                         ColumnLayout {
                             anchors { fill: parent; margins: 8 }

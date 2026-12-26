@@ -1,0 +1,84 @@
+/* OurMeet: una hoja de reunión. A la izquierda de cada renglón, cuándo; a la derecha, qué. */
+main > section { padding-block: clamp(28px, 4.5vw, 52px); }
+main > section:not(.encabezado, .privada) { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 46rem); gap: 12px clamp(24px, 5vw, 72px); border-top: 1px solid var(--l); }
+main > section > h2, .con-accion h2 { font-size: clamp(1.45rem, 2.4vw, 1.8rem); margin: 0; }
+.con-accion { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+@media (max-width: 819px) { main > section:not(.encabezado, .privada) { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .con-accion { flex-flow: row wrap; align-items: center; justify-content: space-between; } }
+
+/* Lo primero: qué reunión es y, si está en curso, en qué andan. */
+main > .encabezado { padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.encabezado-datos { padding: clamp(32px, 6vw, 80px) var(--lado); display: flex; flex-direction: column; gap: 18px; }
+.encabezado h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); max-width: 18ch; }
+.cuando { font-size: 1.3rem; font-weight: 700; }
+.bajada { color: var(--t2); margin-top: 6px; }
+.encabezado .botones { align-items: center; gap: 12px 24px; margin-top: 8px; }
+.nota { flex-basis: 100%; color: var(--t2); font-size: 16px; }
+.graba { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.graba::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--vivo); animation: latido 1.6s infinite; }
+.encabezado-ahora { background: var(--a); color: var(--sa); padding: clamp(28px, 4vw, 56px) var(--lado); display: flex; align-items: center; }
+.encabezado-ahora p { font-size: 1.1rem; }
+.encabezado-ahora strong { display: block; font: var(--peso-titulo) clamp(1.8rem, 3.6vw, 2.8rem)/1.1 "Titulo", system-ui, sans-serif; margin: 6px 0 10px; text-wrap: balance; }
+.encabezado-ahora .queda { font-weight: 700; font-size: 1.5rem; margin-top: 14px; }
+.encabezado-ahora .sigue { margin-top: 14px; }
+@media (min-width: 900px) { main > .encabezado:has(.encabezado-ahora:not([hidden])) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  main > .encabezado:has(.encabezado-ahora[hidden]) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  main > .encabezado:has(.encabezado-ahora[hidden])::after { content: ""; background: var(--ilustracion) center / cover no-repeat; } }
+
+/* Lo de cada uno. */
+main > .lo-tuyo { background: var(--c); }
+.nombres { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.nombres .boton { background: var(--f); border-color: var(--t2); }
+.quien-soy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; font-size: 1.15rem; max-width: none; }
+.te-toca { margin-top: 18px; }
+
+.lista-tareas li { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 0; border-top: 1px solid var(--l); }
+.lista-tareas div { display: flex; flex-direction: column; min-width: 0; }
+.lista-tareas span { color: var(--t2); font-size: 16px; }
+.lista-tareas .vencida span { color: var(--t); font-weight: 700; }
+.lista-tareas .vencida span::before { content: "! "; }
+.lista-tareas .hecha b { font-weight: 400; color: var(--t2); text-decoration: line-through; }
+.personas { display: grid; gap: 32px; }
+.persona h3 { margin-bottom: 10px; }
+.sin-dueno { background: var(--c); padding: 18px 20px 8px; border-radius: var(--r); }
+
+.decisiones { counter-reset: d; }
+.decisiones li { counter-increment: d; display: grid; grid-template-columns: 2.2rem 1fr; padding: 12px 0; border-top: 1px solid var(--l); }
+.decisiones li::before { content: counter(d); font-weight: 700; color: var(--k); }
+.decisiones b { font-size: 1.15rem; line-height: 1.4; }
+.decisiones span { grid-column: 2; color: var(--t2); font-size: 16px; }
+.abiertos li { padding: 12px 0; border-top: 1px solid var(--l); font-size: 1.1rem; }
+.decisiones li:first-child, .abiertos li:first-child, .temas li:first-child { border-top: 0; padding-top: 0; }
+
+.temas li { display: grid; grid-template-columns: 5rem 1fr; gap: 0 16px; padding: 14px 0; border-top: 1px solid var(--l); }
+.tema-hora { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--k); }
+.temas div { display: flex; flex-direction: column; }
+.temas b { font-size: 1.1rem; }
+.temas div span, .temas-total { color: var(--t2); font-size: 16px; }
+.temas .hecho b, .temas .hecho .tema-hora { font-weight: 400; color: var(--t2); }
+.temas .a_medias .tema-hora { font-weight: 400; }
+#vacia > div { grid-column: 1 / -1; font-size: 1.15rem; }
+.anterior { border-top: 1px solid var(--l); }
+.anterior:first-child { border-top: 0; }
+.anterior summary { padding: 14px 0; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+.anterior h3 { margin: 6px 0; }
+.anterior ul { margin-bottom: 18px; }
+.temas-total { padding-top: 14px; border-top: 1px solid var(--l); }
+.lugar, .fechas li:first-child { margin-top: 0; }
+#lugar .boton { justify-self: start; }
+
+/* Sin la clave: no dice de quién es ni de qué se trata. */
+main > .privada { max-width: none; min-height: 100vh; min-height: 100svh; padding: 0; display: grid; background: var(--f); }
+.privada-texto { padding: 12vh var(--lado) 48px; display: flex; flex-direction: column; gap: 18px; }
+.privada h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); }
+.privada p { font-size: 1.15rem; }
+.clave-mal { font-weight: 700; }
+.cerrada .pie { display: none; }
+@media (min-width: 820px) {
+  main > .privada { grid-template-columns: 1fr 1fr; }
+  main > .privada::after { content: ""; background: var(--ilustracion) center / cover no-repeat; }
+  .privada-texto { justify-content: center; padding-block: 48px; }
+}
+
+/* Impresa es la minuta. */
+@media print { .lo-tuyo, .con-accion .boton { display: none !important; } main > section { padding: 14pt 0 !important; } }

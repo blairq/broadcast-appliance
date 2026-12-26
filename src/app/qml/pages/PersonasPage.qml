@@ -349,16 +349,16 @@ Rectangle {
                                     Layout.fillWidth: true
                                     implicitHeight: 72
                                     radius: 12
-                                    color: page.editando === modelData.id ? Qt.rgba(1, 1, 1, 0.09)
-                                                                          : Qt.rgba(1, 1, 1, 0.04)
+                                    color: page.editando === modelData.id ? Theme.velo(0.09)
+                                                                          : Theme.velo(0.04)
                                     border.color: page.editando === modelData.id ? Theme.accentSoft
-                                                                                 : Qt.rgba(1, 1, 1, 0.08)
+                                                                                 : Theme.velo(0.08)
                                     RowLayout {
                                         anchors { fill: parent; margins: 10 }
                                         spacing: 12
                                         Rectangle {
                                             Layout.preferredWidth: 52; Layout.preferredHeight: 52
-                                            radius: 26; color: Qt.rgba(1, 1, 1, 0.06); clip: true
+                                            radius: 26; color: Theme.velo(0.06); clip: true
                                             Image {
                                                 anchors.fill: parent
                                                 source: fila.modelData.foto

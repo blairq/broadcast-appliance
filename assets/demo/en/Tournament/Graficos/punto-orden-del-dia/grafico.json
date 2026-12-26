@@ -1,0 +1,99 @@
+{
+  "nombre": "Agenda item",
+  "categoria": "Assembly",
+  "descripcion": "“Item N” and the title of the matter being discussed, in a band at the bottom.",
+  "seVa": "al-avanzar",
+  "ancho": 1600,
+  "alto": 220,
+  "parametros": [
+    {
+      "clave": "n",
+      "titulo": "Number",
+      "tipo": "texto",
+      "porDefecto": "1",
+      "ayuda": "The item number."
+    },
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "Matter under discussion",
+      "ayuda": "Up to two lines; if it is longer, summarize it."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "porDefecto": "#1f6fb2",
+      "ayuda": "The color of the body or the party."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 8000,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "An item reference is read and leaves: 6 to 10 seconds."
+    }
+  ],
+  "declarativo": {
+    "ancho": 1600,
+    "alto": 220,
+    "entrada": {
+      "efecto": "aparece",
+      "duracion": 400
+    },
+    "salida": {
+      "efecto": "desaparece",
+      "duracion": 300
+    },
+    "capas": [
+      {
+        "tipo": "panel",
+        "izquierda": 0,
+        "abajo": 24,
+        "ancho": 1600,
+        "alto": 150,
+        "color": "#10141a",
+        "opacidad": 0.92
+      },
+      {
+        "tipo": "barra",
+        "izquierda": 0,
+        "abajo": 174,
+        "ancho": 1600,
+        "alto": 5,
+        "color": "{acento}"
+      },
+      {
+        "tipo": "texto",
+        "id": "etiqueta",
+        "valor": "PUNTO {n}",
+        "tamano": 26,
+        "peso": "negrita",
+        "color": "{acento}",
+        "izquierda": 40,
+        "abajo": 128
+      },
+      {
+        "tipo": "texto",
+        "id": "titulo",
+        "valor": "{titulo}",
+        "tamano": 34,
+        "peso": "semi",
+        "izquierda": 40,
+        "abajo": 40,
+        "ancho": 1500,
+        "aparece": 200
+      }
+    ]
+  },
+  "acciones": [
+    {
+      "icono": "≣",
+      "titulo": "The current item",
+      "prompt": "Fill in this card with the agenda item being discussed ({punto.n} and {punto.titulo}) and put it on air for 8 seconds."
+    }
+  ]
+}

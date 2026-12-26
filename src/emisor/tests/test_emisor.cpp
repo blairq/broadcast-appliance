@@ -189,12 +189,16 @@ void sinProcesos() {
     p.remux = "mp4";
     ba::motor::Transmision::Config x;
     x.url = "srt://otro:9000?passphrase=secreta";
+    x.retardoS = 15;
     p.extras["yt"] = x;
+    p.tapado = true, p.tapadoMs = 300;
+    p.subtitulos = {{7, "¿Sí?", 2.5}};
     ba::emisor::PedidoRepeticion rep;
     rep.segundos = 20;
     rep.carpeta = "/tmp/r";
     rep.guardarSeq = 3;
     rep.guardarEn = "/tmp/r/clip.mkv";
+    rep.descartarSeq = 2;
     p.repeticion = rep;
     ba::emisor::PedidoLimpio lim;
     ba::motor::Transmision::Config lt;
@@ -203,11 +207,14 @@ void sinProcesos() {
     p.limpio = lim;
     const ba::emisor::Pedido q = ba::emisor::pedidoDe(ba::emisor::aJson(p));
     CHECK(ba::emisor::aJson(q) == ba::emisor::aJson(p), "el pedido ida y vuelta");
+    CHECK(q.tapado && q.tapadoMs == 300 && q.extras.at("yt").retardoS == 15, "el retardo y el negro");
+    CHECK(q.subtitulos.size() == 1 && q.subtitulos[0].orden == 7 && q.subtitulos[0].texto == "¿Sí?", "los subtitulos");
     CHECK(q.transmision && q.transmision->control == ba::motor::ControlTasa::VBR, "el control de tasa");
     CHECK(!q.copia && q.hayAire(), "sin copia, con aire");
     CHECK(q.pistas == std::vector<int>({2, 4}) && q.remux == "mp4", "las pistas y el remux");
     CHECK(q.extras.size() == 1 && q.limpio && q.limpio->transmision && q.repeticion && q.repeticion->guardarSeq == 3,
           "destinos, señal limpia y repetición");
+    CHECK(q.repeticion->descartarSeq == 2, "el descarte de la repetición (se tapó algo) viaja");
     // Pistas fuera de 2-6 y un remux que no es mp4/mov no pasan.
     const ba::emisor::Pedido mal = ba::emisor::pedidoDe(json{{"pistas", {1, 2, 7, 2}}, {"remux", "avi"}});
     CHECK(mal.pistas == std::vector<int>({2}) && mal.remux.empty(), "pistas y remux saneados");

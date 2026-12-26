@@ -3,9 +3,7 @@
 // ============================================================================
 
 #include "platform/Paths.hpp"
-
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
+#include "platform/PaginaSistema_win.hpp"
 
 #include <cstdlib>
 #include <string>
@@ -38,6 +36,8 @@ std::filesystem::path runtimeDir() {
     // pipes y mutex con nombre (sin disco); lo que queda va al bundle.
     return stateDir();
 }
+
+unsigned paginaDelSistema() { return leerPaginaDelSistema(); }
 
 std::filesystem::path runtimeDirComun() { return runtimeDir(); }
 

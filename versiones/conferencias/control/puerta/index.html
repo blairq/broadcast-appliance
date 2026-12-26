@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title data-i18n="La puerta">La puerta</title>
+  <link rel="stylesheet" href="/comun/neuro/neuro.css" />
+  <link rel="stylesheet" href="/control/control.css" />
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="puerta.css" />
+  <!-- La entrada del público desde un teléfono: /control/puerta/. Se abre con el QR de «Recibir» y una
+       persona lo aprueba en el programa. Usa el padrón: ver, acreditar, anotar y cambiar. -->
+  <script src="/comun/i18n.js"></script>
+  <script src="/comun/neuro/neuro.js"></script>
+</head>
+<body>
+  <header>
+    <h1 id="cuantos" data-i18n="La puerta">La puerta</h1>
+    <ba-chip id="conexion" estado="apagado" data-i18n="Desconectado">Desconectado</ba-chip>
+    <input id="buscar" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search"
+           placeholder="Nombre o correo de quien llega" data-i18n-placeholder="Nombre o correo de quien llega"
+           aria-label="Nombre o correo de quien llega" data-i18n-aria-label="Nombre o correo de quien llega" />
+  </header>
+  <main>
+    <p id="lleno" role="status" hidden data-i18n="No quedan lugares. Si alguien se fue, tocá «Todavía no» en su nombre.">No quedan lugares. Si alguien se fue, tocá «Todavía no» en su nombre.</p>
+    <p id="nota" hidden></p>
+    <button id="anotar" class="principal" hidden data-i18n="Anotar y que pase">Anotar y que pase</button>
+    <ul id="lista"></ul>
+    <p id="mas" hidden></p>
+  </main>
+  <script src="/comun/dom.js"></script>
+  <script src="/comun/canal.js"></script>
+  <script src="/control/conexion.js"></script>
+  <script src="puerta.js"></script>
+</body>
+</html>

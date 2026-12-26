@@ -22,6 +22,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -56,6 +57,9 @@ void registerSourceType();
 
 /// Las instancias que hay en las escenas.
 std::vector<InstanciaInfo> instancias();
+/// Los nombres de las fuentes con un gráfico puesto. Liviana: no espera a nadie que esté
+/// arrancando o parando una reproducción.
+std::set<std::string> enPantalla();
 
 /// Le da a una instancia los cuadros ya dibujados y arranca la reproducción. La llama el
 /// hilo que dibuja para el aire (Emisor), no la interfaz: un gráfico sigue entrando
@@ -89,5 +93,7 @@ bool ocultar(std::uint64_t id);
 ///
 /// :returns: false si esa instancia no existe.
 bool setGrafico(std::uint64_t id, const std::string& grafico);
+/// Guarda un valor con la fuente (sus `valores`): queda para la próxima vez que se abra.
+bool fijarValor(std::uint64_t id, const std::string& clave, const std::string& valor);
 
 } // namespace ba::app::graficos

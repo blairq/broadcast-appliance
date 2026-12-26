@@ -1,0 +1,9 @@
+/* Lo escribe tools/web/temas.py con los temas de Iglesias.qml: no se edita. */
+@font-face { font-family: "Titulo"; src: url("letras/Marcellus-Regular.ttf"); font-weight: 1 999; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/SourceSans3-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/SourceSans3-Bold.ttf"); font-weight: 700; font-display: swap; }
+:root { --peso-titulo: 400; }
+:root, html[data-tema="vitral"] { --fondo: #fffdfa; --tinta: #2b0d1f; --tenue: #6b4f60; --principal: #5a1537; --sobre-principal: #fff3e2; --acento: #e8a62b; --sobre-acento: #2b0d1f; --tarjeta: #f8eef1; --linea: #e8d3db; --fuerte: #5a1537; --forma: 1; --ilustracion: url("img/vitral.jpg"); color-scheme: light; }
+html[data-tema="adviento"] { --fondo: #fcfbfe; --tinta: #221539; --tenue: #5d5273; --principal: #41276b; --sobre-principal: #f7f0ff; --acento: #d9ad4f; --sobre-acento: #221539; --tarjeta: #f3effa; --linea: #ddd3ec; --fuerte: #41276b; --forma: 1; --ilustracion: url("img/adviento.jpg"); color-scheme: light; }
+html[data-tema="piedra"] { --fondo: #faf9f5; --tinta: #23291f; --tenue: #5c6556; --principal: #55674f; --sobre-principal: #fbfbf4; --acento: #b98a35; --sobre-acento: #1d1706; --tarjeta: #f0f0e8; --linea: #dadccf; --fuerte: #55674f; --forma: 1; --ilustracion: url("img/piedra.jpg"); color-scheme: light; }
+html[data-tema="vigilia"] { --fondo: #150c12; --tinta: #f8eee6; --tenue: #c0a9b0; --principal: #331226; --sobre-principal: #fbeee0; --acento: #f0b94a; --sobre-acento: #2b0d1f; --tarjeta: #24141d; --linea: #46283a; --fuerte: #f0b94a; --forma: 1; --ilustracion: url("img/vigilia.jpg"); color-scheme: dark; }

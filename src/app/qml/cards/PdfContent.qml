@@ -55,7 +55,7 @@ Item {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
-            text: qsTr("No hay ninguna fuente PDF en las escenas. Armá una escena para mostrar PDF: se elige el documento acá y se pasan las páginas.")
+            text: qsTr("Elegí un documento para mostrarlo: acá vas a pasar sus páginas.")
             color: Theme.textFaint; font.pixelSize: 12
         }
         GlassButton {
@@ -92,8 +92,8 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 92
-                    radius: 10
-                    color: Qt.rgba(1, 1, 1, 0.05)
+                    radius: Theme.redondeo(10)
+                    color: Theme.velo(0.05)
                     border.color: Theme.glassBorder
                     ColumnLayout {
                         anchors { fill: parent; margins: 10 }
@@ -125,6 +125,8 @@ Item {
                                 text: tarjeta.f && tarjeta.f.paginas > 0 ? qsTr("Página %1 de %2").arg(tarjeta.f.pagina).arg(tarjeta.f.paginas) : "—"
                                 color: Theme.text
                                 font { family: Theme.mono; pixelSize: 16; weight: Font.DemiBold }
+                                // En una tarjeta angosta se achica: si no, queda debajo del botón.
+                                fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9
                             }
                             GlassButton { text: "▶"; active: true; onClicked: tarjeta.pe.paso(tarjeta.f.nombre, 1) }
                             GlassButton { compact: true; text: "⏭"; onClicked: tarjeta.pe.irA(tarjeta.f.nombre, 100000) }
@@ -204,7 +206,7 @@ Item {
                 width: parent.width - 20
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Sin PDF en la documentación del evento: agregalos en Guion del evento → Documentos, o usá «Otro PDF…».")
+                text: qsTr("Todavía no hay ningún PDF cargado en Documentos. Podés elegir uno ahora con «Otro PDF…».")
                 color: Theme.textFaint; font.pixelSize: 11
             }
             delegate: Rectangle {
@@ -212,8 +214,8 @@ Item {
                 readonly property bool actual: !!tarjeta.f && tarjeta.f.documento === modelData.id
                 width: Math.min(130, lista.height * 0.72)
                 height: lista.height
-                radius: 8
-                color: actual ? Qt.rgba(1, 0.42, 0.17, 0.18) : (dma.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.04))
+                radius: Theme.redondeo(8)
+                color: actual ? Qt.alpha(Theme.accent, 0.18) : (dma.containsMouse ? Theme.velo(0.08) : Theme.velo(0.04))
                 border.color: actual ? Theme.accent : Theme.glassBorder
                 ColumnLayout {
                     anchors { fill: parent; margins: 6 }
@@ -222,7 +224,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: 3
-                        color: "white"
+                        color: Theme.textoEnVideo
                         clip: true
                         Image {
                             anchors.fill: parent

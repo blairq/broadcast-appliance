@@ -32,6 +32,7 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -61,7 +62,9 @@ class TokenAuth {
     TokenAuth(std::string secret, std::string pin, int maxAttempts = 5, int lockoutSec = 60,
               int ttlSec = 300);
 
-    /// Cambia el PIN de la sala en caliente (ChangePin, spec §4.1).
+    /// Cambia el PIN de la sala en caliente (ChangePin, spec §4.1). Si es otro, los permisos ya
+    /// emitidos con el anterior dejan de servir enseguida: quien cambia el PIN suele hacerlo porque
+    /// entró alguien que no debía.
     ///
     /// :param pin: nuevo PIN.
     void setPin(const std::string& pin);
@@ -122,6 +125,9 @@ class TokenAuth {
     // validador), por lo que no puede ser miembro por valor default-constructed.
     std::unique_ptr<ba::security::TokenService> svc_;
     int ttlSec_;
+    /// Los permisos emitidos con el PIN vigente (y cuándo vencen): solo esos se canjean.
+    std::map<std::string, std::int64_t> emitidos_;
+    void anotarLocked(const std::string& token);
 };
 
 } // namespace ba::gateway

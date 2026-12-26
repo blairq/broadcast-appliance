@@ -152,6 +152,7 @@ class SesionRemota;
 class Votaciones;
 class Presidencia;
 class SeguirMicrofono;
+class IMicrofonos;
 class OrdenDelDia;
 class InformesResultado;
 class Quorum;
@@ -327,6 +328,10 @@ class InterfazMcp : public QObject {
     agent::Notificador& notificador();
     void notify(const QString& message, const QString& level);
     audio::ObjetivoLoudness& objetivoLoudness();
+    /// La herramienta de la versión (ui/OficioViewModel): {tipo, vista} y, si se piden, sus acciones.
+    nlohmann::json oficioVer(bool conAcciones) const;
+    /// `porTelefono`: lo pidió un teléfono emparejado, y no el asistente.
+    std::string oficioHacer(const std::string& accion, const nlohmann::json& datos, bool porTelefono = false);
     asamblea::OrdenDelDia& ordenDelDia();
     QObject* pantallas() const;
     PdfEscena* pdfEscena() const;
@@ -357,6 +362,7 @@ class InterfazMcp : public QObject {
     control::SatelliteServidor& satellite();
     Seguidor* seguidorPtz() const;
     asamblea::SeguirMicrofono& seguirMicrofono();
+    asamblea::IMicrofonos& microfonos();
     sala::SeguridadSala& seguridad();
     emision::SeguridadAire& seguridadAire();
     asamblea::SesionRemota* sesionRemota();

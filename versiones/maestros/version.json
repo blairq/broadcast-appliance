@@ -1,0 +1,11 @@
+{
+  "id": "maestros",
+  "nombre": "OurClass",
+  "identificador": "io.github.broadcast-appliance.ourclass",
+  "paquete": "OurClass",
+  "repositorio": "broadcast-appliance/ourclass",
+  "interfaz": "Maestros",
+  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "microfonos", "multiview", "personas", "pruebas", "totems", "twitch"],
+  "asistente": "elegir",
+  "plantillas": ["clase-hibrida", "clase-grabada", "taller", "webinar"]
+}

@@ -830,7 +830,8 @@ int main() {
         const int g1 = browser.returnSink.frames.load() - f1, g2 = b4.returnSink.frames.load() - f2;
         std::printf("   3 s: %lld emisiones, %lld cuadros codificados en 720p, recibidos %d y %d\n", e1 - e0,
                     c1.first - c0.first, g1, g2);
-        CHECK(c1.second && c1.first - c0.first > 0 && c1.first - c0.first <= e1 - e0,
+        // Uno de más: las dos cuentas no se leen en el mismo instante. Una por invitado daría el doble.
+        CHECK(c1.second && c1.first - c0.first > 0 && c1.first - c0.first <= e1 - e0 + 1,
               "una codificación por emisión para los dos");
         CHECK(g1 > 30 && g2 > 30, "y los dos la reciben");
 

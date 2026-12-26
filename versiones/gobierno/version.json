@@ -1,0 +1,11 @@
+{
+  "id": "gobierno",
+  "nombre": "OurCouncil",
+  "identificador": "io.github.broadcast-appliance.ourcouncil",
+  "paquete": "OurCouncil",
+  "repositorio": "broadcast-appliance/ourcouncil",
+  "interfaz": "Gobierno",
+  "excluir": ["agentes", "atencion", "facebook", "historico", "multiview", "pruebas", "totems", "twitch"],
+  "asistente": "elegir",
+  "plantillas": ["sesion-deliberativa", "comision", "audiencia-publica", "acto"]
+}

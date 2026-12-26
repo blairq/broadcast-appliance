@@ -116,7 +116,9 @@ class ApiMotor {
     /// Fundido a negro de la salida; con `bajarAudio`, el audio del programa baja con él.
     virtual bool ftb(bool activar, int ms, bool bajarAudio, const std::string& salida = "") = 0;
     /// La placa ("Cuarto intermedio", "Volvemos enseguida"…): fondo, texto e imagen opcional.
-    virtual bool placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida = "") = 0;
+    /// Con `bajarAudio`, el audio del programa baja con ella y vuelve al sacarla.
+    virtual bool placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida = "",
+                       bool bajarAudio = false) = 0;
     // --- DSK: capas globales encima del programa (1..4) ------------------------
     /// Arma el contenido de la capa `capa` (1..4): escenas o fuentes, por nombre,
     /// apiladas en ese orden. `recuadro` (opcional): {posicion, tamano, margen}.
@@ -177,7 +179,7 @@ class ApiMotor {
     virtual void quitarVideoDeGrafico(const std::string& grafico) = 0;
     /// Un rótulo de texto con nombre (fuera de las escenas, para una capa DSK).
     virtual bool textoGlobal(const std::string& nombre, const std::string& texto) = 0;
-    /// {ftb, ftb_audio, placa, placa_texto, placa_imagen}.
+    /// {ftb, ftb_audio, placa, placa_texto, placa_imagen, placa_audio}.
     virtual nlohmann::json estadoPlaca(const std::string& salida = "") const = 0;
     /// DESDE CUALQUIER HILO (el vigía de las alarmas en el plano de control, F3-03): el
     /// pico del programa de la por omisión (dBFS, los dos canales) desde la última vez
@@ -189,7 +191,8 @@ class ApiMotor {
     /// DESDE CUALQUIER HILO: el loudness del programa de la por omisión (tiene su candado).
     virtual const audio::LoudnessPrograma& loudnessPrograma() const = 0;
 
-    /// Subtítulos CEA-608 en la transmisión (todavía no: M7). Devuelve a cuántas salidas se mandó.
+    /// Un subtítulo oculto (CEA-608) dentro del video de todo lo que se transmite del programa.
+    /// Donde no se ve o no se oye (negro, placa muda) no va. Devuelve a cuántas transmisiones.
     virtual int enviarCaption(const std::string& texto, double segundos) = 0;
 
     /// El loudness de lo que sale por la salida: M/S/I, true peak, LRA (EBU R128).
@@ -197,6 +200,12 @@ class ApiMotor {
     virtual audio::LoudnessPrograma& loudness(const std::string& salida = "") = 0;
     /// El mismo, o nullptr si no hay una salida con ese id ("" = la por omisión).
     virtual audio::LoudnessPrograma* loudnessDe(const std::string& salida) = 0;
+    /// Ocultar rostros en lo que se transmite por `salida` (salidas::cuidadoDeJson). Vale
+    /// también antes de arrancar. Si ya se transmite sin estar «listo», la transmisión se corta
+    /// y vuelve a salir en el acto, ya tapada: el video limpio no sigue ni un momento.
+    virtual void cuidarCaras(const std::string& salida, const nlohmann::json& cuidado) = 0;
+    /// Cómo va: {estado: «apagado» | «tapando» | «entero» | «caido», caras, ms, motivo, …}; {} sin usar.
+    virtual nlohmann::json cuidadoEstado(const std::string& salida = "") const = 0;
     /// Lleva el objetivo de loudness de cada salida (el suyo: Config/loudness.json; una
     /// nueva arranca con el de la por omisión) al motor: el AGC lento si está pedido y el
     /// techo del limitador (el del objetivo; −2 dBTP si esa salida transmite AAC por
@@ -280,7 +289,10 @@ class ApiMotor {
     /// cuadro en otro hilo y llama a `listo` DESDE ESE HILO (quien la usa en la
     /// interfaz la vuelve a su hilo). `error` vacío = hay imagen (RGBA).
     using Captura = std::function<void(const std::string& error, std::vector<std::uint8_t> rgba, int ancho, int alto)>;
-    virtual void capturarAparte(const std::string& name, int maxWidth, Captura listo) = 0;
+    /// `soltarla`: para quien la pide muy de vez en cuando (las fotos de la línea). La escena se
+    /// compone a pocos cuadros por segundo y deja de componerse apenas dio su imagen, en vez de
+    /// seguir viva unos segundos; si sale negra la espera un poco más.
+    virtual void capturarAparte(const std::string& name, int maxWidth, Captura listo, bool soltarla = false) = 0;
     /// La imagen actual de una fuente o escena ("" = el programa, con sus capas), con ancho
     /// de a lo sumo `maxWidth` (0 = el del lienzo), RGBA 8 bits, en dos partes (las
     /// miniaturas de Entradas, que se cargan aparte para no trabar la interfaz):

@@ -17,6 +17,7 @@
 #include <QPointer>
 #include <QRandomGenerator>
 #include <QSslSocket>
+#include <QTimer>
 #include <QUrl>
 #include <QVariant>
 
@@ -150,6 +151,33 @@ void Notificador::enviar(const std::string& id, const std::string& titulo, const
                          .arg(status > 0 ? "HTTP " + QString::number(status) : r->errorString())
                          .toStdString());
     });
+}
+
+void Notificador::enviarInsistiendo(const std::string& id, const std::string& titulo, const std::string& texto, Listo listo,
+                                    std::vector<int> esperasMs) {
+    if (!listo) listo = [](bool, const std::string&) {};
+    // Lo que no cambia esperando: no hay a quién mandarlo.
+    {
+        const json* n = buscar(id);
+        if (n == nullptr || secreto(id).empty()) return enviar(id, titulo, texto, listo);
+    }
+    auto intento = std::make_shared<std::size_t>(0);
+    auto paso = std::make_shared<std::function<void()>>();
+    QPointer<Notificador> yo(this);
+    *paso = [yo, id, titulo, texto, listo, esperasMs, intento, paso]() {
+        if (!yo) return;
+        yo->enviar(id, titulo, texto, [yo, listo, esperasMs, intento, paso](bool ok, const std::string& detalle) {
+            const std::size_t hecho = ++*intento;
+            if (ok || hecho > esperasMs.size() || !yo) {
+                std::function<void()> soltar;
+                soltar.swap(*paso); // corta el ciclo de punteros compartidos
+                if (ok || hecho == 1) return listo(ok, detalle);
+                return listo(false, tr("no llegó tras %1 intentos: %2").arg(hecho).arg(QString::fromStdString(detalle)).toStdString());
+            }
+            QTimer::singleShot(esperasMs[hecho - 1], yo, [paso]() { if (*paso) (*paso)(); });
+        });
+    };
+    (*paso)();
 }
 
 void Notificador::enviarSmtp(const json& n, const std::string& clave, const std::string& titulo, const std::string& texto,

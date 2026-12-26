@@ -33,7 +33,7 @@ void McpService::registerDocumentosTools() {
         {"puntos", {{"type", "array"}, {"items", {{"type", "integer"}}}, {"description", QT_TRANSLATE_NOOP("mcp", "números de punto del orden del día")}}},
         {"secciones", {{"type", "array"}, {"items", {{"type", "string"}}},
                        {"description", QT_TRANSLATE_NOOP("mcp", "secciones del guion: el id del bloque (guion_ver) o su número")}}},
-        {"publico", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "si la web del evento lo muestra y deja bajar (por defecto sí)")}}},
+        {"publico", {{"type", "boolean"}, {"description", QT_TRANSLATE_NOOP("mcp", "si la web del evento lo muestra y deja bajar (si no se dice, lo que diga el ajuste evento.documentosPublicos)")}}},
         {"pagina_tapa", {{"type", "integer"}, {"description", QT_TRANSLATE_NOOP("mcp", "la página del PDF que hace de carátula (1 = la primera); se rehace la miniatura")}}}};
     {
         Tool t;
@@ -274,9 +274,12 @@ void McpService::registerDocumentosTools() {
         t.run = [pe](const json& a, Done done) {
             const QString f = QString::fromStdString(a.value("fuente", std::string()));
             QString e;
-            if (a.contains("documento")) e = errorDe([&] { pe->elegir(f, QString::fromStdString(a.value("documento", std::string()))); });
-            else if (a.contains("archivo")) e = errorDe([&] { pe->elegirArchivo(f, QString::fromStdString(a.value("archivo", std::string()))); });
-            if (e.isEmpty() && a.contains("pagina")) e = errorDe([&] { pe->irA(f, a.value("pagina", 1)); });
+            // El documento y su página van juntos: los ajustes se aplican después, y un irA()
+            // enseguida todavía encontraría el documento de antes.
+            const int pagina = a.value("pagina", 1);
+            if (a.contains("documento")) e = errorDe([&] { pe->elegir(f, QString::fromStdString(a.value("documento", std::string())), pagina); });
+            else if (a.contains("archivo")) e = errorDe([&] { pe->elegirArchivo(f, QString::fromStdString(a.value("archivo", std::string())), pagina); });
+            else if (a.contains("pagina")) e = errorDe([&] { pe->irA(f, pagina); });
             if (e.isEmpty() && a.contains("paso")) e = errorDe([&] { pe->paso(f, a.value("paso", 1)); });
             if (e.isEmpty() && (a.contains("zoom") || a.contains("x") || a.contains("y")))
                 e = errorDe([&] { pe->encuadre(f, a.value("zoom", -1.0), a.value("x", -1.0), a.value("y", -1.0)); });

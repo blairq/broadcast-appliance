@@ -71,6 +71,11 @@ class FlujosTexto : public QObject {
     /// hasta que alguien la apruebe, la corrija o se cumpla la demora.
     void publicar(const QString& flujo, const QString& texto, const QString& origen, double segundos = 0);
 
+    /// Sesión reservada: mientras dura no entra nada (ni archivo, ni rótulo, ni subtítulo). Al
+    /// volver se tira también lo que se dijo antes, que la voz entrega con demora.
+    void pausar(bool si);
+    bool pausado() const { return pausado_; }
+
     // --- Corrección humana antes del aire (T44) ------------------------------------
     /// Prende o apaga la cola y su demora (ms; 0 = sin cola). Config/correccion-subtitulos.json.
     void setCorreccion(bool activa, int demoraMs);
@@ -119,6 +124,8 @@ class FlujosTexto : public QObject {
     std::deque<Pendiente> pendientes_;
     std::uint64_t proxPendiente_ = 0;
     bool correccionActiva_ = false;
+    bool pausado_ = false;
+    qint64 volvioMs_ = 0;
     int demoraMs_ = 4000;
     QTimer* reloj_ = nullptr;
     void escribirArchivo(const Frase& f);

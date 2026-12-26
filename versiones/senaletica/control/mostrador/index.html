@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es" data-ev="control">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title data-i18n="Mostrador">Mostrador</title>
+  <link rel="apple-touch-icon" href="/comun/icono-180.png" />
+  <link rel="stylesheet" href="/comun/neuro/temas.css" />
+  <link rel="stylesheet" href="/comun/neuro/neuro.css" />
+  <link rel="stylesheet" href="/control/control.css" />
+  <!-- Las letras de la versión. Los colores los pone mostrador.css, según el tema del lugar. -->
+  <link rel="stylesheet" href="/evento/_/propio/tema.css" />
+  <link rel="stylesheet" href="mostrador.css" />
+  <script src="/comun/i18n.js"></script>
+  <script src="/comun/neuro/neuro.js"></script>
+</head>
+<!--
+  El mostrador de OurSigns: lo que se hace de pie, con una mano y con gente esperando. Cambiar un
+  precio, marcar que algo se terminó, poner un aviso, llamar un turno y ver si una tele no anda.
+  Se empareja una vez con el QR de la app (Servicios → Control) y queda en la pantalla de inicio del
+  teléfono. Todo pasa por la herramienta «oficio», con el permiso que la app le dio a este aparato.
+-->
+<body data-local="aeropuerto">
+  <header class="arriba">
+    <h1 id="lugar" data-i18n="Mostrador">Mostrador</h1>
+    <ba-chip id="conexion" estado="apagado" data-i18n="Desconectado">Desconectado</ba-chip>
+  </header>
+  <p id="alerta" class="alerta" role="alert" hidden></p>
+  <main id="vista"></main>
+  <div id="hecho" class="hecho" role="status" hidden><span></span><button type="button" data-i18n="Deshacer">Deshacer</button></div>
+  <nav class="abajo" id="solapas"></nav>
+  <dialog id="hoja"></dialog>
+
+  <script src="/comun/dom.js"></script>
+  <script src="/comun/canal.js"></script>
+  <script src="/control/conexion.js"></script>
+  <script src="/evento/_/propio/cartelera.js"></script>
+  <script src="mostrador.js"></script>
+</body>
+</html>

@@ -70,6 +70,10 @@ class Acciones : public QObject {
         std::function<bool(const std::string& fuente, const std::string& salida)> mudo;
         /// ¿La capa está arriba en esa salida? ("" = la por omisión: cada una sube las suyas).
         std::function<bool(int capa, const std::string& salida)> dskArriba;
+        /// ¿La herramienta central de esta versión (oficio/Oficio.hpp) tiene esa acción?
+        std::function<bool(const std::string& accion)> oficioTiene;
+        /// Las teclas que suma ese oficio (oficio/Oficio.hpp, `teclas`).
+        std::function<json()> oficioTeclas;
         /// El estante de la línea de tiempo: [{id, texto, esPaso}] (lo pone LineaViewModel).
         std::function<json()> estante;
         /// Un pulso para las condiciones de la línea («tecla:F5»): cada atajo que se
@@ -88,6 +92,8 @@ class Acciones : public QObject {
     json resolver(const std::string& id) const;
     /// Ejecuta una acción por su id (como una persona: el atajo). "" (mandada) o el error.
     std::string ejecutar(const std::string& id, Listo listo = {});
+    /// Cómo se llama una acción para quien la usa («Marcar este momento»); su id si no está.
+    std::string nombreDe(const std::string& id) const;
 
     json atajos() const { return atajos_; }
     const std::string& salida() const { return salida_; }
@@ -117,12 +123,18 @@ class Acciones : public QObject {
     Q_INVOKABLE bool quitarUi(const QString& tecla);
     /// El atajo de una acción («Ctrl+T»), para los tooltips. "" si no tiene.
     Q_INVOKABLE QString atajoDe(const QString& accion) const;
+    /// Que `ventana` no salga en lo que se graba o se comparte de la pantalla, donde el sistema lo permite
+    /// (Windows 10 2004 o posterior).
+    Q_INVOKABLE static void fueraDeLaCaptura(QObject* ventana);
 
    signals:
     /// Para el operador (ya traducido): los errores de las acciones de la interfaz.
     void notify(const QString& texto, const QString& tipo);
     void cambio();
     void salidaCambio();
+    /// Se apretó la tecla de una acción y terminó: qué era y "" o el error. Con el programa atrás, es lo
+    /// único que dice que anduvo (qml/AvisoDeTecla.qml).
+    void respondio(const QString& nombre, const QString& error);
 
    private:
     void guardar() const;

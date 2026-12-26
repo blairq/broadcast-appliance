@@ -377,7 +377,8 @@ if(BA_APP_QT_OK)
     ba_biblioteca(ba_app_base NIVEL 1.5
         DEPENDE ba_app_comun ba_core Qt6::Core
         FUENTES comun/Duracion.hpp comun/FotoEntreHilos.hpp comun/HoraMonotonica.hpp comun/JsonSignals.hpp
-                comun/ModulosViewModel.hpp comun/ModulosViewModel.cpp comun/Restante.hpp comun/UsoCpu.hpp comun/UsoPorVistas.hpp
+                comun/ModulosViewModel.hpp comun/ModulosViewModel.cpp comun/PromptDeVersion.hpp comun/PromptDeVersion.cpp
+                comun/Restante.hpp comun/UsoCpu.hpp comun/UsoPorVistas.hpp
                 ui/CapturaError.hpp ui/ListaConClave.hpp ui/ListaObjetos.hpp ui/ListaObjetos.cpp
                 ui/JsonListModel.hpp ui/JsonListModel.cpp ui/FiltroCatalogo.hpp ui/FiltroCatalogo.cpp
                 arranque/ArchivoConfig.hpp
@@ -408,12 +409,24 @@ if(BA_APP_QT_OK)
         DEPENDE ba_app_base ba_app_comun ba_core Qt6::Core Qt6::Gui Qt6::Svg
         FUENTES evento/APdf.cpp evento/Bitacora.cpp evento/CierreEvento.cpp evento/Condicion.cpp evento/Corrida.cpp
                 evento/Documentos.cpp evento/Evento.cpp evento/EventoStore.cpp evento/EventoWeb.cpp
-                evento/FotosConfig.cpp evento/Historico.cpp evento/Linea.cpp evento/LineaEdicion.cpp
+                evento/ExportarWeb.cpp evento/FotosConfig.cpp evento/Historico.cpp evento/ImagenWeb.cpp evento/Linea.cpp evento/LineaEdicion.cpp
                 evento/LineaIntercambio.cpp evento/LineaPlantillas.cpp evento/LineaProductor.cpp
-                evento/LineaVista.cpp evento/TemaEvento.cpp evento/TemaLogoPng.cpp
+                evento/LineaVista.cpp evento/PaginaPropia.cpp evento/TemaEvento.cpp evento/TemaLogoPng.cpp
                 evento/TiposDeCue.cpp)
     ba_biblioteca_completa(ba_app_evento evento)
     list(PREPEND BA_APP_BIBLIOTECAS ba_app_evento)
+
+    # Los oficios: la herramienta central de cada versión (el torneo, el cancionero, la
+    # agenda…). Documentos JSON y funciones puras, sin Qt; solo el Cortador (separar una parte
+    # de la grabación) usa QProcess.
+    ba_biblioteca(ba_app_oficio NIVEL 2
+        DEPENDE ba_app_comun ba_core Qt6::Core
+        FUENTES oficio/Acreditacion.cpp oficio/Acuerdos.cpp oficio/Agenda.cpp oficio/Cancionero.cpp
+                oficio/Cartelera.cpp oficio/Clase.cpp oficio/Cortador.cpp oficio/Nombres.cpp
+                oficio/Oficio.cpp oficio/Programa.cpp oficio/ProgramaChat.cpp oficio/Vuelta.cpp
+                oficio/Torneo.cpp)
+    ba_biblioteca_completa(ba_app_oficio oficio)
+    list(PREPEND BA_APP_BIBLIOTECAS ba_app_oficio)
 
     # La sala remota (lo que se ve y se maneja de los que se conectan por la web). Usa
     # ui/ConferenceClient y lo de emision/ y arranque/ que sigue en ba-app, y evento/Padron:
@@ -440,9 +453,10 @@ if(BA_APP_QT_OK)
     ba_biblioteca(ba_app_asamblea NIVEL 2
         DEPENDE ba_app_base ba_app_comun ba_core Qt6::Core Qt6::Gui Qt6::Network
         FUENTES asamblea/Bancas.cpp asamblea/ConferenciaDcn.cpp asamblea/CuerpoViewModel.cpp
-                asamblea/Debate.cpp asamblea/InformesResultado.cpp asamblea/OrdenDelDia.cpp
+                asamblea/Debate.cpp asamblea/Decisiones.cpp asamblea/Tablero.cpp asamblea/InformesResultado.cpp
+                asamblea/MicrofonosReglas.cpp asamblea/MicrofonosSala.cpp asamblea/OrdenDelDia.cpp
                 asamblea/Presidencia.cpp asamblea/PruebaAsambleaReglas.cpp asamblea/Quorum.cpp
-                asamblea/RecintoModel.cpp asamblea/SeguirMicrofono.cpp asamblea/SesionRemota.cpp
+                asamblea/RecintoModel.cpp asamblea/SeguirMicrofono.cpp asamblea/Sesion.cpp asamblea/SesionRemota.cpp
                 asamblea/Votaciones.cpp asamblea/VotacionUnificada.cpp)
     # El QR de los links personales (SesionRemota): qrcodegen.cpp lo compila quien enlaza.
     target_include_directories(ba_app_asamblea PRIVATE "${CMAKE_SOURCE_DIR}/third_party/qrcodegen")
@@ -739,10 +753,10 @@ if(BA_APP_QT_OK)
                 mcp/McpFacebookTools.cpp mcp/McpFoto.cpp mcp/McpFuentesTools.cpp mcp/McpGrabacionTools.cpp
                 mcp/McpGraficoTools.cpp mcp/McpGrillaTools.cpp mcp/McpHelp.cpp mcp/McpHttp.cpp
                 mcp/McpImageTools.cpp mcp/McpIndice.cpp mcp/McpInformesTools.cpp mcp/McpInputTools.cpp
-                mcp/McpLaminaTools.cpp mcp/McpLineaTools.cpp mcp/McpMando.cpp mcp/McpMatrizTools.cpp
+                mcp/McpLaminaTools.cpp mcp/McpLineaTools.cpp mcp/McpMando.cpp mcp/McpMatrizTools.cpp mcp/McpMicrofonosTools.cpp
                 mcp/McpMediaTools.cpp mcp/McpMezclaTools.cpp mcp/McpModeloTools.cpp mcp/McpModulosTools.cpp mcp/McpOperatorTools.cpp
                 mcp/McpPantallaTools.cpp mcp/McpPlataformas.cpp mcp/McpPluginTools.cpp
-                mcp/McpPreguntaTools.cpp mcp/McpProcedimientoTools.cpp mcp/McpPrompterTools.cpp
+                mcp/McpOficioTools.cpp mcp/McpPreguntaTools.cpp mcp/McpProcedimientoTools.cpp mcp/McpPrompterTools.cpp
                 mcp/McpPruebaAsambleaTools.cpp mcp/McpPruebaSalaTools.cpp mcp/McpPtzTools.cpp
                 mcp/McpQrTools.cpp mcp/McpRecetaTools.cpp mcp/McpRecintoTools.cpp mcp/McpRedTools.cpp
                 mcp/McpRegistroTools.cpp mcp/McpRenombres.cpp mcp/McpRoomTools.cpp mcp/McpRostroTools.cpp
@@ -778,7 +792,7 @@ if(BA_APP_QT_OK)
                 ui/MediosViewModel.cpp ui/MezclaViewModel.cpp
                 ui/MultiviewViewModel.cpp ui/OperatorMessages.cpp ui/PadronViewModel.cpp
                 ui/PantallasViewModel.cpp ui/PdfEscena.cpp ui/PersonasViewModel.cpp ui/PlataformaViewModel.cpp
-                ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
+                ui/OficioViewModel.cpp ui/EnlaceAsamblea.cpp ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp ui/ProveedorPaginas.cpp
                 ui/PruebaAsambleaViewModel.cpp ui/PruebaSalaViewModel.cpp ui/PublicoViewModel.cpp
                 ui/PuestoCorreccion.cpp ui/QrViewModel.cpp ui/Reconocedor.cpp ui/RecursosViewModel.cpp
                 ui/RegistroViewModel.cpp ui/Reloj.cpp ui/RelojNiveles.cpp ui/ResumenNodo.cpp ui/RielConfig.cpp
@@ -984,6 +998,11 @@ endif()
         list(APPEND BA_APP_QML "${_v}")
     endforeach()
     set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+    # El estilo de los controles de Qt (qml/estilo/Forma): un módulo aparte, con su qmldir a mano.
+    # Los suyos no van en el de la vista: ahí taparían a los TextField, Menu… de Qt.
+    file(GLOB _ba_estilo RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/qml/estilo/Forma/*.qml")
+    set_source_files_properties(${_ba_estilo} PROPERTIES QT_QML_SKIP_QMLDIR_ENTRY TRUE)
+    qt_add_resources(ba-app "ba_estilo" PREFIX "/" FILES qml/estilo/Forma/qmldir)
     set_target_properties(ba-app PROPERTIES QT_QMLCACHEGEN_ARGUMENTS "--only-bytecode")
     qt_add_qml_module(ba-app
         URI BroadcastAppliance.Vista
@@ -995,6 +1014,38 @@ endif()
         NO_LINT
         NO_IMPORT_SCAN
         QML_FILES ${BA_APP_QML})
+    # El inicio del oficio (qml/interfaces/Inicio.qml): la ilustración y las plantillas de la
+    # interfaz de esta versión en cada tema, y sus letras. Las de los demás oficios no viajan.
+    get_filename_component(_ba_oficio "${BA_VERSION_QML}" NAME_WE)
+    set(_ba_oficio_qml "${CMAKE_CURRENT_SOURCE_DIR}/qml/interfaces/${_ba_oficio}.qml")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/qml/interfaces/inicio/${_ba_oficio}" AND EXISTS "${_ba_oficio_qml}")
+        file(READ "${_ba_oficio_qml}" _t)
+        string(REGEX MATCH "letra: \"([A-Za-z0-9-]+)\", texto: \"([A-Za-z0-9-]+)\"" _ "${_t}")
+        file(GLOB _ba_inicio RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS
+             "${CMAKE_CURRENT_SOURCE_DIR}/qml/interfaces/inicio/${_ba_oficio}/*.jpg")
+        qt_add_resources(ba-app "ba_inicio" PREFIX "/" FILES ${_ba_inicio} qml/interfaces/inicio/OFL.txt
+            "qml/interfaces/inicio/${CMAKE_MATCH_1}.ttf" "qml/interfaces/inicio/${CMAKE_MATCH_2}-Regular.ttf"
+            "qml/interfaces/inicio/${CMAKE_MATCH_2}-Bold.ttf")
+        # La pantalla de carga (arranque/CartelDeCarga.hpp) se pinta antes de que haya QML: el color
+        # del primer tema, las letras y el lema se le dejan aparte, sacados de ese mismo .qml.
+        set(_ba_carga "{\"oficio\": \"${_ba_oficio}\", \"letra\": \"${CMAKE_MATCH_1}\", \"texto\": \"${CMAKE_MATCH_2}\"")
+        foreach(_par "fondo=principal" "tinta=sobrePrincipal" "acento=acento")
+            string(REGEX REPLACE "=.*" "" _k "${_par}")
+            string(REGEX REPLACE ".*=" "" _c "${_par}")
+            string(REGEX MATCH "[ {]${_c}: \"(#[0-9a-f]+)\"" _ "${_t}")
+            string(APPEND _ba_carga ", \"${_k}\": \"${CMAKE_MATCH_1}\"")
+        endforeach()
+        # `lema`, si el oficio lo trae; si no, la bajada del inicio.
+        if(NOT _t MATCHES "[ {]lema: qsTr\\(\"([^\"]+)\"")
+            string(REGEX MATCH "[ {]bajada: qsTr\\(\"([^\"]+)\"" _ "${_t}")
+        endif()
+        file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generado/carga.json"
+             CONTENT "${_ba_carga}, \"lema\": \"${CMAKE_MATCH_1}\"}\n")
+        set_source_files_properties("${CMAKE_BINARY_DIR}/generado/carga.json" PROPERTIES
+                                    QT_RESOURCE_ALIAS "qml/interfaces/inicio/carga.json")
+        qt_add_resources(ba-app "ba_carga" PREFIX "/" FILES "${CMAKE_BINARY_DIR}/generado/carga.json")
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_ba_oficio_qml}")
+    endif()
     # Versiones fijadas de los agentes de IA (pestaña Asistente). Los prompts no: son archivos
     # de cada idioma (assets/idiomas/<código>/prompts/, ba::i18n::leer).
     qt_add_resources(ba-app "ba_agent" PREFIX "/" FILES agent/agentes.json agent/pi-guarda.mjs)
@@ -1055,6 +1106,8 @@ endif()
     if(EXISTS "${CMAKE_SOURCE_DIR}/extern/fonts/JetBrainsMono-Regular.ttf")
         file(GLOB _ba_fonts "${CMAKE_SOURCE_DIR}/extern/fonts/*.ttf")
         install(FILES ${_ba_fonts} "${CMAKE_SOURCE_DIR}/extern/fonts/OFL.txt" DESTINATION data/fonts COMPONENT bundle)
+        # La del tablero de la votación (assets/graficos/tablero-votacion): el renderizador usa estas.
+        install(FILES qml/interfaces/inicio/LibreFranklin-Bold.ttf DESTINATION data/fonts COMPONENT bundle)
     endif()
     # Las tipografías de texto (make deps-fuentes-texto): Liberation, Carlito,
     # Caladea, DejaVu, Noto, Alef, Rubik, Gentium y Linux Libertine. Son para los
@@ -1284,6 +1337,12 @@ endif()
         BA_MCP_JSON="${CMAKE_CURRENT_SOURCE_DIR}/../../docs/mcp.json"
         BA_BUSQUEDA_CATALOGO="${CMAKE_CURRENT_SOURCE_DIR}/tests/datos/busqueda-catalogo.json")
     add_test(NAME test_mcp_busqueda COMMAND test_mcp_busqueda)
+
+    # El nombre que se muestra de un invitado («Guest 1 (audio)» en inglés, o el suyo).
+    add_executable(test_nombre_visto tests/test_nombre_visto.cpp)
+    target_include_directories(test_nombre_visto PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_nombre_visto PRIVATE ba_core nlohmann_json::nlohmann_json)
+    add_test(NAME test_nombre_visto COMMAND test_nombre_visto)
 
     # YouTube: cliente OAuth + Data API contra un Google falso, y HTTPS real.
     add_executable(test_youtube tests/test_youtube.cpp)
@@ -1580,12 +1639,36 @@ endif()
     target_include_directories(test_evento_store PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_evento_store PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
     add_test(NAME test_evento_store COMMAND test_evento_store)
+
+    # Lo de fábrica de cada versión, sin nada guardado: el mismo test con el BaPrograma.hpp de cada una.
+    add_library(test_ajustes_por_version_obj OBJECT tests/test_ajustes_por_version.cpp)
+    target_link_libraries(test_ajustes_por_version_obj PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
+    function(ba_test_de_version id)
+        set(BA_VERSION_ID "${id}") # solo adentro de esta función
+        configure_file("${CMAKE_SOURCE_DIR}/cmake/BaPrograma.hpp.in" "${CMAKE_BINARY_DIR}/generado/pruebas/${id}/BaPrograma.hpp" @ONLY)
+        set(t test_ajustes_por_version_${id})
+        # Con su propia Programa.cpp: el enlazador ya no busca la de ba_core.
+        add_executable(${t} $<TARGET_OBJECTS:test_ajustes_por_version_obj> "${CMAKE_SOURCE_DIR}/src/core/programa/Programa.cpp")
+        target_include_directories(${t} BEFORE PRIVATE "${CMAKE_BINARY_DIR}/generado/pruebas/${id}")
+        target_link_libraries(${t} PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
+        add_test(NAME ${t} COMMAND ${t})
+    endfunction()
+    foreach(_v completa actos reuniones gobierno asambleas maestros conferencias)
+        ba_test_de_version(${_v})
+    endforeach()
     # La página web del evento en vivo: generar, no pisar, subdominio, estado público.
     add_executable(test_evento_web tests/test_evento_web.cpp)
     target_include_directories(test_evento_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_evento_web PRIVATE ba_app_evento nlohmann_json::nlohmann_json)
     target_compile_definitions(test_evento_web PRIVATE BA_PLANTILLAS_EVENTO="${CMAKE_SOURCE_DIR}/assets/web/evento/plantilla")
     add_test(NAME test_evento_web COMMAND test_evento_web)
+    # La página propia de una versión: qué sale al público, qué pide la clave y la ficha.
+    add_executable(test_pagina_propia tests/test_pagina_propia.cpp)
+    target_include_directories(test_pagina_propia PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/core")
+    target_link_libraries(test_pagina_propia PRIVATE ba_app_evento ba_core nlohmann_json::nlohmann_json)
+    target_compile_definitions(test_pagina_propia PRIVATE BA_VERSIONES="${CMAKE_SOURCE_DIR}/versiones"
+                               BA_PLANTILLAS_EVENTO="${CMAKE_SOURCE_DIR}/assets/web/evento/plantilla")
+    add_test(NAME test_pagina_propia COMMAND test_pagina_propia)
     # El tema del evento (tema.json, Tema/ y la migración del sitio). La cuenta de colores
     # es del núcleo (tema/TemaWeb.cpp, en ba_core).
     add_executable(test_tema_evento tests/test_tema_evento.cpp)
@@ -1599,10 +1682,24 @@ endif()
     set_target_properties(test_tema_logo_png PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_tema_logo_png COMMAND test_tema_logo_png)
     set_tests_properties(test_tema_logo_png PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    # La página guardada en una carpeta: sale lo público y nada más, con direcciones relativas.
+    add_executable(test_exportar_web tests/test_exportar_web.cpp)
+    target_include_directories(test_exportar_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/core")
+    target_link_libraries(test_exportar_web PRIVATE ba_app_evento ba_core nlohmann_json::nlohmann_json)
+    target_compile_definitions(test_exportar_web PRIVATE BA_VERSIONES="${CMAKE_SOURCE_DIR}/versiones"
+                               BA_WEB="${CMAKE_SOURCE_DIR}/assets/web")
+    add_test(NAME test_exportar_web COMMAND test_exportar_web)
+    # Las imágenes de la página del evento: sin los datos de la foto, el SVG dibujado, la anterior afuera.
+    add_executable(test_imagen_web tests/test_imagen_web.cpp)
+    target_include_directories(test_imagen_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/core")
+    target_link_libraries(test_imagen_web PRIVATE ba_app_evento Qt6::Core Qt6::Gui Qt6::Svg nlohmann_json::nlohmann_json)
+    set_target_properties(test_imagen_web PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_imagen_web COMMAND test_imagen_web)
+    set_tests_properties(test_imagen_web PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # Cada evento a su carpeta: la migración de las carpetas con varios eventos.
     add_executable(test_eventos_separar tests/test_eventos_separar.cpp)
     target_include_directories(test_eventos_separar PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(test_eventos_separar PRIVATE ba_app_ui ba_app_evento ba_core Qt6::Core nlohmann_json::nlohmann_json mbedtls mbedx509 mbedcrypto)
+    target_link_libraries(test_eventos_separar PRIVATE ba_app_ui ba_app_evento ba_app_oficio ba_core Qt6::Core nlohmann_json::nlohmann_json mbedtls mbedx509 mbedcrypto)
     set_target_properties(test_eventos_separar PROPERTIES AUTOMOC ON)
     add_test(NAME test_eventos_separar COMMAND test_eventos_separar)
     add_executable(test_bitacora tests/test_bitacora.cpp)
@@ -2035,10 +2132,16 @@ endif()
     target_link_libraries(test_seguir_microfono PRIVATE ba_app_control ba_app_asamblea ba_app_sala ba_core Qt6::Core)
     set_target_properties(test_seguir_microfono PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_seguir_microfono COMMAND test_seguir_microfono)
+    # Los micrófonos de mesa: las reglas y la vista común, con un equipo de mentira.
+    add_executable(test_microfonos tests/test_microfonos.cpp)
+    target_include_directories(test_microfonos PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_microfonos PRIVATE ba_app_control ba_app_asamblea ba_app_sala ba_core Qt6::Core)
+    set_target_properties(test_microfonos PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_microfonos COMMAND test_microfonos)
     # qrcodegen: el de ba_core (src/core/CMakeLists.txt), no una copia compilada acá.
     add_executable(test_sesion_remota tests/test_sesion_remota.cpp)
     target_include_directories(test_sesion_remota PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/third_party/qrcodegen")
-    target_link_libraries(test_sesion_remota PRIVATE ba_app_ui ba_app_asamblea ba_core Qt6::Core)
+    target_link_libraries(test_sesion_remota PRIVATE ba_app_ui ba_app_control ba_app_asamblea ba_app_evento ba_core Qt6::Core)
     set_target_properties(test_sesion_remota PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_sesion_remota COMMAND test_sesion_remota)
     # La prueba de asamblea: no toca un padrón real, los de prueba marcados, su acceso al
@@ -2053,6 +2156,26 @@ endif()
     target_link_libraries(test_debate PRIVATE ba_app_asamblea ba_core Qt6::Core)
     set_target_properties(test_debate PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_debate COMMAND test_debate)
+    # Los oficios: lo común y una prueba por tipo.
+    foreach(_oficio test_oficio test_oficio_acreditacion test_oficio_acuerdos test_oficio_agenda test_oficio_cancionero
+                    test_oficio_cartelera test_oficio_clase test_oficio_nombres test_oficio_programa test_oficio_torneo)
+        add_executable(${_oficio} tests/${_oficio}.cpp)
+        target_include_directories(${_oficio} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+        target_link_libraries(${_oficio} PRIVATE ba_app_oficio ba_core)
+        add_test(NAME ${_oficio} COMMAND ${_oficio})
+    endforeach()
+    # Con la ruta de ffmpeg como argumento corta un video de verdad; sin ella prueba el resto.
+    add_executable(test_oficio_cortador tests/test_oficio_cortador.cpp)
+    target_include_directories(test_oficio_cortador PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_oficio_cortador PRIVATE ba_app_oficio ba_core Qt6::Core)
+    set_target_properties(test_oficio_cortador PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_oficio_cortador COMMAND test_oficio_cortador)
+    # Studio.oficio sin motor ni sala: guardar, deshacer, publicar.
+    add_executable(test_oficio_vm tests/test_oficio_vm.cpp)
+    target_include_directories(test_oficio_vm PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_oficio_vm PRIVATE ${BA_APP_BIBLIOTECAS} ba_core Qt6::Core Qt6::Gui Qt6::Network)
+    set_target_properties(test_oficio_vm PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_oficio_vm COMMAND test_oficio_vm)
     add_executable(test_orden_del_dia tests/test_orden_del_dia.cpp)
     target_include_directories(test_orden_del_dia PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_orden_del_dia PRIVATE ba_app_control ba_app_asamblea ba_core Qt6::Core)
@@ -2068,6 +2191,25 @@ endif()
     target_link_libraries(test_quorum PRIVATE ba_app_asamblea ba_core Qt6::Core)
     set_target_properties(test_quorum PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_quorum COMMAND test_quorum)
+
+    # La sesión del cuerpo: abrir, asistencia, votación voto por voto, cuarto intermedio, reservada
+    add_executable(test_sesion tests/test_sesion.cpp)
+    target_include_directories(test_sesion PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_sesion PRIVATE ba_app_asamblea ba_core Qt6::Core)
+    set_target_properties(test_sesion PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_sesion COMMAND test_sesion)
+
+    # Lo decidido en cada sesión, para la página: publicar, corregir, retirar y el momento del video
+    add_executable(test_decisiones tests/test_decisiones.cpp)
+    target_include_directories(test_decisiones PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_decisiones PRIVATE ba_app_asamblea ba_core Qt6::Core)
+    set_target_properties(test_decisiones PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_decisiones COMMAND test_decisiones)
+    add_executable(test_tablero tests/test_tablero.cpp)
+    target_include_directories(test_tablero PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_tablero PRIVATE ba_app_asamblea ba_core Qt6::Core)
+    set_target_properties(test_tablero PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_tablero COMMAND test_tablero)
     add_executable(test_correccion tests/test_correccion.cpp)
     target_include_directories(test_correccion PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_correccion PRIVATE ba_app_emision ba_app_agente ba_core Qt6::Core)
@@ -2173,6 +2315,7 @@ endif()
     # Lo pedido de cada salida (un solo dueño; el resultado de la orden manda).
     add_executable(test_pedidos_salida tests/test_pedidos_salida.cpp)
     target_include_directories(test_pedidos_salida PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_pedidos_salida PRIVATE nlohmann_json::nlohmann_json) # la placa de prueba (ReglasAire::ponerPlaca)
     add_test(NAME test_pedidos_salida COMMAND test_pedidos_salida)
     # Lo pedido al hilo de salidas del motor y su buzón (emision/BuzonSalidas): un «no arrancó»
     # viejo no baja lo pedido después; el buzón entrega en orden, desde varios hilos.
@@ -2211,6 +2354,13 @@ endif()
     target_link_libraries(test_sesion_evento PRIVATE ba_app_agente ba_core Qt6::Core Qt6::Network)
     set_target_properties(test_sesion_evento PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_sesion_evento COMMAND test_sesion_evento)
+    # OpenCode sin servicio de fondo, y su servidor que se apaga con quien lo usa
+    # (agent/ServidorOpencode, con un opencode de mentira).
+    add_executable(test_servidor_opencode tests/test_servidor_opencode.cpp)
+    target_include_directories(test_servidor_opencode PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_servidor_opencode PRIVATE ba_app_agente ba_core Qt6::Core Qt6::Network)
+    set_target_properties(test_servidor_opencode PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_servidor_opencode COMMAND test_servidor_opencode)
     # Los discursos del teleprompter: carpetas, nombres y que nada salga de la raiz.
     add_executable(test_captura_web tests/test_captura_web.cpp)
     target_include_directories(test_captura_web PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -2382,6 +2532,7 @@ if(BA_APP_QT_OK AND WIN32)
     install(SCRIPT "${CMAKE_SOURCE_DIR}/cmake/BaQtDeployWin.cmake" COMPONENT bundle)
 endif()
 
+ba_instalar_siempre(ON) # hasta el final de lo propio de la versión
 # --- Demos ------------------------------------------------------------------
 # Configuraciones de ejemplo completas, por idioma (assets/demo/<idioma>/<nombre>/ →
 # Demos/<idioma>/<nombre>; las genera tools/generar/plantillas.py --idioma <c>): se crean
@@ -2413,6 +2564,13 @@ endif()
 if(IS_DIRECTORY "${BA_VERSION_DIR}/plantillas")
     install(DIRECTORY "${BA_VERSION_DIR}/plantillas/" DESTINATION Demos COMPONENT bundle)
 endif()
+# Lo demás propio de la versión (su página web, su asistente…): cada tema en su archivo, que
+# mira en BA_VERSION_DIR. Ver «Lo propio de cada versión» en docs/desarrollo/VERSIONES.md.
+file(GLOB _ba_ver_temas CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/cmake/version/*.cmake")
+foreach(_f IN LISTS _ba_ver_temas)
+    include("${_f}")
+endforeach()
+ba_instalar_siempre(OFF)
 
 # --- Extensiones de ejemplo -------------------------------------------------
 # Tarjetas del dashboard que viven en el DISCO, no adentro del binario (ver

@@ -1,0 +1,131 @@
+{
+ "nombre": "Operations team Monday",
+ "bajada": "",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicio": "10:00",
+ "inicioMs": "@-22m",
+ "arrancoMs": "@-21m",
+ "invitados": true,
+ "aire": {
+  "grabando": true,
+  "transmitiendo": false
+ },
+ "documentos": [
+  {
+   "id": "d1",
+   "titulo": "Second-half budget",
+   "descripcion": "Read first: page 2",
+   "paginas": 6,
+   "bytes": 840000,
+   "pdf": "/evento/docs/d1.pdf",
+   "miniatura": "/evento/docs/d1.jpg"
+  }
+ ],
+ "info": {
+  "lugar": "Parana room, third floor",
+  "direccion": "940 Belgrano Ave",
+  "proximos": [
+   {
+    "titulo": "Operations follow-up",
+    "detalle": "Starts with what was left open",
+    "dia": "@hoy+7",
+    "hora": "10:00"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "acuerdos",
+  "v": 1,
+  "datos": {
+   "temas": [
+    {
+     "id": "t1",
+     "titulo": "This week's late deliveries",
+     "estado": "hecho",
+     "minutos": 10,
+     "quien": "Martín"
+    },
+    {
+     "id": "t2",
+     "titulo": "Second-half budget",
+     "estado": "actual",
+     "minutos": 20,
+     "quien": "Laura",
+     "empezoMs": "@-12m"
+    },
+    {
+     "id": "t3",
+     "titulo": "Switching the shipping supplier",
+     "estado": "pendiente",
+     "minutos": 10,
+     "quien": "Sofía"
+    },
+    {
+     "id": "t4",
+     "titulo": "January time off",
+     "estado": "pendiente",
+     "minutos": 5,
+     "quien": ""
+    }
+   ],
+   "decisiones": [
+    {
+     "id": "c1",
+     "texto": "Rosario orders ship on Tuesdays and Thursdays",
+     "tema": "t1"
+    },
+    {
+     "id": "c2",
+     "texto": "Customers are told the same day when a delivery slips",
+     "tema": "t1"
+    }
+   ],
+   "tareas": [
+    {
+     "id": "a1",
+     "texto": "Call the three customers with late deliveries",
+     "quien": "Martín",
+     "vence": "@hoy+1",
+     "hecha": false
+    },
+    {
+     "id": "a2",
+     "texto": "Get quotes from two more carriers",
+     "quien": "Sofía",
+     "vence": "@hoy+4",
+     "hecha": false
+    },
+    {
+     "id": "a3",
+     "texto": "Share the new routes spreadsheet",
+     "quien": "Sofía",
+     "vence": "@hoy-3",
+     "hecha": false
+    },
+    {
+     "id": "a4",
+     "texto": "Send the November numbers",
+     "quien": "Laura",
+     "vence": "@hoy-1",
+     "hecha": true
+    },
+    {
+     "id": "a5",
+     "texto": "Update the warehouse hours notice",
+     "quien": "",
+     "vence": "",
+     "hecha": false
+    }
+   ],
+   "entrada": "#room=sala1&pin=482913",
+   "notas": [{ "id": "n1", "texto": "Next time we meet at the Rosario office" }],
+   "anteriores": [{ "titulo": "Monday operations", "dia": "@hoy-7", "decisiones": ["We change warehouse in March"], "abiertos": ["Who covers Saturdays"] }],
+   "abiertos": [
+    {
+     "id": "o1",
+     "texto": "Whether to hire someone for the warehouse", "quien": "Martín" }
+   ]
+  }
+ }
+}

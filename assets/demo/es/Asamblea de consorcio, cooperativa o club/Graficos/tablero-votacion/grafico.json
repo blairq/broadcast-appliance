@@ -1,0 +1,213 @@
+{
+  "nombre": "Tablero de la votación",
+  "versiones": [
+    "gobierno",
+    "asambleas"
+  ],
+  "categoria": "Asamblea",
+  "descripcion": "Qué se vota, cómo votó cada uno y cómo salió: hemiciclo, lista con nombres, barras o una franja abajo. Se llena solo con la sesión o la urna. Mientras se vota muestra quiénes ya votaron, no qué votaron. Sigue el tema de la ventana o uno propio.",
+  "ancho": 1920,
+  "alto": 1080,
+  "cambio": {
+    "duracion": 0
+  },
+  "parametros": [
+    {
+      "clave": "asunto",
+      "titulo": "Asunto",
+      "tipo": "texto",
+      "porDefecto": "Asunto que se vota",
+      "ayuda": "Lo pone el programa solo, con la sesión o la urna."
+    },
+    {
+      "clave": "mayoria",
+      "titulo": "Mayoría",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "La que hace falta, ya escrita. Lo pone el programa solo, con la sesión o la urna."
+    },
+    {
+      "clave": "resultado",
+      "titulo": "Resultado",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Vacío mientras se vota. Lo pone el programa solo, con la sesión o la urna."
+    },
+    {
+      "clave": "aprobado",
+      "titulo": "Aprobado",
+      "tipo": "opcion",
+      "porDefecto": "",
+      "ayuda": "De acá sale el color: si, no, o vacío para una elección o un empate.",
+      "opciones": [
+        "",
+        "si",
+        "no"
+      ]
+    },
+    {
+      "clave": "afirmativos",
+      "titulo": "A favor",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "Lo pone el programa solo, con la sesión o la urna."
+    },
+    {
+      "clave": "negativos",
+      "titulo": "En contra",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "Lo pone el programa solo, con la sesión o la urna."
+    },
+    {
+      "clave": "abstenciones",
+      "titulo": "Abstenciones",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "Lo pone el programa solo, con la sesión o la urna."
+    },
+    {
+      "clave": "noParticipan",
+      "titulo": "No votan",
+      "tipo": "texto",
+      "porDefecto": "0",
+      "ayuda": "Lo pone el programa solo, con la sesión o la urna."
+    },
+    {
+      "clave": "votos",
+      "titulo": "Voto de cada uno",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "JSON: [{nombre, grupo, banca, voto, x, y}], con voto en afirmativo, negativo, abstencion, no_participa o vacío; x, y: dónde está la banca en la sala. Sin esto salen los totales."
+    },
+    {
+      "clave": "opciones",
+      "titulo": "Opciones",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "JSON: [{opcion, votos, peso}], de 2 a 8. Si viene, manda sobre a favor y en contra; con peso, el peso decide la barra."
+    },
+    {
+      "clave": "sobre",
+      "titulo": "Sobre cuánto",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Los votos, o el coeficiente, de todos los que podían votar: con eso se llena cada barra. Lo pone el programa solo, con la sesión o la urna."
+    },
+    {
+      "clave": "reservado",
+      "titulo": "Reparto reservado",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Una votación secreta con muy pocos votos: en vez de las barras, este texto. Lo pone el programa solo."
+    },
+    {
+      "clave": "votaron",
+      "titulo": "Cuántos votaron",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Vacío: los de la lista."
+    },
+    {
+      "clave": "habilitados",
+      "titulo": "Cuántos pueden votar",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Vacío: los de la lista."
+    },
+    {
+      "clave": "forma",
+      "titulo": "Forma",
+      "tipo": "opcion",
+      "porDefecto": "auto",
+      "ayuda": "auto: la sala como está (o en hemiciclo) si se sabe el voto de cada uno, y totales si no. franja: abajo, con la sala a la vista.",
+      "opciones": [
+        "auto",
+        "hemiciclo",
+        "lista",
+        "totales",
+        "franja"
+      ]
+    },
+    {
+      "clave": "parcial",
+      "titulo": "Mostrar cómo va",
+      "tipo": "opcion",
+      "porDefecto": "no",
+      "ayuda": "Con «no», hasta proclamar solo se ve cuántos votaron: un voto mal cargado no sale al aire.",
+      "opciones": [
+        "no",
+        "si"
+      ]
+    },
+    {
+      "clave": "tema",
+      "titulo": "Tema",
+      "tipo": "opcion",
+      "porDefecto": "version",
+      "ayuda": "version: el mismo de la ventana.",
+      "opciones": [
+        "version",
+        "recinto",
+        "bandera",
+        "marmol",
+        "nocturna",
+        "contraste"
+      ]
+    },
+    {
+      "clave": "temaVersion",
+      "titulo": "Tema de la ventana",
+      "tipo": "texto",
+      "porDefecto": "recinto",
+      "ayuda": "Lo pone el programa."
+    },
+    {
+      "clave": "coloresVersion",
+      "titulo": "Colores de la ventana",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Lo pone el programa."
+    },
+    {
+      "clave": "colores",
+      "titulo": "Colores propios",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "JSON con los que se cambian: {fondo, tinta, tenue, linea, acento, si, no, abstencion}. Por ejemplo {\"acento\": \"#7a1f2b\"}."
+    },
+    {
+      "clave": "textos",
+      "titulo": "Textos",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "JSON con los que se cambian: {votacion, si, no, abstencion, noVotan, votaron, votos, decimal}. Lo pone el programa en el idioma del evento."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "Cuándo se va",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "ayuda": "0: queda hasta que se cambie de escena.",
+      "minimo": 0,
+      "maximo": 60000
+    }
+  ],
+  "acciones": [
+    {
+      "icono": "▭",
+      "titulo": "En una franja",
+      "prompt": "Cambiá el tablero de la votación a la forma «franja», para que se vea la sala."
+    },
+    {
+      "icono": "≣",
+      "titulo": "Con los nombres",
+      "prompt": "Mostrá el tablero de la votación con la lista de nombres."
+    },
+    {
+      "icono": "◐",
+      "titulo": "Los colores del cuerpo",
+      "prompt": "Poné en el tablero de la votación los colores que te diga, y revisá que la letra se lea sobre el fondo."
+    }
+  ]
+}

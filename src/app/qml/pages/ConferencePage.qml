@@ -272,8 +272,8 @@ Rectangle {
                             width: ListView.view.width
                             height: waitCol.implicitHeight + 20
                             radius: 14
-                            color: Qt.rgba(1, 1, 1, 0.05)
-                            border.color: talk ? Theme.ok : Qt.rgba(1, 0.42, 0.17, 0.35)
+                            color: Theme.velo(0.05)
+                            border.color: talk ? Theme.ok : Qt.alpha(Theme.accent, 0.35)
                             border.width: talk ? 2 : 1
                             opacity: connected ? 1 : 0.55
                             ColumnLayout {
@@ -539,7 +539,7 @@ Rectangle {
                                     width: Math.min(parent.width * 0.8, msgCol.implicitWidth + 22)
                                     height: msgCol.implicitHeight + 14
                                     radius: 12
-                                    color: msg.mio ? Qt.rgba(1, 0.42, 0.17, 0.22) : Qt.rgba(1, 1, 1, 0.07)
+                                    color: msg.mio ? Qt.alpha(Theme.accent, 0.22) : Theme.velo(0.07)
                                     Column {
                                         id: msgCol
                                         anchors { left: parent.left; top: parent.top; margins: 7; leftMargin: 11 }
@@ -599,7 +599,7 @@ Rectangle {
                     anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
                     width: 10
                     radius: 5
-                    color: tiradorMa.containsMouse || tiradorMa.pressed ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+                    color: tiradorMa.containsMouse || tiradorMa.pressed ? Theme.velo(0.10) : "transparent"
                     Column {
                         anchors.centerIn: parent
                         spacing: 3
@@ -743,7 +743,7 @@ Rectangle {
                         Rectangle {
                             Layout.fillWidth: true
                             height: 6; radius: 3
-                            color: Qt.rgba(1, 1, 1, 0.10)
+                            color: Theme.velo(0.10)
                             Rectangle {
                                 width: parent.width * Math.min(1, usoCol.cpu / 100)
                                 height: parent.height; radius: 3
@@ -1090,7 +1090,7 @@ Rectangle {
                             width: ListView.view.width
                             height: 76
                             radius: 14
-                            color: Qt.rgba(1, 1, 1, 0.05)
+                            color: Theme.velo(0.05)
                             RowLayout {
                                 anchors { fill: parent; margins: 8 }
                                 spacing: 10
@@ -1303,12 +1303,13 @@ Rectangle {
         modal: true
         title: qsTr("PIN nuevo")
         standardButtons: Dialog.Ok | Dialog.Cancel
-        onOpened: pinField.text = ""
-        onAccepted: conf.newPin(pinField.text)
+        onOpened: { pinField.text = ""; sacarTodos.checked = false }
+        onAccepted: conf.newPin(pinField.text, sacarTodos.checked)
         ColumnLayout {
             spacing: 8
-            Text { text: qsTr("Dejalo vacío para generar uno al azar.\nEl PIN anterior deja de servir para entrar."); color: Theme.textDim; font.pixelSize: 12 }
+            Text { text: qsTr("Dejalo vacío para generar uno al azar.\nEl PIN anterior y los ingresos que se pidieron con él dejan de servir."); color: Theme.textDim; font.pixelSize: 12 }
             TextField { id: pinField; Layout.preferredWidth: 260; placeholderText: qsTr("4 a 32 caracteres (opcional)"); maximumLength: 32 }
+            CheckBox { id: sacarTodos; text: qsTr("Desconectar también a los que ya están adentro") }
         }
     }
 }

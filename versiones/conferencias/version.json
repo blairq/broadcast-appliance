@@ -1,0 +1,11 @@
+{
+  "id": "conferencias",
+  "nombre": "OurSummit",
+  "identificador": "io.github.broadcast-appliance.oursummit",
+  "paquete": "OurSummit",
+  "repositorio": "broadcast-appliance/oursummit",
+  "interfaz": "Conferencias",
+  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "multiview", "personas", "pruebas", "totems", "twitch"],
+  "asistente": "elegir",
+  "plantillas": ["conferencia", "panel", "webinar", "lanzamiento"]
+}

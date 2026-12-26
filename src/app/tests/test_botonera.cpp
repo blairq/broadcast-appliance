@@ -14,6 +14,7 @@
 
 #include <cstdio>
 
+#include "control/Acciones.hpp"
 #include "control/Botonera.hpp"
 #include "control/BusEventos.hpp"
 #include "control/MonitorBus.hpp"
@@ -677,6 +678,50 @@ int main(int argc, char** argv) {
         bool hay = false;
         for (const auto& p : otra.perfiles()) if (p["id"] == pid) hay = true;
         CHECK(hay, "el perfil queda guardado");
+    }
+
+    // Marcar un momento con una tecla: solo en la versión cuyo oficio sabe hacerlo.
+    {
+        ba::app::control::Acciones ac(dir.path().toStdString());
+        std::string herramienta;
+        json args;
+        ac.ganchos().ejecutar = [&](const std::string& h, const json& a, const std::string&, ba::app::control::Acciones::Listo) {
+            herramienta = h, args = a;
+        };
+        CHECK(ac.resolver("oficio_marcar").contains("error"), "sin oficio no hay qué marcar");
+        CHECK(ac.asignar("Ctrl+Shift+F9", "tapar", false).empty() && ac.tecla("Ctrl+Shift+F9").empty() && herramienta == "aire_ftb" &&
+                  args.value("ms", -1) == 0 && args.value("audio", "") == "bajar" && args.value("activar", false),
+              "tapar es de golpe y sin sonido");
+        ac.ganchos().oficioTiene = [](const std::string& a) { return a == "marcar"; };
+        CHECK(ac.resolver("oficio_siguiente").contains("error"), "lo que ese oficio no hace no se ofrece");
+        CHECK(ac.asignar("Ctrl+Shift+F8", "oficio_marcar", false).empty() && ac.tecla("Ctrl+Shift+F8").empty() &&
+                  herramienta == "oficio" && args.value("accion", "") == "marcar" && args.size() == 1,
+              "la tecla marca el momento");
+        ac.ganchos().oficioTiene = [](const std::string& a) { return a == "pausa"; };
+        CHECK(ac.asignar("Ctrl+Shift+F7", "oficio_pausa", false).empty() && ac.tecla("Ctrl+Shift+F7").empty() &&
+                  args.value("accion", "") == "pausa" && args["datos"]["sinDeshacer"] == true,
+              "y la pausa, que la hace la ventana, sin quedar en lo que se deshace");
+        // Las que suma cada oficio, con su nombre y sus datos.
+        ac.ganchos().oficioTeclas = [] {
+            return json::array({{{"accion", "pausa"}, {"nombre", "Recreo"}},
+                                {{"accion", "tanto"}, {"id", "tanto_local"}, {"nombre", "Tanto del local"}, {"datos", {{"equipo", 1}}}}});
+        };
+        CHECK(ac.nombreDe("oficio_pausa") == "Recreo" && ac.resolver("oficio_pausa")["args"].size() == 1, "el oficio le pone su nombre a la que ya estaba");
+        QString dijo, error;
+        QObject::connect(&ac, &ba::app::control::Acciones::respondio, [&](const QString& n, const QString& e) { dijo = n, error = e; });
+        ac.ganchos().ejecutar = [&](const std::string&, const json& a, const std::string&, ba::app::control::Acciones::Listo listo) {
+            args = a;
+            listo(a["datos"]["equipo"] == 1, "no hay partido");
+        };
+        CHECK(ac.asignar("Ctrl+Shift+F6", "oficio_tanto_local", false).empty() && ac.tecla("Ctrl+Shift+F6").empty() &&
+                  args.value("accion", "") == "tanto" && dijo == "Tanto del local" && error.isEmpty(),
+              "la tecla contesta qué hizo");
+        ac.ganchos().oficioTeclas = [] { return json::array({{{"accion", "tanto"}, {"id", "tanto_local"}, {"nombre", "Tanto"}, {"datos", {{"equipo", 2}}}}}); };
+        ac.tecla("Ctrl+Shift+F6");
+        CHECK(dijo == "Tanto" && error == "no hay partido", "y por qué no se pudo");
+        ac.ganchos().oficioTeclas = nullptr;
+        ac.tecla("Ctrl+Shift+F6");
+        CHECK(!error.isEmpty(), "una que ya no está, también se dice");
     }
 
     std::printf(g_fallas ? "\n%d fallas\n" : "\ntodo ok\n", g_fallas);

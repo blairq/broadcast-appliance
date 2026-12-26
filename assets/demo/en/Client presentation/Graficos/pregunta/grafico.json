@@ -1,0 +1,113 @@
+{
+  "nombre": "Audience question",
+  "descripcion": "The question that came in by chat, with who sent it. The text wraps by word, so it copes with long questions.",
+  "seVa": "al-avanzar",
+  "ancho": 1120,
+  "alto": 380,
+  "parametros": [
+    {
+      "clave": "pregunta",
+      "titulo": "The question",
+      "tipo": "texto",
+      "porDefecto": "How do you get this on air without touching anything in the moment?",
+      "ayuda": "It wraps onto several lines by itself. Over 180 characters it runs out of the box: trim it first."
+    },
+    {
+      "clave": "quien",
+      "titulo": "Who is asking",
+      "tipo": "texto",
+      "porDefecto": "Someone in the audience",
+      "ayuda": "The line below. A name, or a name and where they are writing from."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "porDefecto": "#ff6a2b",
+      "ayuda": "The vertical bar on the left and the label."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 8000,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "Allow time to read it aloud: 8 to 12 seconds."
+    }
+  ],
+  "declarativo": {
+    "ancho": 1120,
+    "alto": 380,
+    "entrada": {
+      "efecto": "desliza-izquierda",
+      "duracion": 460
+    },
+    "salida": {
+      "efecto": "desenfoca",
+      "duracion": 380
+    },
+    "capas": [
+      {
+        "tipo": "panel",
+        "izquierda": 0,
+        "arriba": 0,
+        "ancho": 1120,
+        "alto": 380,
+        "color": "#12151a",
+        "opacidad": 0.94
+      },
+      {
+        "tipo": "barra",
+        "izquierda": 0,
+        "arriba": 0,
+        "ancho": 10,
+        "alto": 380,
+        "color": "{acento}"
+      },
+      {
+        "tipo": "texto",
+        "id": "rotulo",
+        "izquierda": 56,
+        "arriba": 46,
+        "valor": "PREGUNTA",
+        "tamano": 22,
+        "peso": "semi",
+        "color": "{acento}"
+      },
+      {
+        "tipo": "texto",
+        "id": "pregunta",
+        "izquierda": 56,
+        "arriba": 96,
+        "valor": "{pregunta}",
+        "tamano": 40,
+        "peso": "semi",
+        "ancho": 1010
+      },
+      {
+        "tipo": "texto",
+        "id": "quien",
+        "izquierda": 56,
+        "abajo": 46,
+        "valor": "{quien}",
+        "tamano": 26,
+        "peso": "liviana",
+        "color": "#9aa4b2",
+        "aparece": 420
+      }
+    ]
+  },
+  "acciones": [
+    {
+      "icono": "☎",
+      "titulo": "The latest from the chat",
+      "prompt": "Find the latest audience question in the chat worth reading on air, shorten it to under 180 characters without changing its meaning, add who sent it and put it on air."
+    },
+    {
+      "icono": "✂",
+      "titulo": "Shorten this one",
+      "prompt": "The current question is too long and runs out of the box: shorten it and put it back on air."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "autoAceptar": [],
+  "bloques": [
+    {
+      "cues": [
+        {
+          "automatico": false,
+          "datos": {
+            "escena": "Chamber · Wide shot"
+          },
+          "duracionSeg": 0,
+          "id": "c2-12416",
+          "texto": "Wide shot of the chamber",
+          "tipo": "escena"
+        },
+        {
+          "automatico": false,
+          "datos": {},
+          "duracionSeg": 0,
+          "id": "c3-15708",
+          "texto": "The chair opens the sitting and checks the quorum",
+          "tipo": "nota"
+        }
+      ],
+      "id": "b1-95125",
+      "nombre": "Opening",
+      "nota": ""
+    },
+    {
+      "cues": [
+        {
+          "automatico": false,
+          "datos": {},
+          "duracionSeg": 0,
+          "id": "c5-38541",
+          "texto": "The chair gives the floor (speaker queue, console or button panel); remote members join from their phones",
+          "tipo": "nota"
+        }
+      ],
+      "id": "b4-69583",
+      "nombre": "Agenda",
+      "nota": ""
+    },
+    {
+      "cues": [
+        {
+          "automatico": false,
+          "datos": {},
+          "duracionSeg": 0,
+          "id": "c7-72416",
+          "texto": "Debate between two (debate_iniciar): the scene is chosen automatically depending on whether they are in the room or remote",
+          "tipo": "nota"
+        }
+      ],
+      "id": "b6-44208",
+      "nombre": "Debate",
+      "nota": ""
+    },
+    {
+      "cues": [
+        {
+          "automatico": false,
+          "datos": {
+            "escena": "Chamber · Wide shot"
+          },
+          "duracionSeg": 0,
+          "id": "c9-94583",
+          "texto": "Wide shot",
+          "tipo": "escena"
+        },
+        {
+          "automatico": false,
+          "datos": {},
+          "duracionSeg": 0,
+          "id": "c10-6583",
+          "texto": "The chair closes the sitting",
+          "tipo": "nota"
+        }
+      ],
+      "id": "b8-98083",
+      "nombre": "Closing",
+      "nota": ""
+    }
+  ],
+  "fecha": "2026-10-15",
+  "huso": "",
+  "inicio": "18:00",
+  "nombre": "Regular sitting (demo)",
+  "nota": "",
+  "asamblea": true
+}

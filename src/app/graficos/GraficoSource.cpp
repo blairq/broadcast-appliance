@@ -15,6 +15,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <thread>
 
 namespace ba::app::graficos {
@@ -136,11 +137,32 @@ std::vector<InstanciaInfo> instancias() {
     return out;
 }
 
+std::set<std::string> enPantalla() {
+    std::set<std::string> si;
+    for (const auto& f : fuentes::de(kSourceId))
+        if (const auto r = reproduccion(f.id, false); r && r->vivo.load()) si.insert(f.nombre);
+    return si;
+}
+
 bool setGrafico(std::uint64_t id, const std::string& grafico) {
     fuentes::Instancia f;
     if (!viva(id, &f)) return false;
     // A los ajustes de la fuente: es lo que se guarda con la escena.
     fuentes::cambiarAjustes(f.nombre, nlohmann::json{{"grafico", grafico}});
+    return true;
+}
+
+bool fijarValor(std::uint64_t id, const std::string& clave, const std::string& valor) {
+    fuentes::Instancia f;
+    if (!viva(id, &f)) return false;
+    // El cambio lo hace el dueño y tarda en verse acá: lo pedido recién se junta con lo que ya hay, o el
+    // segundo de dos seguidos pisaría al primero. Solo desde la interfaz.
+    static std::map<std::uint64_t, nlohmann::json> pedidos;
+    nlohmann::json& v = pedidos[id];
+    if (!v.is_object()) v = f.ajustes.contains("valores") && f.ajustes["valores"].is_object() ? f.ajustes["valores"] : nlohmann::json::object();
+    if (v.value(clave, nlohmann::json()) == valor) return true;
+    v[clave] = valor;
+    fuentes::cambiarAjustes(f.nombre, nlohmann::json{{"valores", v}});
     return true;
 }
 

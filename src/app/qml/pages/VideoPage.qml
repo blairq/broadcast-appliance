@@ -249,7 +249,7 @@ Rectangle {
                         anchors { fill: parent; leftMargin: 12 }
                         radius: 12
                         readonly property var e: modelData.e || ({})
-                        color: page.vg && page.vg.entrada === e.nombre ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.04)
+                        color: page.vg && page.vg.entrada === e.nombre ? Theme.velo(0.12) : Theme.velo(0.04)
                         border.color: page.vg && page.vg.entrada === e.nombre ? Theme.accent : "transparent"
                         RowLayout {
                             anchors { fill: parent; margins: 10 }
@@ -571,7 +571,7 @@ Rectangle {
                             Text {
                                 Layout.fillWidth: true
                                 text: page.paramsEf ? page.paramsEf.elemento || "" : ""
-                                color: Theme.textFaint; font { pixelSize: 11; family: "Menlo" }
+                                color: Theme.textFaint; font { pixelSize: 11; family: Theme.mono }
                             }
                             GlassButton {
                                 compact: true; text: qsTr("Ayuda"); icon: "?"
@@ -676,7 +676,7 @@ Rectangle {
                             visible: page.tipoEf === "croma"
                             spacing: 6
                             Text { text: qsTr("Fondo"); color: Theme.textDim; font.pixelSize: 12 }
-                            Rectangle { width: 22; height: 22; radius: 4; color: page.paramsEf && page.paramsEf.clave !== undefined ? page.hex(page.paramsEf.clave) : "transparent"; border.color: Qt.rgba(1, 1, 1, 0.3) }
+                            Rectangle { width: 22; height: 22; radius: 4; color: page.paramsEf && page.paramsEf.clave !== undefined ? page.hex(page.paramsEf.clave) : "transparent"; border.color: Theme.velo(0.3) }
                             GlassButton { compact: true; text: qsTr("Verde"); onClicked: page.vg.ajustar(page.sel, { clave: 0x00B140 }) }
                             GlassButton { compact: true; text: qsTr("Azul"); onClicked: page.vg.ajustar(page.sel, { clave: 0x0047BB }) }
                             TextField {
@@ -786,7 +786,7 @@ Rectangle {
                                         width: 20; height: 20; radius: 4
                                         color: "#" + (modelData & 0xFFFFFF).toString(16).padStart(6, "0")
                                         border.width: (rostrosPanel.p.color || 0xFFFFC83C) === modelData ? 2 : 1
-                                        border.color: (rostrosPanel.p.color || 0xFFFFC83C) === modelData ? Theme.text : Qt.rgba(1, 1, 1, 0.3)
+                                        border.color: (rostrosPanel.p.color || 0xFFFFC83C) === modelData ? Theme.text : Theme.velo(0.3)
                                         MouseArea { anchors.fill: parent; onClicked: page.vg.ajustar(page.sel, { color: modelData }) }
                                     }
                                 }
@@ -1430,7 +1430,7 @@ Rectangle {
                 id: pipelineVirtual
                 visible: virtualPop.preset === "pipeline"
                 Layout.fillWidth: true
-                font.family: "Menlo"
+                font.family: Theme.mono
                 placeholderText: qsTr("rtspsrc location=rtsp://… latency=200 ! decodebin")
             }
             // En qué escena (de la lista, no escrita a mano): de fábrica, la que está al aire.

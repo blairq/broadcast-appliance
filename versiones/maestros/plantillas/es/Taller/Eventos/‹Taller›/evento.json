@@ -1,0 +1,75 @@
+{
+ "nombre": "‹Taller›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b2-g",
+   "nombre": "Presentación",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c1-g",
+     "tipo": "escena",
+     "texto": "Al aire: Mesa de trabajo",
+     "datos": {
+      "escena": "Mesa de trabajo"
+     },
+     "duracionSeg": 600,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b4-g",
+   "nombre": "Demostración",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c3-g",
+     "tipo": "nota",
+     "texto": "Demostración",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b6-g",
+   "nombre": "A practicar",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c5-g",
+     "tipo": "nota",
+     "texto": "A practicar",
+     "datos": {},
+     "duracionSeg": 1500,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b8-g",
+   "nombre": "Puesta en común",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c7-g",
+     "tipo": "nota",
+     "texto": "Puesta en común",
+     "datos": {},
+     "duracionSeg": 600,
+     "automatico": false
+    }
+   ]
+  }
+ ],
+ "invitados": true,
+ "preguntas": true
+}

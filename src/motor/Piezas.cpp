@@ -2,6 +2,8 @@
 // src/motor/Piezas.cpp — ver Piezas.hpp
 // ============================================================================
 #include "Piezas.hpp"
+#include "Permisos.hpp"
+#include "APedido.hpp"
 #include "ModosVideo.hpp"
 #include "Capturas.hpp" // indiceCamaraMac
 #include "diag/Utf8.hpp"
@@ -198,6 +200,7 @@ void nombresUnicos(std::vector<Filtro>& v) {
 namespace {
 /// La especificación de una propiedad del elemento (sin instanciarlo).
 GParamSpec* especDe(const std::string& elemento, const std::string& prop) {
+    asegurarElemento(elemento);
     GstElementFactory* fac = gst_element_factory_find(elemento.c_str());
     if (fac == nullptr) return nullptr;
     GType t = gst_element_factory_get_element_type(fac);
@@ -262,12 +265,7 @@ bool ponerEnVivo(GstElement* pipeline, const std::vector<Filtro>& v, const char*
     return todas;
 }
 
-bool hayFabrica(const std::string& elemento) {
-    GstElementFactory* fac = gst_element_factory_find(elemento.c_str());
-    if (fac == nullptr) return false;
-    gst_object_unref(fac);
-    return true;
-}
+bool hayFabrica(const std::string& elemento) { return asegurarElemento(elemento); }
 
 namespace {
 /// ¿La fábrica tiene todas esas propiedades? (para cambiar un filtro por su par de GL)
@@ -676,7 +674,13 @@ std::vector<std::pair<std::string, std::string>> Vigia::salidasDeAudio() {
 
 void Vigia::revisar() {
     std::call_once(hilo_, [this]() {
-        hiloVigia_ = std::thread([this]() { ba::platform::nombrarHilo("motor-vigia"); vigilar(); });
+        hiloVigia_ = std::thread([this]() {
+            ba::platform::nombrarHilo("motor-vigia");
+            vigilar();
+            std::lock_guard<std::mutex> l(mu_);
+            termino_ = true;
+            arranco_.notify_all();
+        });
         // Al salir, que pare y se lo espere: suelto, seguía usando GStreamer y lo estático
         // mientras el proceso se desarmaba.
         std::atexit([]() { Vigia::el().parar(); });
@@ -685,10 +689,24 @@ void Vigia::revisar() {
 
 void Vigia::parar() {
     salir_ = true;
-    if (hiloVigia_.joinable()) hiloVigia_.join();
+    if (!hiloVigia_.joinable()) return;
+    bool termino = false;
+    {
+        // Menos que lo que espera el lanzador un latido (8 s) antes de darlo por colgado.
+        std::unique_lock<std::mutex> l(mu_);
+        termino = arranco_.wait_for(l, std::chrono::seconds(4), [this]() { return termino_; });
+    }
+    if (termino)
+        hiloVigia_.join();
+    else
+        hiloVigia_.detach();
 }
 
 void Vigia::vigilar() {
+    // macOS: enumerar el audio abre las placas, y sin el permiso contestado eso no vuelve.
+    const bool espero = !permisoContestado(Permiso::Microfono);
+    while (!salir_.load() && !permisoContestado(Permiso::Microfono)) std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    if (salir_.load()) return;
     GstDeviceMonitor* mon = gst_device_monitor_new();
     gst_device_monitor_add_filter(mon, "Audio/Source", nullptr);
     gst_device_monitor_add_filter(mon, "Video/Source", nullptr);
@@ -704,6 +722,7 @@ void Vigia::vigilar() {
         listo_ = true;
         sinMonitor_ = !anda;
     }
+    if (espero) ++generacion_; // lo que esperaba su dispositivo se arma ahora
     arranco_.notify_all();
     if (!anda) {
         gst_object_unref(mon);
@@ -1514,13 +1533,13 @@ std::string aCodificador(const std::string& codificador) {
            " ! video/x-raw,format=NV12" + col;
 }
 
-std::string aSistemaEscalado(const std::string& formato, int ancho, int alto) {
+std::string aSistemaEscalado(const std::string& formato, int ancho, int alto, bool sinBandas) {
     const std::string tam = ",width=" + std::to_string(ancho) + ",height=" + std::to_string(alto);
     // Sin bandas, como en la placa: la vista se pide ya con su forma.
     if (!gpuVideo()) return "videoconvert ! videoscale add-borders=false ! video/x-raw,format=" + formato + tam + ",pixel-aspect-ratio=1/1";
     if (gpu() == Gpu::D3D12)
-        // d3d12convert convierte y escala en una pasada; baja chico.
-        return "d3d12upload ! d3d12convert ! video/x-raw(memory:D3D12Memory),format=" + formato + tam +
+        // d3d12convert convierte y escala en una pasada; baja chico. De fábrica pone bandas negras.
+        return std::string("d3d12upload ! d3d12convert") + (sinBandas ? " add-borders=false" : "") + " ! video/x-raw(memory:D3D12Memory),format=" + formato + tam +
                ",pixel-aspect-ratio=1/1 ! d3d12download ! video/x-raw,format=" + formato + tam + ",pixel-aspect-ratio=1/1";
     // En GL: achicar en la placa (glcolorscale solo trabaja en RGBA), llevar al formato
     // pedido también ahí (una pasada chica de glcolorconvert; con RGBA la deja pasar) y bajar

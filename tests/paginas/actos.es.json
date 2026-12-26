@@ -1,0 +1,310 @@
+{
+ "nombre": "Colación de sexto año",
+ "bajada": "El acto de egreso, para las familias.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicio": "18:00",
+ "arrancoMs": "@-50m",
+ "secciones": [
+  {
+   "id": "b0",
+   "nombre": "Ingreso de banderas e Himno",
+   "estado": "hecha",
+   "duracionSeg": 600,
+   "inicioEstimadoMs": "@-50m"
+  },
+  {
+   "id": "b1",
+   "nombre": "Palabras de la directora",
+   "estado": "hecha",
+   "duracionSeg": 600,
+   "inicioEstimadoMs": "@-40m"
+  },
+  {
+   "id": "b2",
+   "nombre": "Entrega de diplomas",
+   "estado": "actual",
+   "duracionSeg": 600,
+   "inicioEstimadoMs": "@-12m"
+  },
+  {
+   "id": "b3",
+   "nombre": "Palabras de los egresados",
+   "duracionSeg": 600,
+   "inicioEstimadoMs": "@+12m",
+   "estado": "pendiente"
+  },
+  {
+   "id": "b4",
+   "nombre": "Cierre",
+   "duracionSeg": 600,
+   "inicioEstimadoMs": "@+22m",
+   "estado": "pendiente"
+  }
+ ],
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "nombre": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": ""
+  }
+ ],
+ "info": {
+  "presenta": "La Escuela del Parque te invita",
+  "lugar": "Salón de actos de la escuela",
+  "direccion": "Calle de los Tilos 450",
+  "mapa": "https://www.openstreetmap.org/",
+  "avisos": [
+   {
+    "titulo": "Si llueve",
+    "texto": "Se hace igual, en el salón cubierto."
+   },
+   {
+    "titulo": "Lugares",
+    "texto": "Hay tres asientos por egresado. Los de la primera fila son para quien necesita entrar sin escalones."
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "Acto del 9 de julio",
+    "dia": "@hoy-160",
+    "enlace": "https://www.youtube.com/"
+   }
+  ],
+  "fotos": []
+ },
+ "oficio": {
+  "tipo": "nombres",
+  "v": 1,
+  "datos": {
+   "grupos": [
+    {
+     "id": "g1",
+     "titulo": "6.º A",
+     "personas": [
+      {
+       "id": "p1",
+       "nombre": "Abril Acosta",
+       "mencion": "Abanderada",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1260,
+       "n": 0,
+       "mural": "Abril Acosta"
+      },
+      {
+       "id": "p2",
+       "nombre": "Bautista Arce",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1302,
+       "n": 0,
+       "mural": "Bautista Arce"
+      },
+      {
+       "id": "p3",
+       "nombre": "Camila Benítez",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1344,
+       "n": 0,
+       "mural": "Camila Benítez"
+      },
+      {
+       "id": "p4",
+       "nombre": "Dante Bravo",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1386,
+       "n": 0,
+       "mural": "Dante Bravo"
+      },
+      {
+       "id": "p5",
+       "nombre": "Emilia Cáceres",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1428,
+       "n": 0,
+       "mural": "Emilia Cáceres"
+      },
+      {
+       "id": "p6",
+       "nombre": "Facundo Correa",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1470,
+       "n": 0,
+       "mural": "Facundo Correa"
+      },
+      {
+       "id": "p7",
+       "nombre": "Guadalupe Díaz",
+       "mencion": "",
+       "estado": "llamado",
+       "faltan": 0,
+       "seg": 1512,
+       "n": 0,
+       "mural": "Guadalupe Díaz"
+      },
+      {
+       "id": "p8",
+       "nombre": "Ignacio Ferreyra",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 1,
+       "seg": -1,
+       "n": 0,
+       "mural": "Ignacio Ferreyra"
+      },
+      {
+       "id": "p9",
+       "nombre": "Juana Godoy",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 2,
+       "seg": -1,
+       "n": 0,
+       "mural": "Juana Godoy"
+      },
+      {
+       "id": "p10",
+       "nombre": "Lautaro Ibáñez",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 3,
+       "seg": -1,
+       "n": 0,
+       "mural": "Lautaro Ibáñez"
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "titulo": "6.º B",
+     "personas": [
+      {
+       "id": "p11",
+       "nombre": "Malena Juárez",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 4,
+       "seg": -1,
+       "n": 0,
+       "mural": "Malena Juárez"
+      },
+      {
+       "id": "p12",
+       "nombre": "Nahuel Ledesma",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 5,
+       "seg": -1,
+       "n": 0,
+       "mural": "Nahuel Ledesma"
+      },
+      {
+       "id": "p13",
+       "nombre": "Olivia Maidana",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 6,
+       "seg": -1,
+       "n": 0,
+       "mural": "Olivia Maidana"
+      },
+      {
+       "id": "p14",
+       "nombre": "Pedro Núñez",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 7,
+       "seg": -1,
+       "n": 0,
+       "mural": "Pedro Núñez"
+      },
+      {
+       "id": "p15",
+       "nombre": "Renata Ojeda",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 8,
+       "seg": -1,
+       "n": 0,
+       "mural": "Renata Ojeda"
+      },
+      {
+       "id": "p16",
+       "nombre": "Simón Paz",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 9,
+       "seg": -1,
+       "n": 0,
+       "mural": "Simón Paz"
+      },
+      {
+       "id": "p17",
+       "nombre": "Tiziana Quiroga",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 10,
+       "seg": -1,
+       "n": 0,
+       "mural": "Tiziana Quiroga"
+      },
+      {
+       "id": "p18",
+       "nombre": "Ulises Ríos",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 11,
+       "seg": -1,
+       "n": 0,
+       "mural": "Ulises Ríos"
+      },
+      {
+       "id": "p19",
+       "nombre": "Valentina Wojciechowski",
+       "mencion": "Medalla al mejor promedio",
+       "estado": "pendiente",
+       "faltan": 12,
+       "seg": -1,
+       "n": 0,
+       "mural": "Valentina Wojciechowski"
+      },
+      {
+       "id": "p20",
+       "nombre": "Zoe Zárate",
+       "mencion": "",
+       "estado": "pendiente",
+       "faltan": 13,
+       "seg": -1,
+       "n": 0,
+       "mural": "Zoe Zárate"
+      }
+     ]
+    }
+   ],
+   "actual": "p7",
+   "total": 20,
+   "van": 7,
+   "segundosPorNombre": 40,
+   "video": "https://youtu.be/aaaaaaaaaaa",
+   "mural": {
+    "titulo": "Promoción 2026",
+    "tema": "igual",
+    "quienes": "nombrados",
+    "grupo": "",
+    "columnas": 0,
+    "termino": false
+   }
+  }
+ }
+}

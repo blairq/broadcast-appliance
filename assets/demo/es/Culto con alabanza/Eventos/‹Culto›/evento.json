@@ -1,0 +1,362 @@
+{
+ "nombre": "‹Culto›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Banda con letras en pantalla, anuncios y mensaje.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b474-g",
+   "nombre": "Apertura",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c467-g",
+     "tipo": "escena",
+     "texto": "Placa de espera con la hora de inicio",
+     "datos": {
+      "escena": "Espera"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c468-g",
+     "tipo": "espera",
+     "texto": "Confirmá que está todo listo para empezar",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c469-g",
+     "tipo": "escena",
+     "texto": "Al aire: Conducción",
+     "datos": {
+      "escena": "Conducción"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c470-g",
+     "tipo": "grafico",
+     "texto": "Placa: ‹Culto›",
+     "datos": {
+      "fuente": "Placa",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "‹Culto›",
+       "bajada": "‹Bajada›",
+       "acento": "#7c3aed"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c471-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: la apertura",
+     "datos": {
+      "discurso": "0-apertura.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c472-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Quien conduce›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Quien conduce›",
+       "cargo": "‹Cargo o rol›",
+       "acento": "#7c3aed",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c473-g",
+     "tipo": "nota",
+     "texto": "Bienvenida y presentación del evento",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b480-g",
+   "nombre": "Alabanza",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c475-g",
+     "tipo": "escena",
+     "texto": "Al aire: Banda",
+     "datos": {
+      "escena": "Banda"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c476-g",
+     "tipo": "grafico",
+     "texto": "Letra: ‹Canción 1›",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c477-g",
+     "tipo": "nota",
+     "texto": "‹Canción 1›",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    },
+    {
+     "id": "c478-g",
+     "tipo": "grafico",
+     "texto": "Letra: ‹Canción 2›",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c479-g",
+     "tipo": "nota",
+     "texto": "‹Canción 2›",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b484-g",
+   "nombre": "Anuncios",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c481-g",
+     "tipo": "escena",
+     "texto": "Al aire: Conducción",
+     "datos": {
+      "escena": "Conducción"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c482-g",
+     "tipo": "grafico",
+     "texto": "Placa: Anuncios",
+     "datos": {
+      "fuente": "Placa",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "Anuncios",
+       "bajada": "‹La semana en la iglesia›",
+       "acento": "#7c3aed"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c483-g",
+     "tipo": "nota",
+     "texto": "Anuncios",
+     "datos": {},
+     "duracionSeg": 240,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b490-g",
+   "nombre": "Mensaje",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c485-g",
+     "tipo": "escena",
+     "texto": "Al aire: Mensaje",
+     "datos": {
+      "escena": "Mensaje"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c486-g",
+     "tipo": "grafico",
+     "texto": "Zócalo: ‹Pastor o pastora›",
+     "datos": {
+      "fuente": "Zócalo",
+      "grafico": "zocalo",
+      "valores": {
+       "nombre": "‹Pastor o pastora›",
+       "cargo": "‹Título del mensaje›",
+       "acento": "#7c3aed",
+       "salidaEn": 0
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c487-g",
+     "tipo": "escena",
+     "texto": "El pasaje en pantalla",
+     "datos": {
+      "escena": "PDF"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c488-g",
+     "tipo": "escena",
+     "texto": "Al aire: Mensaje",
+     "datos": {
+      "escena": "Mensaje"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c489-g",
+     "tipo": "nota",
+     "texto": "El mensaje",
+     "datos": {},
+     "duracionSeg": 2100,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b494-g",
+   "nombre": "Oración final",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c491-g",
+     "tipo": "escena",
+     "texto": "Al aire: Banda",
+     "datos": {
+      "escena": "Banda"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c492-g",
+     "tipo": "grafico",
+     "texto": "Letra: ‹Canción final›",
+     "datos": {
+      "fuente": "Letra",
+      "grafico": "letra",
+      "valores": {
+       "estrofa": "‹Primer verso›\n‹Segundo verso›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c493-g",
+     "tipo": "nota",
+     "texto": "Oración",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b500-g",
+   "nombre": "Cierre",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c495-g",
+     "tipo": "escena",
+     "texto": "Al aire: Conducción",
+     "datos": {
+      "escena": "Conducción"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c496-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: el cierre",
+     "datos": {
+      "discurso": "9-cierre.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c497-g",
+     "tipo": "nota",
+     "texto": "Agradecimientos y cierre",
+     "datos": {},
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c498-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cierre",
+     "datos": {
+      "escena": "Cierre"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    },
+    {
+     "id": "c499-g",
+     "tipo": "grafico",
+     "texto": "Placa de cierre: dónde ver la grabación",
+     "datos": {
+      "fuente": "Placa de cierre",
+      "grafico": "cierre",
+      "valores": {
+       "titulo": "¡Gracias por acompañarnos!",
+       "bajada": "‹Dónde queda la grabación›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

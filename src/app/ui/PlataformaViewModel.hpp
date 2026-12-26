@@ -86,6 +86,10 @@ class PlataformaViewModel : public QObject {
     virtual void terminarVivo(const QString& id, Done done) = 0;
     /// Mensajes del chat leídos, del más viejo al más nuevo.
     virtual const QJsonArray& chatMessages() const = 0;
+    /// Moderar el chat: borrar un mensaje (su id) o dejar a una cuenta sin escribir (`segundos` 0 = hasta
+    /// que se lo levante). `listo` recibe "" o el error, para una persona.
+    virtual void borrarMensaje(const QString& id, std::function<void(const QString&)> listo);
+    virtual void suspender(const QString& cuenta, int segundos, std::function<void(const QString&)> listo);
     /// Los últimos `limit` de chatMessages().
     QJsonArray ultimosMensajes(int limit) const;
 

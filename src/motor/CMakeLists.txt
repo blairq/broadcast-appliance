@@ -6,15 +6,15 @@
 # y salidas. Ver docs/planes/PLAN-TODO-EN-UNO.md, bloque M.
 # ============================================================================
 
-add_library(ba_motor STATIC Piezas.cpp BancoSr.cpp Reloj.cpp OrigenRed.cpp Trabajos.cpp Memoria.cpp Entrada.cpp Mezcla.cpp Escucha.cpp Composicion.cpp Salidas.cpp Vistas.cpp Motor.cpp Mapa.cpp Candado.cpp Capturas.cpp Sondas.cpp ModosVideo.cpp Edad.cpp MedidorCeldas.cpp Prioridad.cpp Fallas.cpp GpuPerdida.cpp)
+add_library(ba_motor STATIC Piezas.cpp APedido.cpp BancoSr.cpp Reloj.cpp OrigenRed.cpp Trabajos.cpp Memoria.cpp Entrada.cpp Mezcla.cpp Escucha.cpp Composicion.cpp Cuidado.cpp Salidas.cpp RetardoSalida.cpp Vistas.cpp Motor.cpp Mapa.cpp Candado.cpp Capturas.cpp Sondas.cpp ModosVideo.cpp Edad.cpp MedidorCeldas.cpp Prioridad.cpp Fallas.cpp GpuPerdida.cpp)
 target_include_directories(ba_motor PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(ba_motor PUBLIC ba_core ba::gstreamer)
 # Su header precompilado lleva además <gst/gst.h> (lo incluyen casi todos sus .cpp).
 ba_pch(ba_motor gst)
 # Capturas: las ventanas de cada sistema (ver Capturas.hpp).
 if(APPLE)
-    target_sources(ba_motor PRIVATE Capturas_mac.mm)
-    set_source_files_properties(Capturas_mac.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+    target_sources(ba_motor PRIVATE Capturas_mac.mm Permisos_mac.mm)
+    set_source_files_properties(Capturas_mac.mm Permisos_mac.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
     target_link_libraries(ba_motor PUBLIC "-framework AVFoundation" "-framework CoreGraphics" "-framework Foundation")
 elseif(WIN32)
     target_link_libraries(ba_motor PUBLIC dwmapi)
@@ -29,13 +29,26 @@ if(BUILD_TESTING OR TRUE)
     add_dependencies(test_motor gstbaaudio gstbaipc) # balimitador; baanillosink
     add_test(NAME test_motor COMMAND test_motor)
     set_tests_properties(test_motor PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+    # En la Mac, sin abrir el micrófono de verdad: sin el permiso contestado no vuelve, y el test se colgaba.
+    if(APPLE)
+        set_tests_properties(test_motor PROPERTIES ENVIRONMENT "BA_SIN_MICROFONO=1")
+    endif()
     # El mismo, con el video en la CPU (el camino de Linux, y el de una Mac o Windows cuya GPU
     # no pasa la autoprueba): en la Mac y Windows el de arriba va por la GPU, y lo que difería
     # (lo fijo a 30 cuadros en la CPU) salía recién en la validación de Linux.
     if(APPLE OR WIN32)
         add_test(NAME test_motor_cpu COMMAND test_motor)
-        set_tests_properties(test_motor_cpu PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120 ENVIRONMENT "BA_MOTOR_CPU=1")
+        set_tests_properties(test_motor_cpu PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120 ENVIRONMENT "BA_MOTOR_CPU=1;BA_SIN_MICROFONO=1")
     endif()
+
+    # Los plugins de GStreamer que se cargan recién cuando algo los pide.
+    add_executable(test_a_pedido tests/test_a_pedido.cpp)
+    target_link_libraries(test_a_pedido PRIVATE ba_motor)
+    ba_gst_rpath(test_a_pedido "")
+    target_compile_definitions(test_a_pedido PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}"
+        BA_TEST_A_PEDIDO="${CMAKE_SOURCE_DIR}/datos/gst-a-pedido.json")
+    add_test(NAME test_a_pedido COMMAND test_a_pedido)
+    set_tests_properties(test_a_pedido PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 60)
 
     # F1-14: las fallas que inyecta el banco de caos (diag_falla, solo --test).
     add_executable(test_fallas tests/test_fallas.cpp)
@@ -111,6 +124,16 @@ if(BUILD_TESTING OR TRUE)
     add_dependencies(test_entrada_renegocia gstbafiltros) # baptz
     add_test(NAME test_entrada_renegocia COMMAND test_entrada_renegocia)
     set_tests_properties(test_entrada_renegocia PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 60)
+
+    # Un archivo con sonido cargado en una escena que no está al aire: arranca igual.
+    add_executable(test_medio_sin_uso tests/test_medio_sin_uso.cpp)
+    target_link_libraries(test_medio_sin_uso PRIVATE ba_motor)
+    ba_gst_rpath(test_medio_sin_uso "")
+    target_compile_definitions(test_medio_sin_uso PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}"
+        BA_TEST_GST_PLUGINS="${CMAKE_BINARY_DIR}/src/gst-plugins")
+    add_dependencies(test_medio_sin_uso gstbafiltros)
+    add_test(NAME test_medio_sin_uso COMMAND test_medio_sin_uso)
+    set_tests_properties(test_medio_sin_uso PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 90)
 
     # Una cámara MPEG-TS por red con las horas adelantadas (o que saltan): todos los cuadros al programa.
     add_executable(test_origen_adelantado tests/test_origen_adelantado.cpp)
@@ -229,6 +252,24 @@ if(BUILD_TESTING OR TRUE)
     add_test(NAME test_salidas COMMAND test_salidas)
     set_tests_properties(test_salidas PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
 
+    # El retardo de una transmisión: qué sale y cuándo (sin GStreamer).
+    add_executable(test_retardo tests/test_retardo.cpp)
+    target_include_directories(test_retardo PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME test_retardo COMMAND test_retardo)
+    set_tests_properties(test_retardo PROPERTIES TIMEOUT 30)
+    # Los subtítulos dentro del video: lo que decodifica el otro lado (sin GStreamer).
+    add_executable(test_subtitulos608 tests/test_subtitulos608.cpp)
+    target_include_directories(test_subtitulos608 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME test_subtitulos608 COMMAND test_subtitulos608)
+    set_tests_properties(test_subtitulos608 PROPERTIES TIMEOUT 30)
+    # Lo mismo con GStreamer: el corte que ve la red al tapar y destapar.
+    add_executable(test_retardo_salida tests/test_retardo_salida.cpp)
+    target_link_libraries(test_retardo_salida PRIVATE ba_motor)
+    ba_gst_rpath(test_retardo_salida "")
+    target_compile_definitions(test_retardo_salida PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}")
+    add_test(NAME test_retardo_salida COMMAND test_retardo_salida)
+    set_tests_properties(test_retardo_salida PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+
     # Las salidas que se rearman solas: el tee (un codificador para todas), el
     # codificador que falla en el aire, el disco que falla, el respaldo de ingest.
     add_executable(test_salidas_fallas tests/test_salidas_fallas.cpp)
@@ -267,6 +308,20 @@ if(BUILD_TESTING OR TRUE)
     add_test(NAME test_motor_salidas COMMAND test_motor_salidas)
     set_tests_properties(test_motor_salidas PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120) # tiempo real con GPU (BA_TESTS_TIEMPO_REAL)
 
+    # Ocultar rostros en lo que se publica: nunca sale la cara limpia por una falla (Cuidado).
+    if(TARGET gstbarostros)
+        add_executable(test_motor_cuidado tests/test_motor_cuidado.cpp)
+        target_link_libraries(test_motor_cuidado PRIVATE ba_motor)
+        ba_gst_rpath(test_motor_cuidado "")
+        target_compile_definitions(test_motor_cuidado PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}"
+            BA_TEST_GST_PLUGINS="${CMAKE_BINARY_DIR}/src/gst-plugins"
+            BA_TEST_CARA="${CMAKE_CURRENT_SOURCE_DIR}/tests/datos/cara.jpg"
+            BA_TEST_MODELOS="${CMAKE_SOURCE_DIR}/extern/rostros/modelos")
+        add_dependencies(test_motor_cuidado gstbaaudio gstbaipc gstbarostros)
+        add_test(NAME test_motor_cuidado COMMAND test_motor_cuidado)
+        set_tests_properties(test_motor_cuidado PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+    endif()
+
     # Pasar de escena sin un cuadro negro, en la vista y en la grabación (Composicion::Corte).
     add_executable(test_motor_cortes tests/test_motor_cortes.cpp)
     target_link_libraries(test_motor_cortes PRIVATE ba_motor)
@@ -286,6 +341,24 @@ if(BUILD_TESTING OR TRUE)
     add_dependencies(test_motor_sin_esperas gstbaaudio gstbaipc)
     add_test(NAME test_motor_sin_esperas COMMAND test_motor_sin_esperas)
     set_tests_properties(test_motor_sin_esperas PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 180)
+
+    # Cerrar el programa con cámaras de red: sin hilos de SRT vivos al salir del proceso.
+    add_executable(test_cierre_camaras_red tests/test_cierre_camaras_red.cpp)
+    target_link_libraries(test_cierre_camaras_red PRIVATE ba_motor)
+    ba_gst_rpath(test_cierre_camaras_red "")
+    target_compile_definitions(test_cierre_camaras_red PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}"
+        BA_TEST_GST_PLUGINS="${CMAKE_BINARY_DIR}/src/gst-plugins")
+    add_dependencies(test_cierre_camaras_red gstbaaudio gstbaipc)
+    add_test(NAME test_cierre_camaras_red COMMAND test_cierre_camaras_red)
+    set_tests_properties(test_cierre_camaras_red PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+
+    # Abrir procesos con SRT andando (macOS): la limpieza de libsrt en cada fork() los colgaba.
+    add_executable(test_abrir_con_srt tests/test_abrir_con_srt.cpp)
+    target_link_libraries(test_abrir_con_srt PRIVATE ba_motor)
+    ba_gst_rpath(test_abrir_con_srt "")
+    target_compile_definitions(test_abrir_con_srt PRIVATE BA_TEST_GST_RAIZ="${BA_GST_RAIZ}")
+    add_test(NAME test_abrir_con_srt COMMAND test_abrir_con_srt)
+    set_tests_properties(test_abrir_con_srt PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
 
     # F3-08: los buses de la Matriz en el motor (niveles, pan, mute, placa, entrada virtual).
     add_executable(test_motor_matriz tests/test_motor_matriz.cpp)

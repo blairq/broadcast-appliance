@@ -1,6 +1,6 @@
 // test_sondas.cpp — Sondas: cuánto agrega cada elemento y dónde cruza GPU ↔ memoria
 //
-// - un `identity sleep-time=20000` (20 ms por cuadro) mide ≈20 ms en su fila
+// - un `identity sleep-time=20000` (20 ms por cuadro) mide lo que dura esa pausa en su fila
 //   (docs/planes/PLAN-TIEMPOS.md, T3);
 // - un elemento que retiene cuadros (`queue` lleno a propósito con min-threshold-time
 //   de 300 ms) mide lo que RETIENE, aunque no procese nada;
@@ -16,6 +16,7 @@
 
 #include <gst/gst.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -57,6 +58,22 @@ json correr(const std::string& cadena, int ms) {
     gst_object_unref(pl);
     return r;
 }
+
+/// Lo que de verdad duerme acá una pausa de 20 ms (la misma llamada que hace identity), al
+/// ritmo de la cadena: con la máquina quieta, macOS junta los despertares y la estira a ~30 ms.
+double pausaReal() {
+    double suma = 0;
+    constexpr int kVueltas = 25;
+    std::thread([&]() {
+        for (int i = 0; i < kVueltas; ++i) {
+            const gint64 t0 = g_get_monotonic_time();
+            g_usleep(20000);
+            suma += static_cast<double>(g_get_monotonic_time() - t0) / 1000.0;
+            std::this_thread::sleep_for(std::chrono::milliseconds(15));
+        }
+    }).join();
+    return suma / kVueltas;
+}
 } // namespace
 
 int main() {
@@ -76,7 +93,11 @@ int main() {
         std::printf("%s\n", r.dump(1).c_str());
         const json f = fila(r, "lento");
         const double ms = f.value("agrega_ms", -1.0);
-        check(ms > 15 && ms < 30, "identity sleep-time=20 ms mide ≈20 ms (midió " + std::to_string(ms) + ")");
+        const double real = pausaReal();
+        // Contra lo que dura la pausa en esta máquina, y siempre menos que el período (40 ms).
+        check(ms > 15 && ms < std::min(real + 10.0, 38.0),
+              "identity sleep-time=20 ms mide lo que dura esa pausa (midió " + std::to_string(ms) + ", la pausa dura " +
+                  std::to_string(real) + ")");
         check(f.value("cuadros", 0) > 30, "anotó cuadros");
         double suma = 0;
         bool hayFuente = false;

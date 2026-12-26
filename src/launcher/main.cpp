@@ -65,14 +65,7 @@ int runLauncher(const std::vector<std::string>& args) {
     // Cada configuración con lo suyo (Configuraciones/<nombre>/): la primera vez se muda la de ahora.
     ba::launcher::prepararConfiguraciones(root, datos, mudados);
     // Todo el launcher (y sus hijos) usa esta raíz: las caches, Runtime/, Logs/.
-    {
-        const std::u8string d = datos.u8string();
-#ifdef _WIN32
-        _putenv_s(ba::platform::kDataRootEnv, std::string(d.begin(), d.end()).c_str());
-#else
-        setenv(ba::platform::kDataRootEnv, std::string(d.begin(), d.end()).c_str(), 1);
-#endif
-    }
+    ba::platform::ponerEntorno(ba::platform::kDataRootEnv, datos);
     ba::platform::redirectUserDirs();
     // Lo que el launcher les pone a sus hijos no se hereda de un launcher anterior: un
     // reinicio pedido por la app (--reiniciar) arranca con el entorno de esa A, que trae
@@ -89,7 +82,7 @@ int runLauncher(const std::vector<std::string>& args) {
     // actualización y el registro. Antes del registro, para que todo salga en él.
     ba::i18n::usar(ba::i18n::idiomaDeLaMaquina(datos));
     const std::filesystem::path bin = root / "bin" / "64bit";
-    ba::launcher::Log::init((datos / "Logs" / "launcher.log").string());
+    ba::launcher::Log::init(datos / "Logs" / "launcher.log");
     for (const std::string& m : mudados)
         ba::launcher::Log::write(ba::launcher::Log::Level::Info, "datos", 0, m);
 

@@ -52,11 +52,13 @@
 
 #include "comun/JsonSignals.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <deque>
 #include <mutex>
 #include <functional>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -85,6 +87,8 @@ struct AlertInputs {
         /// por su cuenta (motor/Salidas); lo que no hace es avisar cuando lleva un rato sin
         /// lograrlo, que es justo el momento en el que hay que hacer algo.
         bool reconnecting = false;
+        /// Los destinos (sus nombres) que se cortaron y están reintentando, aparte de la principal.
+        std::vector<std::string> destinosCaidos;
         bool grabacionPedida = false; ///< alguien la puso a grabar (y no la paró): si no graba, se cortó sola
         /// Las salidas (ids) con la grabación pedida y cortada: el motor la está rearmando en otra parte.
         std::vector<std::string> grabacionesCaidas;
@@ -124,6 +128,45 @@ struct AlertInputs {
     std::function<std::int64_t()> nowMs; ///< reloj (inyectable en tests)
 };
 
+/// La imagen quieta a propósito: la pausa de un programa, el café de un congreso, la espera antes de
+/// empezar. Mientras alguno la pide no hay alarma de negro ni de congelado (como con la placa o el
+/// negro). Al terminar se vuelve a vigilar enseguida, contando lo quieto desde ese momento: si la
+/// imagen sigue igual 30 s más, eso sí es una falla. Lo piden y lo sueltan por su nombre, así una
+/// pausa que termina no suelta la espera de otro. Seguro entre hilos: lo pide la interfaz y lo
+/// aplica el vigía.
+class QuietoAProposito {
+   public:
+    void poner(const std::string& porque, bool si, std::int64_t ahoraMs) {
+        std::lock_guard<std::mutex> lk(m_);
+        const bool antes = !porque_.empty();
+        if (si) porque_.insert(porque);
+        else porque_.erase(porque);
+        if (antes && porque_.empty()) libreDesdeMs_ = ahoraMs;
+    }
+    bool activo() const {
+        std::lock_guard<std::mutex> lk(m_);
+        return !porque_.empty();
+    }
+    /// El programa en imagen ({valido, quieto_s, salidas: [{valido, quieto_s, …}]}) con eso aplicado.
+    nlohmann::json aplicar(nlohmann::json programa, std::int64_t ahoraMs) const {
+        std::lock_guard<std::mutex> lk(m_);
+        const auto una = [&](nlohmann::json& v) {
+            if (!porque_.empty()) v["valido"] = false;
+            else if (libreDesdeMs_ > 0 && v.contains("quieto_s"))
+                v["quieto_s"] = std::min(v.value("quieto_s", 0.0), std::max(0.0, (ahoraMs - libreDesdeMs_) / 1000.0));
+        };
+        una(programa);
+        if (programa.contains("salidas"))
+            for (auto& s : programa["salidas"]) una(s);
+        return programa;
+    }
+
+   private:
+    mutable std::mutex m_;
+    std::set<std::string> porque_;
+    std::int64_t libreDesdeMs_ = 0;
+};
+
 class AlertEngine : public QObject {
     Q_OBJECT
    public:
@@ -145,6 +188,11 @@ class AlertEngine : public QObject {
     json activas() const;
     /// Reconoce una (por id de evento) o todas (0). Devuelve cuántas.
     int reconocer(std::uint64_t eventoId);
+    /// Las alarmas que se bajaron solas hace poco («Volvió el sonido: estuvo en silencio
+    /// 18 s»): cada una se muestra unos segundos (`hastaMs`) y se va; queda en events().
+    json resueltas() const;
+    /// Cuánto se muestra el aviso de una alarma que se bajó sola.
+    static constexpr std::int64_t kMostrarResueltaMs = 8000;
     /// Las críticas por reconocer (la franja roja de la app, el control web, el MCP: una
     /// sola regla). `hay`: alguna, suene o no (silenciar corta el sonido, no la alarma);
     /// `silenciadas`: hay y todas están silenciadas; `sonando`: alguna suena.
@@ -173,8 +221,12 @@ class AlertEngine : public QObject {
    signals:
     /// Un disparo: {id, ruleId, ruleName, type, text, at, notify[], actions[]}.
     void fired(const nlohmann::json& event);
-    /// Cambiaron las alarmas por reconocer.
+    /// Cambiaron las alarmas por reconocer (o las que se bajaron solas).
     void alarmasCambio();
+    /// Una alarma por reconocer se bajó sola: su causa se arregló y siguió bien
+    /// `params.volverSec` (5 s por omisión). {id, ruleId, ruleName, type, text, resuelta: true,
+    /// data: {duroSeg}, notificar[]}. Va al historial (events) pero no corre acciones.
+    void resuelta(const nlohmann::json& event);
     /// Cambiaron las reglas (crear, cambiar, borrar, restablecer las de fábrica).
     /// Lo emite el motor, no quien lo llamó: la vista se entera sola venga el
     /// cambio de la interfaz, del MCP o de un plugin.
@@ -203,7 +255,20 @@ class AlertEngine : public QObject {
     bool novedadesListas_ = false;                    ///< la primera vuelta solo anota
     std::uint64_t roomVisto_ = 0;                     ///< roomNumero de la foto que ya se recorrió (0: ninguna)
 
-    void fire(json& rule, State& st, const std::string& text, const json& data, std::int64_t now);
+    /// `cond`: la clave de la condición que la causa (la de `st.since`) en las que se
+    /// arreglan solas; `volver`: el texto de cuando vuelve, con \x01 donde van los segundos.
+    void fire(json& rule, State& st, const std::string& text, const json& data, std::int64_t now,
+              const std::string& cond = std::string(), const std::string& volver = std::string());
+    /// La condición `k` de la regla está mal: si su alarma estaba por bajarse, sigue.
+    static void mal(State& st, const std::string& k) { st.since.erase("ok:" + k); }
+    /// La condición `k` está bien. Sin una alarma suya esperando, se olvida (como antes).
+    /// Con una: cuenta cuánto lleva bien y, cumplido `volverSec`, la baja (resuelta());
+    /// mientras tanto la condición sigue «avisada» (no se dispara otra por lo mismo, y un
+    /// sonido que va y viene no hace parpadear la franja).
+    /// `yaNo`: no volvió, dejó de importar (ya no sale nada, se calló a propósito): se baja ahora, con ese texto.
+    void bien(json& rule, State& st, const std::string& k, std::int64_t now, const std::string& yaNo = {});
+    std::vector<json> resueltas_; ///< las bajadas solas, mientras se muestran
+    void despertar(std::uint64_t id); ///< a quien espera eventos (alert_wait)
     void save() const;
     void load();
     std::string newId();

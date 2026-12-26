@@ -43,6 +43,8 @@
   </header>
 
   <main class="hoja">
+    <!-- Qué pasó con su llegada, al que entró por la invitación. No va arriba: ahí se borra a cada rato. -->
+    <p id="llegada" class="llegada hidden" role="status"></p>
     <!--
       La urna. Solo aparece cuando hay una abierta: una sección vacía que dice
       «no hay votación» le roba la pantalla a lo que sí hay.
@@ -57,12 +59,21 @@
       <div id="urnaCodigo" class="hidden">
         <label class="rotulo" for="codigo" data-i18n="Tu código de votante">Tu código de votante</label>
         <input id="codigo" type="text" maxlength="8" autocapitalize="characters"
-               autocomplete="off" placeholder="Ej.: K7QM" data-i18n-placeholder="Ej.: K7QM" />
+               autocomplete="off" placeholder="Ej.: K7QM3T" data-i18n-placeholder="Ej.: K7QM3T" />
         <p class="pie" data-i18n="Es el que te dieron al acreditarte.">Es el que te dieron al acreditarte.</p>
       </div>
+      <!-- Quien trae poderes (o tiene varias unidades) vota por cada uno: todos igual o de a uno. -->
+      <div id="urnaBoletas" class="boletas hidden"></div>
       <div id="urnaOpciones" class="opciones"></div>
       <div id="urnaResultado" class="resultado hidden"></div>
-      <p id="urnaAviso" class="aviso"></p>
+      <p id="urnaAviso" class="aviso" role="status"></p>
+      <!-- El comprobante: con esto cada uno busca su voto en el acta, sin que nadie más sepa cuál es. -->
+      <details id="urnaComprobante" class="comprobante hidden">
+        <summary data-i18n="Tu comprobante">Tu comprobante</summary>
+        <p class="pie" data-i18n="Guardalo: el mismo número va a figurar en el acta. Prueba que tu voto entró en la cuenta. No dice qué votaste ni prueba para qué opción se contó.">Guardalo: el mismo número va a figurar en el acta. Prueba que tu voto entró en la cuenta. No dice qué votaste ni prueba para qué opción se contó.</p>
+        <code id="urnaComprobantes"></code>
+      </details>
+      <button id="urnaSigue" type="button" class="primario hidden" data-i18n="Listo: que siga otra persona">Listo: que siga otra persona</button>
     </section>
 
 

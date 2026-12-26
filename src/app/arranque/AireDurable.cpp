@@ -78,6 +78,7 @@ std::vector<std::string> AireDurable::cerrarGrabacionesPorEnergia() {
 
 void AireDurable::retomarGrabacionesPorEnergia() {
     emergenciaEnergia_ = false;
+    const salidas::ReglasAire::Retoma retoma(rt_.reglasAire());
     for (const std::string& id : rt_.emision_->pedidos().tomarCerradasPorEnergia()) rt_.startRecording(id == salidas::kPorOmision ? std::string() : id);
     writeOnAirState();
 }
@@ -143,9 +144,9 @@ void AireDurable::leerAireAnterior() {
                                                           "sabe qué había al aire. Revisá cada salida (escena, transmisión, "
                                                           "grabación) y ponela como corresponde."));
     } else if (l.lineaDanada) {
-        avisarPersistencia(ba::i18n::traducir("arranque", "El estado de la línea de tiempo volvió dañado tras el corte: la "
-                                                          "línea quedó en HOLD sin saber en qué paso iba. Contá qué está "
-                                                          "pasando y reenganchala a mano."));
+        avisarPersistencia(ba::i18n::traducir("arranque", "El estado del programa volvió dañado tras el corte: quedó en "
+                                                          "pausa sin saber en qué paso iba. Contá qué está pasando y "
+                                                          "seguilo a mano desde el paso que corresponde."));
     }
     corteAnterior_ = !aireAnterior_.cerrado;
     // Un sistema de archivos sin diario (FAT, exFAT, típico de un disco USB) puede
@@ -172,6 +173,7 @@ void AireDurable::avisarPersistencia(const std::string& texto) {
 void AireDurable::retomarGrabaciones() {
     if (!grabacionesPorRetomar_) return;
     grabacionesPorRetomar_ = false;
+    const salidas::ReglasAire::Retoma retoma(rt_.reglasAire());
     for (const auto& [id, s] : aireAnterior_.salidas) {
         if (!s.grabando || !rt_.motorPropio().existeSalida(id)) continue;
         if (rt_.emision_->pedidos().de(id).grabaPedida()) continue;
@@ -209,6 +211,7 @@ void AireDurable::restaurarAire() {
     placaRestaurada_ = restaurarPlacas(aire);
     // Lo que pide la línea de comandos (--record, --stream-server) es parte de volver como
     // estaba: se pide acá, y lo que dice el documento no lo vuelve a pedir (pedidos_).
+    const salidas::ReglasAire::Retoma retoma(rt_.reglasAire());
     if (rt_.cfg_.record) rt_.startRecording();
     if (rt_.cfg_.stream) rt_.startStreaming();
     // VOLVER COMO ESTABA lo que salía: un cierre ordenado deja el documento en «nada al
@@ -224,7 +227,7 @@ bool AireDurable::restaurarPlacas(const salidas::AlAire& aire) {
     for (const auto& [id, s] : aire.salidas) {
         if (!s.placa.puesta() || !rt_.motorPropio().existeSalida(id)) continue;
         const std::string salida = id == salidas::kPorOmision ? std::string() : id;
-        if (s.placa.placa && !rt_.motorPropio().placa(true, s.placa.texto, s.placa.imagen, 0, salida))
+        if (s.placa.placa && !rt_.motorPropio().placa(true, s.placa.texto, s.placa.imagen, 0, salida, s.placa.placaAudio))
             ba::diag::registro().linea(ba::diag::Nivel::Error, "arranque", 0,
                                        ba::i18n::llenar(ba::i18n::traducir("arranque", "la placa de la salida «%1» no volvió: %2"),
                                                         {id, rt_.motorPropio().lastError()}));
@@ -244,6 +247,7 @@ bool AireDurable::restaurarPlacas(const salidas::AlAire& aire) {
 
 void AireDurable::restoreOutputs(bool deEstaCorrida) {
     const TurnoMotor::Guarda turno(rt_.motorPropio().turno());
+    const salidas::ReglasAire::Retoma retoma(rt_.reglasAire());
     const salidas::AlAire& aire = aireAnterior_;
     if (aire.cerrado || aire.salidas.empty()) return; // se cerró en orden: nada al aire
     // La escena sí; las salidas de una corrida anterior, nunca con --test (salvo el banco de

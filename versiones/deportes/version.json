@@ -1,0 +1,11 @@
+{
+  "id": "deportes",
+  "nombre": "OurMatch",
+  "identificador": "io.github.broadcast-appliance.ourmatch",
+  "paquete": "OurMatch",
+  "repositorio": "broadcast-appliance/ourmatch",
+  "interfaz": "Deportes",
+  "excluir": ["agentes", "asamblea", "atencion", "historico", "microfonos", "multiview", "personas", "prompter", "pruebas", "publico", "totems", "twitch"],
+  "asistente": "elegir",
+  "plantillas": ["deportivo", "torneo"]
+}

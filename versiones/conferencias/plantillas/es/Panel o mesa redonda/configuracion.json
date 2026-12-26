@@ -1,0 +1,9 @@
+{
+ "descripcion": "Moderador y varios panelistas (presenciales o remotos), turnos y preguntas.",
+ "plantilla": true,
+ "plantillaDatos": {
+  "escenario": "panel",
+  "icono": "☰",
+  "orden": 9
+ }
+}

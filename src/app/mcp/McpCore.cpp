@@ -1315,7 +1315,9 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
             quien += ba::i18n::llenar(ba::i18n::traducir("mcp", " (sesión %1)"), {ctx.session.substr(0, 8)});
         // Los argumentos van en la linea: «audio_set FALLO» sin decir de que
         // canal ni a que valor no sirve para entender nada despues.
-        const std::string resumenArgs = Traza::resumir(args, 220);
+        // Sin lo que escribió la persona (una decisión «solo para nosotros», un mensaje): este registro
+        // viaja con la carpeta del evento. Con todo, en la traza (mcp.log), que no sale de la máquina.
+        const std::string resumenArgs = Traza::resumirSinTextos(args, 220);
         try {
             tool->run(args, [this, tool, finish, called, session, untrustedOut, name, modifica, arranque, quien,
                              resumenArgs, orden](ToolResult r) {
@@ -1378,8 +1380,10 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
     const bool deAire = enAire && aire_.esDeAire(name, args);
     const bool automaticoEnVivo = enAire && !deAire && mutating(*tool) &&
                                   (ctx.origen == "voz" || ctx.origen == "disparador") && !tool->reversible;
+    // Lo que decide una persona (una votación formal) no lo hace solo el asistente, al aire o no.
+    const char* porUnaPersona = !ctx.humano && mutating(*tool) && tool->unaPersona ? tool->unaPersona(args) : nullptr;
     const bool needApproval =
-        deAire || automaticoEnVivo ||
+        deAire || automaticoEnVivo || porUnaPersona != nullptr ||
         (mutating(*tool) && !ctx.humano && // una persona apretando no es el asistente
          (policy_ == ApprovalPolicy::Always || (policy_ == ApprovalPolicy::Untrusted && tainted(session))) &&
          !intakeAllows(*tool, args));
@@ -1397,7 +1401,20 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
         execute();
         return;
     }
-    const std::string quienPide = ctx.origen.empty() ? ba::i18n::traducir("mcp", "el asistente") : ctx.origen;
+    const std::string quienPide = ctx.origen.empty() || ctx.origen == "asistente" ? ba::i18n::traducir("mcp", "el asistente")
+                                  : ctx.origen == "voz"                           ? ba::i18n::traducir("mcp", "una orden por voz")
+                                  : ctx.origen == "disparador"                    ? ba::i18n::traducir("mcp", "un disparador")
+                                  : ctx.origen == "plugin"                        ? ba::i18n::traducir("mcp", "un plugin")
+                                                                                  : ctx.origen;
+    if (!approver_ && porUnaPersona != nullptr && !deAire && !automaticoEnVivo) {
+        ToolResult r = ToolResult::error(ba::i18n::llenar(
+            ba::i18n::traducir("mcp", "%1, pedido por %2: %3, y lo confirma una persona. No hay a quién preguntarle: "
+                                      "pedile al operador que lo haga él."),
+            {name, quienPide, ba::i18n::traducir("mcp", porUnaPersona)}));
+        r.structured = json{{"necesita_confirmacion", true}, {"motivo", "una persona"}};
+        finish(r);
+        return;
+    }
     if (!approver_) {
         ToolResult r = ToolResult::error(
             deAire || automaticoEnVivo
@@ -1416,10 +1433,15 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
     // arma la tarjeta (McpService::setApprover) sabe que es de aire. Lo de después sí.
     const std::string kDeAire = "ACCIÓN DE AIRE: ";
     const std::string reason =
-        deAire ? kDeAire + ba::i18n::llenar(ba::i18n::traducir("mcp", "«%1» cambia lo que sale y la pidió %2. Con "
-                                                                      "la transmisión o la grabación andando, siempre "
-                                                                      "la confirma una persona."),
-                                            {name, quienPide})
+        deAire ? kDeAire + ba::i18n::llenar(ba::i18n::traducir("mcp", "la pidió %1 y %2. Con la transmisión o la "
+                                                                      "grabación andando, siempre la confirma una "
+                                                                      "persona."),
+                                            {quienPide, ba::i18n::traducir("mcp", tool->porQueAire != nullptr
+                                                                                      ? tool->porQueAire
+                                                                                      : QT_TRANSLATE_NOOP("mcp", "cambia lo que sale"))})
+        : porUnaPersona != nullptr
+            ? ba::i18n::llenar(ba::i18n::traducir("mcp", "La pidió %1: %2, y eso lo confirma una persona."),
+                               {quienPide, ba::i18n::traducir("mcp", porUnaPersona)})
         : automaticoEnVivo
             ? kDeAire + ba::i18n::llenar(ba::i18n::traducir("mcp", "en vivo, %1 solo hace lo reversible sin "
                                                                    "preguntar; «%2» necesita tu confirmación."),

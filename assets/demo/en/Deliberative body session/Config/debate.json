@@ -1,0 +1,9 @@
+{
+ "directo": false,
+ "escenas": {
+  "remoto_remoto": "Chamber · Remote debate",
+  "sala_remoto": "Chamber · Room and remote debate",
+  "sala_sala": "Chamber · Room debate"
+ },
+ "turno_s": 120
+}

@@ -170,7 +170,7 @@ Rectangle {
                             width: ListView.view.width
                             height: modelData.ev ? 40 : 26
                             radius: 6
-                            color: page.grupo === modelData.grupo ? Qt.rgba(1, 0.42, 0.17, 0.18) : "transparent"
+                            color: page.grupo === modelData.grupo ? Qt.alpha(Theme.accent, 0.18) : "transparent"
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
                                 x: 6 + modelData.nivel * 12
@@ -228,7 +228,7 @@ Rectangle {
                             width: ListView.view.width
                             height: 54
                             radius: 8
-                            color: page.sel === modelData.carpeta ? Qt.rgba(1, 0.42, 0.17, 0.16) : Qt.rgba(1, 1, 1, 0.03)
+                            color: page.sel === modelData.carpeta ? Qt.alpha(Theme.accent, 0.16) : Theme.velo(0.03)
                             border.color: page.sel === modelData.carpeta ? Theme.accent : "transparent"
                             ColumnLayout {
                                 anchors { fill: parent; margins: 8 }
@@ -390,7 +390,7 @@ Rectangle {
                                             radius: 10
                                             height: 22
                                             width: chip.implicitWidth + 16
-                                            color: Qt.rgba(1, 1, 1, 0.05)
+                                            color: Theme.velo(0.05)
                                             border.color: page.colorTipo(modelData)
                                             Text {
                                                 id: chip
@@ -459,7 +459,7 @@ Rectangle {
                                     required property var modelData
                                     width: ListView.view.width
                                     spacing: 8
-                                    Text { Layout.preferredWidth: 58; text: modelData.hora; color: Theme.textFaint; font { pixelSize: 11; family: "Menlo" } }
+                                    Text { Layout.preferredWidth: 58; text: modelData.hora; color: Theme.textFaint; font { pixelSize: 11; family: Theme.mono } }
                                     Text { Layout.preferredWidth: 58; text: modelData.tipo; color: page.colorTipo(modelData.tipo); font.pixelSize: 11 }
                                     Text { Layout.preferredWidth: 130; text: modelData.origen; elide: Text.ElideRight; color: Theme.textDim; font.pixelSize: 11 }
                                     Text {
@@ -505,7 +505,7 @@ Rectangle {
                                         required property var modelData
                                         Layout.fillWidth: true
                                         implicitHeight: colG.implicitHeight + 14
-                                        radius: 8; color: Qt.rgba(1, 1, 1, 0.04)
+                                        radius: 8; color: Theme.velo(0.04)
                                         ColumnLayout {
                                             id: colG
                                             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 7 }
@@ -633,7 +633,7 @@ Rectangle {
                                         width: ListView.view.width
                                         height: 24
                                         radius: 5
-                                        color: cfg.archivo === modelData.archivo ? Qt.rgba(1, 0.42, 0.17, 0.18) : "transparent"
+                                        color: cfg.archivo === modelData.archivo ? Qt.alpha(Theme.accent, 0.18) : "transparent"
                                         Text {
                                             anchors { verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: 6; right: parent.right }
                                             elide: Text.ElideRight
@@ -651,7 +651,7 @@ Rectangle {
                                         readOnly: true
                                         wrapMode: TextEdit.NoWrap
                                         color: Theme.text
-                                        font { pixelSize: 11; family: "Menlo" }
+                                        font { pixelSize: 11; family: Theme.mono }
                                         background: Rectangle { color: Qt.rgba(0, 0, 0, 0.25); radius: 6 }
                                         text: {
                                             if (cfg.cambios !== null) {
@@ -722,7 +722,7 @@ Rectangle {
                     width: ListView.view.width
                     implicitHeight: colR.implicitHeight + 10
                     radius: 6
-                    color: Qt.rgba(1, 1, 1, 0.04)
+                    color: Theme.velo(0.04)
                     ColumnLayout {
                         id: colR
                         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 5 }

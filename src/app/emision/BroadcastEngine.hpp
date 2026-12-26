@@ -177,7 +177,8 @@ class BroadcastEngine final : public ApiMotor {
     bool armar(const std::string& name, const std::string& salida = "") override;
     // --- FTB y placa de seguridad (por encima de todo lo que sale) -------------
     bool ftb(bool activar, int ms, bool bajarAudio, const std::string& salida = "") override;
-    bool placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida = "") override;
+    bool placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida = "",
+               bool bajarAudio = false) override;
     // --- DSK: capas globales encima del programa (1..4) ------------------------
     bool dskArmar(int capa, const std::vector<std::string>& contenido, const nlohmann::json& recuadro,
                   const std::string& salida = "") override;
@@ -212,6 +213,8 @@ class BroadcastEngine final : public ApiMotor {
     audio::LoudnessPrograma& loudness(const std::string& salida = "") override;
     audio::LoudnessPrograma* loudnessDe(const std::string& salida) override;
     void aplicarLoudness() override;
+    void cuidarCaras(const std::string& salida, const nlohmann::json& cuidado) override;
+    nlohmann::json cuidadoEstado(const std::string& salida = "") const override;
     ProgramaVideo programaVideo(const std::string& salida = "") const override;
     /// Cuántos cuadros salieron del programa (el latido del aire: si no crece, algo se trabó).
     std::uint64_t cuadrosPrograma() const;
@@ -258,7 +261,7 @@ class BroadcastEngine final : public ApiMotor {
     void holdShowing(const std::string& name, bool on) override;
     bool sourceSize(const std::string& name, int& width, int& height) const override;
     bool updateSourceSettings(const std::string& name, const std::string& settingsJson) override;
-    void capturarAparte(const std::string& name, int maxWidth, Captura listo) override;
+    void capturarAparte(const std::string& name, int maxWidth, Captura listo, bool soltarla = false) override;
     std::string prepararCaptura(const std::string& name, int maxWidth, std::string& clave, int& w, int& h,
                                 bool& esEscena) const override;
     std::string capturarVista(const std::string& clave, int w, int h, bool esEscena, std::vector<std::uint8_t>& rgba,
@@ -487,6 +490,7 @@ class BroadcastEngine final : public ApiMotor {
     std::unique_ptr<EmisorAparte> emisor_;
     std::unique_ptr<VigiaDisco> disco_;
     std::unique_ptr<EmisionSalidas> emision_;
+    std::map<std::string, nlohmann::json> cuidados_; ///< «Ocultar rostros» de cada salida (sobrevive al motor)
 };
 
 } // namespace ba::app

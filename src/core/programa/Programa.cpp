@@ -14,6 +14,7 @@ const char* nombre() { return BA_PROGRAMA_NOMBRE; }
 const char* identificador() { return BA_PROGRAMA_IDENTIFICADOR; }
 const char* repositorio() { return BA_PROGRAMA_REPOSITORIO; }
 const char* interfaz() { return BA_PROGRAMA_QML; }
+const char* asistente() { return BA_PROGRAMA_ASISTENTE; }
 
 bool esLaCompleta() { return std::string_view(BA_PROGRAMA_ID) == "completa"; }
 

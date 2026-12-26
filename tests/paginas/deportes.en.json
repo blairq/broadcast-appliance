@@ -1,0 +1,736 @@
+{
+ "nombre": "Neighborhood Cup",
+ "bajada": "Eight teams, two fields and one final. Open-category football.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicioMs": "@-2h",
+ "arrancoMs": "@-70m",
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "titulo": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": "",
+   "enVivo": true
+  }
+ ],
+ "info": {
+  "detalle": "Open-category football",
+  "lugar": "Municipal Sports Center",
+  "direccion": "1200 Park Avenue",
+  "mapa": "https://www.openstreetmap.org/",
+  "avisos": [
+   {
+    "titulo": "Parking",
+    "texto": "Enter from the side street from 9 am."
+   },
+   {
+    "titulo": "If it rains",
+    "texto": "We play anyway. If there is lightning, we will post it here."
+   }
+  ],
+  "proximos": [
+   {
+    "titulo": "Awards ceremony",
+    "detalle": "In the club hall",
+    "dia": "@hoy+7",
+    "hora": "20:00"
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "South Union 3, Alem Youth 1",
+    "detalle": "Quarterfinals",
+    "dia": "@hoy-7",
+    "enlace": "https://www.youtube.com/"
+   }
+  ],
+  "auspiciantes": [
+   {
+    "nombre": "La Espiga Bakery"
+   },
+   {
+    "nombre": "Central Hardware"
+   },
+   {
+    "nombre": "Radio 98.3"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "torneo",
+  "v": 1,
+  "datos": {
+   "nombre": "Neighborhood Cup",
+   "equipos": [
+    {
+     "id": "un",
+     "nombre": "South Union",
+     "sigla": "UNI",
+     "color": "#1f5fae"
+    },
+    {
+     "id": "fe",
+     "nombre": "North Rail",
+     "sigla": "FER",
+     "color": "#1d7a3f"
+    },
+    {
+     "id": "at",
+     "nombre": "Riverside Athletic",
+     "sigla": "ATL",
+     "color": "#c9252d"
+    },
+    {
+     "id": "sp",
+     "nombre": "Hills Sporting",
+     "sigla": "SPO",
+     "color": "#f2b705"
+    },
+    {
+     "id": "de",
+     "nombre": "Harbor Defenders",
+     "sigla": "DEF",
+     "color": "#111111"
+    },
+    {
+     "id": "ju",
+     "nombre": "Alem Youth",
+     "sigla": "JUV",
+     "color": "#7a3fa0"
+    },
+    {
+     "id": "es",
+     "nombre": "Red Star",
+     "sigla": "EST",
+     "color": "#e8590c"
+    },
+    {
+     "id": "in",
+     "nombre": "Lowtown Independent",
+     "sigla": "IND",
+     "color": "#0f9aa8"
+    },
+    {
+     "id": "vi",
+     "nombre": "Northville",
+     "sigla": "VIL",
+     "color": "#6b7280"
+    },
+    {
+     "id": "ta",
+     "nombre": "Southside Workshops",
+     "sigla": "TAL",
+     "color": "#5b3a1e"
+    }
+   ],
+   "rondas": [
+    {
+     "id": "r1",
+     "nombre": "Quarterfinals",
+     "partidos": [
+      {
+       "id": "c1",
+       "n": 1,
+       "local": "un",
+       "visitante": "ju",
+       "localTexto": "",
+       "visitanteTexto": "",
+       "estado": "final",
+       "tantosLocal": 3,
+       "tantosVisitante": 1,
+       "penales": null,
+       "ganador": "local",
+       "libre": false,
+       "dia": "@hoy-7",
+       "hora": "10:00",
+       "lugar": "Field 1",
+       "tiempo": "",
+       "tantos": [
+        {
+         "lado": "local",
+         "quien": "M. Sosa",
+         "minuto": 12,
+         "tipo": "",
+         "vivoSeg": 25620,
+         "videoSeg": 25560
+        },
+        {
+         "lado": "visitante",
+         "quien": "L. Paz",
+         "minuto": 30,
+         "tipo": "",
+         "vivoSeg": 26700,
+         "videoSeg": 26640
+        },
+        {
+         "lado": "local",
+         "quien": "M. Sosa",
+         "minuto": 51,
+         "tipo": "",
+         "vivoSeg": 27960,
+         "videoSeg": 27900
+        },
+        {
+         "lado": "local",
+         "quien": "D. Vera",
+         "minuto": 70,
+         "tipo": "",
+         "vivoSeg": 29100,
+         "videoSeg": 29040
+        }
+       ],
+       "sigue": {
+        "partido": "s1",
+        "lado": "local"
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": 24900,
+       "videoSeg": 24840
+      },
+      {
+       "id": "c2",
+       "n": 2,
+       "local": "at",
+       "visitante": "in",
+       "localTexto": "",
+       "visitanteTexto": "",
+       "estado": "final",
+       "tantosLocal": 1,
+       "tantosVisitante": 1,
+       "penales": {
+        "local": 3,
+        "visitante": 4
+       },
+       "ganador": "visitante",
+       "libre": false,
+       "dia": "@hoy-7",
+       "hora": "11:30",
+       "lugar": "Field 1",
+       "tiempo": "",
+       "tantos": [
+        {
+         "lado": "local",
+         "quien": "R. Lima",
+         "minuto": 22,
+         "tipo": "",
+         "vivoSeg": 32220,
+         "videoSeg": 32160
+        },
+        {
+         "lado": "visitante",
+         "quien": "J. Ponce",
+         "minuto": 80,
+         "tipo": "",
+         "vivoSeg": 35700,
+         "videoSeg": 35640
+        }
+       ],
+       "sigue": {
+        "partido": "s1",
+        "lado": "visitante"
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": 30900,
+       "videoSeg": 30840
+      },
+      {
+       "id": "c3",
+       "n": 3,
+       "local": "fe",
+       "visitante": "es",
+       "localTexto": "",
+       "visitanteTexto": "",
+       "estado": "final",
+       "tantosLocal": 2,
+       "tantosVisitante": 0,
+       "penales": null,
+       "ganador": "local",
+       "libre": false,
+       "dia": "@hoy-7",
+       "hora": "10:00",
+       "lugar": "Field 2",
+       "tiempo": "",
+       "tantos": [
+        {
+         "lado": "local",
+         "quien": "A. Ruiz",
+         "minuto": 40,
+         "tipo": "",
+         "vivoSeg": 39300,
+         "videoSeg": 39240
+        },
+        {
+         "lado": "local",
+         "quien": "N. Gil",
+         "minuto": 77,
+         "tipo": "",
+         "vivoSeg": 41520,
+         "videoSeg": 41460
+        }
+       ],
+       "sigue": {
+        "partido": "s2",
+        "lado": "local"
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": 36900,
+       "videoSeg": 36840
+      },
+      {
+       "id": "c4",
+       "n": 4,
+       "local": "de",
+       "visitante": "sp",
+       "localTexto": "",
+       "visitanteTexto": "",
+       "estado": "final",
+       "tantosLocal": 0,
+       "tantosVisitante": 2,
+       "penales": null,
+       "ganador": "visitante",
+       "libre": false,
+       "dia": "@hoy-7",
+       "hora": "11:30",
+       "lugar": "Field 2",
+       "tiempo": "",
+       "tantos": [
+        {
+         "lado": "visitante",
+         "quien": "F. Ibarra",
+         "minuto": 15,
+         "tipo": "",
+         "vivoSeg": 43800,
+         "videoSeg": 43740
+        },
+        {
+         "lado": "visitante",
+         "quien": "F. Ibarra",
+         "minuto": 66,
+         "tipo": "",
+         "vivoSeg": 46860,
+         "videoSeg": 46800
+        }
+       ],
+       "sigue": {
+        "partido": "s2",
+        "lado": "visitante"
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": 42900,
+       "videoSeg": 42840
+      }
+     ]
+    },
+    {
+     "id": "r2",
+     "nombre": "Semifinals",
+     "partidos": [
+      {
+       "id": "s1",
+       "n": 5,
+       "local": "un",
+       "visitante": "in",
+       "localTexto": "",
+       "visitanteTexto": "",
+       "estado": "en_juego",
+       "tantosLocal": 2,
+       "tantosVisitante": 1,
+       "penales": null,
+       "ganador": "",
+       "libre": false,
+       "dia": "@hoy",
+       "hora": "10:00",
+       "lugar": "Field 1",
+       "tiempo": "2T",
+       "tantos": [
+        {
+         "lado": "local",
+         "quien": "M. Sosa",
+         "minuto": 9,
+         "tipo": "",
+         "vivoSeg": 49440,
+         "videoSeg": 49380
+        },
+        {
+         "lado": "visitante",
+         "quien": "J. Ponce",
+         "minuto": 33,
+         "tipo": "",
+         "vivoSeg": 50880,
+         "videoSeg": 50820
+        },
+        {
+         "lado": "local",
+         "quien": "D. Vera",
+         "minuto": 58,
+         "tipo": "",
+         "vivoSeg": 52380,
+         "videoSeg": 52320
+        }
+       ],
+       "sigue": {
+        "partido": "f",
+        "lado": "local"
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": 48900,
+       "videoSeg": 48840
+      },
+      {
+       "id": "s2",
+       "n": 6,
+       "local": "fe",
+       "visitante": "sp",
+       "localTexto": "",
+       "visitanteTexto": "",
+       "estado": "pendiente",
+       "tantosLocal": 0,
+       "tantosVisitante": 0,
+       "penales": null,
+       "ganador": "",
+       "libre": false,
+       "dia": "@hoy",
+       "hora": "23:30",
+       "lugar": "Field 1",
+       "tiempo": "",
+       "tantos": [],
+       "sigue": {
+        "partido": "f",
+        "lado": "visitante"
+       },
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
+      }
+     ]
+    },
+    {
+     "id": "r3",
+     "nombre": "Final",
+     "partidos": [
+      {
+       "id": "f",
+       "n": 7,
+       "local": "",
+       "visitante": "",
+       "localTexto": "Winner of 5",
+       "visitanteTexto": "Winner of 6",
+       "estado": "pendiente",
+       "tantosLocal": 0,
+       "tantosVisitante": 0,
+       "penales": null,
+       "ganador": "",
+       "libre": false,
+       "dia": "@hoy+7",
+       "hora": "17:00",
+       "lugar": "Field 1",
+       "tiempo": "",
+       "tantos": [],
+       "sigue": null,
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
+      }
+     ]
+    }
+   ],
+   "tercero": null,
+   "grupos": [
+    {
+     "id": "a",
+     "nombre": "Group A",
+     "tabla": [
+      {
+       "pos": 1,
+       "equipo": "un",
+       "pj": 3,
+       "g": 3,
+       "e": 0,
+       "p": 0,
+       "gf": 8,
+       "gc": 2,
+       "dif": 6,
+       "pts": 9,
+       "clasifica": true
+      },
+      {
+       "pos": 2,
+       "equipo": "at",
+       "pj": 3,
+       "g": 1,
+       "e": 1,
+       "p": 1,
+       "gf": 4,
+       "gc": 4,
+       "dif": 0,
+       "pts": 4,
+       "clasifica": true
+      },
+      {
+       "pos": 3,
+       "equipo": "es",
+       "pj": 3,
+       "g": 1,
+       "e": 0,
+       "p": 2,
+       "gf": 3,
+       "gc": 5,
+       "dif": -2,
+       "pts": 3,
+       "clasifica": true
+      },
+      {
+       "pos": 4,
+       "equipo": "sp",
+       "pj": 3,
+       "g": 0,
+       "e": 1,
+       "p": 2,
+       "gf": 2,
+       "gc": 6,
+       "dif": -4,
+       "pts": 1,
+       "clasifica": true
+      },
+      {
+       "pos": 5,
+       "equipo": "vi",
+       "pj": 3,
+       "g": 0,
+       "e": 1,
+       "p": 2,
+       "gf": 1,
+       "gc": 5,
+       "dif": -4,
+       "pts": 1,
+       "clasifica": false
+      }
+     ],
+     "partidos": [
+      {
+       "id": "g1",
+       "n": 0,
+       "local": "un",
+       "visitante": "at",
+       "localTexto": "",
+       "visitanteTexto": "",
+       "estado": "final",
+       "tantosLocal": 2,
+       "tantosVisitante": 0,
+       "penales": null,
+       "ganador": "local",
+       "libre": false,
+       "dia": "@hoy-14",
+       "hora": "10:00",
+       "lugar": "Field 1",
+       "tiempo": "",
+       "tantos": [],
+       "sigue": null,
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
+      },
+      {
+       "id": "g2",
+       "n": 0,
+       "local": "es",
+       "visitante": "sp",
+       "localTexto": "",
+       "visitanteTexto": "",
+       "estado": "final",
+       "tantosLocal": 1,
+       "tantosVisitante": 1,
+       "penales": null,
+       "ganador": "empate",
+       "libre": false,
+       "dia": "@hoy-14",
+       "hora": "11:30",
+       "lugar": "Field 1",
+       "tiempo": "",
+       "tantos": [],
+       "sigue": null,
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "nombre": "Group B",
+     "tabla": [
+      {
+       "pos": 1,
+       "equipo": "fe",
+       "pj": 3,
+       "g": 2,
+       "e": 1,
+       "p": 0,
+       "gf": 6,
+       "gc": 1,
+       "dif": 5,
+       "pts": 7,
+       "clasifica": true
+      },
+      {
+       "pos": 2,
+       "equipo": "de",
+       "pj": 3,
+       "g": 2,
+       "e": 0,
+       "p": 1,
+       "gf": 5,
+       "gc": 3,
+       "dif": 2,
+       "pts": 6,
+       "clasifica": true
+      },
+      {
+       "pos": 3,
+       "equipo": "in",
+       "pj": 3,
+       "g": 1,
+       "e": 0,
+       "p": 2,
+       "gf": 3,
+       "gc": 5,
+       "dif": -2,
+       "pts": 3,
+       "clasifica": true
+      },
+      {
+       "pos": 4,
+       "equipo": "ju",
+       "pj": 3,
+       "g": 0,
+       "e": 1,
+       "p": 2,
+       "gf": 1,
+       "gc": 6,
+       "dif": -5,
+       "pts": 1,
+       "clasifica": true
+      },
+      {
+       "pos": 5,
+       "equipo": "ta",
+       "pj": 3,
+       "g": 0,
+       "e": 0,
+       "p": 3,
+       "gf": 0,
+       "gc": 5,
+       "dif": -5,
+       "pts": 0,
+       "clasifica": false
+      }
+     ],
+     "partidos": [
+      {
+       "id": "g3",
+       "n": 0,
+       "local": "fe",
+       "visitante": "de",
+       "localTexto": "",
+       "visitanteTexto": "",
+       "estado": "final",
+       "tantosLocal": 1,
+       "tantosVisitante": 0,
+       "penales": null,
+       "ganador": "local",
+       "libre": false,
+       "dia": "@hoy-14",
+       "hora": "13:00",
+       "lugar": "Field 2",
+       "tiempo": "",
+       "tantos": [],
+       "sigue": null,
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
+      },
+      {
+       "id": "g4",
+       "n": 0,
+       "local": "in",
+       "visitante": "ju",
+       "localTexto": "",
+       "visitanteTexto": "",
+       "estado": "final",
+       "tantosLocal": 2,
+       "tantosVisitante": 1,
+       "penales": null,
+       "ganador": "local",
+       "libre": false,
+       "dia": "@hoy-14",
+       "hora": "14:30",
+       "lugar": "Field 2",
+       "tiempo": "",
+       "tantos": [],
+       "sigue": null,
+       "motivo": "",
+       "video": "",
+       "vivoSeg": null,
+       "videoSeg": null
+      }
+     ]
+    }
+   ],
+   "enJuego": "s1",
+   "campeon": "",
+   "goleadores": [
+    {
+     "equipo": "un",
+     "quien": "M. Sosa",
+     "goles": 3
+    },
+    {
+     "equipo": "un",
+     "quien": "D. Vera",
+     "goles": 2
+    },
+    {
+     "equipo": "in",
+     "quien": "J. Ponce",
+     "goles": 2
+    },
+    {
+     "equipo": "sp",
+     "quien": "F. Ibarra",
+     "goles": 2
+    },
+    {
+     "equipo": "ju",
+     "quien": "L. Paz",
+     "goles": 1
+    },
+    {
+     "equipo": "at",
+     "quien": "R. Lima",
+     "goles": 1
+    },
+    {
+     "equipo": "fe",
+     "quien": "A. Ruiz",
+     "goles": 1
+    },
+    {
+     "equipo": "fe",
+     "quien": "N. Gil",
+     "goles": 1
+    }
+   ]
+  }
+ }
+}

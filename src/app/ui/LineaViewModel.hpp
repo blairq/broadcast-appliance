@@ -19,8 +19,8 @@
 // de la salida; el próximo, su PVW (ya existen, no cuestan nada más); las dos escenas
 // que siguen, vistas vivas chicas («mini:<escena>» en FrameService, 320 de ancho: el
 // motor compone esa escena aparte a 5 cuadros por segundo, Motor::kMiniFps) que se
-// sueltan a los 10 s de no hacer falta; el resto, una foto cada 20 s, solo de las que
-// se ven (cada caja avisa con `mirarFoto`). El próximo y los dos que siguen, si ponen
+// sueltan a los 10 s de no hacer falta; el resto, una foto, solo de las que se ven (cada
+// caja avisa con `mirarFoto`), que se renueva si la escena cambió y si no cada 5 minutos. El próximo y los dos que siguen, si ponen
 // gráficos, tienen además su miniatura «con gráficos» (L10, `conGraficos`).
 //
 // LA EDICIÓN SIN QUE SALGA (Silent Edition de Millumin): arrastrar en la Línea no
@@ -204,7 +204,12 @@ class LineaViewModel : public QObject {
     void publicarBus(const nlohmann::json& estado);
     /// Las vistas vivas y las fotos según el presupuesto.
     void miniaturas(const std::map<std::string, evento::linea::FuenteMini>& presupuesto, int64_t ahora);
+    void fotosPedidas(int64_t ahora);
     void tomarFoto(const std::string& escena);
+    /// ¿Le toca otra? No la tiene, cambió lo que muestra o pasaron kFotoCadaMs.
+    bool fotoVieja(const std::string& escena, int64_t ahora);
+    /// Lo que muestra la escena: sus fuentes, dónde están y sus ajustes.
+    std::string firmaDeEscena(const std::string& escena) const;
     /// Las miniaturas «con gráficos» del próximo y los que siguen (ver conGraficos).
     void miniaturasConGraficos(const evento::linea::SalidaResuelta& sr, int64_t ahora);
     /// Un pulso para las condiciones de la línea («tecla:F5»…), por el bus (linea/pulso).
@@ -258,6 +263,13 @@ class LineaViewModel : public QObject {
     // falta), las cajas con foto a la vista (cuántas) y cuándo se sacó cada foto.
     std::map<std::string, int64_t> vivas_;
     std::map<std::string, int64_t> fotoMs_;
+    std::map<std::string, std::string> fotoFirma_; ///< lo que mostraba la escena en su última foto
+    /// Lo último que se le vio cambiar y cuándo (se espera a que se asiente, ver fotoVieja).
+    std::map<std::string, std::pair<std::string, int64_t>> fotoCambio_;
+    /// Las escenas con su segunda foto pedida: la primera puede ser de antes de que un gráfico terminara de entrar.
+    std::set<std::string> fotoConfirmada_;
+    std::map<std::string, int> fotosNegras_; ///< cuántas seguidas salieron negras
+    std::map<std::string, std::string> fotoBuena_; ///< lo que mostraba la escena en su última foto con imagen
     bool fotoEnCurso_ = false;
     // «Con gráficos»: cada gráfico dibujado una vez por (gráfico, fuente, valores), la firma de
     // cada compuesta (escena, foto y gráficos) y cuándo se dibujó el último.
@@ -271,7 +283,15 @@ class LineaViewModel : public QObject {
     /// Las teclas que espera la línea («tecla:F5» en una condición).
     std::vector<std::string> pulsos_;
     static constexpr int64_t kSoltarVivaMs = 10'000;
-    static constexpr int64_t kFotoCadaMs = 20'000;
+    static constexpr int64_t kFotoCadaMs = 300'000;    ///< la de una escena que no cambió
+    static constexpr int64_t kFotoSiCambioMs = 20'000; ///< la de una que sí (se la está editando)
+    static constexpr int64_t kFotoAsientaMs = 6'000;   ///< quieta después de un cambio (un gráfico se dibuja y entra)
+    static constexpr int64_t kFotoConfirmaMs = 12'000; ///< la segunda, después de la primera
+    static constexpr int64_t kFotoSeguidasMs = 3'000;  ///< entre una segunda foto y otra (pasa una sola vez)
+    static constexpr int64_t kFotoPorEscenaMs = 8'000; ///< entre una renovación y otra, para no juntarlas
+    int64_t ultimaFotoMs_ = 0;
+    static constexpr int64_t kFotoReintentoMs = 4'000; // si no hubo imagen o salió negra
+    static constexpr int kFotoNegras = 2;               // seguidas, antes de creerle
 };
 
 } // namespace ba::app

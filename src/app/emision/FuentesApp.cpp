@@ -39,6 +39,7 @@ DesdeLaInterfaz desdeLaInterfaz() {
 std::atomic<ApiMotor*> gMotor{nullptr};
 std::map<std::string, std::map<int, json>> gExtras;
 std::function<void(const std::string&)> gAvisoExtras;
+std::function<void(const Instancia&, const Instancia&)> gAvisoAjustes;
 } // namespace
 
 ApiMotor* motorApp() { return gMotor.load(); }
@@ -85,13 +86,26 @@ json conDefectos(const std::string& id, const json& ajustes) {
 
 void alta(const std::string& nombre, const std::string& t, const json& ajustes) {
     const json a = conDefectos(t, ajustes);
+    Instancia antes, ahora;
+    std::function<void(const Instancia&, const Instancia&)> aviso;
+    {
+        std::lock_guard<std::mutex> l(gMu);
+        Instancia& i = gVivas[nombre];
+        antes = i;
+        if (i.id == 0) i.id = gProximo++;
+        i.nombre = nombre;
+        i.tipo = t;
+        i.ajustes = a;
+        i.version = ++gVersion;
+        ahora = i;
+        aviso = gAvisoAjustes;
+    }
+    if (aviso && antes.id != 0 && antes.tipo == t && antes.ajustes != a) aviso(antes, ahora);
+}
+
+void ponerAvisoAjustes(std::function<void(const Instancia&, const Instancia&)> fn) {
     std::lock_guard<std::mutex> l(gMu);
-    Instancia& i = gVivas[nombre];
-    if (i.id == 0) i.id = gProximo++;
-    i.nombre = nombre;
-    i.tipo = t;
-    i.ajustes = a;
-    i.version = ++gVersion;
+    gAvisoAjustes = std::move(fn);
 }
 
 void baja(const std::string& nombre) {

@@ -1,0 +1,131 @@
+{
+ "nombre": "Lunes del equipo de operaciones",
+ "bajada": "",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicio": "10:00",
+ "inicioMs": "@-22m",
+ "arrancoMs": "@-21m",
+ "invitados": true,
+ "aire": {
+  "grabando": true,
+  "transmitiendo": false
+ },
+ "documentos": [
+  {
+   "id": "d1",
+   "titulo": "Presupuesto del segundo semestre",
+   "descripcion": "Leer antes: página 2",
+   "paginas": 6,
+   "bytes": 840000,
+   "pdf": "/evento/docs/d1.pdf",
+   "miniatura": "/evento/docs/d1.jpg"
+  }
+ ],
+ "info": {
+  "lugar": "Sala Paraná, tercer piso",
+  "direccion": "Av. Belgrano 940",
+  "proximos": [
+   {
+    "titulo": "Seguimiento de operaciones",
+    "detalle": "Empieza por lo que quedó sin resolver",
+    "dia": "@hoy+7",
+    "hora": "10:00"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "acuerdos",
+  "v": 1,
+  "datos": {
+   "temas": [
+    {
+     "id": "t1",
+     "titulo": "Entregas atrasadas de la semana",
+     "estado": "hecho",
+     "minutos": 10,
+     "quien": "Martín"
+    },
+    {
+     "id": "t2",
+     "titulo": "Presupuesto del segundo semestre",
+     "estado": "actual",
+     "minutos": 20,
+     "quien": "Laura",
+     "empezoMs": "@-12m"
+    },
+    {
+     "id": "t3",
+     "titulo": "Cambio de proveedor de transporte",
+     "estado": "pendiente",
+     "minutos": 10,
+     "quien": "Sofía"
+    },
+    {
+     "id": "t4",
+     "titulo": "Vacaciones de enero",
+     "estado": "pendiente",
+     "minutos": 5,
+     "quien": ""
+    }
+   ],
+   "decisiones": [
+    {
+     "id": "c1",
+     "texto": "Los pedidos de Rosario salen los martes y los jueves",
+     "tema": "t1"
+    },
+    {
+     "id": "c2",
+     "texto": "Se avisa al cliente el mismo día si una entrega se atrasa",
+     "tema": "t1"
+    }
+   ],
+   "tareas": [
+    {
+     "id": "a1",
+     "texto": "Llamar a los tres clientes con entregas atrasadas",
+     "quien": "Martín",
+     "vence": "@hoy+1",
+     "hecha": false
+    },
+    {
+     "id": "a2",
+     "texto": "Pedir presupuesto a dos transportes más",
+     "quien": "Sofía",
+     "vence": "@hoy+4",
+     "hecha": false
+    },
+    {
+     "id": "a3",
+     "texto": "Pasar la planilla nueva de rutas",
+     "quien": "Sofía",
+     "vence": "@hoy-3",
+     "hecha": false
+    },
+    {
+     "id": "a4",
+     "texto": "Mandar los números de noviembre",
+     "quien": "Laura",
+     "vence": "@hoy-1",
+     "hecha": true
+    },
+    {
+     "id": "a5",
+     "texto": "Actualizar el aviso de horarios del depósito",
+     "quien": "",
+     "vence": "",
+     "hecha": false
+    }
+   ],
+   "entrada": "#room=sala1&pin=482913",
+   "notas": [{ "id": "n1", "texto": "La próxima es en la oficina de Rosario" }],
+   "anteriores": [{ "titulo": "Lunes de operaciones", "dia": "@hoy-7", "decisiones": ["Se cambia de depósito en marzo"], "abiertos": ["Quién atiende los sábados"] }],
+   "abiertos": [
+    {
+     "id": "o1",
+     "texto": "Si se toma a alguien para el depósito", "quien": "Martín" }
+   ]
+  }
+ }
+}

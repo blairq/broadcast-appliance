@@ -1,0 +1,739 @@
+{
+  "titulo": "Una sesión, de la convocatoria a lo que encuentra el vecino",
+  "objetivo": "Llevar una sesión, una comisión o una audiencia según su reglamento, con cada voto exacto y a la vista de todos.",
+  "resultado": "El acta con presentes, votos y resultados, el video completo y una página donde cualquiera encuentra qué se decidió.",
+  "roles": [
+    {
+      "id": "secretaria",
+      "nombre": "Secretaría",
+      "que": "Arma el orden del día, toma asistencia y votos, y hace el acta. Es quien maneja la mesa."
+    },
+    {
+      "id": "presidencia",
+      "nombre": "Presidencia",
+      "que": "Abre, da la palabra, pone a votación, proclama y levanta. Nada se hace sin su orden."
+    },
+    {
+      "id": "prensa",
+      "nombre": "Prensa",
+      "que": "Cámaras, sonido, transmisión y página. Muchas veces es una sola persona."
+    },
+    {
+      "id": "integrante",
+      "nombre": "Integrante",
+      "que": "Ocupa una banca, pide la palabra y vota."
+    },
+    {
+      "id": "remoto",
+      "nombre": "Integrante a distancia",
+      "que": "Participa y vota desde su celular o su computadora."
+    },
+    {
+      "id": "taquigrafia",
+      "nombre": "Taquigrafía",
+      "que": "Toma la versión escrita y controla el acta."
+    },
+    {
+      "id": "publico",
+      "nombre": "Vecinos y prensa de afuera",
+      "que": "Miran la sesión y buscan qué se decidió."
+    }
+  ],
+  "etapas": [
+    {
+      "id": "dias_antes",
+      "nombre": "Días antes",
+      "pasos": [
+        {
+          "id": "convocar",
+          "nombre": "Convocar la sesión",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Inicio",
+          "que": "Elegir sesión, comisión, audiencia pública o acto, y poner nombre, día, hora y lugar. Si es como la anterior, repetirla.",
+          "toca": "La plantilla en «Sesiones y actos», o «Repetí la última sesión» en la caja del asistente.",
+          "resultado": "La sesión creada, con sus escenas, sus rótulos y su guion.",
+          "comprueba": "Arriba se lee el nombre de la sesión, con el día y la hora de la convocatoria."
+        },
+        {
+          "id": "integrantes",
+          "nombre": "Cargar a los integrantes, su banca y las reglas",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Integrantes",
+          "que": "La primera vez, sacar los de ejemplo con «Empezar con los nuestros» y pegar la planilla con nombre, bloque y banca. Decir cuántos hacen falta para sesionar y con qué mayoría se aprueba, según el reglamento. Después queda: solo se corrige si cambia alguien.",
+          "toca": "«Empezar con los nuestros», «Importar planilla…», y al lado, «Quórum» y «Mayoría de siempre».",
+          "resultado": "La sala dibujada como es, con el quórum calculado sobre todos los que tienen banca.",
+          "comprueba": "Debajo se lee cuántos son y cuántos hacen falta. Nadie figura sin banca, salvo quien no vota."
+        },
+        {
+          "id": "sala",
+          "nombre": "Dibujar la sala como es",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Integrantes",
+          "que": "Elegir la forma que más se parece: hemiciclo, herradura, enfrentadas, filas o mesa. Todas las bancas se acomodan solas, y después se arrastra la que no esté en su lugar. Queda para todas las sesiones.",
+          "toca": "La forma, y «Mover las bancas» para arrastrarlas. En «Trabajo», lo mismo desde «Sala». O pedirle al asistente «Poné las bancas en herradura».",
+          "resultado": "La mesa, el tablero de la votación y la página muestran la misma sala.",
+          "comprueba": "Pararse en la presidencia: la primera banca de la izquierda es la misma en la pantalla."
+        },
+        {
+          "id": "orden",
+          "nombre": "Cargar el orden del día",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Orden del día",
+          "que": "Pegar los puntos en el orden en que se van a tratar. En una planilla se puede sumar quién lo presenta, la comisión, la mayoría que pide y un resumen en palabras de todos los días, que es lo que lee el vecino.",
+          "toca": "«Cargar el orden del día…», el texto y «Cargar». O pedirle al asistente «Cargá el orden del día».",
+          "resultado": "Los puntos listos para los rótulos, la votación, la página y el acta.",
+          "comprueba": "La cantidad y los números de expediente coinciden con la convocatoria firmada."
+        },
+        {
+          "id": "expedientes",
+          "nombre": "Sumar los documentos de cada expediente",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Preparar",
+          "que": "Agregar el proyecto y el dictamen de cada punto, y marcar cuáles puede ver el público. Tachar antes los datos personales: domicilio, documento, salud.",
+          "toca": "«Agregar documentos…», el punto al que corresponde y «Público en la web del evento».",
+          "resultado": "Cada punto con sus papeles, en la página y para los integrantes.",
+          "comprueba": "Un documento reservado dice «privado». Abrir uno público y buscar un domicilio o un número de documento: no tiene que haber."
+        },
+        {
+          "id": "camaras",
+          "nombre": "Apuntar una cámara a cada banca",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Integrantes",
+          "que": "Con la lista de integrantes hecha, guardar la posición de cámara de cada banca. Al dar la palabra, la cámara va sola. Si hay una sola cámara fija, saltear este paso.",
+          "toca": "«Integrantes», y en la fila de cada uno, su cámara y su posición.",
+          "resultado": "Quien habla sale en pantalla sin que nadie mueva una cámara.",
+          "comprueba": "Tocar dos bancas de punta a punta: la cámara encuadra a cada una."
+        },
+        {
+          "id": "microfonos_mesa",
+          "nombre": "Preparar los micrófonos de la mesa",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Integrantes",
+          "que": "Solo si la sala tiene micrófonos Bosch con botón; si no, saltearlo. Conectar el equipo, decir de quién es cada micrófono y qué cámara lo toma, y elegir qué pasa cuando alguien abre el suyo: nada, un aviso, o que tenga la palabra solo. Las bancas ya están: falta decir qué micrófono es el de cada una. La dirección del equipo la sabe quien lo instaló. Sin el equipo cerca se puede practicar con uno de ejemplo.",
+          "toca": "«Micrófonos de la mesa»: «Conectar los micrófonos…». Después, el nombre de cada persona y el botón de su micrófono, y «Probar».",
+          "resultado": "Al abrir su micrófono, quien habla aparece con su nombre y su cámara. En reserva, en el cuarto intermedio o con una placa puesta, un micrófono abierto no cambia nada de lo que se ve.",
+          "comprueba": "Con «Probar» puesto, cada uno aprieta su botón: aparece su nombre y dice qué haría, sin cambiar lo que se ve."
+        },
+        {
+          "id": "subtitulos",
+          "nombre": "Dejar listos los subtítulos",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Integrantes",
+          "que": "Bajar una vez lo que hace falta para escuchar, elegir el sonido de la sala y prenderlos antes de salir en vivo: si no, YouTube puede no mostrarlos. Lo que se dice queda escrito en un archivo y sale en el vivo. La dirección que da YouTube Studio hace falta solo si el botón CC no aparece, y es una por transmisión.",
+          "toca": "«Subtítulos»: «Bajar lo que hace falta», el sonido y «Prender los subtítulos».",
+          "resultado": "Quien mira el vivo prende los subtítulos con el botón CC. Lo que se dice queda en un archivo para quien toma nota. En sesión reservada no se escribe ni sale nada.",
+          "comprueba": "Decir el nombre de un integrante: abajo aparece bien escrito, y dice «Salen en el vivo». Ya en vivo, prender CC desde un celular."
+        },
+        {
+          "id": "direccion_fija",
+          "nombre": "Dejar fija la dirección de internet",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Terminar",
+          "que": "Elegir una dirección propia antes de mandar el primer enlace o imprimir el primer código. Sin eso, el enlace de afuera se corta a la hora y el siguiente es otro.",
+          "toca": "«Avanzado…», Configuración, «Acceso desde internet»: cargar la cuenta de Pinggy y elegir la dirección.",
+          "resultado": "El enlace que se manda hoy es el mismo el día del evento.",
+          "comprueba": "Cerrar y volver a abrir el programa: el enlace es el mismo y se abre en un teléfono sin el wifi del lugar. La página se ve mientras el programa esté abierto."
+        },
+        {
+          "id": "pagina",
+          "nombre": "Publicar la página de la sesión",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Terminar",
+          "que": "Crear la página y pasar la dirección con la convocatoria. Muestra qué se va a decidir, y en la sesión, qué se trata y cómo se vota. Un aviso puede decir por dónde se entra o si hay intérprete de lengua de señas.",
+          "toca": "En «Página para compartir», «Crear las que faltan» y «Abrir».",
+          "resultado": "Cualquiera sabe qué día es, qué se decide y dónde mirarlo.",
+          "comprueba": "En un teléfono se ven el día, la hora y los puntos. Buscar una calle del orden del día: aparece."
+        },
+        {
+          "id": "transmision_cuenta",
+          "nombre": "Conectar el canal del cuerpo",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Conectar la cuenta de YouTube del concejo, no la de una persona, una sola vez. Si el canal nunca transmitió, pedir la habilitación en youtube.com/features.",
+          "toca": "«Salir en vivo», «+ YouTube» y «Conectar». Se abre el navegador y ahí se acepta.",
+          "resultado": "El programa puede crear vivos en el canal oficial y mandarles la señal.",
+          "comprueba": "Al lado de la cuenta se lee el nombre del canal oficial. La primera habilitación puede tardar hasta 24 horas: por eso se hace días antes."
+        },
+        {
+          "id": "transmision_vivo",
+          "nombre": "Programar el vivo y anunciarlo",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Crear el vivo público con el nombre de la sesión, el día y la hora de la convocatoria. Mandar el enlace junto con la citación, a la prensa y a la página: la sesión es pública desde que se convoca.",
+          "toca": "«Salir en vivo», «+ YouTube», «Crear uno nuevo…» y «Crear y asignar». Después, «Copiar enlace».",
+          "resultado": "El vivo está anunciado en el canal, con su cuenta regresiva.",
+          "comprueba": "El enlace se abre en un teléfono con otra cuenta y dice el día y la hora de la convocatoria."
+        },
+        {
+          "id": "remotos",
+          "nombre": "Invitar a quien participa a distancia",
+          "quien": [
+            "secretaria",
+            "remoto"
+          ],
+          "pantalla": "Integrantes",
+          "que": "Si el reglamento lo permite, mandarle a cada uno su enlace personal por un canal y el PIN por otro. Que pruebe la cámara, el micrófono y la conexión el día anterior.",
+          "toca": "«Entrar a distancia…», y en cada integrante, «Dar acceso…».",
+          "resultado": "El integrante sabe por dónde entra y con qué clave.",
+          "comprueba": "En la prueba, su banca se marca como conectada con su nombre, y él se ve y se oye."
+        },
+        {
+          "id": "consola",
+          "nombre": "Darle su pantalla a la presidencia",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Integrantes",
+          "que": "Es optativo. Una tableta en el estrado muestra quién pidió la palabra y deja concederla con un toque. Si la presidencia prefiere no mirar pantallas, Secretaría hace lo mismo desde la mesa.",
+          "toca": "«Entrar a distancia…», «Consola de la presidencia» y «Nuevo acceso…».",
+          "resultado": "La presidencia ve los pedidos sin que nadie le pase un papel.",
+          "comprueba": "En la prueba, un integrante pide la palabra y aparece en la tableta."
+        },
+        {
+          "id": "ensayo",
+          "nombre": "Ensayar una sesión corta",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Marcar antes que es un ensayo: la página no cuenta nada, ni quién está ni qué se votó. Con dos o tres personas haciendo de integrantes: abrir, dar la palabra, votar, empatar y desempatar, pasar a cuarto intermedio y levantar. Sin transmitir, o con un vivo «No listado».",
+          "toca": "«Es un ensayo», en «La sesión», y después el botón grande, paso a paso. Al final, «Levantar la sesión» y «Terminar el ensayo».",
+          "resultado": "Cada uno sabe qué botón le toca y no quedan votos de prueba.",
+          "comprueba": "Con el ensayo en marcha, la página abierta en un teléfono sigue igual. Al terminarlo, los puntos vuelven a estar pendientes y nadie figura presente."
+        }
+      ]
+    },
+    {
+      "id": "una_hora_antes",
+      "nombre": "Una hora antes",
+      "pasos": [
+        {
+          "id": "revisar_sala",
+          "nombre": "Revisar imagen, sonido y rótulos",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Sesionar",
+          "que": "Abrir de a uno los micrófonos de cada banca y el de la presidencia, y mirar cada cámara. Poner el rótulo de un integrante y sacarlo.",
+          "toca": "Las escenas y, en «Uso de la palabra», «Anotar a alguien…».",
+          "resultado": "Todo lo que se va a usar, probado en la sala.",
+          "comprueba": "Con auriculares, cada micrófono se oye limpio. El nombre y el bloque del rótulo están bien escritos."
+        },
+        {
+          "id": "transmision_prueba",
+          "nombre": "Probar antes de que haya público",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Revisar que el vivo elegido sea el de esta sesión, que el internet vaya por cable y que se vea y se oiga lo que va a salir. Grabar un minuto y escucharlo.",
+          "toca": "«Salir en vivo» para ver los destinos, y «Grabar» para el minuto de prueba.",
+          "resultado": "Imagen, sonido y destino correctos antes de salir.",
+          "comprueba": "La grabación se ve y se oye bien, y en la lista está tildado solo el vivo de hoy."
+        },
+        {
+          "id": "transmision_senal",
+          "nombre": "Empezar la señal con la placa",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Entre 10 y 15 minutos antes, empezar a transmitir con la placa «La sesión está por comenzar». Esta placa tapa la imagen y también el sonido: en la sala ya se conversa. Igual conviene dejar los micrófonos cerrados.",
+          "toca": "«Salir en vivo», «Empezar con la placa de espera» y «Empezar la señal».",
+          "resultado": "Quien entra al enlace sabe que está en el lugar correcto.",
+          "comprueba": "El destino dice «en vivo» y «recibe la señal». En el teléfono se ve la placa y no se oye nada: llega con unos segundos de atraso."
+        },
+        {
+          "id": "acreditar",
+          "nombre": "Tomar asistencia",
+          "quien": [
+            "secretaria",
+            "integrante",
+            "remoto"
+          ],
+          "pantalla": "Acreditar",
+          "que": "Marcar a cada integrante cuando se sienta en su banca y dejar pasar a los que participan a distancia, después de verlos en cámara. La hora queda en el acta.",
+          "toca": "La banca de cada uno en «Quién está». A distancia, «Dejar pasar» en «Esperan para entrar».",
+          "resultado": "El quórum se calcula solo, con la hora en que se alcanzó.",
+          "comprueba": "El número de presentes es el que se cuenta a simple vista en la sala, más los conectados."
+        },
+        {
+          "id": "avisar_quorum",
+          "nombre": "Avisarle a la presidencia que hay quórum",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Decirle cuántos hay y cuántos hacen falta. La presidencia decide si abre, si espera o si levanta por falta de quórum.",
+          "toca": "Nada: se lee en «La sesión».",
+          "resultado": "La presidencia abre con el número a la vista.",
+          "comprueba": "Dice «Hay quórum». Si dice «Falta quórum», al lado está cuántos faltan."
+        }
+      ]
+    },
+    {
+      "id": "durante",
+      "nombre": "Durante",
+      "pasos": [
+        {
+          "id": "transmision_aire",
+          "nombre": "Salir al aire",
+          "quien": [
+            "prensa",
+            "presidencia"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Cuando la presidencia hace sonar la campana, poner la escena de la sala, abrir los micrófonos y sacar la placa. Grabar también: es la copia oficial del cuerpo. En cuarto intermedio y en reserva este botón no destapa: lo hace solo la mesa.",
+          "toca": "«Salir en vivo» y «Empezar de verdad».",
+          "resultado": "La apertura se ve y se oye completa, y queda grabada.",
+          "comprueba": "El botón de arriba cuenta el tiempo en rojo y dice que graba. En el teléfono, con auriculares, se oye a la presidencia."
+        },
+        {
+          "id": "abrir",
+          "nombre": "Abrir la sesión",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "que": "La presidencia declara abierta la sesión. Recién entonces, Secretaría lo registra.",
+          "toca": "«Abrir la sesión» y, en la pregunta, confirmar que la presidencia la abrió.",
+          "resultado": "La sesión abierta, con su hora y sus presentes para el acta.",
+          "comprueba": "El cartel dice «Sesión abierta», y la página de la sesión también."
+        },
+        {
+          "id": "tratar",
+          "nombre": "Pasar a cada punto",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Cuando la presidencia lo anuncia, pasar al punto que sigue. Se puede saltear uno, dejarlo pendiente, mandarlo a comisión o retirarlo.",
+          "toca": "«Pasar al punto…». Para otro caso, el punto en «Orden del día».",
+          "resultado": "El rótulo, la página y el acta dicen de qué se habla.",
+          "comprueba": "El punto marcado es el que la presidencia acaba de leer, con el mismo número de expediente."
+        },
+        {
+          "id": "palabra",
+          "nombre": "Dar la palabra",
+          "quien": [
+            "integrante",
+            "presidencia",
+            "prensa"
+          ],
+          "pantalla": "Trabajo",
+          "que": "El integrante la pide desde su banca o su celular. La presidencia la concede, al primero o a cualquiera de la lista, y recién ahí sale al aire con su nombre, su bloque y su tiempo.",
+          "toca": "«Darle la palabra a…» para el que sigue, o «Hablar» en el renglón de otro; «▲» lo sube en la lista. Si la pidió de viva voz, antes «Anotar a alguien…». «+1 min» si la presidencia lo extiende, y al final «Terminar».",
+          "resultado": "Habla uno por vez, con el tiempo del reglamento, igual para todos.",
+          "comprueba": "Arriba, «Se ve» cambió a su escena. El rótulo es el de quien habla, y el reloj empezó con él."
+        },
+        {
+          "id": "votar_abrir",
+          "nombre": "Poner a votación",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Cuando la presidencia lo pone a votación, elegir cómo se vota (nominal, a mano alzada o secreta) y qué mayoría pide. El texto que se escribe es el que va al acta.",
+          "toca": "«Poner a votación el punto…» y «Abrir la votación». Una moción va con «Votar una moción…», sin punto.",
+          "resultado": "La votación abierta, con la mayoría a la vista antes del primer voto.",
+          "comprueba": "La mayoría es la que dice el reglamento para ese asunto. «El resultado es del punto…» dice el punto correcto, o «de una moción»."
+        },
+        {
+          "id": "votar",
+          "nombre": "Tomar los votos",
+          "quien": [
+            "integrante",
+            "remoto",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "que": "En la nominal, cargar el voto que dice cada uno al ser nombrado; quien está a distancia vota desde su celular. A mano alzada o secreta, cargar los totales. En una secreta, quien está a distancia no puede votar: avisarlo antes.",
+          "toca": "«A favor», «En contra», «Se abstiene» o «No vota» en cada banca. Con el teclado, 1, 2, 3 y 4.",
+          "resultado": "Un voto por cada presente, sin que falte ni sobre ninguno.",
+          "comprueba": "Arriba se lee qué mayoría hace falta y, con todos los votos, «Alcanza» o «No alcanza». Leer los votos en voz alta antes de seguir."
+        },
+        {
+          "id": "tablero",
+          "nombre": "Mostrar la votación en la pantalla",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Con la votación abierta, poner el tablero en lo que se ve: dibuja la sala como es. Hasta que se proclama muestra cuántos votaron, no qué votaron; al proclamar aparecen los votos y el resultado. De una votación secreta muestra solo los totales, y en una sesión reservada no se ofrece.",
+          "toca": "«Mostrar el tablero», abajo de las bancas. «⋯» cambia la forma y los colores. Después, «Volver a la sala».",
+          "resultado": "Quien mira desde afuera entiende qué se vota y cómo salió.",
+          "comprueba": "El tablero dice el asunto y la mayoría que hace falta. Después de proclamar, se lo deja unos segundos y se vuelve a la sala."
+        },
+        {
+          "id": "proclamar",
+          "nombre": "Proclamar el resultado",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "que": "La presidencia lee el resultado. La pregunta dice cómo va a quedar, aprobado o rechazado: si no es lo que ella dijo, no confirmar. Al confirmar sale en la pantalla y en la página. Antes no se publica nada.",
+          "toca": "«Proclamar» y confirmar.",
+          "resultado": "El resultado oficial del punto, con cómo votó cada banca.",
+          "comprueba": "Los tres números son los que leyó la presidencia. En la página aparece «Aprobado» o «Rechazado» con esos números."
+        },
+        {
+          "id": "transmision_control",
+          "nombre": "Mirar que siga saliendo",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "En cada cambio de punto, mirar el estado del destino y el teléfono con auriculares. La sesión es pública: si no sale, hay que avisarle a la presidencia.",
+          "toca": "El botón «En vivo», que muestra cada destino.",
+          "resultado": "Un problema se ve antes de que lo avise un vecino.",
+          "comprueba": "El botón está rojo, no amarillo, y el destino dice «en vivo»."
+        },
+        {
+          "id": "notas",
+          "nombre": "Tomar la versión taquigráfica",
+          "quien": [
+            "taquigrafia"
+          ],
+          "pantalla": "Sesionar",
+          "que": "Anotar lo que no queda en ningún botón: aclaraciones, inserciones y quién interrumpe. Cada nota se guarda con su hora, el punto y quien hablaba, y va al acta. Las horas de apertura, votos y entradas ya se registran solas.",
+          "toca": "«Anotar…», en «La sesión». Para saber quién habla y desde cuándo, «Uso de la palabra».",
+          "resultado": "Notas cortas, porque los números ya están.",
+          "comprueba": "El borrador del acta trae la nota con su hora. En reserva, la nota no va al acta pública."
+        },
+        {
+          "id": "publico",
+          "nombre": "Seguir la sesión desde afuera",
+          "quien": [
+            "publico"
+          ],
+          "pantalla": "Trabajo",
+          "que": "El vecino abre la página y ve qué se trata ahora, en palabras simples. El periodista mira cada resultado apenas se proclama, con el nombre de quién votó qué.",
+          "toca": "En la página, «Mirar en vivo», el buscador y cada expediente. Para contar votos, «Bajar los votos en una planilla».",
+          "resultado": "Nadie tiene que llamar al concejo para saber qué se votó.",
+          "comprueba": "El punto de la página es el mismo que marca la mesa. Si no lo es, avisar a Prensa."
+        }
+      ]
+    },
+    {
+      "id": "imprevistos",
+      "nombre": "Imprevistos",
+      "pasos": [
+        {
+          "id": "transmision_corte",
+          "nombre": "Se corta la transmisión",
+          "quien": [
+            "prensa",
+            "presidencia"
+          ],
+          "pantalla": "Salir en vivo",
+          "cuando": "El botón «En vivo» se pone amarillo y dice «Reconectando», o avisan que no se ve.",
+          "que": "No cortar: el programa vuelve a conectar solo y la grabación sigue en la máquina. Avisarle a la presidencia, que decide si espera. Revisar el cable, y si pasan más de unos minutos, usar el internet de un teléfono.",
+          "toca": "Nada al principio. Si hay que explicar, la placa «Dificultades técnicas» en «Salir en vivo».",
+          "resultado": "La transmisión vuelve al mismo enlace, y la grabación tiene lo que no salió.",
+          "comprueba": "El botón vuelve a rojo y en el teléfono se ve otra vez."
+        },
+        {
+          "id": "intermedio",
+          "nombre": "Cuarto intermedio",
+          "quien": [
+            "presidencia",
+            "secretaria",
+            "prensa"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "La presidencia dispone un cuarto intermedio.",
+          "que": "Registrar la pausa con su duración. Sale una placa con la hora de vuelta, se corta el sonido y la transcripción se frena, así no queda lo que se conversa en la sala. La transmisión sigue. A la vuelta, contar de nuevo los presentes.",
+          "toca": "«Cuarto intermedio» y los minutos. Si se alarga, «Cambiar la hora de vuelta». Para volver, «Reanudar»; si se sigue otro día, «Levantar sin reanudar».",
+          "resultado": "Una pausa sin micrófonos abiertos, con las dos horas en el acta.",
+          "comprueba": "En el teléfono se ve la placa y no se oye nada. Al volver, dice «Hay quórum» antes de reanudar."
+        },
+        {
+          "id": "reservada",
+          "nombre": "Pasar a sesión reservada",
+          "quien": [
+            "presidencia",
+            "secretaria",
+            "prensa"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "El cuerpo vota tratar un tema en reserva: una sanción, datos de salud, un juicio.",
+          "que": "Un toque y ya no sale nada: se tapan y se callan todas las salidas, y se frenan la grabación, la transcripción y los subtítulos. El motivo se escribe después. Sacar de la sala a quien no corresponde y apagar los celulares que transmiten: eso el programa no lo ve.",
+          "toca": "«Pasar a reservada», y después el motivo. Para volver, «Volver a pública» y contestar si el punto se sigue tratando a la vista de todos.",
+          "resultado": "No sale ni queda guardado nada de lo que se dice.",
+          "comprueba": "El cartel dice que no sale nada; si se pone rojo, algo quedó destapado. En el teléfono, placa y silencio. En la página y en el acta, el punto figura solo como tratado en reserva."
+        },
+        {
+          "id": "sin_quorum",
+          "nombre": "Se pierde el quórum",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Un integrante se levanta y no vuelve, o a la hora convocada no alcanzan.",
+          "que": "Marcar a quien se retira. La presidencia llama a los que faltan o levanta la sesión. Sin quórum no se abre una votación ni se proclama, salvo que el reglamento lo permita y se escriba el motivo.",
+          "toca": "La banca de quien se fue, dos toques: el segundo confirma.",
+          "resultado": "La hora exacta en que se perdió, en el acta.",
+          "comprueba": "Dice «Falta quórum» y cuántos hacen falta, y es lo que se cuenta en la sala."
+        },
+        {
+          "id": "empate",
+          "nombre": "Empate",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Hay tantos votos a favor como en contra.",
+          "que": "El programa avisa y no deja proclamar. La presidencia vota para desempatar, si el reglamento se lo permite, y ese voto se registra aparte.",
+          "toca": "«Desempata a favor» o «Desempata en contra», y confirmar.",
+          "resultado": "El resultado, con el voto de la presidencia anotado en el acta.",
+          "comprueba": "En el acta se lee que hubo empate y cómo se resolvió."
+        },
+        {
+          "id": "corregir_voto",
+          "nombre": "Un voto mal cargado",
+          "quien": [
+            "secretaria",
+            "presidencia"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Un integrante dice que votó otra cosa, o los números no dan.",
+          "que": "Antes de proclamar, tocar la opción correcta en esa banca. Si ya se proclamó, avisarle a la presidencia, anular ese resultado con su motivo y votarlo de nuevo con los votos cargados, cambiando solo la banca que estaba mal. Nunca se borra: en el acta quedan los dos.",
+          "toca": "La banca y el voto correcto. Ya proclamado, «Resultados», «Anular…» y «Votar de nuevo con los votos cargados».",
+          "resultado": "El resultado correcto, y el error explicado.",
+          "comprueba": "La página deja de mostrar el resultado anulado y muestra el nuevo."
+        },
+        {
+          "id": "audiencia",
+          "nombre": "Dar la palabra a los vecinos",
+          "quien": [
+            "secretaria",
+            "presidencia",
+            "publico"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Hay una audiencia pública o el cuerpo recibe a un invitado.",
+          "que": "Anotar a los inscriptos en el orden en que van a hablar y fijar cuánto dura cada turno. No ocupan una banca: no cuentan para el quórum ni votan.",
+          "toca": "«Anotar a alguien…»: el inscripto, o su nombre y a quién representa. Después, «Darle la palabra a…».",
+          "resultado": "Todos hablan el mismo tiempo, con su nombre en el rótulo.",
+          "comprueba": "La lista tiene el orden de inscripción y el reloj arranca con el tiempo fijado."
+        },
+        {
+          "id": "quien_no_aparece",
+          "nombre": "Cuidar a quien no debe aparecer",
+          "quien": [
+            "prensa",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Visita una escuela, o alguien del público pide no salir.",
+          "que": "Preguntar al docente o a quien acompaña qué personas no pueden salir. Lo más seguro es usar las cámaras que toman solo las bancas. Si el público igual entra en cuadro, tapar las caras: antes de salir en vivo, para no cortar después, y dejando sin tapar las cámaras que toman solo a quienes sesionan.",
+          "toca": "La escena que muestra solo las bancas o la presidencia. Para tapar, «Preparar», «Las caras del público»: «Tapar las caras en la transmisión» y, en «Cámaras que no se tapan», las de las bancas. También está en «Salir en vivo».",
+          "resultado": "Quien no quiere, o no puede, no sale en la transmisión. La grabación queda sin tapar, salvo que se prenda «Taparlas también en la grabación».",
+          "comprueba": "En «Así se ve afuera», las caras del público están tapadas y las de quienes sesionan se ven. No es infalible: se le puede escapar una cara lejana, de costado o cortada por el borde. Repetirlo en cada cambio de escena."
+        },
+        {
+          "id": "sobre_tablas",
+          "nombre": "Un tema que no estaba",
+          "quien": [
+            "integrante",
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Alguien pide tratar un asunto que no está en la convocatoria.",
+          "que": "El integrante pide tratarlo sobre tablas. Primero se vota la moción, con la mayoría que pide el reglamento. Si se aprueba, se agrega al final de la lista.",
+          "toca": "«Votar una moción…». Después, «Agregar sobre tablas».",
+          "resultado": "El tema nuevo entra con su votación previa registrada.",
+          "comprueba": "Figura en el orden del día y en la página, con quién lo presentó."
+        },
+        {
+          "id": "remoto_caido",
+          "nombre": "Se desconecta quien participa a distancia",
+          "quien": [
+            "remoto",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "La banca de un integrante a distancia pasa a ausente, o no responde al ser nombrado.",
+          "que": "Su banca deja de contar para el quórum. Llamarlo por teléfono; con el mismo enlace vuelve a entrar. Si había una votación abierta, la presidencia decide si espera o lo da por ausente.",
+          "toca": "El mismo enlace, del lado del integrante. En la mesa, «Dejar pasar».",
+          "resultado": "Vuelve a su banca, sin votar dos veces.",
+          "comprueba": "Su banca vuelve a decir «Conectado» y se ve en cámara antes de que vote."
+        },
+        {
+          "id": "se_cierra",
+          "nombre": "Se cierra el programa o la computadora",
+          "quien": [
+            "secretaria",
+            "prensa"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Se corta la luz, o la pantalla se queda quieta.",
+          "que": "Volver a abrir el programa. La asistencia, el punto y los votos cargados siguen donde estaban, y si la sesión era reservada, vuelve tapada. Anotar en papel mientras tanto.",
+          "toca": "El programa y, si hace falta, «Salir en vivo» con el mismo vivo.",
+          "resultado": "Se retoma en el mismo punto, sin votar de nuevo.",
+          "comprueba": "Los votos en pantalla son los que se tomaron. Si alguno no coincide con el papel, corregirlo antes de proclamar."
+        },
+        {
+          "id": "microfonos_fallan",
+          "nombre": "Los micrófonos de la mesa muestran a otro, o se desconectan",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Trabajo",
+          "cuando": "Aparece quien no habla, o se avisa que se cortó la conexión con los micrófonos.",
+          "que": "Pasar a mano y elegir a quien habla. El sonido de la sala no depende del programa: sigue aunque se corte la conexión.",
+          "toca": "Arriba de lo que se ve: «Pasar a mano», y el nombre de quien habla. La cámara, en «Escenas».",
+          "resultado": "Lo que se ve lo decide una persona hasta que se vuelva a elegir otra cosa en «Micrófonos de la mesa».",
+          "comprueba": "Se abre otro micrófono y nada cambia solo."
+        }
+      ]
+    },
+    {
+      "id": "cierre",
+      "nombre": "Cierre",
+      "pasos": [
+        {
+          "id": "levantar",
+          "nombre": "Levantar la sesión",
+          "quien": [
+            "presidencia",
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Cuando la presidencia la levanta, registrarlo. La transmisión sigue hasta que la corta Prensa: primero se despide. Si fue sin querer, se reabre donde estaba.",
+          "toca": "«Levantar la sesión» y «Sí, la levantó». Para deshacerlo, «Reabrir la sesión».",
+          "resultado": "La hora de cierre en el acta.",
+          "comprueba": "El cartel dice «Sesión levantada». Los puntos sin tratar quedan así para la próxima."
+        },
+        {
+          "id": "transmision_fin",
+          "nombre": "Terminar el vivo",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Poner la placa de cierre y cerrar los micrófonos: la sala sigue conversando. Esperar unos 15 segundos por el atraso, terminar el vivo y, al final, la grabación.",
+          "toca": "«Salir en vivo», «Poner la placa» y después «Terminar». Por último, el botón «Graba», que para la grabación.",
+          "resultado": "El vivo cerrado en el canal y la grabación guardada.",
+          "comprueba": "El botón vuelve a decir «Salir en vivo» y en el teléfono el video dice que terminó."
+        }
+      ]
+    },
+    {
+      "id": "despues",
+      "nombre": "Después",
+      "pasos": [
+        {
+          "id": "acta",
+          "nombre": "Hacer el acta",
+          "quien": [
+            "secretaria",
+            "taquigrafia",
+            "presidencia"
+          ],
+          "pantalla": "Terminar",
+          "que": "Generar el borrador, que ya trae presentes y ausentes, horas, puntos, cada voto, desempates, anulaciones y notas. Controlarlo contra lo anotado, completar lo que falta y pasarlo a la firma.",
+          "toca": "La plantilla en «Acta de la sesión», «Actualizar la vista» y «Generar PDF».",
+          "resultado": "El acta lista para firmar el mismo día.",
+          "comprueba": "Cada votación del acta coincide con la proclamada: a favor, en contra, abstenciones y ausentes suman los integrantes."
+        },
+        {
+          "id": "transmision_revisar",
+          "nombre": "Revisar el video publicado",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Salir en vivo",
+          "que": "Abrirlo en YouTube: que siga público, que el principio y el final estén bien y que no haya un aviso por música. No recortar el principio: el enlace de cada expediente abre el video en su minuto.",
+          "toca": "El enlace del vivo, en el navegador. Los avisos por música se ven en YouTube Studio.",
+          "resultado": "El video de la sesión, completo y público.",
+          "comprueba": "Se abre desde otra cuenta. En la página, «Ver ese momento de la sesión» de un expediente cae donde se empezó a tratar."
+        },
+        {
+          "id": "videos",
+          "nombre": "Separar un video por expediente",
+          "quien": [
+            "prensa"
+          ],
+          "pantalla": "Terminar",
+          "que": "Con la grabación terminada, separarla en un archivo por cada punto tratado, para mandarle a un periodista o a un vecino solo lo que pidió. Tarda poco, porque no vuelve a comprimir. Lo reservado y los cuartos intermedios quedan afuera, y la grabación entera no se toca.",
+          "toca": "En «Un video por tema», «Separar en … videos», y después «Abrir la carpeta».",
+          "resultado": "Un video por punto, con su número, su expediente y su título.",
+          "comprueba": "Abrir el primero y el último: empiezan y terminan donde corresponde. Si un punto no tiene video, al lado dice por qué. Mirar entero el que se trató cerca de una sesión reservada antes de mandarlo."
+        },
+        {
+          "id": "publicar",
+          "nombre": "Publicar lo decidido",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Terminar",
+          "que": "Con el acta controlada, publicarlo. Cada expediente queda en el buscador de la página con su resultado, cómo votó cada banca, sus documentos públicos y su minuto del video, también cuando haya otras sesiones. Sumar el acta firmada a los documentos.",
+          "toca": "«Publicar lo decidido». Para el acta, «Agregar documentos…».",
+          "resultado": "Lo decidido se encuentra por calle, tema o número, todo el año.",
+          "comprueba": "En un teléfono, buscar una calle: aparece el expediente con «Aprobado» o «Rechazado» y el día."
+        },
+        {
+          "id": "consultar",
+          "nombre": "Encontrar qué se decidió",
+          "quien": [
+            "publico"
+          ],
+          "pantalla": "Terminar",
+          "que": "El vecino escribe su calle y ve qué se resolvió. El periodista copia el enlace de un expediente para citarlo.",
+          "toca": "En la página, el buscador, el expediente y «Copiar el enlace».",
+          "resultado": "La respuesta sin pedir una copia en mesa de entradas.",
+          "comprueba": "El enlace copiado abre la página con ese expediente ya buscado."
+        },
+        {
+          "id": "proxima",
+          "nombre": "Dejar lista la próxima",
+          "quien": [
+            "secretaria"
+          ],
+          "pantalla": "Trabajo",
+          "que": "Guardar el acta firmada y abrir la próxima. Lo que quedó sin tratar pasa solo a su orden del día.",
+          "toca": "«Preparar otra sesión» y «La próxima, con lo que quedó sin tratar».",
+          "resultado": "La mesa lista, con los integrantes cargados y los temas pendientes.",
+          "comprueba": "La asistencia está en cero, están los puntos que faltaban y lo publicado sigue en la página."
+        }
+      ]
+    }
+  ]
+}

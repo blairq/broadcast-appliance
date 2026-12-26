@@ -10,6 +10,7 @@
 
 #include "platform/GstEntorno.hpp"
 #include "platform/Hilo.hpp"
+#include "platform/SrtYFork.hpp"
 
 #include <gst/base/gstbasetransform.h>
 #include <gst/net/net.h>
@@ -205,6 +206,7 @@ bool iniciarGStreamer(std::string* error) {
         const bool delUsuario = gstDebug != nullptr && *gstDebug != '\0';
         const bool rehacer = ba::platform::empezarRegistro();
         if (rehacer) empezarRevision(ba::platform::contarPlugins());
+        ba::platform::srtSinLimpiezaAlFork(); // antes de que se cargue el plugin de SRT
         GError* e = nullptr;
         ok = gst_init_check(nullptr, nullptr, &e);
         if (!ok) err = e != nullptr ? ba::diag::utf8Valido(e->message) : traducir("motor", "gst_init falló");

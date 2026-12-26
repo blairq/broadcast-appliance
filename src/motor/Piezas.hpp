@@ -165,7 +165,8 @@ bool subidaD3d12();
 /// videoconvert. Termina con las caps «video/x-raw,format=<formato>».
 std::string aSistema(const std::string& formato);
 /// Lo mismo, escalado a ancho×alto (en GPU escala en GL y baja CHICO).
-std::string aSistemaEscalado(const std::string& formato, int ancho, int alto);
+/// `sinBandas`: en D3D12, de borde a borde aunque la forma sea otra (en los demás es siempre así).
+std::string aSistemaEscalado(const std::string& formato, int ancho, int alto, bool sinBandas = false);
 /// La cadena de un tipo de filtros para gst_parse_launch ("" si no hay ninguno).
 /// `desdeGpu`: el video llega en la memoria del motor (GLMemory o D3D12Memory, RGBA);
 /// los filtros de esa memoria (o los que tienen su par «<elemento>gl» / «<elemento>d3d12»,
@@ -246,7 +247,9 @@ class Vigia {
 
    private:
     void vigilar(); ///< el hilo
-    void parar();   ///< al salir del proceso (atexit): que el hilo termine y se lo espere
+    /// Al salir del proceso (atexit): que el hilo termine y se lo espera, con un tope. Trabado adentro
+    /// del sistema no va a terminar, y esperarlo sin límite dejaba el programa colgado al cerrar.
+    void parar();
     std::thread hiloVigia_;
     std::atomic<bool> salir_{false};
     void anotar(GstDevice* dev, bool esta);
@@ -254,6 +257,7 @@ class Vigia {
     std::mutex mu_; ///< los conjuntos y `listo_`
     std::condition_variable arranco_;
     bool listo_ = false;
+    bool termino_ = false; ///< el hilo ya salió de vigilar()
     bool sinMonitor_ = false; ///< no arrancó: hay() dice que sí a todo
     std::set<std::string> audio_, video_, salidas_;
     std::map<std::string, std::string> nombresSalida_; ///< id → nombre (las de salidas_)

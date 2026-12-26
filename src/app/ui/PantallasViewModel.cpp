@@ -267,7 +267,7 @@ PantallasViewModel::PantallasViewModel(AppRuntime& rt, VentanillaMotor& ventanil
     if (andar) d_->mantenimiento.start();
     // Al arrancar se busca una vez: sin eso, una pantalla con IP nueva no se
     // encontraría hasta que alguien apretara el botón.
-    if (andar) QTimer::singleShot(4000, this, [this]() { buscar(); });
+    if (andar) QTimer::singleShot(4000, this, [this]() { buscar(false); }); // sin avisar: no lo pidió nadie
 
     // Las direcciones de esta máquina, para armar URLs que el televisor pueda
     // alcanzar. Se pregunta una vez al arrancar y en cada búsqueda.
@@ -385,15 +385,15 @@ void UrlDePantalla::armar() {
 
 // --- Buscar --------------------------------------------------------------------------
 
-void PantallasViewModel::buscar() {
+void PantallasViewModel::buscar(bool avisar) {
     if (d_->buscando.exchange(true)) return; // ya hay una en curso
     emit cambio();
     d_->pedirDirecciones([this]() { emit direccionesCambio(); });
-    std::thread([this, puerta = d_->puerta]() {
+    std::thread([this, avisar, puerta = d_->puerta]() {
         ba::platform::nombrarHilo("tv-buscar");
         std::string err;
         auto encontrados = pt::buscar(kBusquedaSeg(), &err);
-        alHiloPrincipal(puerta, [this, encontrados, err]() {
+        alHiloPrincipal(puerta, [this, avisar, encontrados, err]() {
             d_->buscando = false;
             if (!err.empty()) {
                 d_->aviso = QString::fromStdString(err);
@@ -414,7 +414,8 @@ void PantallasViewModel::buscar() {
                 // Un aparato que vuelve a aparecer retoma lo suyo enseguida. Va después de
                 // las consultas: así ya se sabe si puede mostrar.
                 QTimer::singleShot(300 * n + 1500, this, [this]() { restaurar(); });
-                emit notify(encontrados.empty() ? tr("No encontré ningún televisor en la red")
+                if (avisar)
+                    emit notify(encontrados.empty() ? tr("No encontré ningún televisor en la red")
                                                 : tr("Encontré %n pantalla", "", static_cast<int>(encontrados.size())),
                             encontrados.empty() ? "warn" : "ok");
             }
@@ -609,6 +610,12 @@ void PantallasViewModel::mostrarCarrusel(const QString& idPantalla, const QStrin
 
 // --- El canal de control ---------------------------------------------------------------
 
+QString PantallasViewModel::numeroDe(const QString& id) {
+    std::uint32_t a = 7; // el mismo cálculo que BACanal.numero (assets/web/comun/canal.js)
+    for (const QChar c : id) a = a * 31u + c.unicode();
+    return QString::number(1000 + a % 9000);
+}
+
 QVariantList PantallasViewModel::superficies() const { return d_->superficies; }
 
 void PantallasViewModel::pedirSuperficies() { pedirSuperficies(nullptr); }
@@ -625,7 +632,11 @@ void PantallasViewModel::pedirSuperficies(std::function<void(QVariantList)> lueg
         }
         d_->superficies.clear();
         for (const auto& v : r.value("superficies", nlohmann::json::array()))
-            if (v.is_object()) d_->superficies.append(aMapa(v));
+            if (v.is_object()) {
+                QVariantMap m = aMapa(v);
+                m["numero"] = numeroDe(m.value("id").toString());
+                d_->superficies.append(m);
+            }
         emit superficiesCambio();
         if (luego) luego(d_->superficies);
     });

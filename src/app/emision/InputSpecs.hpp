@@ -121,6 +121,11 @@ struct AlMotor {
         return s;
     }
 };
+/// BA.Remoto lo llena solo la sesión remota de las asambleas. En una versión que no la trae, lo armado con las
+/// plantillas de antes esperaba ahí a quien tiene la palabra y no se veía a nadie: pasa a su lugar de la sala (y lo
+/// que comparte, a su pantalla), como en las plantillas de ahora. :returns: si cambió.
+bool remotoALaSala(SourceSpec& spec);
+
 /// Una fuente con un tipo de antes pasada al del motor, con el mismo nombre, lugar,
 /// recorte, volumen y silencio (ver arriba). Idempotente: lo del motor no cambia. Lo
 /// que queda sin efecto se anota en el registro (aviso) además de volver.
@@ -136,6 +141,13 @@ SourceSpec hardwareSpec(const std::string& device, const std::string& name, cons
 
 /// ¿Es una cámara del equipo? (la de GStreamer o una vieja de antes).
 bool esCamara(const std::string& type, const nlohmann::json& settings);
+
+/// ¿Es algo dibujado o un archivo, donde no se ve a nadie en vivo? Por el tipo solo: lo que no se sabe, no.
+inline bool esPlaca(const std::string& type) {
+    for (const char* t : {"color_source_v3", "image_source", "text_ft2_source_v2", "ba_app", "ba_grafico", "ba_chat_overlay", "ba_subtitulos", "ba_qr", "ba_pdf", "ba_gst_medio"})
+        if (type == t) return true;
+    return false;
+}
 /// El id de la cámara ("" si no es una).
 std::string camaraDe(const std::string& type, const nlohmann::json& settings);
 

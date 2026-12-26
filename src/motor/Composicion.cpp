@@ -2,6 +2,7 @@
 // src/motor/Composicion.cpp — ver Composicion.hpp
 // ============================================================================
 #include "Composicion.hpp"
+#include "APedido.hpp"
 #include "Fallas.hpp"
 #include "GpuPerdida.hpp"
 #include "Claves.hpp"
@@ -368,6 +369,7 @@ Composicion::Composicion(Reloj& reloj, const Lienzo& lienzo, std::string nombre,
         completo = desc + " ! " + cadena + "intersink name=sale producer-name=" + entreComillas(productor()) + kSaleASuHora;
     }
     GError* e = nullptr;
+    asegurarCadena(completo);
     pipeline_ = gst_parse_launch(completo.c_str(), &e);
     if (e != nullptr) {
         error_ = ba::diag::utf8Valido(e->message);

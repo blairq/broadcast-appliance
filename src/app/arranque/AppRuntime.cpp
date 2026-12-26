@@ -60,6 +60,7 @@
 #include "evento/FotosConfig.hpp"
 #include "graficos/GraficoSource.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "modulos/Modulos.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "platform/GstEntorno.hpp"
 #include "platform/Paths.hpp"
@@ -209,7 +210,7 @@ void AppRuntime::configure(int argc, char** argv) {
                                                          r.value("respaldo", std::string())}));
     }
     const fs::path cfgPath = argValue(argc, argv, "--config", appConfigPath(root_).string());
-    cfg_ = loadAppConfig(cfgPath, root_);
+    cfg_ = loadAppConfig(cfgPath, root_, modulos::excluidos().count("asamblea") > 0);
     ba::ajustes::cargar(*cfg_.ajustes); // los avanzados de Configuración, lo antes posible
     gateway_ = loadGatewaySettings(gatewayConfigPath(root_));
     launcher_ = loadLauncherSettings(launcherConfigPath(root_));
@@ -320,6 +321,7 @@ int AppRuntime::start() {
     fuentespdf::registrar();
     grilla::registrarTipo();
     marca(ba::i18n::traducir("arranque", "el reloj y los tipos de fuente"));
+    servicioSalidas_->cuidarGuardadas();
     if (!engine_->startup(paths, cfg_.video, AudioConfig{})) {
         errorDelHilo() = engine_->lastError();
         std::printf("ba-app: %s\n",
@@ -624,6 +626,7 @@ std::string AppRuntime::crearSalida(const std::string& id, const std::string& no
     return servicioSalidas_->crearSalida(id, nombre, color);
 }
 std::string AppRuntime::editarSalida(const std::string& id, const nlohmann::json& cambios) { return servicioSalidas_->editarSalida(id, cambios); }
+void AppRuntime::conocerCaras(std::map<std::string, std::vector<std::vector<float>>> caras) { servicioSalidas_->conocerCaras(std::move(caras)); }
 std::string AppRuntime::borrarSalida(const std::string& id, const std::string& susDestinos) {
     const TurnoMotor::Guarda turno(engine_->turno());
     return servicioSalidas_->borrarSalida(id, susDestinos);

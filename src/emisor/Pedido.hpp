@@ -58,6 +58,8 @@ struct PedidoRepeticion {
     int kbps = 6000;
     std::uint64_t guardarSeq = 0;
     std::string guardarEn;
+    /// Se tapó algo: lo grabado hasta ahí ya no se repite (motor::Repeticion::descartar). Otro número, otro descarte.
+    std::uint64_t descartarSeq = 0;
 };
 
 /// La señal limpia (el programa sin DSK, placa ni negro): a un destino o a un archivo.
@@ -87,6 +89,19 @@ struct Pedido {
     std::map<std::string, motor::Transmision::Config> extras;
     std::optional<PedidoRepeticion> repeticion;
     std::optional<PedidoLimpio> limpio;
+    /// El programa está en negro (o lo está en `tapadoMs`): lo que una transmisión con retardo
+    /// todavía no mandó se tira, y no se vuelve a retener hasta que se destape.
+    bool tapado = false;
+    int tapadoMs = 0;
+    /// Los últimos subtítulos ocultos (motor::Transmision::subtitulo): varios, porque el emisor
+    /// lee el pedido de a ratos. El que arranca no repite los que ya estaban.
+    struct Subtitulo {
+        std::uint64_t orden = 0;
+        std::string texto;
+        double segundos = 0;
+    };
+    static constexpr std::size_t kSubtitulos = 6;
+    std::vector<Subtitulo> subtitulos;
 
     /// Transmite o graba algo.
     bool hayAire() const {

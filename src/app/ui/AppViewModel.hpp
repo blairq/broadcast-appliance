@@ -66,6 +66,9 @@ class AppViewModel : public QObject {
     /// La app está por cerrarse para que el launcher la reabra (otro evento, actualización):
     /// {aviso, segundos} con la cuenta regresiva; vacío si no.
     Q_PROPERTY(QVariantMap reinicio READ reinicio NOTIFY reinicioChanged)
+    /// Esta corrida viene de abrir o crear un evento desde la app (--evento-elegido): la pantalla
+    /// de inicio de un oficio no vuelve a preguntar cuál.
+    Q_PROPERTY(bool eventoElegido READ eventoElegido CONSTANT)
     /// La caída de la que se acaba de volver (T24): {causa, componente, hace_s, aire_vuelta_s?} o vacío.
     Q_PROPERTY(QVariantMap caidaReciente READ caidaReciente NOTIFY caidaChanged)
    public:
@@ -118,6 +121,7 @@ class AppViewModel : public QObject {
     /// cambien con el motivo (de grabar a transmitir) aunque `hay` siga igual.
     QVariantMap impactoDeCerrar() const;
     QVariantMap reinicio() const { return reinicio_; }
+    bool eventoElegido() const;
     /// Cierra la app y la vuelve a abrir por el launcher (con los mismos --test/--debug y
     /// la conversación del asistente): cambiar de evento, de idioma. "" o el error.
     Q_INVOKABLE QString reiniciarPrograma(const QString& aviso);
@@ -159,6 +163,7 @@ class AppViewModel : public QObject {
     QVariantMap caida_;
     qint64 caidaMs_ = 0;
     QVariantMap reinicio_;
+    bool abreEvento_ = false;  ///< el reinicio que viene es para abrir un evento elegido
     bool eventoNuevo_ = false; ///< el reinicio que viene abre un evento recién creado
     /// Lo de arriba para los otros hilos (F3-03): {activo, incluir_grabando,
     /// paginas_protegidas, desbloqueadas, caida}. La pone la interfaz cada vez que cambia.

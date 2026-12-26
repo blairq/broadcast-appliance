@@ -73,11 +73,12 @@ ba_modulo(totems DEPENDE asistente personas
 ba_modulo(atencion DEPENDE asistente FUENTES mcp/McpAtencionTools.cpp VISTAS controls/PanelVozAtendedor.qml)
 ba_modulo(asamblea
     FUENTES mcp/McpDcnTools.cpp mcp/McpDebateTools.cpp mcp/McpSesionTools.cpp
-    VISTAS pages/AsambleaPage.qml controls/PanelConexionesRemotas.qml controls/PanelConferencia.qml
+    VISTAS pages/AsambleaPage.qml controls/PanelConexionesRemotas.qml controls/PanelConferencia.qml controls/PanelIntegrantes.qml
            controls/PanelDebate.qml controls/PanelInformes.qml)
 ba_modulo(publico VISTAS pages/PublicoPage.qml TESTS test_pantallas_catalogo)
 ba_modulo(prompter FUENTES mcp/McpPrompterTools.cpp VISTAS pages/PrompterPage.qml)
 ba_modulo(plugins VISTAS pages/PluginsPage.qml controls/PanelPlugin.qml)
+ba_modulo(microfonos DEPENDE plugins FUENTES mcp/McpMicrofonosTools.cpp)
 ba_modulo(carruseles FUENTES mcp/McpLaminaTools.cpp)
 ba_modulo(qr VISTAS pages/QrPage.qml)
 ba_modulo(botonera VISTAS pages/BotoneraPage.qml controls/EditorCara.qml controls/SelectorHerramientas.qml

@@ -208,3 +208,150 @@ el DNS no acepta «_»). Con la API key de pinggy, «Usar esta dirección ahora�
 Con `direccion_al_iniciar`, se hace solo al poner el evento en curso (si no se está
 transmitiendo ni grabando). El plan Pro tiene un subdominio: la dirección es la del último
 evento que la tomó.
+
+## La página propia de una versión
+
+Una versión especializada ([VERSIONES](../desarrollo/VERSIONES.md)) puede traer su página en vez del sitio general:
+una sola, `portada.html`, para antes, durante y después, sin la franja de arriba. Está en `versiones/<id>/web/` y se
+instala en `Web/evento/propio/`. Si esa carpeta no tiene `portada.html`, la versión usa el sitio general.
+
+| Archivo | Qué es |
+|---|---|
+| `portada.html` | Las secciones, vacías y escondidas. Se escribe en la carpeta `Web/` del evento con el título puesto. |
+| `pagina.js` | Con qué se llena cada sección. |
+| `estilo.css` | Lo que hace distinta a esta página. |
+| `tema.css` | Los colores, la letra, la forma (cuánto se redondea) y la ilustración de la ventana del oficio. Lo escribe `tools/web/temas.py`: no se edita. |
+| `reglas.json` | Qué no se publica y qué pide la clave del enlace. |
+
+Lo que ya está hecho para todas es `assets/web/evento/oficio.css` y `oficio.js`. Una sección es una caja en el HTML:
+
+```html
+<section id="llave" hidden><h2 data-i18n="Llave">Llave</h2><div data-caja="llave"></div></section>
+```
+
+y una función en `pagina.js` que devuelve lo que va adentro, o `null` si no hay nada (la sección y su enlace del
+índice no se ven):
+
+```js
+const { h, t, ficha } = Oficio;
+Oficio.pagina({
+  llave: (e, d) => (d.rondas || []).length ? h("ol", d.rondas.map((r) => h("li", r.nombre))) : null,
+  avisos: ficha.avisos,
+});
+```
+
+- `e` es el estado (`/api/v1/evento`) y `d` lo del oficio (`e.oficio.datos`; `{}` sin nada cargado).
+- El texto va siempre con `h()`, que lo escribe como texto. Nunca `innerHTML`.
+- `ficha` tiene lo fijo de la página, que se carga una vez: `avisos`, `proximos`, `anteriores`, `enlaces`, `lugar`,
+  `auspiciantes`, `fotos` y `colaborar`. Sale de `e.info` (`<evento>/pagina.json`; se escribe con
+  `evento_web {"accion": "sitio", "info": {…}}`).
+- `Oficio` también trae `documentos`, `reloj` (cuenta regresiva), `alCalendario` (baja un `.ics`; `enlace` lleva a una
+  dirección y `huso` es el de esa hora si no es el del evento), `copiable` y
+  `guardado`/`guardar` (lo que cada persona marca queda en su celular).
+- `Oficio.enElMinuto(e, {vivoSeg, videoSeg})` da el enlace de YouTube en el momento en que pasó algo: con el vivo del
+  programa cuenta desde que se salió al aire; con un video fijado a mano (la grabación subida), desde que se empezó a grabar.
+- `Oficio.compartir(e, texto)` es el botón de WhatsApp; en una página con clave no sale, para no repartirla.
+- Si pasan 25 s sin noticias de la sala, la página dice «Sin conexión» y de qué hora es lo que se ve. Sale sola, salvo que la
+  página traiga su propia caja `corte`. `BAEvento.llego()` da cuándo contestó la sala por última vez; `BAEvento.on` avisa solo si algo cambió.
+- Los `data-vivo` del sitio general (el reproductor, las preguntas, el estado) también andan.
+  Con `data-al-tocar`, el reproductor pide el video recién cuando la persona lo toca.
+- Otra página de la misma carpeta se abre en `/evento/_/propio/<archivo>.html`, sola y sin marco. Las de quien
+  opera van en `versiones/<id>/control/<pagina>/` y se abren en `/control/<pagina>/`, con su emparejamiento.
+
+Las imágenes que carga la persona (el logo de un auspiciante) entran con `subirImagenWeb(archivo, nombre)` y contesta
+`imagenWebLista({nombre, archivo, error})`. No se copian: se abren y se vuelven a escribir, así una foto no lleva dónde se
+sacó y un SVG queda como PNG. El archivo es `<nombre>-<huella>.<ext>` y reemplaza al anterior de ese nombre.
+
+### Lo que no sale y lo que pide la clave
+
+`reglas.json` se aplica en el programa, antes de mandarle nada a la sala:
+
+```json
+{"ocultar": ["habla", "preguntas.*.nombre"], "con_clave": ["oficio", "documentos"]}
+```
+
+- `ocultar`: rutas que no se publican nunca (`*` es cada elemento de una lista).
+- `con_clave`: claves de arriba del estado que solo ve quien entra con el enlace completo (`/#k=…`), el mismo del QR.
+  La página las pide en `/api/v1/evento/reservado`; los documentos reservados tampoco se bajan sin la clave.
+  También puede ser una parte del oficio, con su ruta: `"oficio.datos.listas.*.items.*.proximo"`.
+
+Un documento que el evento tiene como público pero el oficio no (las láminas de un orador que no dio permiso) se
+nombra en `oficio.datos.sinPublicar: [id]`: sale de la lista y la sala no lo entrega. Esa clave no se publica.
+
+Si las reglas tienen claves enteras en `con_clave`, el servicio `web` de `Studio.enlaces.servicios` da el enlace con
+`#k=`; mientras la sala no recibió nada reservado lo deja vacío, en vez de dar uno que no abre. Si son todas partes del
+oficio, la página es pública: `local` y `remoto` van sin clave, `conClaveLocal` y `conClaveRemoto` la llevan, y el estado
+trae `e.parteConClave` en lugar de `e.conClave`.
+Esa clave es otra que la del público, que en una página pública va a la vista en el enlace para participar.
+
+### Cuánto dura el enlace
+
+La página se ve mientras el programa está abierto; para después, se guarda en una carpeta (más abajo). Desde afuera,
+además, sin una dirección propia el enlace es provisorio: `Studio.enlaces.provisorio` lo dice, `avisoTunel` explica por
+qué (sin cuenta se corta a los 60 minutos; con cuenta y sin dominio elegido cambia al reconectar) y `direccionFija` dice,
+también con el acceso apagado, si ya hay una que es siempre la misma. Se elige en Configuración → Acceso remoto. Un panel
+que da el enlace para una invitación o para imprimir muestra ese aviso.
+
+La página sabe cómo está con `e.conClave` y `e.abierta`. `[data-sin-clave]` se ve solo cuando falta la clave y
+`[data-clave-mal]` cuando la que vino no sirve. Con `<html data-todo-con-clave>`, sin la clave no se ve nada más.
+Si `reglas.json` no se puede leer, no se publica nada.
+
+### Un evento privado
+
+Un casamiento o una despedida en una versión cuya página es pública: `evento_web {"accion": "sitio", "privada": true}`.
+Con la clave va todo menos lo técnico (en qué estado está, el idioma, los colores), también lo que se agregue al estado más
+adelante, y la portada se rehace sin el nombre. La página trae sola el cartel de que falta el enlace completo, si no
+tiene uno propio (`data-sin-clave`). Solo en versiones con página propia. El subdominio de fábrica, que
+sale del nombre del evento, pasa a ser uno al azar; uno elegido a mano queda. Lo que no cubre: los archivos sueltos de `Web/`, como las fotos, para quien sepa su nombre; y el video en
+YouTube, que tiene su propia privacidad. En la vista previa: `?privada=1`.
+
+### Una sección sola
+
+`/evento/portada.html?solo=<id de la sección>` muestra solo esa sección, con un enlace a la página completa: sirve para
+abrirla aparte o para ponerla con un `<iframe>` en otro sitio (el club que muestra la llave en el suyo). Anda en
+cualquier página propia; `Oficio.enlaceSola(id)` da la dirección. En OurMatch, la llave trae ese enlace abajo.
+
+La llave de OurMatch se dibuja como dice `oficio.datos.arbol` (los colores, la forma, desde qué ronda, los escudos…), lo
+mismo que usa la escena. La forma «centro» necesita que entre entera: en un celular queda hacia la derecha.
+
+### Guardarla para subirla a un hosting
+
+La página la sirve esta máquina: con el programa cerrado no se ve. `webVm.exportarWeb(destino)` (o
+`evento_web {"accion": "exportar", "destino": …}`) la deja quieta en una carpeta que se sube tal cual a cualquier
+hosting, también en una subcarpeta, y que se abre con doble clic. Contesta `webExportada({carpeta, error, reservado,
+sinVideo, bytes, grandes})`.
+
+- **Sale lo mismo que ve cualquiera sin la clave** (se parte del estado ya recortado): los documentos públicos con su
+  tapa, las fotos que la página nombra y los enlaces a los videos. Lo que pide clave no sale de ninguna forma, y con
+  `reservado` se avisa. Una página privada, o una que pide la clave hasta para el nombre (OurMeet), no se exporta.
+- Si se estaba transmitiendo, queda como terminada. Un canal de YouTube o de Twitch no muestra este evento cuando
+  terminó, así que solo queda el enlace a su video; si no hay ninguno, `sinVideo`: hay que fijarlo antes
+  (`sitio {vivos: {youtube: …}}`).
+- `grandes`: los documentos de más de 25 MB, que varios hostings gratuitos no aceptan.
+- Una página que pide con clave el nombre o el oficio entero no se exporta: quedaría vacía (`web.exportable` lo dice).
+- Volver a exportar reemplaza la carpeta anterior. Una carpeta con ese nombre que no salió de acá no se toca.
+
+Cómo está hecha: las direcciones pasan a relativas, y lo que la página le pide a la sala está en `datos.js`;
+`evento/_/estatico.js` se lo contesta sin red. Una página propia no tiene que hacer nada especial, salvo escribir las
+rutas enteras entre comillas («"/evento/" + archivo»), que es lo que se reemplaza. Código: `evento/ExportarWeb.cpp`;
+prueba: `test_exportar_web`.
+
+### Inscribirse desde la página
+
+Con `evento_web {"accion": "sitio", "inscripcion": true, "cupo": 120}` el estado trae `e.inscripcion`
+(`{abierta, cupo, quedan}`; `null` si está apagada o el evento terminó) y `ficha.inscripcion` arma el formulario: nombre
+y correo. Va a `POST /api/v1/evento/inscripcion`, y el programa anota a la persona en el padrón como público, sin ningún
+permiso. La lista no se publica nunca y la sala no dice si un correo ya estaba. El cupo cuenta todo el público del padrón;
+`0` es sin límite. Quien justo se anote mientras se completa entra igual en el padrón. Hay un tope de 60 por conexión
+cada 10 minutos. Los datos llegan cuando el programa está abierto: con la computadora apagada la página no se ve.
+
+### Verla sin abrir el programa
+
+```bash
+tools/web/temas.py              # tema.css, con los temas de la ventana
+tools/web/vista.py deportes     # http://127.0.0.1:8090/evento/portada.html
+```
+
+El evento de ejemplo es `tests/paginas/<id>.<idioma>.json`. En la dirección se elige qué mirar: `?idioma=en`,
+`?tema=…`, `?estado=proximo|en_vivo|terminado`, `?vacio=1`, y `#k=c0de` para entrar con la clave.
+`tests/test_version_web.py` revisa las diez.

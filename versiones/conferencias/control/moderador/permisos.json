@@ -1,0 +1,35 @@
+{
+  "solo": {
+    "oficio": [
+      "avisar",
+      "empezar",
+      "sumar",
+      "terminar",
+      "ver",
+      "volver"
+    ]
+  },
+  "recibe": {
+    "oficio": [
+      "vista.privado.charlas.*.id",
+      "vista.privado.charlas.*.tipo",
+      "vista.privado.charlas.*.titulo",
+      "vista.privado.charlas.*.quien",
+      "vista.privado.charlas.*.sala",
+      "vista.privado.charlas.*.dia",
+      "vista.privado.charlas.*.estado",
+      "vista.privado.charlas.*.llego",
+      "vista.privado.charlas.*.inicioMs",
+      "vista.privado.charlas.*.terminaMs",
+      "vista.privado.charlas.*.terminoMs",
+      "vista.privado.charlas.*.horaEstimada",
+      "vista.privado.porSala",
+      "vista.privado.avisos"
+    ]
+  },
+  "dice": {
+    "es": "Ve la agenda y, en su sala, empieza y termina las charlas, suma minutos y le avisa al orador. Nada más. Emparejado sin sala, en todas.",
+    "en": "It can see the agenda and, in its room, start and end talks, add minutes and send notes to the speaker. Nothing else. Paired without a room, in all of them."
+  },
+  "vence": "evento"
+}

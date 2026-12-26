@@ -101,8 +101,10 @@ int main(int argc, char** argv) {
     CHECK(err.isEmpty() && p.value("fuente").toString().contains("property string texto"), "pedido QML: el texto");
     CHECK(p.value("ancho").toInt() == 900 && p.value("alto").toInt() == 220, "pedido QML: el tamaño");
     CHECK(p.value("parametros").toObject().value("texto").toString() == "Hola" &&
-              p.value("parametros").toObject().value("otro").toInt() == 1,
-          "pedido: por defecto + lo pedido");
+              !p.value("parametros").toObject().contains("otro"),
+          "pedido: lo que el QML no declara no va, y el gráfico sale igual");
+    p = cat.pedido("placa", QJsonObject{{"texto", "Chau"}}, &err);
+    CHECK(p.value("parametros").toObject().value("texto").toString() == "Chau", "pedido: por defecto + lo pedido");
 
     // Pedido declarativo: la descripción, sin pisarle el tamaño.
     p = cat.pedido("Zcalo", QJsonObject{{"texto", "Chau"}}, &err);

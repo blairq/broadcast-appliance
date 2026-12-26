@@ -43,6 +43,24 @@
 // una clave que vive cifrada en el almacén de credenciales (setClaveCodigos). Con el
 // archivo solo no se puede votar por nadie; un código corto tampoco se adivina probando,
 // sin la clave. Una foto vieja con los códigos en claro se pasa a marcas al restaurarla.
+//
+// UNA BOLETA POR SOCIO, NO POR CÓDIGO. El que trae tres poderes vota con un solo código y tiene
+// cuatro boletas: la suya y las tres que representa. Cada boleta es de un socio (su id) y hay
+// una sola: si el representado llega y se acredita, su boleta pasa a él, salvo que ya se haya
+// votado por ella. Cada una tiene su peso (el coeficiente de la unidad; 1 si votan todos igual).
+//
+// LA SECRETA NO SE DEDUCE. Con la urna abierta, el recuento no sale de acá: quien mira «votó
+// Ana» y «a favor: 6» al mismo tiempo sabe qué votó Ana. Hasta cerrar se dice solo quiénes y
+// cuántos; en la foto que guarda la app, el recuento va cifrado con la clave del almacén. Y qué
+// votó cada uno no se lo dice la sala a nadie, tampoco al teléfono desde el que votó: el de la mesa
+// pasa de mano en mano. Cerrada, por coeficiente, cuánto sumó cada opción no sale ni se guarda: los
+// coeficientes los conocen todos, y con ellos la suma dice quién la votó. Sale solo lo que se decidió
+// con la regla de esa votación (`decision`): si se aprobó, o quién salió.
+//
+// SE PUEDE PROBAR. Cada boleta tiene un comprobante: dice que está entre las contadas, no qué
+// votó (si lo dijera, se podría exigir o vender). Y cada votación cerrada lleva la huella de lo
+// que dice y la de la anterior: cambiar una, sacarla o reordenarlas rompe la cadena
+// (`cadenaIntacta`).
 // ============================================================================
 #pragma once
 
@@ -68,6 +86,48 @@ class Votacion {
     static const char* nombreDeModo(Modo m);
     static bool modoDeNombre(const std::string& s, Modo& out);
 
+    /// Los pesos se suman en millonésimas: 0,1 + 0,2 en coma flotante no da 0,3, y un
+    /// coeficiente mal sumado cambia un resultado ajustado.
+    static constexpr std::int64_t kPesoUno = 1000000;
+    static std::int64_t pesoDe(double p);
+
+    struct Boleta {
+        std::string id;     ///< el socio (su id del padrón); vacío = el del código
+        std::string nombre;
+        std::int64_t peso = kPesoUno;
+        bool poder = false; ///< es de otro, que le dio su poder (no otra unidad suya)
+    };
+    /// Quien vota con un código: lo suyo (si le corresponde) y lo que representa.
+    struct Votante {
+        std::string nombre;
+        std::vector<Boleta> boletas;
+    };
+    using Votantes = std::map<std::string, Votante>; ///< código -> quién
+
+    struct Apertura {
+        std::string pregunta;
+        std::vector<std::string> opciones;
+        Modo modo = Modo::Encuesta;
+        bool secreta = false;
+        /// Si lo que salga decide. Una encuesta nunca.
+        bool vinculante = false;
+        /// Se cuentan también los pesos (voto por coeficiente).
+        bool ponderada = false;
+        Votantes habilitados;
+        int podian = 0;             ///< cuántos tienen derecho, vinieran o no
+        std::int64_t podianPeso = 0;
+        int presentes = 0;          ///< cuántos socios había, en persona o representados
+        std::int64_t presentesPeso = 0;
+        /// Con qué mayoría se decide (la escribe y la lee la app: evento/Acreditacion). Queda
+        /// fija al abrir y va al historial: la regla no se cambia con los votos en la mano.
+        /// La urna lee de ella: `sumas` (en una secreta por coeficiente, decir cuánto sumó cada opción),
+        /// `reservarPocos` (con menos de cinco votos secretos, no decir el reparto), `miembros` y
+        /// `miembrosPeso` (la base de «todos los miembros», si no son los que podían votar) y `blanco`
+        /// (qué opción es el voto en blanco: no gana).
+        nlohmann::json regla = nlohmann::json::object();
+        std::int64_t ahoraMs = 0;
+    };
+
     /// Abre una. Reemplaza la que hubiera abierta: una por vez, porque en una
     /// sala nadie puede atender dos preguntas a la vez y dos urnas abiertas es
     /// la forma más rápida de mezclar los resultados.
@@ -79,18 +139,31 @@ class Votacion {
     bool abrir(const std::string& pregunta, const std::vector<std::string>& opciones, Modo modo, bool secreta,
                const std::map<std::string, std::string>& habilitados, int cuantosPodian,
                std::int64_t ahoraMs);
+    /// La entera: con boletas, pesos y la regla.
+    bool abrir(const Apertura& a);
+
+    /// Con la formal abierta, quiénes pueden votar AHORA: el que llegó tarde entra, y al que se
+    /// fue sin votar se le saca la boleta. Lo ya votado no se toca. false si no hay una formal.
+    bool actualizarHabilitados(const Votantes& habilitados, int podian, std::int64_t podianPeso, int presentes,
+                               std::int64_t presentesPeso);
 
     /// Cierra la que esté abierta. Los votos quedan: el resultado se sigue
     /// mirando después, y el acta se arma con eso.
-    bool cerrar();
+    bool cerrar(std::int64_t ahoraMs = 0);
     bool hayAbierta() const;
+    /// ¿Hay una formal abierta? Encima de ésa no se abre otra (AdminApi).
+    bool formalAbierta() const;
 
     /// Vota. `quien` es el navegador (encuesta) y `codigo` la persona
     /// (formal). Volver a votar CAMBIA el voto mientras esté abierta: alguien
     /// que se equivocó de botón tiene que poder arreglarlo, y cerrar la urna es
-    /// lo que lo vuelve definitivo.
+    /// lo que lo vuelve definitivo. En la formal, solo desde el mismo teléfono.
+    /// `boleta`: cuál (el número que da estadoPublico); -1 = todas las del código, iguales.
     /// :returns: un motivo vacío si contó; si no, por qué no.
-    std::string votar(const std::string& quien, const std::string& codigo, int opcion);
+    /// `boletaId` (el `id` de cada boleta en estadoPublico) dice cuál, sin depender del orden: si llegó
+    /// alguien que había dado su poder, la lista se corre y la posición apunta a otra persona.
+    std::string votar(const std::string& quien, const std::string& codigo, int opcion, int boleta = -1,
+                      const std::string& boletaId = {});
     /// El código estable de un motivo de votar() («cerrada», «sin_codigo»…), para que la
     /// página no dependa de cómo está escrita la frase (la frase sigue yendo aparte).
     static const char* codigoDeMotivo(const std::string& motivo);
@@ -98,6 +171,8 @@ class Votacion {
     /// Lo que ve el operador: el recuento, si está abierta y quién votó (o
     /// solo cuántos, si es secreta).
     nlohmann::json estado() const;
+    /// ¿Es de alguien de esta votación, aunque ya no le quede nada por votar?
+    bool conoce(const std::string& codigo) const;
     /// Lo que ve un teléfono: la pregunta, las opciones, qué votó él y —si se
     /// dejó— cómo va. `codigo` vacío en la encuesta.
     nlohmann::json estadoPublico(const std::string& quien, const std::string& codigo) const;
@@ -106,6 +181,11 @@ class Votacion {
     /// el acta: una asamblea vota varios puntos y el acta los lleva todos, no
     /// el último. Se guarda al CERRAR, que es cuando el resultado es firme.
     nlohmann::json historial() const;
+    /// ¿Las huellas del historial cierran? (ver arriba). Sirve para uno leído de un archivo.
+    static bool cadenaIntacta(const nlohmann::json& historial);
+    /// Además de intacta, ¿llega hasta la última que se anotó afuera? La cadena sola no nota que le
+    /// borraron el final: quien guarda cuántas hubo (`n`) y la huella de la última lo compara acá.
+    static bool cadenaCompleta(const nlohmann::json& historial, int n, const std::string& ultimaHuella);
     /// Vacía el historial. Es para empezar un evento nuevo.
     void olvidarHistorial();
 
@@ -138,20 +218,67 @@ class Votacion {
     std::string claveCodigos_; ///< ver setClaveCodigos
     /// marca del código -> nombre, los que pueden votar en la formal.
     std::map<std::string, std::string> habilitados_;
-    /// quién votó qué. La clave es la marca del código (formal) o el navegador
-    /// (encuesta).
+    bool vinculante_ = false;
+    bool ponderada_ = false;
+    std::int64_t podianPeso_ = 0;
+    int presentes_ = 0;
+    std::int64_t presentesPeso_ = 0;
+    nlohmann::json regla_ = nlohmann::json::object();
+    /// Las boletas de la formal: la marca del socio (o la del código, si no vino su id) -> de
+    /// quién es y qué código la vota.
+    struct Emitible {
+        std::string nombre;
+        std::string dueno; ///< la marca del código que la vota
+        std::int64_t peso = kPesoUno;
+        bool porPoder = false;
+    };
+    std::map<std::string, Emitible> boletas_;
+    /// Sube cada vez que cambian los habilitados o de quién es cada boleta, aunque el total sea
+    /// el mismo (llegó quien había dado su poder): el teléfono vuelve a preguntar qué puede votar.
+    int versionLista_ = 0;
+    /// boleta -> la marca del teléfono desde el que se votó.
+    std::map<std::string, std::string> aparatos_;
+    /// quién votó qué. La clave es la boleta (formal) o el navegador (encuesta).
     std::map<std::string, int> votos_;
     /// Lo que volvió de una caída en una secreta: cuántos votos por opción (los votantes
     /// están en votos_ con -1: sellados).
     std::vector<int> sellados_;
+    /// Los votos sellados no se pudieron leer (la foto se restauró con otra clave): no hay resultado,
+    /// y decir «rechazado» con todos a favor es peor que decir que hay que repetirla.
+    bool ilegible_ = false;
+    std::vector<std::int64_t> selladosPeso_;
 
     std::vector<nlohmann::json> historial_;
     /// Guarda la que está abierta en el historial. Se llama al cerrar y al
     /// abrir otra encima: una que se reemplaza sin cerrar igual paso.
     void archivarSinLock();
 
+    /// Si el recuento puede salir ahora (una secreta abierta, no).
+    bool recuentoALaVistaSinLock() const { return !(secreta_ && abierta_); }
+    void contarSinLock(std::vector<int>& votos, std::vector<std::int64_t>& pesos) const;
+    std::int64_t pesoVotadoSinLock() const;
+    /// Las boletas ya votadas cuyo socio no está en la lista nueva (se fue): cuántas y cuánto pesan.
+    struct Base {
+        int cuantos = 0;
+        std::int64_t peso = 0;
+    };
+    Base ponerHabilitadosSinLock(const Votantes& hs);
+    /// Las boletas de un código, en orden estable.
+    std::vector<std::string> boletasDeSinLock(const std::string& dueno) const;
+    std::string marcaDe(const char* que, const std::string& valor) const;
+    std::string comprobanteSinLock(const std::string& boleta) const;
+    /// Cifra (y descifra) el recuento de una secreta para la foto.
+    std::string cifrar(const std::string& texto, const std::string& sal) const;
     nlohmann::json recuentoSinLock() const;
-    nlohmann::json estadoSinLock() const;
+    /// Una secreta por coeficiente: cuánto sumó cada opción no sale ni se guarda (salvo `regla.sumas`).
+    bool sinSumasSinLock() const;
+    /// Una secreta con muy pocos votos: ni cuántos tuvo cada opción (si lo pide `regla.reservarPocos`).
+    bool sinRepartoSinLock() const;
+    nlohmann::json recuentoVisibleSinLock() const;
+    /// Lo que se decidió con la regla de esta votación: {mayoria, veredicto}, o en una elección {primeros}.
+    bool baseDelCuerpoSinLock() const; ///< la mayoría del asunto se cuenta sobre todo el cuerpo
+    nlohmann::json decisionSinLock() const;
+    nlohmann::json estadoSinLock(bool archivando = false) const;
 };
 
 } // namespace ba::gateway

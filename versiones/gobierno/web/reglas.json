@@ -1,0 +1,4 @@
+{
+  "ocultar": ["preguntas.*.nombre", "enLaSala", "ordenDelDia"],
+  "con_clave": []
+}

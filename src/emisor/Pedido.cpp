@@ -37,6 +37,7 @@ motor::Transmision::Config transmisionDe(const json& j) {
     c.fps = valor(j, "fps", c.fps);
     c.codificadores = valor(j, "codificadores", c.codificadores);
     c.control = motor::controlTasaDe(valor<std::string>(j, "control", "CBR"));
+    c.retardoS = std::max(0, valor(j, "retardo_s", c.retardoS));
     return c;
 }
 
@@ -66,6 +67,7 @@ PedidoRepeticion repeticionDe(const json& j) {
     r.kbps = valor(j, "kbps", r.kbps);
     r.guardarSeq = valor(j, "guardar_seq", r.guardarSeq);
     r.guardarEn = valor(j, "guardar_en", r.guardarEn);
+    r.descartarSeq = valor(j, "descartar_seq", r.descartarSeq);
     return r;
 }
 
@@ -108,7 +110,8 @@ void ponerClaves(json& j, const json& claves) {
 json aJson(const motor::Transmision::Config& c) {
     return {{"url", c.url},         {"url_respaldo", c.urlRespaldo}, {"kbps", c.kbps},
             {"kbps_audio", c.kbpsAudio}, {"gop_s", c.gopSeg},   {"fps", c.fps},
-            {"codificadores", c.codificadores}, {"control", motor::nombreControlTasa(c.control)}};
+            {"codificadores", c.codificadores}, {"control", motor::nombreControlTasa(c.control)},
+            {"retardo_s", c.retardoS}};
 }
 
 json aJson(const motor::Grabacion::Config& c) {
@@ -132,6 +135,8 @@ json aJson(const Pedido& p) {
     json j{{"seq", p.seq},
            {"video", {{"ancho", p.ancho}, {"alto", p.alto}, {"fps_n", p.fpsN}, {"fps_d", p.fpsD}}},
            {"placa_texto", p.placaTexto}};
+    if (p.tapado) j["tapado"] = true, j["tapado_ms"] = p.tapadoMs;
+    for (const auto& s : p.subtitulos) j["subtitulos"].push_back({{"orden", s.orden}, {"texto", s.texto}, {"s", s.segundos}});
     if (p.transmision) j["transmision"] = aJson(*p.transmision);
     if (p.grabacion) j["grabacion"] = aJson(*p.grabacion);
     if (p.copia) j["copia"] = aJson(*p.copia);
@@ -147,7 +152,8 @@ json aJson(const Pedido& p) {
                            {"carpeta", p.repeticion->carpeta},
                            {"kbps", p.repeticion->kbps},
                            {"guardar_seq", p.repeticion->guardarSeq},
-                           {"guardar_en", p.repeticion->guardarEn}};
+                           {"guardar_en", p.repeticion->guardarEn},
+                           {"descartar_seq", p.repeticion->descartarSeq}};
     if (p.limpio) {
         json l = json::object();
         if (p.limpio->transmision) l["transmision"] = aJson(*p.limpio->transmision);
@@ -169,6 +175,12 @@ Pedido pedidoDe(const json& j) {
         p.fpsD = std::max(1, valor(v, "fps_d", p.fpsD));
     }
     p.placaTexto = valor(j, "placa_texto", p.placaTexto);
+    p.tapado = valor(j, "tapado", p.tapado);
+    p.tapadoMs = std::max(0, valor(j, "tapado_ms", p.tapadoMs));
+    for (const json& s : valor(j, "subtitulos", json::array())) {
+        if (!s.is_object() || p.subtitulos.size() >= Pedido::kSubtitulos) continue;
+        p.subtitulos.push_back({valor<std::uint64_t>(s, "orden", 0), valor(s, "texto", std::string()), valor(s, "s", 0.0)});
+    }
     if (const json* b = bloque(j, "transmision")) p.transmision = transmisionDe(*b);
     if (const json* b = bloque(j, "grabacion")) p.grabacion = grabacionDe(*b);
     if (const json* b = bloque(j, "copia")) p.copia = grabacionDe(*b);

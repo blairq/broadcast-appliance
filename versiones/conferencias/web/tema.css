@@ -1,0 +1,9 @@
+/* Lo escribe tools/web/temas.py con los temas de Conferencias.qml: no se edita. */
+@font-face { font-family: "Titulo"; src: url("letras/Sora-Bold.ttf"); font-weight: 1 999; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Sora-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Texto"; src: url("letras/Sora-Bold.ttf"); font-weight: 700; font-display: swap; }
+:root { --peso-titulo: 700; }
+:root, html[data-tema="escenario"] { --fondo: #05262c; --tinta: #eefafa; --tenue: #a5c6ca; --principal: #0a3d46; --sobre-principal: #eefafa; --acento: #ff8fb1; --sobre-acento: #2a0714; --tarjeta: #0c3a42; --linea: #1e535c; --fuerte: #ff8fb1; --forma: 1; --ilustracion: url("img/escenario.jpg"); color-scheme: dark; }
+html[data-tema="auditorio"] { --fondo: #fbfbfd; --tinta: #171c38; --tenue: #575d7a; --principal: #243170; --sobre-principal: #f3f5ff; --acento: #ff8261; --sobre-acento: #2a0d05; --tarjeta: #f0f2fa; --linea: #d8dcee; --fuerte: #243170; --forma: 1; --ilustracion: url("img/auditorio.jpg"); color-scheme: light; }
+html[data-tema="neon"] { --fondo: #0c0a16; --tinta: #f3f0ff; --tenue: #aaa3c8; --principal: #251a4d; --sobre-principal: #f4f0ff; --acento: #5ef0c0; --sobre-acento: #05241a; --tarjeta: #171230; --linea: #332957; --fuerte: #5ef0c0; --forma: 1; --ilustracion: url("img/neon.jpg"); color-scheme: dark; }
+html[data-tema="papel"] { --fondo: #fdf8f0; --tinta: #22333b; --tenue: #5d6a70; --principal: #c4481f; --sobre-principal: #fff9f3; --acento: #22333b; --sobre-acento: #fdf8f0; --tarjeta: #f7eddd; --linea: #e6d6bf; --fuerte: #22333b; --forma: 1; --ilustracion: url("img/papel.jpg"); color-scheme: light; }

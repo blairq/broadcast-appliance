@@ -9,6 +9,7 @@
 
 #include "arranque/RuntimeAire.hpp"
 #include "arranque/AppSettings.hpp"
+#include "comun/PromptDeVersion.hpp"
 #include "emision/VentanillaMotor.hpp"
 #include "i18n/I18nIdioma.hpp"
 #include "mcp/McpService.hpp"
@@ -151,7 +152,9 @@ QString McpService::agentPrompt() const {
         cats += "- " + title + " (`" + id + "`)\n";
     // El texto: prompts/asistente.md, con %1 los temas, %2 las categorías y %3 las instrucciones.
     const std::string body = ba::i18n::llenar(ba::i18n::leer("prompts/asistente.md"), {topics, cats, instrucciones()});
-    return QString::fromStdString(body);
+    // Y, al final, lo del oficio de esta versión: quién es, su flujo y lo que no trae.
+    const std::string propio = promptDeVersion();
+    return QString::fromStdString(propio.empty() ? body : body + "\n\n" + propio);
 }
 
 void McpService::registerHelp() {

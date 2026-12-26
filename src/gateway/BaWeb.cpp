@@ -104,6 +104,8 @@ std::string WebSupervisor::armarConf(const Cfg& c, const std::string& aliasFile,
     if (!c.eventoWebroot.empty())
         s += "location /evento/_/ { alias " + q(c.eventoWebroot + "/") +
              "; add_header Cache-Control no-cache; try_files $uri @upstream; }\n";
+    // La carpeta Web/ se sirve entera, menos la configuración del sitio.
+    s += "location = /evento/sitio.json { return 404; }\n";
     s += "location /evento/ { alias_file " + q(aliasFile) +
          "; index portada.html; add_header Cache-Control no-cache; try_files $uri @upstream; }\n";
     // La API del evento: un microcaché; los ids de mirada van al gateway.

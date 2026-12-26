@@ -1,0 +1,75 @@
+{
+  "nombre": "Top scorers",
+  "descripcion": "Who scored the most. The program fills it in.",
+  "categoria": "From the template",
+  "ancho": 1600,
+  "alto": 900,
+  "duracionMs": 2000,
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "Top scorers",
+      "ayuda": ""
+    },
+    {
+      "clave": "renglones",
+      "titulo": "Lines",
+      "tipo": "texto",
+      "porDefecto": "‹No. 9 (HOM)› | 0\n‹No. 10 (AWY)› | 0",
+      "ayuda": "One per line, up to eight: \"text | value\"."
+    },
+    {
+      "clave": "bajada",
+      "titulo": "Subtitle",
+      "tipo": "texto",
+      "porDefecto": "Goals",
+      "ayuda": ""
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "ayuda": "The event's color.",
+      "porDefecto": "#2563eb"
+    },
+    {
+      "clave": "panel",
+      "titulo": "Background color",
+      "tipo": "color",
+      "porDefecto": "#0a1a3a",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
+      "clave": "texto",
+      "titulo": "Text color",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
+      "clave": "texto2",
+      "titulo": "Secondary text color",
+      "tipo": "color",
+      "porDefecto": "#dbeafe",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
+      "clave": "acento2",
+      "titulo": "Score color",
+      "tipo": "color",
+      "porDefecto": "#facc15",
+      "ayuda": "The program sets it: the bracket's colors."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "Milliseconds since it appeared. 0 = stays until taken off."
+    }
+  ]
+}

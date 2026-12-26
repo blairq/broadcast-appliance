@@ -1,0 +1,75 @@
+{
+ "nombre": "‹Class on ...›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b2-g",
+   "nombre": "Review",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c1-g",
+     "tipo": "escena",
+     "texto": "On air: Me",
+     "datos": {
+      "escena": "Me"
+     },
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b4-g",
+   "nombre": "Topic 1",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c3-g",
+     "tipo": "nota",
+     "texto": "Topic 1",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b6-g",
+   "nombre": "Topic 2",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c5-g",
+     "tipo": "nota",
+     "texto": "Topic 2",
+     "datos": {},
+     "duracionSeg": 900,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b8-g",
+   "nombre": "Questions",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c7-g",
+     "tipo": "nota",
+     "texto": "Questions",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  }
+ ],
+ "invitados": true,
+ "preguntas": true
+}

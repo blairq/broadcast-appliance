@@ -1,0 +1,11 @@
+{
+  "id": "senaletica",
+  "nombre": "OurSigns",
+  "identificador": "io.github.broadcast-appliance.oursigns",
+  "paquete": "OurSigns",
+  "repositorio": "broadcast-appliance/oursigns",
+  "interfaz": "Senaletica",
+  "excluir": ["agentes", "asamblea", "atencion", "facebook", "historico", "microfonos", "multiview", "personas", "prompter", "pruebas", "publico", "totems", "twitch", "youtube"],
+  "asistente": "elegir",
+  "plantillas": ["senaletica", "menu", "sala-espera"]
+}

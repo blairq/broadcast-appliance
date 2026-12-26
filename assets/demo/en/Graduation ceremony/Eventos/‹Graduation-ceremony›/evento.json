@@ -1,0 +1,275 @@
+{
+ "nombre": "‹Graduation ceremony›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "Flags, speeches and every graduate with their name on screen.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b601-g",
+   "nombre": "Opening",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c596-g",
+     "tipo": "escena",
+     "texto": "Standby slate",
+     "datos": {
+      "escena": "Standby"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c597-g",
+     "tipo": "espera",
+     "texto": "Confirm everything is ready to start",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c598-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c599-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the opening",
+     "datos": {
+      "discurso": "0-apertura.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c600-g",
+     "tipo": "nota",
+     "texto": "Welcome. The host's name is on the right: “Officials”, “Show”",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b604-g",
+   "nombre": "Flags and anthem",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c602-g",
+     "tipo": "escena",
+     "texto": "On air: Stage",
+     "datos": {
+      "escena": "Stage"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c603-g",
+     "tipo": "nota",
+     "texto": "Entrance of the flags and National Anthem",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b608-g",
+   "nombre": "Speeches",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c605-g",
+     "tipo": "escena",
+     "texto": "On air: Stage",
+     "datos": {
+      "escena": "Stage"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c606-g",
+     "tipo": "nota",
+     "texto": "Speeches. The name is on the right: “Officials”, “Show”",
+     "datos": {},
+     "duracionSeg": 420,
+     "automatico": false
+    },
+    {
+     "id": "c607-g",
+     "tipo": "nota",
+     "texto": "Words from the graduates",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b612-g",
+   "nombre": "Presentation of diplomas",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c609-g",
+     "tipo": "escena",
+     "texto": "On air: Graduates",
+     "datos": {
+      "escena": "Graduates"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c610-g",
+     "tipo": "grafico",
+     "texto": "Slate: Presentation of diplomas",
+     "datos": {
+      "fuente": "Slate",
+      "grafico": "placa-titulo",
+      "valores": {
+       "titulo": "Presentation of diplomas",
+       "bajada": "",
+       "acento": "#0369a1"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c611-g",
+     "tipo": "nota",
+     "texto": "On the right, “Start the diplomas”: each name comes from the list",
+     "datos": {},
+     "duracionSeg": 1500,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b615-g",
+   "nombre": "Memories",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c613-g",
+     "tipo": "escena",
+     "texto": "The class photos",
+     "datos": {
+      "escena": "Photos"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c614-g",
+     "tipo": "nota",
+     "texto": "Show the photos with music",
+     "datos": {},
+     "duracionSeg": 300,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b618-g",
+   "nombre": "Graduate mural",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c616-g",
+     "tipo": "escena",
+     "texto": "Every name, one page at a time",
+     "datos": {
+      "escena": "Mural"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c617-g",
+     "tipo": "nota",
+     "texto": "With music. The pages turn by themselves",
+     "datos": {},
+     "duracionSeg": 120,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b624-g",
+   "nombre": "Closing",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c619-g",
+     "tipo": "escena",
+     "texto": "On air: Host",
+     "datos": {
+      "escena": "Host"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c620-g",
+     "tipo": "teleprompter",
+     "texto": "Teleprompter: the closing",
+     "datos": {
+      "discurso": "9-cierre.txt",
+      "arrancar": false
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c621-g",
+     "tipo": "nota",
+     "texto": "Thanks and closing",
+     "datos": {},
+     "duracionSeg": 60,
+     "automatico": false
+    },
+    {
+     "id": "c622-g",
+     "tipo": "escena",
+     "texto": "On air: Closing",
+     "datos": {
+      "escena": "Closing"
+     },
+     "duracionSeg": 15,
+     "automatico": false
+    },
+    {
+     "id": "c623-g",
+     "tipo": "grafico",
+     "texto": "Closing slate",
+     "datos": {
+      "fuente": "Closing slate",
+      "grafico": "cierre",
+      "valores": {
+       "titulo": "Thanks for joining us!",
+       "bajada": ""
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

@@ -54,6 +54,10 @@ class CatalogoGst {
     const nlohmann::json& modulos() const;
     /// Los filtros de AUDIO (para la cadena de audio de una entrada): mismo formato.
     const nlohmann::json& modulosAudio() const;
+    /// Cualquier elemento de GStreamer, también los que no son de video (voz, texto, red,
+    /// WebRTC…): [{elemento, nombre, clase, descripcion, plugin}]. Con `buscar`, los que lo
+    /// nombran; vacío, los que se cargan a pedido (motor/APedido).
+    nlohmann::json elementos(const std::string& buscar) const;
     /// Uno (o {} si no está).
     nlohmann::json modulo(const std::string& elemento) const;
     /// Las propiedades que se pueden ajustar: [{nombre, tipo (bool | int |

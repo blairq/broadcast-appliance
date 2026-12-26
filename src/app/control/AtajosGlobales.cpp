@@ -16,6 +16,7 @@
 #include <Carbon/Carbon.h>
 #elif defined(_WIN32)
 #include <QAbstractNativeEventFilter>
+#include <QWindow>
 #include <windows.h>
 #endif
 
@@ -191,5 +192,13 @@ std::unique_ptr<AtajosGlobales> AtajosGlobales::crear() { return std::make_uniqu
 std::unique_ptr<AtajosGlobales> AtajosGlobales::crear() { return nullptr; }
 
 #endif
+
+void Acciones::fueraDeLaCaptura(QObject* ventana) {
+#ifdef _WIN32
+    if (auto* v = qobject_cast<QWindow*>(ventana)) SetWindowDisplayAffinity(reinterpret_cast<HWND>(v->winId()), 0x11); // WDA_EXCLUDEFROMCAPTURE
+#else
+    Q_UNUSED(ventana)
+#endif
+}
 
 } // namespace ba::app::control

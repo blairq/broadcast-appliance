@@ -123,6 +123,7 @@ class Emisor {
         std::shared_ptr<motor::Repeticion> rep;
         nlohmann::json cfg;
         std::uint64_t guardadoSeq = 0; ///< el último `guardarSeq` atendido
+        std::uint64_t descartadoSeq = 0; ///< el último `descartarSeq` atendido
         std::thread guardando;
         std::shared_ptr<std::atomic<bool>> ocupada = std::make_shared<std::atomic<bool>>(false);
         std::shared_ptr<std::mutex> mu = std::make_shared<std::mutex>();
@@ -150,6 +151,7 @@ class Emisor {
     Config cfg_;
     Pedido pedido_;
     bool hayPedido_ = false;
+    std::uint64_t subtituloHecho_ = 0; ///< el `orden` del último subtítulo oculto que se mandó
     Video video_, limpio_;
     bool limpioPedido_ = false; ///< el limpio se arma solo si se pide
     Audio audio_;

@@ -226,6 +226,7 @@ bool BroadcastEngine::startup(const EnginePaths& paths, const VideoConfig& video
     started_ = true;
     disco_->cargarModo();
     emision_->arrancar();
+    emision_->cuidar(kSalidaPorOmision); // antes que nadie lea su programa
     // Lo que lee el emisor aparte: su canal de video (NV12, del tamaño de la salida)
     // publicado y su vista pedida desde ya. Lo demás de su pedido (la señal limpia, las
     // pistas) lo engancha el hilo de salidas al leerlo (EmisorAparte::leer).
@@ -326,7 +327,7 @@ void BroadcastEngine::shutdown() {
     p.alAire.clear();
     p.armada.clear();
     for (auto& d : p.dsk) d = DskSalida{};
-    p.ftb = p.placa = p.ftbAudio = false;
+    p.ftb = p.placa = p.ftbAudio = p.placaAudio = false;
 }
 
 bool BroadcastEngine::resetVideo(const VideoConfig& video, const std::function<VideoConfig()>& conElMotorApagado) {
@@ -349,7 +350,7 @@ bool BroadcastEngine::resetVideo(const VideoConfig& video, const std::function<V
         std::map<std::string, float> gananciaGrupo;
         audio::LoudnessPrograma::Objetivo objetivo;
         DskSalida dsk[4];
-        bool ftb = false, ftbAudio = false, placa = false;
+        bool ftb = false, ftbAudio = false, placa = false, placaAudio = false;
         std::string placaTexto, placaImagen;
     };
     std::vector<Antes> salidas;
@@ -359,6 +360,7 @@ bool BroadcastEngine::resetVideo(const VideoConfig& video, const std::function<V
         a.ftb = s->ftb;
         a.ftbAudio = s->ftbAudio;
         a.placa = s->placa;
+        a.placaAudio = s->placaAudio;
         a.placaTexto = s->placaTexto;
         a.placaImagen = s->placaImagen;
         salidas.push_back(std::move(a));
@@ -397,7 +399,7 @@ bool BroadcastEngine::resetVideo(const VideoConfig& video, const std::function<V
             if (!d.contenido.empty()) escenas_->dskArmar(i + 1, d.contenido, d.recuadro, a.id);
             if (d.visible && !d.contenido.empty()) escenas_->dskMostrar(i + 1, true, 0, a.id);
         }
-        if (a.placa) escenas_->placa(true, a.placaTexto, a.placaImagen, 0, a.id);
+        if (a.placa) escenas_->placa(true, a.placaTexto, a.placaImagen, 0, a.id, a.placaAudio);
         if (a.ftb) escenas_->ftb(true, 0, a.ftbAudio, a.id);
         escenas_->publicarCapas(*laSalida(a.id), 0);
     }
@@ -504,11 +506,27 @@ bool BroadcastEngine::crearSalida(const std::string& id, const std::string& nomb
         ordenSalidas_.push_back(id);
     }
     emision_->alta(s->emision);
+    emision_->cuidar(id);
     vistas_->medirSalida(*s);
     if (retorno_->activo()) retorno_->publicarRetorno(s->retorno);
     if (s->emisor) emisor_->publicarCanal(s->canalEmisor, s->id, false, false); // lo que lee su emisor, siempre (F3-01)
     mezcla_->aplicarLoudness();
     return true;
+}
+
+void BroadcastEngine::cuidarCaras(const std::string& salida, const json& cuidado) {
+    const TurnoMotor::Guarda turno(turno_);
+    const std::string id = salida.empty() ? std::string(kSalidaPorOmision) : salida;
+    if (cuidado.is_object() && !cuidado.empty()) cuidados_[id] = cuidado;
+    else cuidados_.erase(id);
+    if (started_) emision_->cuidar(id);
+}
+
+json BroadcastEngine::cuidadoEstado(const std::string& salida) const {
+    if (!motor_) return json::object();
+    const json s = motor_->salidas().value(salida.empty() ? std::string(kSalidaPorOmision) : salida, json::object());
+    const json c = s.value("cuidado", json());
+    return c.is_object() ? c : json::object();
 }
 
 bool BroadcastEngine::borrarSalida(const std::string& id) {
@@ -536,6 +554,7 @@ bool BroadcastEngine::borrarSalida(const std::string& id) {
             return false;
         }
     mezcla_->alBorrarSalida(id);
+    cuidados_.erase(id);
     return true;
 }
 
@@ -723,7 +742,19 @@ bool BroadcastEngine::resetEncoders() {
     return true;
 }
 
-int BroadcastEngine::enviarCaption(const std::string&, double) { return 0; }
+int BroadcastEngine::enviarCaption(const std::string& texto, double segundos) {
+    const TurnoMotor::Guarda turno(turno_);
+    if (!started_ || texto.empty()) return 0;
+    int van = 0;
+    for (const auto& [id, s] : salidas_) {
+        const int cuantas = (s->stream.si ? 1 : 0) + static_cast<int>(s->extras.size());
+        // Lo que no se ve o no se oye (el negro, la placa muda) tampoco se lee.
+        if (cuantas == 0 || s->ftb || s->callada()) continue;
+        emision_->subtitulo(*s, texto, segundos);
+        van += cuantas;
+    }
+    return van;
+}
 
 void BroadcastEngine::holdShowing(const std::string&, bool) {}
 
@@ -761,9 +792,10 @@ std::string BroadcastEngine::manualHacia(const std::string& salida) const { BA_T
 bool BroadcastEngine::armar(const std::string& name, const std::string& salida) { BA_TURNO; return escenas_->armar(name, salida); }
 bool BroadcastEngine::buildScene() { BA_TURNO; return escenas_->buildScene(); }
 bool BroadcastEngine::ftb(bool activar, int ms, bool bajarAudio, const std::string& salida) { BA_TURNO; return escenas_->ftb(activar, ms, bajarAudio, salida); }
-bool BroadcastEngine::placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida) {
+bool BroadcastEngine::placa(bool activar, const std::string& texto, const std::string& imagen, int ms, const std::string& salida,
+                            bool bajarAudio) {
     BA_TURNO;
-    return escenas_->placa(activar, texto, imagen, ms, salida);
+    return escenas_->placa(activar, texto, imagen, ms, salida, bajarAudio);
 }
 nlohmann::json BroadcastEngine::estadoPlaca(const std::string& salida) const { BA_TURNO; return escenas_->estadoPlaca(salida); }
 bool BroadcastEngine::dskArmar(int capa, const std::vector<std::string>& contenido, const nlohmann::json& recuadro,
@@ -907,7 +939,9 @@ std::string BroadcastEngine::scenePreviewName(const std::string& canal) const { 
 bool BroadcastEngine::renderScenePreview(const std::string& canal, motor::Cuadro& out, std::uint64_t& serial) {
     return vistas_->renderScenePreview(canal, out, serial);
 }
-void BroadcastEngine::capturarAparte(const std::string& name, int maxWidth, Captura listo) { vistas_->capturarAparte(name, maxWidth, std::move(listo)); }
+void BroadcastEngine::capturarAparte(const std::string& name, int maxWidth, Captura listo, bool soltarla) {
+    vistas_->capturarAparte(name, maxWidth, std::move(listo), soltarla);
+}
 std::string BroadcastEngine::prepararCaptura(const std::string& name, int maxWidth, std::string& clave, int& w, int& h,
                                              bool& esEscena) const {
     BA_TURNO;

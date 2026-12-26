@@ -10,8 +10,8 @@ Rectangle {
     id: barra
     readonly property var c: Studio.linea ? Studio.linea.conduccion : ({})
     implicitHeight: 34
-    radius: 6
-    color: Qt.rgba(1, 1, 1, 0.05)
+    radius: Theme.redondeo(6)
+    color: Theme.velo(0.05)
 
     component Dato: ColumnLayout {
         id: d

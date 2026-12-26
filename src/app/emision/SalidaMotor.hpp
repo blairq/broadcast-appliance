@@ -27,6 +27,7 @@
 #pragma once
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -122,8 +123,12 @@ struct SalidaAire {
     std::string alAire;  ///< la escena al aire
     std::string armada;  ///< la escena en su PREVIEW (ver BroadcastEngine::armar)
     DskSalida dsk[4];
-    bool ftb = false, ftbAudio = false, placa = false;
+    bool ftb = false, ftbAudio = false, placa = false, placaAudio = false;
+    /// El negro o la placa bajaron el audio del programa.
+    bool callada() const { return ftbAudio || placaAudio; }
     std::string placaTexto, placaImagen;
+    /// Desde cuándo está todo en negro (terminado el fundido): con retardo, no se destapa enseguida.
+    std::chrono::steady_clock::time_point negroDesde{};
     /// El volumen y el mute de cada fuente en su mezcla (la por omisión usa los de la fuente:
     /// estos quedan vacíos).
     std::map<std::string, float> volumen;
@@ -154,6 +159,8 @@ struct SalidaEmision {
     struct Extra {
         std::string server, key, serverRespaldo;
         std::unique_ptr<motor::Transmision> tx;
+        EncoderConfig enc;
+        std::string fuente; ///< el productor de video que lee
     };
     /// La repetición: un anillo de tramos chicos en una carpeta; guardar junta los últimos.
     struct Repeticion {
@@ -166,7 +173,14 @@ struct SalidaEmision {
 
     std::string id;
     bool emisor = false;
+    bool tapada = false; ///< su programa está en negro (EmisionSalidas::tapar)
     std::unique_ptr<motor::Transmision> stream;
+    /// Con qué se pidió y qué lee, para volver a sacarla tapada (EmisionSalidas::cuidar).
+    StreamConfig streamPedido;
+    EncoderConfig streamEnc;
+    std::string fuenteStream;
+    /// «Ocultar rostros»: lo que se transmite sale del programa tapado, o no sale; y lo que se graba.
+    bool cuidar = false, cuidarGrabacion = false;
     std::map<std::string, Extra> extras;
     std::unique_ptr<motor::Grabacion> rec, recCopia;
     std::string recordPath, recordCopyPath;

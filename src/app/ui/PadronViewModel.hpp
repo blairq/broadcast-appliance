@@ -83,6 +83,8 @@ class PadronViewModel : public QObject {
     /// Vuelca la lista blanca vieja del lobby (Evento::autoAceptar) al padrón, una vez.
     /// true si había algo (el guion se tiene que volver a guardar sin ella).
     bool migrarAutoAceptar(const std::vector<evento::Invitado>& lista);
+    /// En una asamblea: copia la gente de su lista (Padron::tomarMiembros) y guarda si cambió.
+    void tomarMiembros(const nlohmann::json& miembros);
     /// La invitación de una persona del padrón: el texto, el enlace con su código adentro y
     /// los módulos del QR. Va al gateway a pedir el enlace, así que contesta por `luego`.
     void pedirInvitacion(const QVariantMap& quien, bool remoto, std::function<void(const QVariantMap&)> luego);
@@ -94,10 +96,15 @@ class PadronViewModel : public QObject {
    private:
     /// Va a buscar al gateway los que escanearon su invitación y los acredita.
     void recogerAcreditaciones();
+    /// Lo mismo con los que se inscribieron desde la página del evento: los anota.
+    void recogerInscripciones();
+    /// Le dice a la sala qué códigos son de alguien, si cambiaron: esos no cuentan como intentos.
+    void publicarCodigos(bool aunqueNoCambien);
 
     EventoAbierto& ab_;
     ConferenceViewModel* sala_ = nullptr;
     evento::Padron padron_;
+    std::vector<std::string> codigosDichos_;
     FichaDe fichaDe_;
 };
 

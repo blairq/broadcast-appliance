@@ -181,7 +181,7 @@ bool VistasYMedicion::enableScenePreview(const std::string& canal, const std::st
 bool VistasYMedicion::enableSalidaPreview(const std::string& canal, const std::string& bus, const std::string& salida,
                                           int maxWidth) {
     const SalidaAire* s = m_.laSalida(salida);
-    if (s == nullptr || (bus != "programa" && bus != "preview")) {
+    if (s == nullptr || (bus != "programa" && bus != "preview" && bus != "publico")) {
         m_.setError(ba::i18n::llenar(ba::i18n::traducir("emision", "vista previa: no hay una salida '%1'"), {salida}));
         return false;
     }
@@ -195,7 +195,7 @@ bool VistasYMedicion::enableSalidaPreview(const std::string& canal, const std::s
     const int w = maxWidth > 0 ? std::min(maxWidth, m_.video_.baseWidth) : m_.video_.baseWidth;
     const int h = std::max(2, w * m_.video_.baseHeight / std::max(1, m_.video_.baseWidth));
     VistaPrevia v;
-    // «programa:<id>» y «preview:<id>» son las composiciones de esa salida (motor/Vistas.hpp).
+    // «programa:<id>», «preview:<id>» y «publico:<id>» (lo que se transmite) son las composiciones de esa salida (motor/Vistas.hpp).
     v.clave = nombre + "@" + canal;
     v.name = nombre;
     if (const std::string e = m_.motor_->verPedir(v.clave, w, h); !e.empty()) {
@@ -262,7 +262,16 @@ bool VistasYMedicion::renderScenePreview(const std::string& canal, motor::Cuadro
     return m_.motor_->verUltimo(it->second.clave, out, serial);
 }
 
-void VistasYMedicion::capturarAparte(const std::string& name, int maxWidth, BroadcastEngine::Captura listo) {
+namespace {
+/// Una imagen RGBA con algo que ver (se mira uno de cada 7 píxeles).
+bool seVeAlgo(const std::vector<std::uint8_t>& rgba) {
+    for (std::size_t i = 0; i + 3 < rgba.size(); i += 28)
+        if (std::max({rgba[i], rgba[i + 1], rgba[i + 2]}) > 20) return true;
+    return false;
+}
+} // namespace
+
+void VistasYMedicion::capturarAparte(const std::string& name, int maxWidth, BroadcastEngine::Captura listo, bool soltarla) {
     std::string clave;
     int w = 0, h = 0;
     bool esEscena = false;
@@ -271,11 +280,39 @@ void VistasYMedicion::capturarAparte(const std::string& name, int maxWidth, Broa
         listo("captura: " + e, {}, 0, 0);
         return;
     }
+    // Para una foto suelta, la composición de la línea de tiempo (kMiniFps cuadros por segundo): la
+    // entera, a 30, llevaba la placa de video al 99 % mientras se armaba y daba su primer cuadro.
+    static const std::string kEscena = "escena:";
+    if (soltarla && clave.rfind(kEscena, 0) == 0) clave = "mini:" + clave.substr(kEscena.size());
     ++capturasEnCurso_;
-    std::thread([this, clave, w, h, esEscena, listo = std::move(listo)]() {
+    std::thread([this, clave, w, h, esEscena, soltarla, listo = std::move(listo)]() {
         std::vector<std::uint8_t> rgba;
         int ancho = 0, alto = 0;
-        const std::string err = capturarVista(clave, w, h, esEscena, rgba, ancho, alto);
+        const std::int64_t desde = g_get_monotonic_time();
+        std::string err = capturarVista(clave, w, h, esEscena, rgba, ancho, alto);
+        if (soltarla) {
+            // Lo fijo (colores, imágenes, textos) da un cuadro por segundo: una composición recién armada
+            // puede tener ya un gráfico y todavía no su fondo. Se le da tiempo a que llegue todo, sin
+            // tener tomadas las capturas (capturarVista espera con su candado).
+            constexpr std::int64_t kTodasLasCapasMs = 1600;
+            const std::int64_t falta = kTodasLasCapasMs - (g_get_monotonic_time() - desde) / 1000;
+            if (err.empty() && falta > 0) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(falta));
+                err = capturarVista(clave, w, h, esEscena, rgba, ancho, alto);
+            }
+            // Negra puede ser una escena que todavía arranca (en Windows, más de lo que espera
+            // capturarVista): se la mira un poco más y se suelta SIEMPRE. Si quedaba viva para otro
+            // intento, se juntaban varias componiéndose a la vez.
+            for (int i = 0; i < 6 && err.empty() && !seVeAlgo(rgba); ++i) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(250));
+                err = capturarVista(clave, w, h, esEscena, rgba, ancho, alto);
+            }
+            std::lock_guard<std::mutex> lc(capturaMu_);
+            if (m_.motor_ && capturas_.erase(clave) > 0) m_.motor_->verSoltar(clave);
+            if (const char* medir = std::getenv("BA_MEDIR_PREVIEW"); medir != nullptr && std::string(medir) == "1")
+                ba::diag::registro().info("foto " + clave + ": " + std::to_string((g_get_monotonic_time() - desde) / 1000) + " ms, " +
+                                          (!err.empty() ? err : seVeAlgo(rgba) ? "con imagen" : "negra"));
+        }
         listo(err.empty() ? std::string() : "captura: " + err, std::move(rgba), ancho, alto);
         --capturasEnCurso_;
     }).detach();
@@ -284,8 +321,9 @@ void VistasYMedicion::capturarAparte(const std::string& name, int maxWidth, Broa
 std::string VistasYMedicion::prepararCaptura(const std::string& name, int maxWidth, std::string& clave, int& w, int& h,
                                              bool& esEscena) const {
     if (!m_.started_) return ba::i18n::traducir("emision", "el motor no arranco");
+    // Las escenas, por su id: así las conoce el motor (con el nombre, las de una plantilla no se veían).
     const std::string base = name.empty()                 ? std::string("programa")
-                             : m_.escenas_->escena(name) != nullptr    ? "escena:" + name
+                             : m_.escenas_->escena(name) != nullptr    ? "escena:" + m_.escenas_->idDe(name)
                              : m_.escenas_->sourceExists(name)   ? "entrada:" + name
                                                           : std::string();
     if (base.empty()) return ba::i18n::llenar(ba::i18n::traducir("emision", "no existe la fuente o escena '%1'"), {name});

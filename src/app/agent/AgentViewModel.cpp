@@ -5,11 +5,14 @@
 #include "agent/AgentViewModel.hpp"
 #include "agent/EnvioOpencode.hpp"
 #include "arranque/ArchivoConfig.hpp"
+#include "comun/PromptDeVersion.hpp"
 #include "fault/ModoSeguro.hpp"
 #include "agent/ServidorModeloLocal.hpp"
 #include "agent/ServidorOpencode.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "diag/Registro.hpp"
 #include "modulos/Modulos.hpp"
+#include "programa/Programa.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "platform/Paths.hpp"
 
@@ -292,7 +295,14 @@ AgentViewModel::AgentViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, Aler
     // Arranque automatico cuando todo este listo (GuiMode conecta el MCP despues).
     QTimer::singleShot(ba::ajustes::entero("asistente.demoraArranqueMs", 2500), this, [this]() {
         const auto arrancar = [this]() {
-            if (modulos::prendido("asistente") && autoStart_ && reanudar_.isEmpty() && installed() && mcpReady() && !running()) start(); // (retomar: reanudarAlArrancar)
+            if (!modulos::prendido("asistente") || !autoStart_ || !reanudar_.isEmpty() || !mcpReady() || running()) return; // (retomar: reanudarAlArrancar)
+            if (installed()) {
+                start();
+            } else if (instancia_ == "evento" && *programa::asistente() != 0 && !porElegir_) {
+                // En una versión de un oficio, el que falta se instala y se prende solo.
+                prenderAlTener_ = true;
+                install();
+            }
         };
         // Sin la primera lectura del disco todavía (un disco lento): al tenerla.
         if (discoLeido_)
@@ -339,6 +349,16 @@ void AgentViewModel::loadConfig() {
     // más se pegan en la charla del evento.
     alertsToChat_ = instancia_ == "automatizacion";
     if (instancia_ == "automatizacion") autoStart_ = true;
+    // Una versión de un oficio se prende sola con el motor de version.json o, si dice «elegir»,
+    // con el que eligió la persona la primera vez (vale para todos sus eventos). Lo que se
+    // cambie después en un evento le gana.
+    if (instancia_ == "evento" && *programa::asistente() != 0) {
+        const json equipo = config::leerObjeto(archivoDelEquipo());
+        const QString deFabrica = QString::fromStdString(equipo.value("provider", std::string(programa::asistente())));
+        autoStart_ = findProvider(deFabrica) != nullptr;
+        porElegir_ = !autoStart_;
+        if (autoStart_) provider_ = deFabrica;
+    }
     json j = config::leerObjeto(archivoConfig());
     // El de automatización sin configuración propia: arranca con el motor que ya usa el
     // del evento (no con uno de fábrica que capaz no está instalado ni con sesión).
@@ -347,13 +367,42 @@ void AgentViewModel::loadConfig() {
         if (!e.empty()) j = json{{"provider", e.value("provider", std::string())}, {"models", e.value("models", json::object())}};
     }
     if (j.empty()) return;
-    const QString p = QString::fromStdString(j.value("provider", std::string("claude-cuenta")));
+    const QString p = QString::fromStdString(j.value("provider", provider_.toStdString()));
     if (findProvider(p) != nullptr) provider_ = p;
+    if (j.contains("provider")) porElegir_ = false;
     const json models = j.value("models", json::object());
     model_ = QString::fromStdString(models.value(provider_.toStdString(), std::string()));
     if (instancia_ == "automatizacion") alertsToChat_ = j.value("alertsToChat", true);
-    autoStart_ = j.value("autoStart", instancia_ == "automatizacion");
+    autoStart_ = j.value("autoStart", autoStart_);
     fontSize_ = j.value("fontSize", 15);
+}
+
+std::filesystem::path AgentViewModel::archivoDelEquipo() const {
+    return ba::platform::dataRoot() / "Config" / "asistente-equipo.json";
+}
+
+QString AgentViewModel::elegir(const QString& id, const QString& clave) {
+    const Provider* p = findProvider(id);
+    if (p == nullptr) return tr("Proveedor desconocido: %1").arg(id);
+    setProvider(id);
+    if (!clave.isEmpty())
+        if (const QString e = saveKey(clave); !e.isEmpty()) return e;
+    if (!hasKey()) return tr("Falta la clave de API.");
+    json j = config::leerObjeto(archivoDelEquipo());
+    j["provider"] = id.toStdString();
+    config::guardar(archivoDelEquipo(), j);
+    porElegir_ = false;
+    autoStart_ = true;
+    saveConfig();
+    emit configChanged();
+    emit pideVerse(); // el avance de la instalación y, con cuenta, el inicio de sesión
+    if (installed()) {
+        if (!running()) start();
+    } else {
+        prenderAlTener_ = true;
+        install();
+    }
+    return {};
 }
 
 void AgentViewModel::saveConfig() const {
@@ -934,7 +983,12 @@ void AgentViewModel::install() {
         else
             emit yo->notify(tr("Agente instalado en la carpeta portable."), "ok");
         // Lo que quedó instalado, leído en el fondo; avisa (installed, la versión) al tenerlo.
-        yo->refrescarDisco();
+        // Si se estaba preparando para prenderse, ahora puede.
+        const bool prender = ok && yo->prenderAlTener_;
+        yo->prenderAlTener_ = false;
+        yo->refrescarDisco([yo, prender]() {
+            if (yo && prender && yo->installed() && !yo->running()) yo->start();
+        });
     };
     const auto r = net::Descargas::la().pedir(std::move(p));
     if (r == net::Descargas::Resultado::Encolada) {
@@ -1468,7 +1522,8 @@ term::Pty::Options AgentViewModel::baseLaunch(const QString& proveedor, const QS
         // (las suyas: read, bash, edit, write; un modelo chico con consola instaló
         // paquetes del sistema), y del MCP solo lo nuestro más tool_search.
         // El prompt es un archivo del idioma del operador (prompts/modelo-local.md).
-        const QString prompt = QString::fromStdString(ba::i18n::leer("prompts/modelo-local.md"));
+        const std::string propio = promptDeVersion(); // el oficio de esta versión
+        const QString prompt = QString::fromStdString(ba::i18n::leer("prompts/modelo-local.md") + (propio.empty() ? "" : "\n\n" + propio));
         // La guarda (agent/pi-guarda.mjs): confirma cada cambio en la terminal, corta
         // las llamadas repetidas y los bucles. Se deja en el perfil en cada arranque.
         const QString guarda = profile + "/guarda.mjs";
@@ -1496,6 +1551,10 @@ term::Pty::Options AgentViewModel::baseLaunch(const QString& proveedor, const QS
         // OpenCode 2 arranca un servicio de fondo que queda corriendo; con --standalone usa
         // un servidor propio que muere con él (nada del agente queda andando en el sistema).
         o.args << "--standalone";
+        // Y lo que se lance sin pasar por acá (un `opencode …` en la consola del agente), tampoco.
+        // Si no se puede escribir, arranca igual: lo de acá ya va sin servicio.
+        if (!ServidorOpencode::sinServicioDeFondo(profile + "/config"))
+            ba::diag::registro().aviso("opencode: no se pudo apagar su servicio de fondo en " + profile.toStdString());
     } else if (error != nullptr) {
         *error = tr("Proveedor desconocido: %1").arg(proveedor);
     }
@@ -1817,7 +1876,10 @@ void AgentViewModel::arrancarServidorLocal(std::function<void()> listo) {
     ggufActual_ = gguf;
     if (gguf.isEmpty()) {
         setError(falta.isEmpty() ? tr("No hay un modelo local para el chat.") : falta);
-        if (!repoParaBajar.isEmpty() && bajarModelo_) bajarModelo_(repoParaBajar);
+        if (!repoParaBajar.isEmpty() && bajarModelo_) {
+            prenderAlTener_ = true;
+            bajarModelo_(repoParaBajar);
+        }
         return;
     }
     // UN llama-server para los dos asistentes (evento y automatización): si el otro ya
@@ -1849,6 +1911,13 @@ void AgentViewModel::arrancarServidorLocal(std::function<void()> listo) {
             yo->installText_ = t;
             emit yo->installChanged();
         });
+}
+
+void AgentViewModel::modeloBajado() {
+    if (!prenderAlTener_ || runtimeOf(provider_) != "pi" || !installed() || running()) return;
+    if (!ggufChat_ || ggufChat_(model_, nullptr, nullptr).isEmpty()) return; // era otro, o no se pudo bajar
+    prenderAlTener_ = false;
+    start();
 }
 
 void AgentViewModel::pararServidorLocal() {

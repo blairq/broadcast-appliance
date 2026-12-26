@@ -1,0 +1,789 @@
+{
+ "nombre": "Sesión ordinaria",
+ "bajada": "La sesión del Concejo, sus expedientes y cómo votó cada banca.",
+ "estado": "en_vivo",
+ "fecha": "@hoy",
+ "inicioMs": "@-80m",
+ "arrancoMs": "@-75m",
+ "vivos": [
+  {
+   "plataforma": "youtube",
+   "titulo": "YouTube",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "embed": ""
+  }
+ ],
+ "oradores": {
+  "fila": [],
+  "habla": {
+   "nombre": "Concejal de ejemplo 6",
+   "bloque": "Unión por la Ciudad"
+  },
+  "asignadoSeg": 300,
+  "hastaMs": "@+3m"
+ },
+ "quorum": {
+  "configurado": true,
+  "presentes": 11,
+  "necesarios": 7,
+  "hay": true
+ },
+ "ordenDelDia": [
+  {
+   "n": 1,
+   "titulo": "Bacheo y cordón cuneta en la calle Los Álamos",
+   "expediente": "0412",
+   "estado": "votado",
+   "resultado": "Aprobado: 10 a favor, 1 en contra, 0 abstenciones"
+  },
+  {
+   "n": 2,
+   "titulo": "Estacionamiento medido en el centro",
+   "expediente": "0398",
+   "estado": "votado",
+   "resultado": "Aprobado: 5 a favor, 5 en contra, 1 abstenciones"
+  },
+  {
+   "n": 3,
+   "titulo": "Cesión de un terreno al club del barrio Norte",
+   "expediente": "0405",
+   "estado": "votado",
+   "resultado": "Rechazado: 6 a favor, 4 en contra, 1 abstenciones"
+  },
+  {
+   "n": 4,
+   "titulo": "Presupuesto del año próximo",
+   "expediente": "0420",
+   "estado": "en_tratamiento",
+   "resultado": ""
+  },
+  {
+   "n": 5,
+   "titulo": "Horario de la biblioteca municipal",
+   "expediente": "0422",
+   "estado": "pendiente",
+   "resultado": ""
+  },
+  {
+   "n": 6,
+   "titulo": "Nombre para la plaza de la calle Los Ceibos",
+   "expediente": "0425",
+   "estado": "pendiente",
+   "resultado": ""
+  }
+ ],
+ "documentos": [
+  {
+   "id": "od",
+   "titulo": "Orden del día",
+   "descripcion": "Los seis temas de la sesión",
+   "paginas": 2,
+   "bytes": 84000,
+   "puntos": [],
+   "secciones": [],
+   "pdf": "/evento/docs/od.pdf",
+   "miniatura": "/evento/docs/od.jpg"
+  },
+  {
+   "id": "pre",
+   "titulo": "Proyecto de presupuesto",
+   "descripcion": "El texto completo, con las planillas",
+   "paginas": 84,
+   "bytes": 3528000,
+   "puntos": [
+    4
+   ],
+   "secciones": [],
+   "pdf": "/evento/docs/pre.pdf",
+   "miniatura": "/evento/docs/pre.jpg"
+  }
+ ],
+ "asamblea": {
+  "cuerpo": "Concejo Municipal de Villa Ejemplo",
+  "integrantes": [
+   {
+    "nombre": "Concejala de ejemplo 1",
+    "banca": "1",
+    "bloque": "Frente Vecinal",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Concejal de ejemplo 2",
+    "banca": "2",
+    "bloque": "Frente Vecinal",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Concejala de ejemplo 3",
+    "banca": "3",
+    "bloque": "Frente Vecinal",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Concejal de ejemplo 4",
+    "banca": "4",
+    "bloque": "Frente Vecinal",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Concejala de ejemplo 5",
+    "banca": "5",
+    "bloque": "Frente Vecinal",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Concejal de ejemplo 6",
+    "banca": "6",
+    "bloque": "Unión por la Ciudad",
+    "presente": true,
+    "lugar": "sala",
+    "habla": true
+   },
+   {
+    "nombre": "Concejala de ejemplo 7",
+    "banca": "7",
+    "bloque": "Unión por la Ciudad",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Concejal de ejemplo 8",
+    "banca": "8",
+    "bloque": "Unión por la Ciudad",
+    "presente": true,
+    "lugar": "remoto",
+    "habla": false
+   },
+   {
+    "nombre": "Concejala de ejemplo 9",
+    "banca": "9",
+    "bloque": "Unión por la Ciudad",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Concejal de ejemplo 10",
+    "banca": "10",
+    "bloque": "Movimiento Barrial",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   },
+   {
+    "nombre": "Concejala de ejemplo 11",
+    "banca": "11",
+    "bloque": "Movimiento Barrial",
+    "presente": false,
+    "lugar": "",
+    "habla": false
+   },
+   {
+    "nombre": "Concejal de ejemplo 12",
+    "banca": "12",
+    "bloque": "Movimiento Barrial",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false
+   }
+  ],
+  "presentes": 11,
+  "total": 12,
+  "bloques": [
+   {
+    "bloque": "Frente Vecinal",
+    "presentes": 5,
+    "total": 5
+   },
+   {
+    "bloque": "Unión por la Ciudad",
+    "presentes": 4,
+    "total": 4
+   },
+   {
+    "bloque": "Movimiento Barrial",
+    "presentes": 2,
+    "total": 3
+   }
+  ],
+  "recinto": {
+   "distribucion": "hemiciclo",
+   "filas": 2,
+   "columnas": 6,
+   "bancas": [
+    {
+     "nombre": "Concejala de ejemplo 1",
+     "banca": "1",
+     "bloque": "Frente Vecinal",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 0,
+     "columna": 0,
+     "x": -2.4,
+     "y": -0.9
+    },
+    {
+     "nombre": "Concejal de ejemplo 2",
+     "banca": "2",
+     "bloque": "Frente Vecinal",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 0,
+     "columna": 1,
+     "x": -2.4,
+     "y": -2.15
+    },
+    {
+     "nombre": "Concejala de ejemplo 3",
+     "banca": "3",
+     "bloque": "Frente Vecinal",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 0,
+     "columna": 2,
+     "x": -2.4,
+     "y": -3.4
+    },
+    {
+     "nombre": "Concejal de ejemplo 4",
+     "banca": "4",
+     "bloque": "Frente Vecinal",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 0,
+     "columna": 3,
+     "x": -1.95,
+     "y": -4.65
+    },
+    {
+     "nombre": "Concejala de ejemplo 5",
+     "banca": "5",
+     "bloque": "Frente Vecinal",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 0,
+     "columna": 4,
+     "x": -0.65,
+     "y": -5
+    },
+    {
+     "nombre": "Concejal de ejemplo 6",
+     "banca": "6",
+     "bloque": "Unión por la Ciudad",
+     "presente": true,
+     "lugar": "sala",
+     "habla": true,
+     "fila": 0,
+     "columna": 5,
+     "x": 0.65,
+     "y": -5
+    },
+    {
+     "nombre": "Concejala de ejemplo 7",
+     "banca": "7",
+     "bloque": "Unión por la Ciudad",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 1,
+     "columna": 0,
+     "x": 1.95,
+     "y": -4.65
+    },
+    {
+     "nombre": "Concejal de ejemplo 8",
+     "banca": "8",
+     "bloque": "Unión por la Ciudad",
+     "presente": true,
+     "lugar": "remoto",
+     "habla": false,
+     "fila": 1,
+     "columna": 1,
+     "x": 2.4,
+     "y": -3.4
+    },
+    {
+     "nombre": "Concejala de ejemplo 9",
+     "banca": "9",
+     "bloque": "Unión por la Ciudad",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 1,
+     "columna": 2,
+     "x": 2.4,
+     "y": -2.15
+    },
+    {
+     "nombre": "Concejal de ejemplo 10",
+     "banca": "10",
+     "bloque": "Movimiento Barrial",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 1,
+     "columna": 3,
+     "x": 2.4,
+     "y": -0.9
+    },
+    {
+     "nombre": "Concejala de ejemplo 11",
+     "banca": "11",
+     "bloque": "Movimiento Barrial",
+     "presente": false,
+     "lugar": "",
+     "habla": false,
+     "fila": 1,
+     "columna": 4,
+     "x": 3.9,
+     "y": -1.5
+    },
+    {
+     "nombre": "Concejal de ejemplo 12",
+     "banca": "12",
+     "bloque": "Movimiento Barrial",
+     "presente": true,
+     "lugar": "sala",
+     "habla": false,
+     "fila": 1,
+     "columna": 5,
+     "x": 3.9,
+     "y": -2.8
+    }
+   ],
+   "presidencia": {
+    "nombre": "Presidencia de ejemplo",
+    "banca": "P",
+    "bloque": "Frente Vecinal",
+    "presente": true,
+    "lugar": "sala",
+    "habla": false,
+    "fila": 0,
+    "columna": 0
+   }
+  },
+  "quorum": {
+   "presentes": 11,
+   "necesarios": 7,
+   "hay": true,
+   "miembros": 12
+  },
+  "votaciones": [
+   {
+    "asunto": "Bacheo y cordón cuneta en la calle Los Álamos",
+    "punto": 1,
+    "afirmativos": 10,
+    "negativos": 1,
+    "abstenciones": 0,
+    "aprobado": true
+   },
+   {
+    "asunto": "Estacionamiento medido en el centro",
+    "punto": 2,
+    "afirmativos": 5,
+    "negativos": 5,
+    "abstenciones": 1,
+    "aprobado": true
+   },
+   {
+    "asunto": "Cesión de un terreno al club del barrio Norte",
+    "punto": 3,
+    "afirmativos": 6,
+    "negativos": 4,
+    "abstenciones": 1,
+    "aprobado": false
+   }
+  ],
+  "punto": {
+   "n": 4,
+   "titulo": "Presupuesto del año próximo",
+   "expediente": "0420"
+  },
+  "sesion": {
+   "estado": "abierta",
+   "desdeMs": "@-75m",
+   "vuelveMs": 0
+  }
+ },
+ "info": {
+  "detalle": "Concejo Municipal de Villa Ejemplo",
+  "lugar": "Recinto del Concejo",
+  "direccion": "Plaza Central 1",
+  "mapa": "https://www.openstreetmap.org/",
+  "avisos": [
+   {
+    "titulo": "Lengua de señas",
+    "texto": "La sesión tiene intérprete en la sala y en el video."
+   }
+  ],
+  "proximos": [
+   {
+    "titulo": "Sesión ordinaria",
+    "detalle": "Se convoca con 48 horas",
+    "dia": "@hoy+14",
+    "hora": "18:00"
+   }
+  ],
+  "anteriores": [
+   {
+    "titulo": "Sesión ordinaria anterior",
+    "detalle": "El video completo",
+    "dia": "@hoy-14",
+    "enlace": "https://www.youtube.com/"
+   }
+  ],
+  "enlaces": [
+   {
+    "titulo": "Digesto municipal",
+    "detalle": "Todas las ordenanzas vigentes",
+    "enlace": "https://example.org/"
+   }
+  ]
+ },
+ "oficio": {
+  "tipo": "expedientes",
+  "v": 1,
+  "datos": {
+   "expedientes": [
+    {
+     "id": "p1",
+     "numero": "0412",
+     "titulo": "Bacheo y cordón cuneta en la calle Los Álamos",
+     "resumen": "Se arreglan ocho cuadras de Los Álamos, entre la avenida y el arroyo, antes de marzo.",
+     "autor": "Bloque Frente Vecinal",
+     "comision": "Obras Públicas",
+     "mayoria": "simple",
+     "estado": "votado",
+     "resultado": "Aprobado: 10 a favor, 1 en contra, 0 abstenciones",
+     "votos": {
+      "si": 10,
+      "no": 1,
+      "abstenciones": 0
+     },
+     "aprobado": true,
+     "nominal": [
+      {
+       "nombre": "Concejala de ejemplo 1",
+       "bloque": "Frente Vecinal",
+       "banca": "1",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejal de ejemplo 2",
+       "bloque": "Frente Vecinal",
+       "banca": "2",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejala de ejemplo 3",
+       "bloque": "Frente Vecinal",
+       "banca": "3",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejal de ejemplo 4",
+       "bloque": "Frente Vecinal",
+       "banca": "4",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejala de ejemplo 5",
+       "bloque": "Frente Vecinal",
+       "banca": "5",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejal de ejemplo 6",
+       "bloque": "Unión por la Ciudad",
+       "banca": "6",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejala de ejemplo 7",
+       "bloque": "Unión por la Ciudad",
+       "banca": "7",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejal de ejemplo 8",
+       "bloque": "Unión por la Ciudad",
+       "banca": "8",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejala de ejemplo 9",
+       "bloque": "Unión por la Ciudad",
+       "banca": "9",
+       "voto": "no"
+      },
+      {
+       "nombre": "Concejal de ejemplo 10",
+       "bloque": "Movimiento Barrial",
+       "banca": "10",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejala de ejemplo 11",
+       "bloque": "Movimiento Barrial",
+       "banca": "11",
+       "voto": "ausente"
+      },
+      {
+       "nombre": "Concejal de ejemplo 12",
+       "bloque": "Movimiento Barrial",
+       "banca": "12",
+       "voto": "si"
+      }
+     ],
+     "video": {
+      "youtube": "aaaaaaaaaaa",
+      "s": 600
+     }
+    },
+    {
+     "id": "p2",
+     "numero": "0398",
+     "titulo": "Estacionamiento medido en el centro",
+     "resumen": "Se paga por hora en veinte cuadras, de lunes a viernes de 8 a 18. Los vecinos de la zona no pagan.",
+     "autor": "Departamento Ejecutivo",
+     "comision": "Tránsito",
+     "mayoria": "simple",
+     "estado": "votado",
+     "resultado": "Aprobado: 5 a favor, 5 en contra, 1 abstenciones",
+     "votos": {
+      "si": 5,
+      "no": 5,
+      "abstenciones": 1
+     },
+     "aprobado": true,
+     "nominal": [
+      {
+       "nombre": "Concejala de ejemplo 1",
+       "bloque": "Frente Vecinal",
+       "banca": "1",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejal de ejemplo 2",
+       "bloque": "Frente Vecinal",
+       "banca": "2",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejala de ejemplo 3",
+       "bloque": "Frente Vecinal",
+       "banca": "3",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejal de ejemplo 4",
+       "bloque": "Frente Vecinal",
+       "banca": "4",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejala de ejemplo 5",
+       "bloque": "Frente Vecinal",
+       "banca": "5",
+       "voto": "abstencion"
+      },
+      {
+       "nombre": "Concejal de ejemplo 6",
+       "bloque": "Unión por la Ciudad",
+       "banca": "6",
+       "voto": "no"
+      },
+      {
+       "nombre": "Concejala de ejemplo 7",
+       "bloque": "Unión por la Ciudad",
+       "banca": "7",
+       "voto": "no"
+      },
+      {
+       "nombre": "Concejal de ejemplo 8",
+       "bloque": "Unión por la Ciudad",
+       "banca": "8",
+       "voto": "no"
+      },
+      {
+       "nombre": "Concejala de ejemplo 9",
+       "bloque": "Unión por la Ciudad",
+       "banca": "9",
+       "voto": "no"
+      },
+      {
+       "nombre": "Concejal de ejemplo 10",
+       "bloque": "Movimiento Barrial",
+       "banca": "10",
+       "voto": "no"
+      },
+      {
+       "nombre": "Concejala de ejemplo 11",
+       "bloque": "Movimiento Barrial",
+       "banca": "11",
+       "voto": "ausente"
+      },
+      {
+       "nombre": "Concejal de ejemplo 12",
+       "bloque": "Movimiento Barrial",
+       "banca": "12",
+       "voto": "si"
+      }
+     ],
+     "video": {
+      "youtube": "aaaaaaaaaaa",
+      "s": 2100
+     },
+     "desempate": "afirmativo"
+    },
+    {
+     "id": "p3",
+     "numero": "0405",
+     "titulo": "Cesión de un terreno al club del barrio Norte",
+     "resumen": "El terreno de la calle Las Acacias al 900 pasa al club por veinte años, para la cancha.",
+     "autor": "Bloque Movimiento Barrial",
+     "comision": "Tierras",
+     "mayoria": "dos_tercios_miembros",
+     "estado": "votado",
+     "resultado": "Rechazado: 6 a favor, 4 en contra, 1 abstenciones",
+     "votos": {
+      "si": 6,
+      "no": 4,
+      "abstenciones": 1
+     },
+     "aprobado": false,
+     "nominal": [
+      {
+       "nombre": "Concejala de ejemplo 1",
+       "bloque": "Frente Vecinal",
+       "banca": "1",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejal de ejemplo 2",
+       "bloque": "Frente Vecinal",
+       "banca": "2",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejala de ejemplo 3",
+       "bloque": "Frente Vecinal",
+       "banca": "3",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejal de ejemplo 4",
+       "bloque": "Frente Vecinal",
+       "banca": "4",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejala de ejemplo 5",
+       "bloque": "Frente Vecinal",
+       "banca": "5",
+       "voto": "si"
+      },
+      {
+       "nombre": "Concejal de ejemplo 6",
+       "bloque": "Unión por la Ciudad",
+       "banca": "6",
+       "voto": "no"
+      },
+      {
+       "nombre": "Concejala de ejemplo 7",
+       "bloque": "Unión por la Ciudad",
+       "banca": "7",
+       "voto": "no"
+      },
+      {
+       "nombre": "Concejal de ejemplo 8",
+       "bloque": "Unión por la Ciudad",
+       "banca": "8",
+       "voto": "no"
+      },
+      {
+       "nombre": "Concejala de ejemplo 9",
+       "bloque": "Unión por la Ciudad",
+       "banca": "9",
+       "voto": "no"
+      },
+      {
+       "nombre": "Concejal de ejemplo 10",
+       "bloque": "Movimiento Barrial",
+       "banca": "10",
+       "voto": "abstencion"
+      },
+      {
+       "nombre": "Concejala de ejemplo 11",
+       "bloque": "Movimiento Barrial",
+       "banca": "11",
+       "voto": "ausente"
+      },
+      {
+       "nombre": "Concejal de ejemplo 12",
+       "bloque": "Movimiento Barrial",
+       "banca": "12",
+       "voto": "si"
+      }
+     ],
+     "video": {
+      "youtube": "aaaaaaaaaaa",
+      "s": 3600
+     }
+    },
+    {
+     "id": "p4",
+     "numero": "0420",
+     "titulo": "Presupuesto del año próximo",
+     "resumen": "Cuánto se gasta en salud, obras, limpieza y cultura el año que viene.",
+     "autor": "Departamento Ejecutivo",
+     "comision": "Hacienda",
+     "mayoria": "absoluta_miembros",
+     "estado": "en_tratamiento",
+     "resultado": "",
+     "votos": null
+    },
+    {
+     "id": "p5",
+     "numero": "0422",
+     "titulo": "Horario de la biblioteca municipal",
+     "resumen": "Abriría también los sábados a la mañana.",
+     "autor": "Bloque Unión por la Ciudad",
+     "comision": "Cultura",
+     "mayoria": "simple",
+     "estado": "pendiente",
+     "resultado": "",
+     "votos": null
+    },
+    {
+     "id": "p6",
+     "numero": "0425",
+     "titulo": "Nombre para la plaza de la calle Los Ceibos",
+     "resumen": "Se propone consultar a los vecinos antes de elegirlo.",
+     "autor": "Bloque Frente Vecinal",
+     "comision": "Cultura",
+     "mayoria": "simple",
+     "estado": "pendiente",
+     "resultado": "",
+     "votos": null
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "nombre": "‹Sala de espera›",
+ "fecha": "",
+ "inicio": "",
+ "huso": "",
+ "nota": "El turno que se llama, avisos y videos en el televisor.",
+ "asamblea": false,
+ "autoAceptar": [],
+ "bloques": [
+  {
+   "id": "b659-g",
+   "nombre": "Atendiendo",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c655-g",
+     "tipo": "escena",
+     "texto": "Al aire: Turno",
+     "datos": {
+      "escena": "Turno"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c656-g",
+     "tipo": "grafico",
+     "texto": "Llamar: ‹turno›",
+     "datos": {
+      "fuente": "Turno",
+      "grafico": "turno",
+      "valores": {
+       "etiqueta": "Turno",
+       "titulo": "A 01",
+       "bajada": "‹Consultorio 1›"
+      }
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    },
+    {
+     "id": "c657-g",
+     "tipo": "escena",
+     "texto": "Al aire: Avisos",
+     "datos": {
+      "escena": "Avisos"
+     },
+     "duracionSeg": 20,
+     "automatico": false
+    },
+    {
+     "id": "c658-g",
+     "tipo": "nota",
+     "texto": "Entre turnos, un video (cargalo en la escena Video)",
+     "datos": {},
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  },
+  {
+   "id": "b661-g",
+   "nombre": "Cerrado",
+   "nota": "",
+   "cues": [
+    {
+     "id": "c660-g",
+     "tipo": "escena",
+     "texto": "Al aire: Cierre",
+     "datos": {
+      "escena": "Cierre"
+     },
+     "duracionSeg": 0,
+     "automatico": false
+    }
+   ]
+  }
+ ]
+}

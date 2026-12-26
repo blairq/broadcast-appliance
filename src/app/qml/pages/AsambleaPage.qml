@@ -55,8 +55,8 @@ Rectangle {
                 implicitWidth: filaP.implicitWidth + 20
                 implicitHeight: 26
                 radius: 13
-                color: mP.containsMouse ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.04)
-                border.color: Qt.rgba(1, 1, 1, 0.1)
+                color: mP.containsMouse ? Theme.velo(0.09) : Theme.velo(0.04)
+                border.color: Theme.velo(0.1)
                 RowLayout {
                     id: filaP
                     anchors.centerIn: parent

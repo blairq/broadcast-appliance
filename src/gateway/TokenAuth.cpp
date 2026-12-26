@@ -39,6 +39,7 @@ void TokenAuth::setPin(const std::string& pin) {
     std::lock_guard<std::mutex> lock(m_);
     // Muta el valor compartido que el callback del TokenService lee. No se
     // re-crea el servicio: el callback captura el mismo shared_ptr.
+    if (*pin_ != pin) emitidos_.clear(); // los permisos del PIN viejo ya no sirven
     *pin_ = pin;
 }
 
@@ -47,13 +48,24 @@ std::string TokenAuth::issue(const std::string& room, const std::string& pin) {
     // El PIN presentado se valida contra el PIN de la sala dentro del
     // TokenService (via el callback inyectado). Si no coincide, issue()
     // devuelve "" y registra el fallo (lockout).
-    return svc_->issue(room, pin, ttlSec_);
+    std::string t = svc_->issue(room, pin, ttlSec_);
+    anotarLocked(t);
+    return t;
+}
+
+void TokenAuth::anotarLocked(const std::string& token) {
+    if (token.empty()) return;
+    const std::int64_t ahora = ba::security::nowUnix();
+    for (auto it = emitidos_.begin(); it != emitidos_.end();) it = it->second <= ahora ? emitidos_.erase(it) : std::next(it);
+    emitidos_[token] = ahora + ttlSec_;
 }
 
 std::string TokenAuth::issueConfiado(const std::string& room) {
     std::lock_guard<std::mutex> lock(m_);
     // El PIN vigente valida solo: el que pide ya se validó con la credencial de prueba.
-    return svc_->issue(room, *pin_, ttlSec_);
+    std::string t = svc_->issue(room, *pin_, ttlSec_);
+    anotarLocked(t);
+    return t;
 }
 
 void TokenAuth::bloqueoGlobal(int& fallos, int& hasta) const {
@@ -85,14 +97,18 @@ int toCode(ba::security::TokenService::VerifyResult r) {
 
 int TokenAuth::redeem(const std::string& token, const std::string& room) {
     std::lock_guard<std::mutex> lock(m_);
-    return toCode(svc_->redeem(token, room));
+    const int r = toCode(svc_->redeem(token, room));
+    // Bien firmado pero de antes del PIN vigente: vencido.
+    if (r == static_cast<int>(VerifyCode::kOk) && emitidos_.erase(token) == 0) return static_cast<int>(VerifyCode::kExpired);
+    return r;
 }
 
 int TokenAuth::verify(const std::string& token, const std::string& room) const {
     std::lock_guard<std::mutex> lock(m_);
     const auto r = svc_->verify(token, room);
     switch (r) {
-        case ba::security::TokenService::VerifyResult::Ok: return static_cast<int>(VerifyCode::kOk);
+        case ba::security::TokenService::VerifyResult::Ok:
+            return static_cast<int>(emitidos_.count(token) != 0 ? VerifyCode::kOk : VerifyCode::kExpired);
         case ba::security::TokenService::VerifyResult::Malformed:
             return static_cast<int>(VerifyCode::kMalformed);
         case ba::security::TokenService::VerifyResult::BadSignature:

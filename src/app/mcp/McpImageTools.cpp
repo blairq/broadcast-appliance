@@ -16,6 +16,7 @@
 // ============================================================================
 
 #include <QFont>
+#include "mcp/FotoVentana.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "ajustes/Ajustes.hpp"
 #include <QGuiApplication>
@@ -805,7 +806,7 @@ void McpService::registerImageTools() {
             if (fuente == "interfaz") {
                 QQuickWindow* w = self->mainWindow_ ? self->mainWindow_() : nullptr;
                 if (w == nullptr) return done(ToolResult::error(ba::i18n::traducir("mcp", "La interfaz grafica no esta abierta.")));
-                return seguir(w->grabWindow());
+                return fotoDeVentana(w, seguir);
             }
             if (fuente == "programa" || fuente == "program") {
                 return renderAparte(rt, "", 1280, [&vm, seguir, done](QImage img, std::string err) {
@@ -846,7 +847,7 @@ void McpService::registerImageTools() {
             QQuickWindow* main = self->mainWindow_ ? self->mainWindow_() : nullptr;
             if (main == nullptr) return done(ToolResult::error(ba::i18n::traducir("mcp", "La interfaz grafica no esta abierta.")));
             // En la interfaz, solo tomar las ventanas; codificar y guardar, aparte.
-            std::vector<std::pair<std::string, QImage>> ventanas{{ba::i18n::traducir("mcp", "Ventana principal"), main->grabWindow()}};
+            std::vector<std::pair<std::string, QQuickWindow*>> ventanas{{ba::i18n::traducir("mcp", "Ventana principal"), main}};
             if (a.value("window", std::string("main")) == "all") {
                 int n = 1;
                 for (QWindow* w : QGuiApplication::topLevelWindows()) {
@@ -856,17 +857,21 @@ void McpService::registerImageTools() {
                     // una salida de video y una pestaña suelta.
                     ventanas.emplace_back(
                         ba::i18n::llenar(ba::i18n::traducir("mcp", "Ventana %1: %2"), {std::to_string(n++), q->title().toStdString()}),
-                        q->grabWindow());
+                        q);
                 }
             }
-            enPool(qApp, [ventanas = std::move(ventanas), a, destino = destinoImagen(core, rt.dataRoot())]() {
-                ToolResult r;
-                for (const auto& [titulo, img] : ventanas) {
-                    r.text(titulo);
-                    addImage(r, img, a, 1600, destino);
-                }
-                return r;
-            }, done);
+            // Las fotos salen de los cuadros que se dibujan igual (FotoVentana.hpp): grabWindow
+            // congelaba cada ventana un segundo en Windows.
+            fotosDeVentanas(ventanas, [a, done, destino = destinoImagen(core, rt.dataRoot())](std::vector<std::pair<std::string, QImage>> fotos) {
+                enPool(qApp, [fotos = std::move(fotos), a, destino]() {
+                    ToolResult r;
+                    for (const auto& [titulo, img] : fotos) {
+                        r.text(titulo);
+                        addImage(r, img, a, 1600, destino);
+                    }
+                    return r;
+                }, done);
+            });
         };
         core_.addTool(std::move(t));
     }

@@ -1,0 +1,17 @@
+{
+  "id": "precios-planilla",
+  "nombre": "Precios de una planilla",
+  "descripcion": "Lee los precios de una planilla compartida (Google Sheets o cualquier CSV por https) y cambia los que se tocaron ahí. Un precio que salta demasiado espera un sí. / Reads prices from a shared spreadsheet and updates the ones changed there.",
+  "version": "2.0",
+  "categoria": "datos",
+  "principal": "plugin.py",
+  "dependencias": [],
+  "herramientas": [
+    "oficio"
+  ],
+  "config": {
+    "enlace": "",
+    "local": "",
+    "cada_minutos": 2
+  }
+}

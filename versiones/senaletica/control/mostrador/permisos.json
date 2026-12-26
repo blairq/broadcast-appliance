@@ -1,0 +1,48 @@
+{
+  "solo": {
+    "oficio": [
+      "ver",
+      "ajustar",
+      "ajustar_confirmar",
+      "ajustar_cancelar",
+      "agotado",
+      "aviso",
+      "item",
+      "quitar",
+      "pantalla",
+      "precio",
+      "turno_poner",
+      "turno_anterior",
+      "turno_repetir",
+      "turno_siguiente",
+      "precio_cancelar",
+      "volver",
+      "duda_si",
+      "duda_no",
+      "sonido_probar"
+    ]
+  },
+  "recibe": {
+    "oficio": [
+      "tipo",
+      "vista.listas",
+      "vista.puestos",
+      "vista.pantallas",
+      "vista.turno",
+      "vista.privado.ahora",
+      "vista.privado.avisos",
+      "vista.privado.dudas",
+      "vista.privado.locales",
+      "vista.privado.planilla",
+      "vista.privado.prueba",
+      "vista.privado.teles",
+      "vista.privado.volver",
+      "vista.privado.volverMs"
+    ]
+  },
+  "dice": {
+    "es": "Cambia precios, avisos y turnos, saca productos y avisos, elige qué muestra cada tele y ve si andan. Queda habilitado hasta que lo quites.",
+    "en": "It can change prices, notices and turns, remove products and notices, choose what each screen shows and see whether they work. It stays allowed until you remove it."
+  },
+  "vence": "nunca"
+}

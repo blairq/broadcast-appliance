@@ -5,6 +5,7 @@
 
 #include "i18n/I18nTexto.hpp"
 
+#include "Permisos.hpp" // el del motor
 #include "platform/GstEntorno.hpp"
 
 #include <QByteArray>
@@ -80,6 +81,10 @@ std::string firmaDe(GstPluginFeature* f) {
 }
 
 json probarProveedor(const std::string& nombre) {
+    // macOS: con el permiso del micrófono sin contestar este no vuelve, y no es una falla suya (a la
+    // cuarta quedaba en cuarentena). El permiso lo pide el programa.
+    if (nombre == "osxaudiodeviceprovider" && !ba::motor::permisoContestado(ba::motor::Permiso::Microfono))
+        return {{"ok", true}, {"detalle", ba::i18n::traducir("dispositivos", "%n dispositivo", nullptr, 0)}, {"dispositivos", json::array()}};
     GstDeviceProviderFactory* f = gst_device_provider_factory_find(nombre.c_str());
     if (f == nullptr) return {{"ausente", true}};
     GstDeviceProvider* p = gst_device_provider_factory_get(f);

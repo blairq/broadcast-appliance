@@ -2,6 +2,7 @@
 // src/app/ui/ConferenceViewModel.cpp — ver el header
 // ============================================================================
 
+#include "ui/NombreVisto.hpp"
 #include "ui/ConferenceViewModel.hpp"
 
 #include <QMetaObject>
@@ -387,7 +388,7 @@ void ConferenceViewModel::aplicarPaquete(unsigned partes) {
         // Los que llegaron al lobby (los de la prueba de sala no se anuncian).
         if (!p->primera)
             for (const QJsonObject& e : p->llegaronAlLobby)
-                if (!e.value("prueba").toBool()) emit notify(tr("%1 espera en el lobby").arg(e.value("name").toString()), "info");
+                if (!e.value("prueba").toBool()) emit notify(tr("%1 espera para entrar").arg(e.value("name").toString()), "info");
         atenderLobby();
     }
     if ((partes & Adentro) != 0) inside_->aplicar(p->adentro);
@@ -666,6 +667,22 @@ void ConferenceViewModel::rehacerLugares() {
     lugares_->setItems(items); // avisa solo las filas y los roles que cambiaron
 }
 
+QVariantMap ConferenceViewModel::nombresVistos() const {
+    std::vector<std::string> l;
+    for (const QString& x : slotNames()) l.push_back(x.toStdString());
+    QVariantMap m;
+    const auto poner = [&](const std::string& n) {
+        const std::string v = ba::app::nombreVisto(n, l);
+        if (v != n) m.insert(QString::fromStdString(n), QString::fromStdString(v));
+    };
+    const int hasta = std::max(32, static_cast<int>(l.size()));
+    for (int i = 1; i <= hasta; ++i)
+        for (const char* resto : {"", " (audio)", " — pantalla"}) poner("Invitado " + std::to_string(i) + resto);
+    for (const char* n : {"", " 2"})
+        for (const char* resto : {"", " (audio)", " — contenido"}) poner(std::string("Remoto con la palabra") + n + resto);
+    return m;
+}
+
 QStringList ConferenceViewModel::slotNames() const {
     if (!online()) return {};
     return client_->resumen().slotNames;
@@ -756,11 +773,15 @@ void ConferenceViewModel::sendChat(const QString& to, const QString& text) {
 void ConferenceViewModel::setLobby(bool on) { control_->entrada(on, std::nullopt); }
 void ConferenceViewModel::setLocked(bool on) { control_->entrada(std::nullopt, on); }
 
-void ConferenceViewModel::newPin(const QString& pin) {
+void ConferenceViewModel::newPin(const QString& pin, bool sacarATodos) {
     QPointer<ConferenceViewModel> yo(this);
     control_->cambiarPin(ss(pin), [yo](const std::string& err, const nlohmann::json& r) {
-        if (yo && err.empty()) emit yo->notify(tr("PIN nuevo: %1").arg(qs(r.value("pin", std::string()))), "ok");
-    });
+        if (!yo || !err.empty()) return;
+        const int sacados = r.value("sacados", 0);
+        emit yo->notify(sacados > 0 ? tr("PIN nuevo: %1. Se desconectó a %2: para volver necesitan el PIN nuevo.").arg(qs(r.value("pin", std::string()))).arg(sacados)
+                                    : tr("PIN nuevo: %1").arg(qs(r.value("pin", std::string()))),
+                        "ok");
+    }, sacarATodos);
 }
 
 void ConferenceViewModel::pinBloqueos() {

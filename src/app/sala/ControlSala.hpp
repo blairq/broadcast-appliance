@@ -72,7 +72,8 @@ class ControlSala {
 
     // --- El PIN ----------------------------------------------------------------
     /// PIN nuevo (vacío = que la sala genere uno). La respuesta trae `pin`.
-    void cambiarPin(const std::string& pin, Listo listo = {});
+    /// `sacarATodos`: también desconecta a los que ya están adentro.
+    void cambiarPin(const std::string& pin, Listo listo = {}, bool sacarATodos = false);
     /// Quién está bloqueado por poner mal el PIN (la respuesta trae `bloqueos`).
     void verBloqueosPin(Listo listo);
     /// Levanta los bloqueos de esa IP, o (vacía) todos, el global incluido.
@@ -124,6 +125,10 @@ class ControlSala {
     void publicarEventoWeb(const nlohmann::json& estado);
     /// Los códigos de votante acreditados en la puerta desde la última vez ({codigos: […]}).
     void acreditaciones(Listo listo);
+    /// Los códigos del padrón abierto (vacío: no hay evento).
+    void codigosConocidos(const std::vector<std::string>& codigos);
+    /// Los que se inscribieron desde la página del evento ({inscripciones: [{nombre, correo}]}).
+    void inscripciones(Listo listo);
     /// El nivel de registro del gateway (otro proceso): verlo y cambiarlo.
     void nivelLog(Listo listo);
     void setNivelLog(const std::string& nivel, Listo listo);

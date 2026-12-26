@@ -48,6 +48,15 @@ class ChatOverlayRenderer : public QObject {
         QString text;
         qint64 atMs = 0;
         QString role; ///< owner | moderator | member | "" (YouTube)
+        QString id;     ///< el de la plataforma (para borrarlo)
+        QString cuenta; ///< de quién es: el identificador, no el nombre (dos personas pueden llamarse igual)
+        /// Sala: el id de esta entrada (cada vez que entra es otro). `cuenta` es la marca de su teléfono,
+        /// que dura entre entradas; si el navegador no la guardó, las dos son la entrada.
+        QString entrada;
+        /// "" = un mensaje. Si no, un aviso del canal: suscripcion | miembro | regalo | raid | superchat | bits
+        QString tipo;
+        int cantidad = 0; ///< meses, cuántas regaló, cuántos llegan
+        QString monto;    ///< «$ 5,00», ya escrito
     };
 
     ChatOverlayRenderer(YouTubeViewModel& yt, ConferenceViewModel& conf, TwitchViewModel& tw,
@@ -60,9 +69,13 @@ class ChatOverlayRenderer : public QObject {
     std::vector<Message> collect() const;
     /// Destacar un mensaje (por su `key`, de collect()) para que salga en los
     /// overlays en modo «solo destacados». false si no está entre los recientes.
+    /// Se saca solo a los `chat.destacadoS` segundos (0 = queda hasta que lo saquen).
     bool destacar(const QString& key);
     void quitarDestacado(const QString& key); ///< "" = todos
     QStringList destacados() const { return QStringList(destacados_.begin(), destacados_.end()); }
+    /// Deja de verse acá y en la imagen, ya: no espera a que la plataforma lo borre. Con `cuenta`, todo lo
+    /// de quien lo escribió, también lo que mande después. Devuelve el mensaje, o uno sin `key` si no está.
+    Message ocultar(const QString& key, bool cuenta);
 
    signals:
     /// Llegó (o se fue) un mensaje de algún chat: collect() cambió.
@@ -80,7 +93,9 @@ class ChatOverlayRenderer : public QObject {
     TwitchViewModel& tw_;
     FacebookViewModel& fb_;
     bool recogerPendiente_ = false;
+    std::vector<Message> juntar() const; ///< todos, también los ocultos
     QSet<QString> destacados_; // keys de los mensajes destacados (interfaz)
+    QSet<QString> ocultos_;    // keys, y «plataforma:cuenta» de los suspendidos
     /// La copia que pinta el otro hilo (bajo fotoM_).
     std::mutex fotoM_;
     std::vector<Message> foto_;

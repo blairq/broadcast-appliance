@@ -200,15 +200,19 @@ void McpService::registerRoomTools() {
         t.category = "sala";
         t.clase = Clase::Escritura;
         t.description =
-            QT_TRANSLATE_NOOP("mcp", "PIN nuevo para entrar a la conferencia (sin `pin`: se genera uno). El anterior deja de servir.");
+            QT_TRANSLATE_NOOP("mcp", "PIN nuevo para entrar a la conferencia (sin `pin`: se genera uno). El anterior y los ingresos pedidos con él dejan de servir. `sacar_a_todos`: también desconecta a los que ya están (preguntale antes a la persona).");
         t.inputSchema = {
             {"type", "object"},
-            {"properties", {{"pin", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "4 a 32 caracteres.")}}}}}};
+            {"properties", {{"pin", {{"type", "string"}, {"description", QT_TRANSLATE_NOOP("mcp", "4 a 32 caracteres.")}}},
+                            {"sacar_a_todos", {{"type", "boolean"}, {"default", false}}}}}};
+        t.unaPersona = [](const json& a) -> const char* {
+            return a.value("sacar_a_todos", false) ? QT_TRANSLATE_NOOP("mcp", "desconectar a todos los de la conferencia") : nullptr;
+        };
         t.run = [&control](const json& a, Done done) {
             control.cambiarPin(a.value("pin", std::string()), [done](const std::string& err, const json& r) {
                 done(err.empty() ? ToolResult::ok(ba::i18n::llenar(ba::i18n::traducir("mcp", "PIN nuevo: %1"), {r.value("pin", std::string())}))
                                  : ToolResult::error(sala::explicarError(err)));
-            });
+            }, a.value("sacar_a_todos", false));
         };
         core_.addTool(std::move(t));
     }

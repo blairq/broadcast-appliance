@@ -1,0 +1,131 @@
+{
+  "nombre": "Resultado",
+  "descripcion": "El resultado en grande, para el entretiempo y el final, con quién hizo los goles y lo que sigue.",
+  "categoria": "De la plantilla",
+  "ancho": 1920,
+  "alto": 1080,
+  "duracionMs": 1000,
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Título",
+      "tipo": "texto",
+      "porDefecto": "Final del partido",
+      "ayuda": ""
+    },
+    {
+      "clave": "local",
+      "titulo": "Local",
+      "tipo": "texto",
+      "porDefecto": "‹Local›",
+      "ayuda": ""
+    },
+    {
+      "clave": "visitante",
+      "titulo": "Visitante",
+      "tipo": "texto",
+      "porDefecto": "‹Visitante›",
+      "ayuda": ""
+    },
+    {
+      "clave": "golesLocal",
+      "titulo": "Tantos del local",
+      "tipo": "numero",
+      "porDefecto": 0,
+      "ayuda": ""
+    },
+    {
+      "clave": "golesVisitante",
+      "titulo": "Tantos del visitante",
+      "tipo": "numero",
+      "porDefecto": 0,
+      "ayuda": ""
+    },
+    {
+      "clave": "penales",
+      "titulo": "Penales",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": ""
+    },
+    {
+      "clave": "autoresLocal",
+      "titulo": "Goles del local",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Uno por línea."
+    },
+    {
+      "clave": "autoresVisitante",
+      "titulo": "Goles del visitante",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": "Uno por línea."
+    },
+    {
+      "clave": "bajada",
+      "titulo": "Abajo",
+      "tipo": "texto",
+      "porDefecto": "",
+      "ayuda": ""
+    },
+    {
+      "clave": "colorLocal",
+      "titulo": "Color del local",
+      "tipo": "color",
+      "porDefecto": "#2563eb",
+      "ayuda": ""
+    },
+    {
+      "clave": "colorVisitante",
+      "titulo": "Color del visitante",
+      "tipo": "color",
+      "porDefecto": "#e8eef4",
+      "ayuda": ""
+    },
+    {
+      "clave": "acento",
+      "titulo": "Color de acento",
+      "tipo": "color",
+      "ayuda": "El color del evento.",
+      "porDefecto": "#2563eb"
+    },
+    {
+      "clave": "panel",
+      "titulo": "Color del fondo",
+      "tipo": "color",
+      "porDefecto": "#0a1a3a",
+      "ayuda": "Lo pone el programa: los de la llave."
+    },
+    {
+      "clave": "texto",
+      "titulo": "Color de la letra",
+      "tipo": "color",
+      "porDefecto": "#ffffff",
+      "ayuda": "Lo pone el programa: los de la llave."
+    },
+    {
+      "clave": "texto2",
+      "titulo": "Color de lo secundario",
+      "tipo": "color",
+      "porDefecto": "#dbeafe",
+      "ayuda": "Lo pone el programa: los de la llave."
+    },
+    {
+      "clave": "acento2",
+      "titulo": "Color de los tantos",
+      "tipo": "color",
+      "porDefecto": "#facc15",
+      "ayuda": "Lo pone el programa: los de la llave."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "Cuándo se va",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "Milisegundos desde que apareció. 0 = se queda hasta que lo saquen."
+    }
+  ]
+}

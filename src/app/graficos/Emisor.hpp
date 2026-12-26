@@ -107,13 +107,20 @@ class Emisor : public QObject {
     /// el asistente nombran la fuente, no la numeran.
     std::uint64_t fuentePorNombre(const QString& nombre) const;
 
+    /// Los campos que un oficio llena en esa fuente (OficioViewModel). `mostrar` los usa si quien lo
+    /// saca (el asistente, el guion) no los dice: si no, el gráfico saldría en blanco. Con `grafico`
+    /// vacío, ya no la llena nadie.
+    void delOficio(std::uint64_t fuente, const QString& grafico, const QJsonObject& valores);
+
     /// Lo pone al aire en esa fuente. Se dibuja en otro hilo y sale con la primera tanda
     /// de cuadros (la interfaz no espera); si algo falla después, avisa con `fallo`.
     ///
     /// :param duracionMs: cuánto se pre-renderiza. 0 = lo que diga la ficha.
+    /// :param ganaOficio: lo que llena el oficio pisa a `valores` (al abrir el evento, `valores` son los
+    ///     guardados en la escena, que pueden ser un texto de ejemplo; el dato real es el del oficio).
     /// :returns: vacío si salió bien; si no, el motivo, en castellano.
     QString mostrar(const QString& grafico, const QJsonObject& valores, std::uint64_t fuente,
-                    int duracionMs = 0, bool repetir = false);
+                    int duracionMs = 0, bool repetir = false, bool ganaOficio = false);
     /// Ídem, pero con un pedido ya armado (lo usa el editor con su texto sin
     /// guardar). `grafico` es solo para poder decir después qué se mostró.
     QString reproducir(QJsonObject pedido, const QString& grafico, const QJsonObject& valores,
@@ -178,6 +185,8 @@ class Emisor : public QObject {
     QString ultimoGrafico(std::uint64_t fuente) const;
 
    signals:
+    /// Alguien pidió ese gráfico con esos valores (el asistente, el guion, un oficio).
+    void pedido(quint64 fuente, const QJsonObject& valores);
     /// Algo salió o dejó de estar al aire. El rotulador y la web se refrescan.
     void cambio();
     /// Un gráfico que se estaba dibujando para el aire no salió (o se cortó).

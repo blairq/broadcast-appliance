@@ -13,6 +13,9 @@
 // la GPU no retoma lo que cerró el corte de luz.
 // ============================================================================
 #include "emision/PedidosSalida.hpp"
+#include "emision/ReglasAire.hpp"
+
+#include <nlohmann/json.hpp>
 
 #include <cstdio>
 
@@ -31,7 +34,135 @@ int fallas = 0;
     } while (0)
 } // namespace
 
+/// Lo que un oficio pone como condición (emision/ReglasAire).
+static void reglas() {
+    using ba::app::salidas::ReglasAire;
+    ReglasAire r;
+    CHECK(r.placaTomada("principal", "").empty(), "sin dueño, la placa la toca cualquiera");
+    r.tomarPlaca("principal", {"sesion", "La sesión está reservada"});
+    CHECK(r.placaTomada("principal", "") == "La sesión está reservada" && !r.placaTomada("principal", "oficio").empty(),
+          "con dueño, a los demás se les dice por qué no");
+    CHECK(r.placaTomada("principal", "sesion").empty() && r.placaTomada("sala-2", "").empty(), "el dueño sí, y es de esa salida");
+    r.tomarPlaca("principal", {});
+    CHECK(r.placaTomada("principal", "").empty() && r.duenoDePlaca("principal").quien.empty(), "soltada, vuelve a ser de cualquiera");
+
+    CHECK(r.faltaParaSalir().empty(), "de fábrica no falta nada");
+    r.exigirParaSalir("Falta confirmar");
+    CHECK(r.faltaParaSalir() == "Falta confirmar", "lo que falta frena la salida");
+    {
+        const ReglasAire::Retoma retoma(r);
+        CHECK(r.faltaParaSalir().empty(), "volver a lo que salía antes del corte no pregunta");
+    }
+    CHECK(!r.faltaParaSalir().empty(), "y después vuelve a preguntar");
+
+    // La señal limpia a un servidor es transmitir: se niega con lo mismo que la transmisión.
+    CHECK(r.noTransmite(false) == "Falta confirmar" && r.noLimpia(true, false, false) == "Falta confirmar",
+          "la señal limpia a un destino pide lo mismo que transmitir");
+    CHECK(r.noLimpia(true, true, false).empty(), "con algo ya saliendo, tampoco vuelve a preguntar");
+    CHECK(r.noLimpia(false, false, false).empty() && r.noGraba(false).empty(), "lo que falta para transmitir no frena grabar");
+
+    // La condición para grabar es aparte.
+    r.exigirParaSalir({});
+    r.exigirParaGrabar("Falta avisar");
+    CHECK(r.noGraba(false) == "Falta avisar" && r.noGrabaAparte(false) == "Falta avisar" && r.noLimpia(false, false, false) == "Falta avisar",
+          "lo que falta para grabar frena el programa, cada cámara aparte y la señal limpia a disco");
+    CHECK(r.noTransmite(false).empty() && r.noLimpia(true, false, false).empty(), "y no frena transmitir");
+    CHECK(r.noGraba(true).empty() && r.noGrabaAparte(true).empty(), "con algo ya grabándose no vuelve a preguntar");
+    {
+        const ReglasAire::Retoma retoma(r);
+        CHECK(r.noGraba(false).empty(), "la grabación que se retoma tras el corte no pregunta");
+    }
+    r.exigirParaGrabar({});
+
+    // Con una placa que calla no empieza nada que salga sin ella.
+    r.tomarPlaca("principal", {"sesion", "Cuarto intermedio", true, false});
+    CHECK(r.noLimpia(true, true, true) == "Cuarto intermedio" && r.noLimpia(false, true, true) == "Cuarto intermedio" &&
+              r.noGrabaAparte(true) == "Cuarto intermedio",
+          "con la placa que calla, ni señal limpia ni una cámara aparte, con el mismo cartel");
+    CHECK(r.noGraba(false).empty(), "la grabación del programa lleva la placa: en el cuarto intermedio se puede");
+    r.tomarPlaca("principal", {"sesion", "Reservada", true, true});
+    {
+        const ReglasAire::Retoma retoma(r);
+        CHECK(r.noGraba(true) == "Reservada", "reservada no se graba nada, tampoco lo que se retoma");
+    }
+    r.soltarGuardado("oficio");
+    CHECK(!r.noGraba(false).empty(), "otro no la suelta");
+    r.soltarGuardado("sesion");
+    CHECK(r.noGraba(false).empty() && r.noGrabaAparte(false).empty() && !r.placaTomada("principal", "").empty(),
+          "al volver, se graba de nuevo con la placa todavía puesta y con dueño");
+    r.tomarPlaca("principal", {"oficio", "Tapado", false, false});
+    CHECK(r.noLimpia(true, false, false).empty() && r.noGrabaAparte(false).empty(), "una placa que deja oír no frena nada");
+
+    // Una salida nueva copia la placa del oficio, con su dueño; al borrarla, no queda frenando.
+    r.tomarPlaca("principal", {});
+    CHECK(r.salidaTapada().empty(), "sin placa de un oficio, la salida nueva nace destapada");
+    r.tomarPlaca("principal", {"sesion", "Reservada", true, true});
+    CHECK(r.salidaTapada() == "principal", "con ella puesta, hay de dónde copiarla");
+    r.tomarPlaca("nueva", r.duenoDePlaca(r.salidaTapada()));
+    CHECK(r.placaTomada("nueva", "") == "Reservada" && r.placaTomada("nueva", "sesion").empty(), "la nueva es del mismo dueño");
+    r.tomarPlaca("principal", {});
+    CHECK(!r.noGraba(true).empty(), "mientras la nueva siga tapada, no se graba");
+    r.tomarPlaca("nueva", {});
+    CHECK(r.noGraba(true).empty(), "borrada la nueva, su placa no frena a nadie");
+    r.tomarPlaca("principal", {"sesion", "Reservada", true, true});
+    CHECK(r.noGraba(true) == "Reservada", "la repetición, al arrancar o desde Ajustes, pregunta lo mismo");
+}
+
+/// La placa de espera («Ya empezamos», de nadie) tapada por un oficio y destapada: vuelve la
+/// espera con su texto y su sonido, no se apaga (antes salían la cámara y los micrófonos).
+static void loDeAbajo() {
+    using ba::app::salidas::ReglasAire;
+    struct MotorDePrueba {
+        bool puesta = false, calla = false;
+        std::string texto;
+        bool placa(bool a, const std::string& t, const std::string&, int, const std::string&, bool c) {
+            puesta = a;
+            texto = a ? t : "";
+            calla = a && c;
+            return true;
+        }
+        nlohmann::json estadoPlaca(const std::string&) const {
+            return {{"placa", puesta}, {"placa_texto", texto}, {"placa_imagen", ""}, {"placa_audio", calla}};
+        }
+        std::string lastError() const { return {}; }
+    } m;
+    ReglasAire r;
+    const ReglasAire::Dueno oficio{"oficio", "Lo tapó el oficio"};
+    using ba::app::salidas::ponerPlaca;
+    CHECK(ponerPlaca(m, r, "p", true, "Ya empezamos", "", 0, "", false, {}).empty() && m.puesta, "la espera, de nadie");
+    CHECK(ponerPlaca(m, r, "p", true, "Tapado", "", 0, "", true, oficio).empty() && m.texto == "Tapado" && m.calla,
+          "el oficio tapa encima");
+    CHECK(!ponerPlaca(m, r, "p", false, "", "", 0, "", false, {}).empty() && m.puesta, "mientras, nadie más la saca");
+    CHECK(ponerPlaca(m, r, "p", false, "", "", 0, "", true, oficio).empty(), "el oficio destapa");
+    CHECK(m.puesta && m.texto == "Ya empezamos" && !m.calla, "vuelve la espera, con su sonido");
+    CHECK(r.placaTomada("p", "").empty(), "y es de nadie otra vez: «Empezar de verdad» la saca");
+    CHECK(ponerPlaca(m, r, "p", false, "", "", 0, "", false, {}).empty() && !m.puesta, "empezar de verdad");
+    // Sin nada debajo, destapar saca la placa como siempre.
+    CHECK(ponerPlaca(m, r, "p", true, "Tapado", "", 0, "", true, oficio).empty() &&
+              ponerPlaca(m, r, "p", false, "", "", 0, "", true, oficio).empty() && !m.puesta,
+          "sin espera debajo, destapar la saca");
+    // Cambiar el texto de la propia no apila nada.
+    ponerPlaca(m, r, "p", true, "Uno", "", 0, "", true, oficio);
+    ponerPlaca(m, r, "p", true, "Dos", "", 0, "", true, oficio);
+    CHECK(ponerPlaca(m, r, "p", false, "", "", 0, "", true, oficio).empty() && !m.puesta, "cambiarle el texto no deja nada abajo");
+}
+
 int main() {
+    reglas();
+    loDeAbajo();
+    {
+        Pedidos t;
+        CHECK(!t.transmiteAlgo(), "nada pedido");
+        const auto o = t.pedir("principal", false);
+        CHECK(t.transmiteAlgo(), "la principal pedida ya cuenta, aunque el motor no haya dicho");
+        t.resultado("principal", false, o, false);
+        t.pedir("principal", true);
+        CHECK(!t.transmiteAlgo() && t.grabaAlgo(), "si no arrancó, no; y grabar no es transmitir");
+        t.ponerDestino("principal", "youtube-1");
+        CHECK(t.transmiteAlgo(), "un destino adicional también cuenta");
+        t.sacarDestino("todos");
+        CHECK(!t.transmiteAlgo(), "cortados todos, no sale nada");
+    }
     Pedidos p;
     // 1. Pedida: pendiente (cuenta como pedida: un corte ahora la retoma).
     const auto o1 = p.pedir("principal", true);
@@ -117,6 +248,11 @@ int main() {
           "un destino sale con una sola salida");
     p.sacarDestino("todos");
     CHECK(p.de("sala-2").destinos.empty(), "«todos» los saca a todos");
+    CHECK(p.cortado("destino-1") && !p.cortado("destino-2"), "lo cortó alguien; el que nunca salió, no");
+    p.ponerDestino("sala-2", "destino-1");
+    CHECK(!p.cortado("destino-1"), "volvió a salir: ya no está cortado");
+    p.rearmar();
+    CHECK(!p.cortado("destino-1"), "el rearme del motor no lo corta");
     p.olvidar("sala-2");
     CHECK(!p.de("sala-2").grabaPedida(), "una salida borrada no vuelve");
     std::printf(fallas == 0 ? "test_pedidos_salida: OK\n" : "test_pedidos_salida: %d fallas\n", fallas);

@@ -17,8 +17,18 @@
 //
 // Config/control-web.json (en la carpeta de datos del evento):
 //   {aparatos: [{id, nombre, hash, sal, perfil: ["*"] | [categorías], ip,
-//                creado_ms, ultimo_uso_ms, preferencias: {…}}],
+//                creado_ms, ultimo_uso_ms, preferencias: {…}, solo?, recibe?, vence?}],
 //    tunel: {habilitado, sal, hash_pin}}
+//
+// El teléfono de una página de operador (versiones/<id>/control/<pagina>/, el de la puerta) puede todavía
+// menos que su perfil: solo lo que su página declara en permisos.json (docs/versiones/formato.md):
+//   {"solo": {"oficio": ["ver", "llego"], "superficie_listar": true},   herramienta → sus acciones, o todas
+//    "recibe": {"oficio": ["vista.privado.charlas.*.titulo"]},          (opcional) de esa herramienta, qué le llega
+//    "campos": {"oficio": {"corregir": ["deuda"]},                      (opcional) de esa acción, qué campos de `datos` toca;
+//               "padron_cambiar": ["id", "estado", "datos.entradas"]},  de una herramienta entera, qué argumentos
+//    "dice": {"es": "Anota quién llega…", "en": "…"},                   lo que lee quien lo aprueba
+//    "vence": "evento" | "nunca"}
+// «evento»: un día sin usarlo y hay que emparejarlo de nuevo. Los de cada evento son de ese evento.
 //
 // --- Protocolo del WebSocket /ws?control=1 (JSON de texto, campo `type`) ------
 //
@@ -176,7 +186,13 @@ class ControlWeb : public QObject {
     json solicitudes() const;
     /// Un código de un uso (128 bits) con el perfil que se le propone a quien
     /// aprueba. {codigo, vence_ms, perfil} o {error}.
-    json nuevoCodigo(const json& perfil, const std::string& nombre);
+    /// `pagina`: lo de su permisos.json ({solo, dice, vence}), o null.
+    json nuevoCodigo(const json& perfil, const std::string& nombre, const json& pagina = nullptr);
+    /// Lo que declara una página de operador (`archivo`: su permisos.json), con `dice` ya en el idioma
+    /// de la ventana. null si no trae; {error} si está mal (y entonces no se empareja).
+    static json permisosDePagina(const std::filesystem::path& archivo);
+    /// De `j`, solo lo que nombran las rutas («charlas.*.titulo»; `*`, cualquiera). Con la ruta va todo lo de adentro.
+    static json soloEso(const json& j, const std::vector<std::string>& rutas);
     /// El gateway canjeó un código: queda una solicitud que una persona aprueba.
     /// "" o el error (código inválido, vencido o ya usado; demasiados aparatos).
     std::string solicitud(const std::string& solicitud, const std::string& codigo, const std::string& nombre,
@@ -219,6 +235,8 @@ class ControlWeb : public QObject {
     /// «<categoría>:ver» en el perfil deja solo las de lectura de esa categoría
     /// (`lectura`: la herramienta es de solo lectura): el perfil «solo mirar».
     static bool permite(const json& perfil, const std::string& categoria, bool lectura = false);
+    /// Lo mismo para un aparato, con lo que declaró su página. `args` null: ¿puede algo con ella?
+    static bool puede(const json& aparato, const mcp::Tool& tool, const json& args = nullptr, bool lectura = false);
     /// El sufijo del perfil «solo mirar» de una categoría («linea:ver»).
     static constexpr const char* kSoloMirar = ":ver";
     static const std::vector<Tema>& temas();
@@ -274,15 +292,26 @@ class ControlWeb : public QObject {
         std::set<std::string> temas;
         std::deque<std::int64_t> llamadas; ///< para el límite por segundo
     };
+    /// Un pedido con su número (`pedido` del teléfono): si llega otra vez (se cortó antes de la
+    /// respuesta y la persona volvió a tocar), no se hace de nuevo: se contesta lo de la primera.
+    struct Hecho {
+        std::int64_t ms = 0;
+        bool terminado = false;
+        json respuesta;                                         ///< {type: resultado, ok, datos|error}, sin id
+        std::vector<std::pair<std::string, json>> esperan;      ///< (conexión, id) que preguntaron mientras corría
+    };
+    std::map<std::string, Hecho> hechos_; ///< «aparato:pedido» → lo que pasó (5 minutos)
     struct Codigo {
         json perfil;
         std::string nombre;
         std::int64_t venceMs = 0;
+        json pagina;
     };
     struct Solicitud {
         std::string nombre, ip;
         json perfil;
         std::int64_t ms = 0;
+        json pagina;
     };
     struct Sondeo { ///< un tema que alguien mira, en una salida (clave: claveSondeo)
         std::string tema, salida;
@@ -302,7 +331,9 @@ class ControlWeb : public QObject {
     void preferencias(const std::string& cid, const json& msg);
     void mirar(const std::string& conexion, const json& msg);
     /// "" si el aparato puede mirar el tema; si no, por qué.
-    std::string motivoTema(const json& perfil, const Tema& t) const;
+    std::string motivoTema(const json& aparato, const Tema& t) const;
+    /// Saca los que vencían con el evento y hace un día que nadie usa.
+    void quitarVencidos();
     void reacomodarSondeos();
     void sondear(const std::string& clave);
     /// {type:"salida", salida, salidas} para el aparato.
@@ -312,6 +343,7 @@ class ControlWeb : public QObject {
     void auditar(const std::string& aparato, const std::string& texto) const;
 
     std::filesystem::path archivo_;
+    QTimer vencidos_;
     Ganchos g_;
     mcp::McpCore* core_ = nullptr;
     json datos_;

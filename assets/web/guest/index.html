@@ -24,6 +24,9 @@
        sessionStorage: una recarga no le hace perder el lugar).
        ================================================================ -->
 
+  <!-- Se graba o sale en vivo: a la vista desde antes de entrar y mientras dure (app.js, mirarAire). -->
+  <p id="aviso-aire" class="aviso-aire hidden" role="status"></p>
+
   <!-- 1) Entrada -->
   <section id="screen-join" class="screen">
     <div class="card">
@@ -165,6 +168,7 @@
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <script src="/comun/i18n.js"></script>
+  <script src="quien.js"></script>
   <script src="/comun/dom.js"></script>
   <script src="/comun/reloj.js"></script>
   <script src="/comun/canal.js"></script>

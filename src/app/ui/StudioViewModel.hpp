@@ -151,6 +151,7 @@ class SesionRemota;
 class Votaciones;
 class Presidencia;
 class SeguirMicrofono;
+class IMicrofonos;
 class OrdenDelDia;
 class InformesResultado;
 class Quorum;
@@ -190,6 +191,12 @@ class QrViewModel;
 class PersonasViewModel;
 class Seguidor;
 class PublicoViewModel;
+class OficioViewModel;
+class EnlaceAsamblea;
+namespace oficio {
+struct Momento;
+class Cortador;
+}
 class CarruselViewModel;
 class MediosViewModel;
 class RegistroViewModel;
@@ -304,6 +311,8 @@ class StudioViewModel : public QObject {
     Q_PROPERTY(QObject* grillas READ grillasQml CONSTANT)
     /// ¿Los videos se ven parejos? (ui/Fluidez: la app se mide sola, siempre).
     Q_PROPERTY(QObject* fluidez READ fluidezQml CONSTANT)
+    /// Los micrófonos de mesa (Bosch) para quien no sabe de equipos (asamblea/MicrofonosSala).
+    Q_PROPERTY(QObject* microfonos READ microfonosQml CONSTANT)
     /// Seguir al micrófono abierto: propone (o arma) la banca que pidió la palabra.
     Q_PROPERTY(QObject* seguirMicrofono READ seguirMicrofonoQml CONSTANT)
     /// El orden del día de la sesión y el uso de la palabra (asamblea/OrdenDelDia).
@@ -414,6 +423,10 @@ class StudioViewModel : public QObject {
     Q_PROPERTY(QObject* totems READ totems CONSTANT)
     /// Las preguntas del publico y la urna (viven en B; esto las trae).
     Q_PROPERTY(QObject* publico READ publico CONSTANT)
+    /// La herramienta central de esta versión: el torneo, el cancionero, la agenda… (ui/OficioViewModel).
+    Q_PROPERTY(QObject* oficio READ oficioQml CONSTANT)
+    /// Separa una parte de la grabación en su propio archivo (oficio/Cortador): {trabajos, ocupado, cortar()}.
+    Q_PROPERTY(QObject* cortador READ cortadorQml CONSTANT)
     /// Los archivos del operador: musica, videos, imagenes, presentaciones.
     Q_PROPERTY(QObject* medios READ medios CONSTANT)
     /// La playlist de medios (T46).
@@ -513,9 +526,13 @@ class StudioViewModel : public QObject {
     /// (LatidoAire::estado). Avisa `latidoChanged` cuando cambia (lo mira el vigía).
     QVariantMap latido() const { return latido_; }
     /// Preferencias chicas de la interfaz (anchos de paneles, lo último elegido),
-    /// en Config/interfaz.json: portable, al lado de la app, nunca en el sistema.
+    /// en Config/interfaz.json: portable, al lado de la app, nunca en el sistema. Las claves
+    /// que empiezan con «equipo.» valen para todos los eventos (Config/interfaz-equipo.json).
     Q_INVOKABLE QVariant uiValor(const QString& clave, const QVariant& porDefecto = {}) const;
     Q_INVOKABLE void uiGuardar(const QString& clave, const QVariant& valor);
+    /// Cambia la clave del enlace de la página del evento: el que se le dio a alguien para una sola
+    /// reunión deja de abrir. Hay que mandar el enlace nuevo. true si se pudo (si no, avisa por notify).
+    Q_INVOKABLE bool renovarEnlaceDelEventoUi();
     /// Cambia la política del supervisor ({espera_ui_s, matar_si_ui_trabada_sin_aire}); el
     /// error, a `notify`.
     Q_INVOKABLE void latidoPoliticaUi(const QVariantMap& cambios);
@@ -596,6 +613,8 @@ class StudioViewModel : public QObject {
     QObject* fluidezQml() const;
     Fluidez* fluidez() { return fluidez_.get(); }
     QObject* seguirMicrofonoQml() const;
+    QObject* microfonosQml() const;
+    asamblea::IMicrofonos& microfonos();
     asamblea::SeguirMicrofono& seguirMicrofono();
     QObject* ordenDelDiaQml() const;
     asamblea::OrdenDelDia& ordenDelDia();
@@ -701,6 +720,9 @@ class StudioViewModel : public QObject {
     /// null con el módulo «totems» apagado (o en una versión que no lo trae).
     TotemsViewModel* totemsVm() const;
     QObject* publico() const;
+    QObject* oficioQml() const;
+    QObject* cortadorQml() const;
+    OficioViewModel& oficio() { return *oficio_; }
     QObject* medios() const;
     QObject* carruseles() const;
     QrViewModel& qrVm() { return *qr_; }
@@ -805,6 +827,8 @@ class StudioViewModel : public QObject {
     audio::ObjetivoLoudness& objetivoLoudness();
 
    private:
+    /// La página del público, con el nombre del evento y los colores de la ventana.
+    void vestirPaginaPublico();
     /// Le manda el estado de los buses a las pantallas de tally de la sala.
     /// Se llama en cada cambio de escena y de aire: un tally que llega tarde
     /// es peor que no tenerlo, porque alguien se confia.
@@ -893,6 +917,9 @@ class StudioViewModel : public QObject {
     std::unique_ptr<sala::GuardadoEnEvento> urnaEvento_, preguntasEvento_;
     std::unique_ptr<PersonasViewModel> personas_;
     std::unique_ptr<PublicoViewModel> publico_;
+    std::unique_ptr<OficioViewModel> oficio_; ///< usa rotulador_, conference_ y evento_: va después
+    std::unique_ptr<oficio::Cortador> cortador_;
+    std::unique_ptr<EnlaceAsamblea> enlaceAsamblea_; ///< usa oficio_, evento_ y conference_: va después
     bool publicoPorWeb_ = false; ///< la cola del público se consulta porque el evento tiene página
     std::unique_ptr<MediosViewModel> medios_;
     std::unique_ptr<medios::Playlist> playlist_;
@@ -949,6 +976,8 @@ class StudioViewModel : public QObject {
     std::unique_ptr<AvisoFueraDeUi> avisoFueraDeUi_;
     /// Los conectados que se cortan al cerrar: sala + sesión remota.
     int personasConectadas() const;
+    /// La hora, el huso y lo que se está grabando, para las acciones del oficio.
+    oficio::Momento momentoDelOficio() const;
     /// Las salidas: el conmutador de escenas de cada una, el FTB y la placa, la activa
     /// (ui/SalidasViewModel). Lo que usa sus conmutadores (el respaldo de entradas) va
     /// más abajo.
@@ -983,6 +1012,8 @@ class StudioViewModel : public QObject {
     int observadorRt_ = 0;
     std::atomic<unsigned> avisosPendientes_{0};
     void refrescarAvisos();
+    std::unique_ptr<config::InterfazConfig> interfazEquipo_;  ///< Config/interfaz-equipo.json, en la raíz
+    config::InterfazConfig& interfazDe(const QString& clave) const { return clave.startsWith("equipo.") ? *interfazEquipo_ : *interfaz_; }
     std::unique_ptr<config::InterfazConfig> interfaz_;        ///< Config/interfaz.json (modelo)
     QVariantMap latido_; ///< lo último del latido (se avisa solo si cambia)
     /// Lee el latido (de otro hilo, atómico) y avisa si cambió.
@@ -998,6 +1029,11 @@ class StudioViewModel : public QObject {
     std::unique_ptr<AsistenteViewModel> asistente_;
     std::unique_ptr<InputsViewModel> inputs_;
     std::unique_ptr<ChatOverlayRenderer> chatOverlay_;
+    /// Le pasa a la votación o al sorteo abierto los mensajes nuevos; sin `contar`, solo los da por vistos.
+    void pasarChatAlOficio(bool contar);
+    bool llegoUnaAlerta() const;
+    QSet<QString> chatVisto_; ///< las `key` de collect() ya pasadas
+    bool chatPendiente_ = false;
     std::unique_ptr<FuenteQrPintor> fuenteQr_; ///< pinta las fuentes «Código QR» de las escenas
     QTimer frameTick_;
 

@@ -330,6 +330,17 @@ void Mezcla::ponerAnillos(const std::map<int, std::string>& anillos) {
     g_free(antes);
 }
 
+void Mezcla::ponerCallados(const std::set<int>& callados) {
+    std::lock_guard<std::mutex> l(mu_);
+    if (mezclador_ == nullptr || g_object_class_find_property(G_OBJECT_GET_CLASS(mezclador_), "callados") == nullptr) return;
+    std::string s;
+    for (int n : callados) s += (s.empty() ? "" : ";") + std::to_string(n);
+    gchar* antes = nullptr;
+    g_object_get(mezclador_, "callados", &antes, nullptr);
+    if (antes == nullptr || s != antes) g_object_set(mezclador_, "callados", s.c_str(), nullptr);
+    g_free(antes);
+}
+
 void Mezcla::ponerMaster(double lineal, int ms) {
     std::lock_guard<std::mutex> l(mu_);
     if (master_ == nullptr) return;

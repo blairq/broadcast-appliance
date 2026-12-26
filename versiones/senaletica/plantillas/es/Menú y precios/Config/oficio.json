@@ -1,0 +1,83 @@
+{
+ "cartelera": {
+  "listas": [
+   {
+    "id": "desayuno",
+    "titulo": "Desayuno y merienda",
+    "items": [
+     {
+      "id": "i1",
+      "nombre": "Café con leche",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i2",
+      "nombre": "Medialuna",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i3",
+      "nombre": "Tostado de jamón y queso",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i4",
+      "nombre": "Jugo de naranja",
+      "detalle": "",
+      "precio": ""
+     }
+    ],
+    "horario": {
+     "dias": [],
+     "desde": "08:00",
+     "hasta": "12:00"
+    }
+   },
+   {
+    "id": "almuerzo",
+    "titulo": "Almuerzo",
+    "items": [
+     {
+      "id": "i5",
+      "nombre": "Plato del día",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i6",
+      "nombre": "Ensalada",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i7",
+      "nombre": "Sándwich",
+      "detalle": "",
+      "precio": ""
+     },
+     {
+      "id": "i8",
+      "nombre": "Agua o gaseosa",
+      "detalle": "",
+      "precio": ""
+     }
+    ],
+    "horario": {
+     "dias": [],
+     "desde": "12:00",
+     "hasta": "16:00"
+    }
+   }
+  ],
+  "pantallas": [
+   {
+    "id": "mostrador",
+    "nombre": "Mostrador",
+    "muestra": "listas"
+   }
+  ]
+ }
+}

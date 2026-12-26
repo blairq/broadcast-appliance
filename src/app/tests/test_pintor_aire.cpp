@@ -104,6 +104,21 @@ int main(int argc, char** argv) {
         fuentes::bajaTodas();
     }
 
+    {
+        // El aviso de ajustes: con un cambio de verdad, no con el alta ni con lo mismo otra vez.
+        int avisos = 0;
+        fuentes::ponerAvisoAjustes([&](const fuentes::Instancia& antes, const fuentes::Instancia& ahora) {
+            if (antes.id == ahora.id && fuentes::de("prueba").size() == 1) ++avisos;
+        });
+        fuentes::alta("Placa", "prueba", {{"valores", {{"titulo", "uno"}}}});
+        fuentes::alta("Placa", "prueba", {{"valores", {{"titulo", "uno"}}}});
+        CHECK(avisos == 0, "el alta y repetir los mismos ajustes no avisan");
+        fuentes::alta("Placa", "prueba", {{"valores", {{"titulo", "dos"}}}});
+        CHECK(avisos == 1, "cambiar un ajuste avisa una vez");
+        fuentes::ponerAvisoAjustes(nullptr);
+        fuentes::bajaTodas();
+    }
+
     if (g_fallas == 0)
         std::printf("TODO OK\n");
     else

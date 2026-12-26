@@ -103,7 +103,7 @@ Item {
                 Layout.preferredHeight: 10
                 radius: 5
                 color: tarjeta.cc.actual !== "" && tarjeta.cc.actual === tarjeta.cc.enEscena
-                       ? Theme.accent : Qt.rgba(1, 1, 1, 0.18)
+                       ? Theme.accent : Theme.velo(0.18)
                 ToolTip.visible: ratonPunto.containsMouse
                 ToolTip.text: tarjeta.cc.actual === tarjeta.cc.enEscena
                               ? qsTr("Este carrusel está en la escena al aire")
@@ -234,8 +234,8 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 4
-                        radius: 8
-                        color: "#0b0e12"
+                        radius: Theme.redondeo(8)
+                        color: Theme.cajaDeVideo
                         // DOS MARCAS DISTINTAS, porque son dos cosas distintas:
                         // naranja = la que esta AL AIRE; borde claro = la del
                         // centro, la que pondria Enter. Con una sola no se sabe
@@ -249,7 +249,7 @@ Item {
                         readonly property bool puesta: hoja.modelData.indice === tarjeta.cc.posicion
                         border.width: puesta ? 3 : (hoja.index === tira.currentIndex ? 2 : 1)
                         border.color: puesta ? Theme.accent
-                                    : (hoja.index === tira.currentIndex ? Qt.rgba(1, 1, 1, 0.65)
+                                    : (hoja.index === tira.currentIndex ? Theme.velo(0.65)
                                                                         : Theme.glassBorder)
                         // Sin `clip`: adentro de un item ROTADO obliga a
                         // stencil, y la imagen va PreserveAspectFit, no se sale.
@@ -267,13 +267,13 @@ Item {
                             anchors { left: parent.left; bottom: parent.bottom; margins: 5 }
                             width: rot.implicitWidth + 12
                             height: 20
-                            radius: 10
-                            color: Qt.rgba(0, 0, 0, 0.66)
+                            radius: Theme.redondeo(10)
+                            color: Theme.sobreVideo(0.66)
                             Text {
                                 id: rot
                                 anchors.centerIn: parent
                                 text: (hoja.modelData.indice + 1) + " · " + hoja.modelData.titulo
-                                color: Theme.text
+                                color: Theme.textoEnVideo
                                 font.pixelSize: 10
                                 elide: Text.ElideRight
                             }
@@ -369,8 +369,8 @@ Item {
         // que se vino a mirar aca.
         width: Math.min(320, Math.max(200, tarjeta.width * 0.2))
         height: Math.round(width * 9 / 16) + rotulo.height
-        radius: 8
-        color: "#000000"
+        radius: Theme.redondeo(8)
+        color: Theme.cajaDeVideo
         border.color: Theme.glassBorder
         z: 50
 
@@ -386,8 +386,8 @@ Item {
             height: 20
             Rectangle {
                 anchors.fill: parent
-                color: Qt.rgba(0, 0, 0, 0.75)
-                radius: 8
+                color: Theme.sobreVideo(0.75)
+                radius: Theme.redondeo(8)
             }
             Row {
                 anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
@@ -402,7 +402,7 @@ Item {
                 }
                 Text {
                     text: (Studio.aire.streaming ? qsTr("AL AIRE · %1") : qsTr("PROGRAMA · %1")).arg(Studio.currentScene || "—")
-                    color: Theme.text
+                    color: Theme.textoEnVideo
                     font { family: Theme.font; pixelSize: 10; weight: Font.DemiBold }
                 }
             }

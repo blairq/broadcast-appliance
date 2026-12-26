@@ -4,20 +4,30 @@
 #include "ui/WebEventoViewModel.hpp"
 #include "ui/ConferenceClient.hpp"
 
+#include <algorithm>
+#include <utility>
+
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPointer>
+#include <QRandomGenerator>
 #include <QTimeZone>
+#include <QUrl>
 
 #include "ajustes/Ajustes.hpp"
 #include "arranque/RuntimeAire.hpp"
 #include "evento/Documentos.hpp"
 #include "evento/EventoWeb.hpp"
+#include "evento/ExportarWeb.hpp"
+#include "evento/ImagenWeb.hpp"
+#include "evento/PaginaPropia.hpp"
+#include "evento/TemaEvento.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "sala/ControlSala.hpp"
+#include "tema/TemaWeb.hpp"
 #include "ui/ConferenceViewModel.hpp"
 #include "ui/CorridaViewModel.hpp"
 #include "ui/EventoAbierto.hpp"
@@ -48,6 +58,8 @@ WebEventoViewModel::WebEventoViewModel(EventoAbierto& abierto, CorridaViewModel&
         publicarWeb();
     });
     connect(&corrida_, &CorridaViewModel::correChanged, this, &WebEventoViewModel::publicarWeb);
+    // Lo que queda de cupo (y la asistencia) salen del padrón. Sin cambios en lo que se ve no se reenvía.
+    connect(&padron_, &PadronViewModel::padronChanged, this, &WebEventoViewModel::publicarWeb);
     // Una sala que arrancó de nuevo (otro «epoch») no sabe lo del evento: se le vuelve a dar.
     if (sala_ != nullptr) sala_->client().registrarRepublicador("evento-web", this, [this]() { salaReiniciada(); });
     leerSitio();
@@ -79,22 +91,34 @@ void WebEventoViewModel::leerSitio() {
         std::error_code ec;
         const bool hay = std::filesystem::exists(d / "portada.html", ec);
         json paginas = json::array();
-        paginas.push_back({{"pagina", "portada.html"}, {"nombre", QCoreApplication::translate("EventoViewModel", "Portada (antes de empezar)").toStdString()}, {"existe", hay}});
-        for (std::size_t i = 0; i < e.bloques.size(); ++i) {
+        const bool propia = evento::hayPaginaPropia(); // una sola página para todo el evento
+        paginas.push_back({{"pagina", "portada.html"},
+                           {"nombre", (propia ? QCoreApplication::translate("EventoViewModel", "La página del evento")
+                                              : QCoreApplication::translate("EventoViewModel", "Portada (antes de empezar)")).toStdString()},
+                           {"existe", hay}});
+        for (std::size_t i = 0; !propia && i < e.bloques.size(); ++i) {
             const std::string p = evento::paginaDeBloque(e.bloques[i], i);
             paginas.push_back({{"pagina", p}, {"nombre", e.bloques[i].nombre}, {"existe", std::filesystem::exists(d / p, ec)}});
         }
-        paginas.push_back({{"pagina", "cierre.html"},
-                           {"nombre", QCoreApplication::translate("EventoViewModel", "Cierre (al terminar)").toStdString()},
-                           {"existe", std::filesystem::exists(d / "cierre.html", ec)}});
-        const json sitio = evento::SitioWeb::leer(d, e).aJson();
+        if (!propia)
+            paginas.push_back({{"pagina", "cierre.html"},
+                               {"nombre", QCoreApplication::translate("EventoViewModel", "Cierre (al terminar)").toStdString()},
+                               {"existe", std::filesystem::exists(d / "cierre.html", ec)}});
+        json sitio = evento::SitioWeb::leer(d, e).aJson();
+        sitio["info"] = evento::leerFicha(d.parent_path());
+        // Una página que pide la clave para el nombre o el oficio entero no se guarda en una carpeta (evento/ExportarWeb).
+        const json conClave = evento::reglasPropias().value("con_clave", json::array());
+        const bool exportable = !sitio.value("privada", false) &&
+                                std::none_of(conClave.begin(), conClave.end(), [](const json& x) { return x == "nombre" || x == "oficio"; });
         QMetaObject::invokeMethod(
             yo,
-            [yo, gen, hay, paginas, sitio, dir]() {
+            [yo, gen, hay, paginas, sitio, dir, exportable]() {
                 if (!yo || gen != yo->genSitio_) return;
                 const bool antes = yo->hayPortada_;
                 yo->hayPortada_ = hay;
                 yo->web_ = QVariantMap{{"hay", hay},
+                                       {"propia", evento::hayPaginaPropia()},
+                                       {"exportable", exportable},
                                        {"carpeta", dir},
                                        {"paginas", QJsonDocument::fromJson(QByteArray::fromStdString(paginas.dump())).array().toVariantList()},
                                        {"sitio", aMapa(sitio)},
@@ -136,6 +160,8 @@ void WebEventoViewModel::setWebSitio(const QVariantMap& campos) {
     if (campos.contains("barra")) s.barra = campos.value("barra").toBool();
     if (campos.contains("direccion_al_iniciar")) s.direccionAlIniciar = campos.value("direccion_al_iniciar").toBool();
     if (campos.contains("participacion")) s.participacion = campos.value("participacion").toBool();
+    if (campos.contains("inscripcion")) s.inscripcion = campos.value("inscripcion").toBool();
+    if (campos.contains("cupo")) s.cupo = std::max(0, campos.value("cupo").toInt());
     if (campos.contains("vivos")) {
         const QVariantMap v = campos.value("vivos").toMap();
         for (auto it = v.begin(); it != v.end(); ++it) {
@@ -152,7 +178,34 @@ void WebEventoViewModel::setWebSitio(const QVariantMap& campos) {
             return avisarError(QCoreApplication::translate("EventoViewModel", "El subdominio va solo con letras minúsculas y números."));
         s.subdominio = sub;
     }
+    // La ficha de la página (el lugar, los avisos, las próximas fechas…): va aparte de Web/.
+    if (campos.contains("info")) {
+        const json info = json::parse(QJsonDocument(QJsonObject::fromVariantMap(campos.value("info").toMap())).toJson().toStdString(), nullptr, false);
+        if (const std::string err = evento::cambiarFicha(dir.parent_path(), info); !err.empty()) return avisarError(err);
+    }
+    const bool cambiaPrivada = campos.contains("privada") && campos.value("privada").toBool() != s.privada;
+    if (cambiaPrivada) {
+        s.privada = campos.value("privada").toBool();
+        if (s.privada && !evento::hayPaginaPropia())
+            return avisarError(QCoreApplication::translate("EventoViewModel", "La página de este programa no se puede hacer privada."));
+        // La dirección de fábrica es el nombre del evento («bodadeanayluis»): lo contaría igual.
+        if (s.privada && s.subdominio == evento::subdominioDe(ab_.evento().nombre))
+            s.subdominio = "pagina" + QString::number(QRandomGenerator::system()->generate(), 16).rightJustified(8, '0').toStdString();
+    }
     if (!s.guardar(dir)) return avisarError(QCoreApplication::translate("EventoViewModel", "No se pudo guardar sitio.json."));
+    if (cambiaPrivada) {
+        // El nombre del evento está escrito en la portada: se rehace sin él (o con él, al sacarla).
+        const evento::ResultadoWeb r = evento::generar(ab_.evento(), dir, false);
+        const bool quedoVieja = !r.error.empty() || std::find(r.salteadas.begin(), r.salteadas.end(), "portada.html") != r.salteadas.end();
+        if (s.privada && quedoVieja) {
+            s = evento::SitioWeb::leer(dir, ab_.evento());
+            s.privada = false;
+            s.guardar(dir);
+            cambio();
+            return avisarError(!r.error.empty() ? QString::fromStdString(r.error)
+                                                : QCoreApplication::translate("EventoViewModel", "La página está cambiada a mano y puede tener el nombre escrito. Volvé a generarla y probá de nuevo."));
+        }
+    }
     cambio();
 }
 
@@ -177,6 +230,55 @@ QString WebEventoViewModel::escribirPaginaWeb(const QString& pagina, const QStri
                                  contenido.toUtf8().toStdString());
     cambio();
     return {};
+}
+
+void WebEventoViewModel::subirImagenWeb(const QString& archivo, const QString& nombre, int lado) {
+    const auto contestar = [this, nombre](const QString& queda, const QString& error) {
+        emit imagenWebLista({{"nombre", nombre}, {"archivo", queda}, {"error", error}});
+    };
+    if (!ab_.hay()) return contestar({}, QCoreApplication::translate("EventoViewModel", "No hay ningún evento abierto."));
+    const QString ruta = archivo.startsWith("file:") ? QUrl(archivo).toLocalFile() : archivo;
+    fondo_.start([this, contestar, ruta, nombre, lado, dir = carpetaWebAbs()]() {
+        const evento::ImagenWeb r = evento::guardarImagenWeb(ruta.toStdWString(), dir.toStdWString(), nombre.toStdString(),
+                                                               lado > 0 ? lado : evento::kLadoImagenWeb);
+        QMetaObject::invokeMethod(this, [contestar, r]() { contestar(QString::fromStdString(r.archivo), QString::fromStdString(r.error)); },
+                                  Qt::QueuedConnection);
+    });
+}
+
+void WebEventoViewModel::exportarWeb(const QString& destino) {
+    const auto contestar = [this](const evento::WebExportada& r) {
+        QStringList grandes;
+        for (const std::string& g : r.grandes) grandes << QString::fromStdString(g);
+        emit webExportada({{"carpeta", r.carpeta.empty() ? QString() : QDir::fromNativeSeparators(QString::fromStdWString(r.carpeta.wstring()))},
+                           {"error", QString::fromStdString(r.error)},
+                           {"reservado", r.reservado},
+                           {"sinVideo", r.sinVideo},
+                           {"bytes", static_cast<double>(r.bytes)},
+                           {"grandes", grandes}});
+    };
+    if (!ab_.hay()) {
+        evento::WebExportada r;
+        r.error = QCoreApplication::translate("EventoViewModel", "No hay ningún evento abierto.").toStdString();
+        return contestar(r);
+    }
+    const QString dir = carpetaWebAbs();
+    evento::PedidoExportar p;
+    p.destino = (destino.startsWith("file:") ? QUrl(destino).toLocalFile() : destino).toStdWString();
+    p.web = evento::carpetaPlantillas().parent_path().parent_path();
+    // Lo último que se mandó a la sala: ya sin lo oculto y con lo reservado aparte.
+    fondo_.start([this, contestar, p = std::move(p), dir, e = ab_.evento(), publicado = ultimo_]() mutable {
+        p.cuerpo = json::parse(publicado.toStdString(), nullptr, false);
+        // De otro evento (recién se abrió este) no sale nada.
+        if (!p.cuerpo.is_object() || p.cuerpo.value("dir", std::string()) != dir.toStdString()) p.cuerpo = json::object();
+        const std::filesystem::path carpeta = std::filesystem::path(dir.toStdWString()).parent_path();
+        const evento::TemaEvento tema = evento::TemaEvento::leer(carpeta);
+        if (tema.existe) p.tema = ba::tema::resolver(tema.paraPublicar(carpeta));
+        p.carpetaTema = evento::carpetaTema(carpeta);
+        p.nombre = evento::SitioWeb::leer(std::filesystem::path(dir.toStdWString()), e).subdominio;
+        const evento::WebExportada r = evento::exportarWeb(p);
+        QMetaObject::invokeMethod(this, [contestar, r]() { contestar(r); }, Qt::QueuedConnection);
+    });
 }
 
 void WebEventoViewModel::setAvisoWeb(const QString& texto, const QString& nivel) {
@@ -219,7 +321,11 @@ std::string WebEventoViewModel::subdominioAlIniciar(const std::string& carpeta) 
 void WebEventoViewModel::publicarWeb() {
     if (sala_ == nullptr) return;
     if (!ab_.hay() || !hayPortada_) {
-        publicarCuerpo(json{{"activo", false}});
+        // Sin página del evento igual se dice si se graba o se transmite: se lo avisa la entrada
+        // de los invitados a quien está por hablar (assets/web/guest, mirarAire).
+        json cuerpo{{"activo", false}};
+        if (datosSala_) cuerpo["estado"]["aire"] = datosSala_().value("aire", json(nullptr));
+        publicarCuerpo(cuerpo);
         return;
     }
     // Uno a la vez: lo que se pide mientras se arma sale cuando termina (con lo de ese momento).
@@ -255,6 +361,7 @@ void WebEventoViewModel::armarEnElFondo(const QString& dir) {
     {
         // La asistencia sale del padrón del evento (cuántos se anotaron y cuántos llegaron).
         const QVariantMap r = padron_.resumenPadron();
+        for (const evento::Asistente& a : padron_.modelo().gente()) x.publico += a.papel == evento::Papel::Publico ? 1 : 0;
         if (r.value("total").toInt() > 0)
             x.sala["asistencia"] = {{"total", r.value("total").toInt()}, {"presentes", r.value("presentes").toInt()}};
     }
@@ -282,8 +389,24 @@ void WebEventoViewModel::armarEnElFondo(const QString& dir) {
         json docsArchivos = json::object();
         for (const auto& d : docs.lista())
             if (d.value("publico", true)) docsArchivos[d.value("id", std::string())] = d.value("archivo", std::string());
+        evento::sacarSinPermiso(estado, docsArchivos);
         const std::u8string u = docs.carpeta().u8string();
+        // Lo propio de la versión: la ficha, y afuera lo que su página no tiene que mostrar.
+        estado["info"] = evento::leerFicha(std::filesystem::path(dir.toStdWString()).parent_path());
+        std::string sinReglas;
+        const json reglas = evento::reglasPropias(&sinReglas);
+        evento::Recorte corte = evento::recortar(estado, reglas, s.privada);
+        if (!sinReglas.empty()) { // sin saber qué esconder, no sale nada
+            corte.publico = json{{"estado", est}, {"pagina", "portada.html"}, {"barra", false}, {"idioma", estado["idioma"]}, {"aire", estado["aire"]}};
+            docsArchivos = json::object();
+            QMetaObject::invokeMethod(this, [this, sinReglas]() {
+                if (!std::exchange(avisoReglas_, true)) avisarError(sinReglas);
+            }, Qt::QueuedConnection);
+        }
+        estado = std::move(corte.publico);
         json cuerpo = {{"activo", true},
+                       {"reservado", corte.reservado},
+                       {"parte", corte.parte},
                        {"dir", dir.toStdString()},
                        {"docs_archivos", docsArchivos},
                        {"docs_dir", std::string(u.begin(), u.end())},

@@ -1,0 +1,58 @@
+{
+ "atajos": [
+  {
+   "tecla": "Ctrl+Shift+F1",
+   "accion": "cortar:Conducción",
+   "escena": "Conducción",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F2",
+   "accion": "cortar:Dos planos",
+   "escena": "Dos planos",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F3",
+   "accion": "cortar:Invitado remoto",
+   "escena": "Invitado remoto",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F4",
+   "accion": "cortar:Presentación",
+   "escena": "Presentación",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F5",
+   "accion": "oficio_repetir",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F6",
+   "accion": "oficio_microfono",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F7",
+   "accion": "oficio_pausa",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F8",
+   "accion": "oficio_marcar",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F9",
+   "accion": "tapar",
+   "global": true
+  },
+  {
+   "tecla": "Ctrl+Shift+F10",
+   "accion": "destapar",
+   "global": true
+  }
+ ]
+}

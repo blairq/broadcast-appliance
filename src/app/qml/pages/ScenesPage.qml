@@ -91,7 +91,7 @@ Rectangle {
                             visible: filaArbol.fila === "carpeta"
                             radius: 8
                             // Se ilumina cuando se le arrastra una escena encima.
-                            color: dropHere.containsDrag ? Qt.rgba(1, 0.42, 0.17, 0.18) : "transparent"
+                            color: dropHere.containsDrag ? Qt.alpha(Theme.accent, 0.18) : "transparent"
                             border.color: dropHere.containsDrag ? Theme.accent : "transparent"
                             DropArea {
                                 id: dropHere
@@ -136,7 +136,7 @@ Rectangle {
                             readonly property string name: filaArbol.nombre
                             readonly property bool live: filaArbol.nombre === Studio.currentScene
                             radius: 12
-                            color: name === page.editScene ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.04)
+                            color: name === page.editScene ? Theme.velo(0.12) : Theme.velo(0.04)
                             border.color: live ? Theme.accent : "transparent"
                             RowLayout {
                                 anchors { fill: parent; leftMargin: 12; rightMargin: 8 }
@@ -339,8 +339,8 @@ Rectangle {
                             z: name === page.selected ? 10 : 1
                             Rectangle {
                                 anchors.fill: parent
-                                color: name === page.selected ? Qt.rgba(1, 0.42, 0.17, 0.12) : "transparent"
-                                border.color: name === page.selected ? Theme.accent : Qt.rgba(1, 1, 1, 0.35)
+                                color: name === page.selected ? Qt.alpha(Theme.accent, 0.12) : "transparent"
+                                border.color: name === page.selected ? Theme.accent : Theme.velo(0.35)
                                 border.width: name === page.selected ? 2 : 1
                             }
                             Text { anchors { left: parent.left; top: parent.top; margins: 4 }
@@ -407,7 +407,7 @@ Rectangle {
                             width: ListView.view.width
                             height: 40
                             radius: 10
-                            color: name === page.selected ? Qt.rgba(1, 0.42, 0.17, 0.25) : Qt.rgba(1, 1, 1, 0.05)
+                            color: name === page.selected ? Qt.alpha(Theme.accent, 0.25) : Theme.velo(0.05)
                             RowLayout {
                                 anchors { fill: parent; leftMargin: 10; rightMargin: 4 }
                                 spacing: 2
@@ -597,7 +597,7 @@ Rectangle {
                             visible: page.selected !== ""
                             fuente: page.selected
                         }
-                        Rectangle { visible: page.selected !== ""; Layout.fillWidth: true; height: 1; color: Qt.rgba(1, 1, 1, 0.08) }
+                        Rectangle { visible: page.selected !== ""; Layout.fillWidth: true; height: 1; color: Theme.velo(0.08) }
                         // Una «Grilla de personas»: quién está en ella ahora (y fijar, sacar, mover).
                         Text {
                             visible: grillaAhora.visible
@@ -610,7 +610,7 @@ Rectangle {
                             visible: page.selected !== "" && hay
                             fuente: page.selected
                         }
-                        Rectangle { visible: grillaAhora.visible; Layout.fillWidth: true; height: 1; color: Qt.rgba(1, 1, 1, 0.08) }
+                        Rectangle { visible: grillaAhora.visible; Layout.fillWidth: true; height: 1; color: Theme.velo(0.08) }
                         Repeater {
                             model: Studio.properties
                             delegate: CampoFormulario {

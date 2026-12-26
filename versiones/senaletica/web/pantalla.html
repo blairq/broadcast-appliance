@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es" data-ev="publico">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title data-i18n="Pantalla">Pantalla</title>
+  <!--
+    Lo que muestra cada televisor: /evento/_/propio/pantalla.html?p=<id de la pantalla>. Queda abierta para
+    siempre. Lee /api/v1/evento, guarda lo último en el aparato y sigue con eso si se corta la red.
+    Las horas (desayuno, almuerzo, un precio programado) las cumple esta página con su reloj.
+    Con «voz» prendido en esa tele además dice el turno, si el televisor sabe hablar.
+    Con &prueba=1 es una copia para mirarla: no suena ni cuenta como la tele. El #k= del final lo pone el programa.
+  -->
+  <link rel="stylesheet" href="tema.css" />
+  <link rel="stylesheet" href="pantalla.css" />
+  <script src="/comun/i18n.js" defer></script>
+  <script src="/comun/tema.js" defer></script>
+  <script src="/comun/canal.js" defer></script>
+  <script src="cartelera.js" defer></script>
+  <script src="pantalla.js" defer></script>
+</head>
+<body>
+  <p id="franja" hidden aria-live="assertive"></p>
+  <main id="hoja" aria-live="polite"></main>
+  <div id="vivo"></div>
+  <footer id="pie"><img data-tema-logo alt="" hidden /><span id="aviso"></span><span id="hora"></span></footer>
+  <span id="corte" hidden></span>
+  <button id="sonido" type="button" hidden data-i18n="Tocá OK para que suenen los turnos">Tocá OK para que suenen los turnos</button>
+</body>
+</html>

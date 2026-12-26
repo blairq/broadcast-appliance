@@ -118,7 +118,7 @@ class PantallasViewModel : public QObject {
     int mostrando() const;
 
     /// Busca en la red. Las que aparezcan se suman a las que ya había.
-    Q_INVOKABLE void buscar();
+    Q_INVOKABLE void buscar(bool avisar = true);
     /// Agrega una a mano (cuando el mDNS no llega, que pasa entre VLANs).
     /// Devuelve el error, o vacío.
     Q_INVOKABLE void agregar(const QString& nombre, const QString& host, int puerto);
@@ -173,7 +173,7 @@ class PantallasViewModel : public QObject {
                        const QStringList& fuentesArmadas, bool transmitiendo, bool grabando);
 
     // --- El canal de control --------------------------------------------------
-    /// Las superficies web vivas: [{id, tipo, que, ip, desdeSeg}]. No es lo
+    /// Las superficies web vivas: [{id, tipo, que, ip, desdeSeg, numero}]. No es lo
     /// mismo que `pantallas`: esto es lo que está MOSTRÁNDOSE de verdad, dicho
     /// por la propia página. Una pantalla puede figurar «mostrando» y no tener
     /// ninguna superficie viva: eso significa que no cargó.
@@ -184,6 +184,8 @@ class PantallasViewModel : public QObject {
     void pedirSuperficies(std::function<void(QVariantList)> luego);
     Q_PROPERTY(QVariantList superficies READ superficies NOTIFY superficiesCambio)
     QVariantList superficies() const;
+    /// Las cuatro cifras que muestra una pantalla que espera (/pantalla/), para saber cuál es.
+    static QString numeroDe(const QString& id);
     /// Le cambia a una superficie lo que muestra SIN volver a castearla.
     /// `a` vacío = a todas las de `tipo` (o a todas, si también está vacío).
     Q_INVOKABLE void empujar(const QString& a, const QString& tipo, const QString& url);

@@ -1,0 +1,99 @@
+{
+  "nombre": "Recess",
+  "categoria": "Assembly",
+  "descripcion": "The card for a break in the session, with the time it resumes. Full screen, stays on.",
+  "ancho": 1920,
+  "alto": 1080,
+  "parametros": [
+    {
+      "clave": "titulo",
+      "titulo": "Title",
+      "tipo": "texto",
+      "porDefecto": "RECESS",
+      "ayuda": "The large text."
+    },
+    {
+      "clave": "detalle",
+      "titulo": "Detail",
+      "tipo": "texto",
+      "porDefecto": "The session will resume shortly",
+      "ayuda": "For example “We resume at 4:30 pm”."
+    },
+    {
+      "clave": "acento",
+      "titulo": "Accent color",
+      "tipo": "color",
+      "porDefecto": "#1f6fb2",
+      "ayuda": "The color of the body or the party."
+    },
+    {
+      "clave": "salidaEn",
+      "titulo": "When it leaves",
+      "tipo": "ms",
+      "porDefecto": 0,
+      "minimo": 0,
+      "maximo": 60000,
+      "ayuda": "Milliseconds since it appeared. 0 = stays until taken off."
+    }
+  ],
+  "declarativo": {
+    "ancho": 1920,
+    "alto": 1080,
+    "entrada": {
+      "efecto": "aparece",
+      "duracion": 700
+    },
+    "salida": {
+      "efecto": "desaparece",
+      "duracion": 500
+    },
+    "capas": [
+      {
+        "tipo": "panel",
+        "izquierda": 0,
+        "arriba": 0,
+        "ancho": 1920,
+        "alto": 1080,
+        "color": "#0b0e12",
+        "opacidad": 0.96
+      },
+      {
+        "tipo": "barra",
+        "izquierda": 810,
+        "arriba": 440,
+        "ancho": 300,
+        "alto": 6,
+        "color": "{acento}"
+      },
+      {
+        "tipo": "texto",
+        "id": "titulo",
+        "valor": "{titulo}",
+        "tamano": 90,
+        "peso": "negrita",
+        "izquierda": 520,
+        "arriba": 470
+      },
+      {
+        "tipo": "texto",
+        "id": "detalle",
+        "valor": "{detalle}",
+        "tamano": 38,
+        "peso": "liviana",
+        "color": "#9aa4b2",
+        "izquierda": 524,
+        "arriba": 600,
+        "ancho": 900,
+        "aparece": 400
+      }
+    ]
+  },
+  "acciones": [
+    {
+      "icono": "⏸",
+      "titulo": "Back in 15",
+      "prompt": "Put the recess card on air with “We resume at HH:MM” (now plus 15 minutes, use {hora})."
+    }
+  ],
+  "seVa": "al-avanzar"
+}
