@@ -14,7 +14,10 @@ uno), y en el lugar de un invitado que tardaba se veía un instante la placa «s
    programa ni en el preview). Si la entrada venía de la placa, sigue esperando hasta que
    vence el último cuadro de la placa que salió al aire.
 3. **Corta con la transición** apenas están todas: la mezcla, el empuje y la cortina arrancan
-   recién con todo listo.
+   recién con todo listo. «Listo» es que el primer cuadro de cada capa llegó **y ya le toca**:
+   el mezclador compone atrasado (la latencia del estudio), y un cuadro recién llegado es para
+   dentro de uno o dos. El corte lo hace el mezclador entre dos cuadros, en el primero que
+   puede mostrar la nueva; hasta ese cuadro se ve la anterior, sin ninguno negro en el medio.
 4. **El audio sigue a la imagen**: mientras la escena se arma, suena la anterior; el audio de
    la nueva entra en el mismo tic en que corta la imagen (o arranca su mezcla), con el fundido
    de la transición.
@@ -39,4 +42,5 @@ cayó no frena el programa.
   ([CONFERENCIA.md](CONFERENCIA.md), «Lo que cuesta decodificar»).
 - Pruebas: `test_composicion` (un take con capas que llegan tarde, tic por tic, nunca muestra
   la escena a medio armar ni la placa en lugar de la señal; una capa oculta que no llega; el
-  micrófono) y `test_motor_salidas` (el audio no se adelanta a la imagen).
+  micrófono), `test_motor_salidas` (el audio no se adelanta a la imagen) y `test_motor_cortes`
+  (ni un cuadro negro al cortar o mezclar, en la vista y en la grabación, con una y dos salidas).

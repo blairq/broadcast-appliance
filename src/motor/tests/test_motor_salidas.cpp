@@ -328,10 +328,8 @@ int main() {
     CHECK(m.ponerPistas("tono", {1}).empty(), "el tono solo al programa otra vez");
 
     // EL PREVIEW DESCANSA. Nadie lo mira: no hay composición. El take, con él descansando y con
-    // él despierto, tarda lo mismo y nunca muestra otra cosa que la que sale o la que entra…
-    // salvo un cuadro NEGRO que sale en cerca de dos de cada tres cortes de este test, dormido o
-    // despierto. Es de antes: en 0e17e479, 33 de 48 cortes, en la vista y también en la grabación
-    // (2026-12-22). Está sin arreglar: se cuenta y se imprime. Por eso el ajuste viene apagado.
+    // él despierto, tarda lo mismo y nunca muestra otra cosa que la que sale o la que entra.
+    // (Este test destapó el cuadro negro de los cortes: ver Composicion::Corte y test_motor_cortes.)
     {
         ba::ajustes::poner("video.previewDescansa", true);
         const auto descansa = [&m]() { return m.estado()["salidas"]["principal"]["video"]["preview"].value("descansa", false); };
@@ -381,6 +379,7 @@ int main() {
         std::printf("take con el preview descansando: %d y %d ms (%d ajenos, %d negros); despierto: %d y %d ms (%d, %d)\n", d1, d2, malosDormido,
                     negrosDormido, v1, v2, malosDespierto, negrosDespierto);
         CHECK(d1 >= 0 && d2 >= 0 && v1 >= 0 && v2 >= 0, "los cuatro takes salieron");
+        CHECK(negrosDormido == 0 && negrosDespierto == 0, "ningún cuadro negro en los cortes");
         CHECK(malosDormido == 0 && malosDespierto == 0, "ningún cuadro que no sea la que sale o la que entra");
         // El segundo de cada par: el primero arma la rama y varía de 100 a 950 ms en los dos modos.
         CHECK(d2 <= v2 + 100, "el take no tarda más con el preview descansando");
