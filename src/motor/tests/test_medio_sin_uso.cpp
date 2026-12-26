@@ -112,8 +112,14 @@ int main() {
                 }
                 return medio.estado();
             };
-            const json antes = correr(4000);
-            std::printf("%s, 4 s sin uso: %d cuadros, %d bloques, %s\n", bucle ? "con repetición" : "sin repetición",
+            // Lo que tarda en abrirse no es lo que se prueba: el primero carga los plugins, y bajo Wine en
+            // el CI eso solo pasa los 4 s. El que no arranca nunca (la falla de arriba) agota la espera.
+            for (int i = 0; i < 30; ++i) {
+                const json e = correr(500);
+                if (e.value("cuadros", 0) > 0 && e.value("bloques_audio", 0) > 0) break;
+            }
+            const json antes = correr(3500);
+            std::printf("%s, 3,5 s sin uso: %d cuadros, %d bloques, %s\n", bucle ? "con repetición" : "sin repetición",
                         antes.value("cuadros", 0), antes.value("bloques_audio", 0), antes.value("medio", "").c_str());
             revisar(antes.value("cuadros", 0) > 0 && antes.value("bloques_audio", 0) > 0, "sin uso, el archivo arranca");
             revisar(antes.value("medio", "") == "playing", "y va a su ritmo: no terminó antes de hora");

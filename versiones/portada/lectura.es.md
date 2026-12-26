@@ -47,6 +47,6 @@ Están en beta: ensayá con tus equipos antes de algo importante.
 
 ## ¿Necesitás el estudio completo?
 
-Las diez versiones usan el motor de **[Broadcast Appliance](https://github.com/blairq/broadcast-appliance)**, el estudio
+Las diez versiones usan el motor de **[Broadcast Appliance](https://github.com/broadcast-appliance/broadcast-appliance)**, el estudio
 completo, con todas las herramientas en el mismo programa. Ahí está el código de todas, y ahí se avisan los problemas y se
 colabora.

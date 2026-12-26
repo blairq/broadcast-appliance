@@ -15,7 +15,7 @@ acá: lo que se cambia a mano en el derivado se pisa en la próxima vuelta.
   … maestros iglesias                                          # solo esos
 
 Los repositorios tienen que existir en GitHub. --subir y --compilar usan `git` y `gh` con la cuenta
-de quien lo corre. Publicar un release sigue siendo a mano (Actions → Build → «publicar»).
+de quien lo corre. Ningún repositorio compila ni publica solo: es a mano (Actions → Build) o con --compilar, que no publica.
 """
 
 import argparse
@@ -27,7 +27,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
@@ -177,13 +176,11 @@ def portada(carpeta: pathlib.Path) -> None:
         (perfil / archivo).write_text(fichas(t, idioma, f"{crudo}/art/icons"), encoding="utf-8")
 
 
-def workflow(v: dict, ci: str) -> str:
-    """El de la plantilla, llamando al CI de la base en `ci` y a una hora propia (no todos juntos)."""
+def workflow(ci: str) -> str:
+    """El de la plantilla, llamando al compilar.yml de la base en `ci`."""
     t = (PLANTILLA / WORKFLOW).read_text(encoding="utf-8")
-    n = zlib.crc32(v["id"].encode())
-    t, a = re.subn(r'cron: "[^"]*"', f'cron: "{n % 60} {4 + n // 60 % 6} * * *"', t)
-    t, b = re.subn(r"(ci\.yml@)\S+", rf"\g<1>{ci}", t)
-    if a != 1 or b != 1:
+    t, n = re.subn(r"(compilar\.yml@)\S+", rf"\g<1>{ci}", t)
+    if n != 1:
         raise SystemExit(f"{WORKFLOW} de la plantilla cambió de forma: revisá tools/derivados.py")
     return t
 
@@ -194,7 +191,7 @@ def armar(v: dict, carpeta: pathlib.Path, base: str = "", ci: str = "") -> None:
     fijada = base or (anterior.read_text(encoding="utf-8").strip() if anterior.is_file() else "master")
     viejo = carpeta / WORKFLOW
     if not ci:
-        m = re.search(r"ci\.yml@(\S+)", viejo.read_text(encoding="utf-8")) if viejo.is_file() else None
+        m = re.search(r"compilar\.yml@(\S+)", viejo.read_text(encoding="utf-8")) if viejo.is_file() else None
         ci = m.group(1) if m else "master"
     # Las imágenes del README no están en este repositorio: si no se hicieron ahora, siguen las que había.
     arte = VERSIONES / v["id"] / "docs/art"
@@ -219,7 +216,7 @@ def _escribir(v: dict, carpeta: pathlib.Path, fijada: str, ci: str, arte: pathli
     (carpeta / "BASE").write_text(fijada + "\n", encoding="utf-8")
     viejo = carpeta / WORKFLOW
     viejo.parent.mkdir(parents=True, exist_ok=True)
-    viejo.write_text(workflow(v, ci), encoding="utf-8")
+    viejo.write_text(workflow(ci), encoding="utf-8")
 
 
 def _correr(*orden: str, en: pathlib.Path | None = None) -> str:
@@ -268,7 +265,7 @@ def main() -> int:
     p.add_argument("--destino", type=pathlib.Path, help="la carpeta donde quedan, una por versión")
     p.add_argument("--portada", type=pathlib.Path, help="la carpeta del repositorio .github: escribe ahí la página de la organización y termina")
     p.add_argument("--base", default="", help="tag, commit o rama con la que se compilan (sin esto, la que tenían)")
-    p.add_argument("--ci", default="", help="de qué tag, commit o rama se usa ci.yml (sin esto, el que tenían; nuevo: master)")
+    p.add_argument("--ci", default="", help="de qué tag, commit o rama se usa compilar.yml (sin esto, el que tenían; nuevo: master)")
     p.add_argument("--subir", action="store_true")
     p.add_argument("--compilar", action="store_true")
     p.add_argument("--mensaje", default="", help="el del commit")

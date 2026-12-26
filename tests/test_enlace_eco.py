@@ -85,17 +85,17 @@ def test_solo_contesta_a_su_red():
 
 def test_subida_cuenta_y_jitter(eco):
     prueba = 4242
-    t0 = time.monotonic_ns() // 1000
     for i in range(200):
-        # Tránsito parejo: la hora de envío avanza igual que la llegada (jitter ≈ 0).
-        eco.send(MAGIA + struct.pack("!BIIQ", 5, prueba, i, t0 + i * 1000) + b"\0" * 1179)
+        # Tránsito parejo: cada paquete lleva la hora en que sale (jitter ≈ 0). La de verdad y no una
+        # cada 1 ms justo: en una máquina cargada el sleep dura varios, y eso contaba como jitter.
+        eco.send(MAGIA + struct.pack("!BIIQ", 5, prueba, i, time.monotonic_ns() // 1000) + b"\0" * 1179)
         time.sleep(0.001)
     time.sleep(0.2)
     r = _pedir(eco, MAGIA + struct.pack("!BI", 6, prueba), 7)
     (p, recibidos, enviados, seq_max, jitter, desordenados, bytes_, primero, ultimo) = struct.unpack_from("!IIIIIIQQQ", r, 5)
     assert p == prueba and recibidos == 200 and seq_max == 199 and desordenados == 0
     assert bytes_ == 200 * 1200 and ultimo > primero and enviados == 0
-    assert jitter < 5000  # µs: con sleep de 1 ms el tránsito varía poco
+    assert jitter < 5000  # µs: por loopback el tránsito varía poco
 
 
 def test_bajada_a_ritmo(eco):

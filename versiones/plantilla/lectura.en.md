@@ -42,14 +42,14 @@ With both repositories side by side, on a Mac:
 
 ```bash
 git clone https://github.com/{{repositorio}}.git
-git clone https://github.com/blairq/broadcast-appliance.git
+git clone https://github.com/broadcast-appliance/broadcast-appliance.git
 cd broadcast-appliance
 git checkout "$(cat ../{{carpeta}}/BASE)"
 make deps
 make app VERSION_ARCHIVO=../{{carpeta}}/version.json BUILD_DIR=build/{{carpeta}}
 ```
 
-The [build guide](https://github.com/blairq/broadcast-appliance/blob/master/docs/en/building.md) lists the tools you
+The [build guide](https://github.com/broadcast-appliance/broadcast-appliance/blob/master/docs/en/building.md) lists the tools you
 need first and the steps for Windows.
 
 </details>
@@ -63,12 +63,12 @@ need first and the steps for Windows.
 
 ## The family
 
-{{corto}} is one of the ten editions of [Broadcast Appliance](https://github.com/blairq/broadcast-appliance), a free
+{{corto}} is one of the ten editions of [Broadcast Appliance](https://github.com/broadcast-appliance/broadcast-appliance), a free
 live production studio. They all run on the same engine, and each one shows only what its job needs.
 
 {{familia}}
 This repository holds the settings of the edition and is generated from the
-[main repository](https://github.com/blairq/broadcast-appliance): the code is there, and so is the place to report
+[main repository](https://github.com/broadcast-appliance/broadcast-appliance): the code is there, and so is the place to report
 problems or contribute.
 
 <p align="center">

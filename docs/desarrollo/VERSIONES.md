@@ -193,11 +193,15 @@ sin captura de pantalla: `BA_CARTEL_PNG=archivo.png`.
 |---|---|
 | `version.json`, `interfaz/` | lo de arriba |
 | `BASE` | una línea: el tag, el commit o la rama de la base con la que se compila |
-| `.github/workflows/build.yml` | llama al CI de la base (`ci.yml`, `workflow_call`): los mismos pasos, sobre la base, con este `version.json` |
+| `.github/workflows/build.yml` | llama a `compilar.yml` de la base (`workflow_call`): arma el `.zip` de Windows y el `.dmg` de Mac con este `version.json` |
 
-El workflow corre todos los días. Si la base publicó una versión nueva, compila y prueba con ella y,
-**solo si todo pasa**, la anota en `BASE`. Si falla, la versión sigue con la de antes. Publicar es
-siempre a mano (Actions → Build → Run workflow → «publicar»).
+**Nada corre solo.** Se compila a mano: Actions → Build → Run workflow, y ahí se elige Windows, Mac o los dos y
+si se arma el release (`no`, `draft` o `publish`). Sin release, los archivos quedan 7 días en la página de la
+corrida. La completa tiene el mismo botón en este repositorio (Actions → Compilar y publicar). Un tag que ya tiene
+release no se pisa: la corrida se frena antes de compilar.
+
+Para pasar una versión a una base nueva se cambia `BASE` (o `--base`, abajo). En la casilla «base» del botón se
+puede probar otra sin cambiarla.
 
 Los de la tabla los arma y los pone al día `tools/derivados.py` a partir de `versiones/<id>/`, todos
 juntos. La carpeta de la base manda: lo que se edite en el derivado se pisa, salvo `BASE`.
@@ -208,8 +212,7 @@ tools/derivados.py --destino ../derivados --subir              # cambió version
 tools/derivados.py --destino ../derivados --base v2.3.0 --ci v2.3.0 --subir --compilar
 ```
 
-Un cambio en el código de la base no necesita nada de esto: cada repositorio lo toma solo con el
-próximo release.
+Un cambio en el código de la base llega a cada repositorio cuando se le cambia `BASE`.
 
 La base es pública, así que no hacen falta claves entre repositorios.
 **Lo que no sea libre no va en estos repositorios ni en el paquete**: son públicos y GPL-3.0.

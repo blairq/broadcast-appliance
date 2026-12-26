@@ -192,7 +192,7 @@ def test_el_repositorio_se_arma_y_conserva_la_base(ident, tmp_path):
     assert (d / "BASE").read_text(encoding="utf-8") == "v9.9.9\n"
     assert json.loads((d / "version.json").read_text(encoding="utf-8")) == v
     flujo = (d / derivados.WORKFLOW).read_text(encoding="utf-8")
-    assert "ci.yml@abc123" in flujo
+    assert "compilar.yml@abc123" in flujo
     assert (d / "LICENSE").is_file() and not list(d.glob("lectura.*"))
     for archivo in derivados.IDIOMAS.values():
         texto = (d / archivo).read_text(encoding="utf-8")
@@ -241,9 +241,12 @@ def test_el_nombre_sale_de_version_json(ident):
         assert "Tiza Nueva" in derivados.readme({**v, "nombre": "Tiza Nueva"}, idioma)
 
 
-def test_no_compilan_todos_a_la_misma_hora():
-    horas = [re.search(r'cron: "([^"]+)"', derivados.workflow(v, "master")).group(1) for v in DERIVADOS.values()]
-    assert len(set(horas)) == len(horas)
+@pytest.mark.parametrize("carpeta", [".github/workflows", "versiones/plantilla/.github/workflows"])
+def test_nada_se_compila_ni_se_publica_solo(carpeta):
+    """Los flujos se lanzan a mano: ni por horario ni al subir código."""
+    for f in (RAIZ / carpeta).glob("*.yml"):
+        disparadores = re.search(r"^on:\n((?:[ #].*\n|\n)+)", f.read_text(encoding="utf-8"), re.M).group(1)
+        assert set(re.findall(r"^  (\w+):", disparadores, re.M)) <= {"workflow_dispatch", "workflow_call"}, f.name
 
 
 def test_una_atras_de_otra_en_la_misma_carpeta_no_se_mezclan(tmp_path):

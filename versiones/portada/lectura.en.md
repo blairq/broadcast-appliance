@@ -47,5 +47,5 @@ They are in beta: rehearse with your own equipment before anything important.
 
 ## Need the whole studio?
 
-The ten editions run on **[Broadcast Appliance](https://github.com/blairq/broadcast-appliance)**, the complete studio, with
+The ten editions run on **[Broadcast Appliance](https://github.com/broadcast-appliance/broadcast-appliance)**, the complete studio, with
 every tool in the same program. The code for all of them lives there, and that is the place to report problems or contribute.

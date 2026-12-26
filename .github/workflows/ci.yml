@@ -42,7 +42,8 @@
 # Tambien se puede compilar en una maquina propia y subir de ahi, sin gastar
 # nada: make publicar-linux / publicar-win (en Linux) y make publicar-macos
 # (en una Mac), ver tools/publicar.sh. macOS no se compila aca (los minutos de
-# Mac cuentan x10): su job completo esta en macos.yml, tambien a mano.
+# Mac cuentan x10): los instaladores de Windows y Mac, y su release, los arma compilar.yml,
+# tambien a mano, y es lo que usan las versiones derivadas.
 #
 # Licencia de Microsoft: el job de Windows baja el CRT y el Windows SDK con
 # xwin (BA_ACCEPT_MSVC_LICENSE=1), aceptando la licencia de Visual Studio
@@ -68,7 +69,7 @@ on:
   workflow_call:
     inputs:
       base:
-        description: "Contra que commit, tag o rama de blairq/broadcast-appliance compilar"
+        description: "Contra que commit, tag o rama de la base compilar"
         type: string
         required: true
       version_archivo:
@@ -135,7 +136,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          repository: ${{ inputs.base && format('{0}/broadcast-appliance', github.repository_owner) || github.repository }}
           ref: ${{ inputs.base }}
       - name: La version derivada (derivada/)
         if: inputs.base
@@ -186,7 +187,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          repository: ${{ inputs.base && format('{0}/broadcast-appliance', github.repository_owner) || github.repository }}
           ref: ${{ inputs.base }}
       - name: La version derivada (derivada/)
         if: inputs.base
@@ -345,7 +346,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          repository: ${{ inputs.base && format('{0}/broadcast-appliance', github.repository_owner) || github.repository }}
           ref: ${{ inputs.base }}
       - name: La version derivada (derivada/)
         if: inputs.base
@@ -590,7 +591,7 @@ jobs:
       # Solo por las notas (packaging/notas-release.md).
       - uses: actions/checkout@v5
         with:
-          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          repository: ${{ inputs.base && format('{0}/broadcast-appliance', github.repository_owner) || github.repository }}
           ref: ${{ inputs.base }}
       - name: La version derivada (derivada/)
         if: inputs.base
@@ -619,7 +620,7 @@ jobs:
           if [ -d derivada ]; then
             # Las suyas si las trae, y siempre de que codigo sale (la GPL lo pide).
             [ -f derivada/notas-release.md ] && cp derivada/notas-release.md notas.md
-            printf '\n\nHecho con https://github.com/blairq/broadcast-appliance/tree/%s\n' "$(git rev-parse HEAD)" >> notas.md
+            printf '\n\nHecho con https://github.com/%s/broadcast-appliance/tree/%s\n' "$GITHUB_REPOSITORY_OWNER" "$(git rev-parse HEAD)" >> notas.md
           fi
           gh release create "${tag}" dist/* \
             --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
