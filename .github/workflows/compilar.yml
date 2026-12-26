@@ -14,9 +14,10 @@
 # Las VERSIONES ESPECIALIZADAS (docs/desarrollo/VERSIONES.md) llaman a este archivo desde su
 # build.yml (workflow_call) con su version.json: se compila la base con ese archivo en derivada/.
 #
-# Las pruebas generales del programa andando se hacen en Windows (Wine y un Windows real). En la
-# Mac alcanza con que compile, pase pytest y la firma del .dmg sea valida. La revision completa
-# (Linux, sanitizers, lint) es de ci.yml.
+# Las pruebas generales del programa andando se hacen en Windows: la suite bajo Wine (solo la
+# completa: es del codigo, y una especializada no trae todos los modulos que prueba) y el .zip en
+# un Windows real. En la Mac alcanza con que compile, pase pytest y la firma del .dmg sea valida.
+# La revision completa (Linux, sanitizers, lint) es de ci.yml.
 #
 # En un repositorio privado cada corrida gasta minutos del cupo, y los de Mac cuentan mucho mas;
 # en uno publico son gratis.
@@ -214,6 +215,9 @@ jobs:
     needs: [preparar, tablero]
     runs-on: ubuntu-24.04
     timeout-minutes: 240
+    env:
+      # Sin compilar los tests donde no se corren (BA_SUFIJO= abajo: el archivo no sale «-prueba»).
+      SOLO_PROGRAMA: ${{ inputs.version_archivo && '1' || '0' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -300,7 +304,7 @@ jobs:
           key: ccache-win-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Armar el .zip (make dist-win)
-        run: make dist-win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1
+        run: make dist-win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1 BA_SUFIJO=
 
       - uses: actions/upload-artifact@v4
         with:
@@ -314,7 +318,10 @@ jobs:
 
       # Despues de subir el .zip: ya se puede bajar mientras corren.
       - name: Tests de Windows bajo Wine (make test-win)
-        run: make test-win BA_ACCEPT_MSVC_LICENSE=1
+        if: ${{ !inputs.version_archivo }}
+        # Los del motor miden tiempo real: con todos a la vez alguno falla por la carga. Los que
+        # fallaron (los demas quedan en la cache) corren una vez mas, de a uno, y ahi tienen que pasar.
+        run: make test-win BA_ACCEPT_MSVC_LICENSE=1 || TESTS_WIN_JOBS=1 make test-win BA_ACCEPT_MSVC_LICENSE=1
 
   # ==========================================================================
   # El .zip tal cual se publica, en un Windows de verdad: ve lo que Wine tapa (ver ci.yml).
@@ -374,6 +381,8 @@ jobs:
     needs: [preparar, tablero]
     runs-on: macos-26
     timeout-minutes: 240
+    env:
+      SOLO_PROGRAMA: 1
     steps:
       - uses: actions/checkout@v5
         with:
@@ -473,7 +482,7 @@ jobs:
           .venv/bin/pytest -q
 
       - name: Armar el .dmg (make dmg-macos)
-        run: make dmg-macos JOBS=$(sysctl -n hw.ncpu)
+        run: make dmg-macos JOBS=$(sysctl -n hw.ncpu) BA_SUFIJO=
 
       - name: El .dmg abre y la firma es valida
         run: |
