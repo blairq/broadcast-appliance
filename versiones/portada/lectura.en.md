@@ -1,4 +1,8 @@
 <p align="center">
+  <img alt="Broadcast Appliance logo: a camera iris with ten colored blades and a light in the middle" src="{{crudo}}/logo/logo.webp" width="140">
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="{{crudo}}/art/en/hero-dark.webp">
     <img alt="Broadcast Appliance. Ten live studios. One for each kind of gathering." src="{{crudo}}/art/en/hero-light.webp" width="100%">
@@ -32,6 +36,12 @@
 - (languages) **In English and Spanish.** The windows, the templates and the pages the public opens.
 - (hard-drive) **On your computer.** Windows and Mac with Apple Silicon. On Windows nothing gets installed: it is one folder.
 - (heart) **Free software.** Under the GPL-3.0, with the code in sight.
+
+<p align="center">
+  <img alt="An orange camera with legs, on the move" src="{{crudo}}/logo/camarita.webp" width="240">
+  &nbsp;&nbsp;
+  <img alt="A lighthouse sending out beams of five colors" src="{{crudo}}/logo/faro.webp" width="240">
+</p>
 
 They are in beta: rehearse with your own equipment before anything important.
 

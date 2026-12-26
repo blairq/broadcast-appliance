@@ -1,4 +1,8 @@
 <p align="center">
+  <img alt="Logo de Broadcast Appliance: un diafragma de cámara con diez láminas de colores y una luz en el centro" src="{{crudo}}/logo/logo.webp" width="140">
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="{{crudo}}/art/es/hero-dark.webp">
     <img alt="Broadcast Appliance. Diez estudios en vivo. Uno para cada encuentro." src="{{crudo}}/art/es/hero-light.webp" width="100%">
@@ -32,6 +36,12 @@
 - (languages) **En español y en inglés.** Las ventanas, las plantillas y las páginas que abre el público.
 - (hard-drive) **En tu computadora.** Windows y Mac con Apple Silicon. En Windows no se instala nada: es una carpeta.
 - (heart) **Software libre.** Con licencia GPL-3.0 y el código a la vista.
+
+<p align="center">
+  <img alt="Una cámara naranja con patas, caminando" src="{{crudo}}/logo/camarita.webp" width="240">
+  &nbsp;&nbsp;
+  <img alt="Un faro que manda haces de cinco colores" src="{{crudo}}/logo/faro.webp" width="240">
+</p>
 
 Están en beta: ensayá con tus equipos antes de algo importante.
 
