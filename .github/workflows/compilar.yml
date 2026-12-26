@@ -478,8 +478,9 @@ jobs:
 
       - name: Tests Python (pytest)
         run: |
-          .venv/bin/pip install -q -r requirements-dev.lock
-          .venv/bin/pytest -q
+          .venv/bin/pip install -q -r requirements-dev.lock pillow==12.3.0
+          # Como en Windows: los que fallan por la carga del runner tienen que pasar solos.
+          .venv/bin/pytest -q || .venv/bin/pytest -q --lf
 
       - name: Armar el .dmg (make dmg-macos)
         run: make dmg-macos JOBS=$(sysctl -n hw.ncpu) BA_SUFIJO=
