@@ -424,6 +424,8 @@ jobs:
         run: |
           python -m venv .venv
           make deps-macos JOBS=$(sysctl -n hw.ncpu)
+          # La configuracion lo exige y hay commits cuyo deps-macos no lo baja. Si ya esta, no hace nada.
+          tools/deps/llamacpp-lib.sh mac
 
       - name: Guardar extern/ (Mac)
         if: steps.extern-cache.outputs.cache-hit != 'true'
