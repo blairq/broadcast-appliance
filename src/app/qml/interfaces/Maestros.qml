@@ -60,6 +60,8 @@ Guiada {
         // Primero la clase y después la grabación: si la clase no arranca, no queda grabando sola.
         if (conGuion) {
             completarNotas()
+            // Lo que ya se sabe que traba el arranque se pregunta antes, sin el aviso técnico de la línea.
+            if (pasosIncompletos().length > 0) { trasEmpezar(grabar); return }
             corridaVm.go()
             Qt.callLater(trasEmpezar, grabar)
             return
@@ -79,11 +81,20 @@ Guiada {
         }))
         if (cambio) vm.guardar()
     }
+    /// Los pasos del plan a los que les falta algo (lo que el guion toma como problema grave): [«tema: qué falta»].
+    function pasosIncompletos() {
+        const l = []
+        Array.from(Studio.evento.guionVm.guion.bloques || []).forEach(b => Array.from(b.cues || []).forEach(c => {
+            if (String(c.falta || "") !== "") l.push(String(b.nombre || "").replace(/[‹›]/g, "") + ": " + c.falta)
+        }))
+        return l
+    }
     /// La clase no arrancó (al plan le falta algo que no es una nota): se dice en palabras del aula, sin grabar.
     function trasEmpezar(grabar) {
         if (corridaVm.estado === "corriendo" || corridaVm.estado === "pausado") { grabarAlEmpezarLaClase(grabar); return }
         confirm({ title: qsTr("La clase no empezó"),
-                  text: qsTr("A un paso del plan le falta algo. Revisá los temas en «Preparar», o empezá igual."),
+                  text: qsTr("A un paso del plan le falta algo. Revisá los temas en «Preparar», o empezá igual.")
+                        + (pasosIncompletos().length > 0 ? "\n" + pasosIncompletos().join("\n") : ""),
                   accept: qsTr("Empezar igual"), reject: qsTr("Revisar"), peligro: false,
                   action: () => { corridaVm.arrancarUi(true); Qt.callLater(() => { if (enMarcha) grabarAlEmpezarLaClase(grabar) }) } })
     }

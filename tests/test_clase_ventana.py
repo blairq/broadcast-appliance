@@ -188,3 +188,15 @@ def test_si_la_clase_no_arranca_no_queda_grabando(repo_root):
     tras = funcion(v, "trasEmpezar")
     assert tras.index('corridaVm.estado === "corriendo"') < tras.index("grabarAlEmpezarLaClase") and "arrancarUi(true)" in tras
     assert "toggleRecording" in funcion(v, "grabarAlEmpezarLaClase")
+    # Lo que ya se sabe que no arranca se pregunta sin llamar a la línea (y sin su aviso técnico).
+    assert arrancar.index("pasosIncompletos().length > 0") < arrancar.index("corridaVm.go()")
+    # «La clase empezó sin grabar» solo sale de grabarAlEmpezarLaClase, que corre con la clase ya en marcha.
+    assert v.count('"La clase empezó sin grabar."') == 1 and "La clase empezó sin grabar" in funcion(v, "grabarAlEmpezarLaClase")
+
+
+def test_volver_a_ponerlo_pasa_por_sumar(repo_root):
+    """«Volver a ponerlo» agrega el tema por `sumar`, el mismo camino que «Sumar a los temas»: su nota lleva el título."""
+    temas = (repo_root / QML / "trabajo/ClaseTemas.qml").read_text(encoding="utf-8")
+    boton = re.search(r'qsTr\("Volver a ponerlo"\); onClicked: \{([^}]*)\}', temas)[1]
+    assert "raiz.sumar(" in boton and "agregarCue" not in boton
+    assert temas.count("agregarCue(") == 2 and temas.count("texto:") >= 2
