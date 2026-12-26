@@ -1,8 +1,4 @@
 <p align="center">
-  <img alt="Logo de Broadcast Appliance: un diafragma de cámara con diez láminas de colores y una luz en el centro" src="{{crudo}}/logo/logo.webp" width="140">
-</p>
-
-<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="{{crudo}}/art/es/hero-dark.webp">
     <img alt="Broadcast Appliance. Diez estudios en vivo. Uno para cada encuentro." src="{{crudo}}/art/es/hero-light.webp" width="100%">
