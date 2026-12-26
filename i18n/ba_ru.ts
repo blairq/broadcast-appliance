@@ -15123,12 +15123,7 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
 <context>
     <name>Main</name>
     <message>
-        <location filename="../src/app/qml/Main.qml" line="+25"/>
-        <source>MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire</source>
-        <translation>ТЕСТОВЫЙ РЕЖИМ (--test): ассистент действует БЕЗ запроса одобрения, даже в эфире</translation>
-    </message>
-    <message>
-        <location line="+73"/>
+        <location filename="../src/app/qml/Main.qml" line="+53"/>
         <source>Esa sección está apagada en este equipo (Configuración → Módulos)</source>
         <translation>Этот раздел отключён на этом компьютере (Конфигурация → Модули)</translation>
     </message>
@@ -15155,98 +15150,16 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
     </message>
     <message>
         <location line="+3"/>
-        <location line="+36"/>
-        <location line="+25"/>
-        <location line="+11"/>
         <source>Cancelar</source>
         <translation>Отмена</translation>
     </message>
     <message>
-        <location line="-70"/>
+        <location line="+2"/>
         <source>Entrar</source>
         <translation>Войти</translation>
     </message>
     <message>
-        <location line="+30"/>
-        <source>¿Cerrar Broadcast Appliance?</source>
-        <translation>Закрыть Broadcast Appliance?</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Se cierran la conferencia, las salidas y los asistentes.</source>
-        <translation>Конференция, выходы и ассистенты будут закрыты.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cerrar</source>
-        <translation>Закрыть</translation>
-    </message>
-    <message>
-        <location line="+23"/>
-        <source>¿Cortar la transmisión?</source>
-        <translation>Остановить трансляцию?</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>La emisión en vivo se va a detener.</source>
-        <translation>Прямая трансляция будет остановлена.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cortar</source>
-        <translation>Остановить</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Queda muy poco disco</source>
-        <translation>На диске очень мало места</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+1"/>
-        <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
-        <translation>
-            <numerusform>Хватит на ~%n минуту записи с этим битрейтом. Всё равно записывать?</numerusform>
-            <numerusform>Хватит на ~%n минуты записи с этим битрейтом. Всё равно записывать?</numerusform>
-            <numerusform>Хватит на ~%n минут записи с этим битрейтом. Всё равно записывать?</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Grabar igual</source>
-        <translation>Всё равно записывать</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Ya estás transmitiendo</source>
-        <translation>Трансляция уже идёт</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Sale a %1. ¿Cambiar a %2? La transmisión se corta un instante.</source>
-        <translation>Идёт на %1. Переключить на %2? Трансляция на мгновение прервётся.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cambiar de destino</source>
-        <translation>Сменить назначение</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Seguir como está</source>
-        <translation>Оставить как есть</translation>
-    </message>
-    <message>
-        <location line="+149"/>
-        <source>«%1» no se puede abrir en una ventana</source>
-        <translation>«%1» нельзя открыть в окне</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>«%1» ya está en su ventana</source>
-        <translation>«%1» уже в своём окне</translation>
-    </message>
-    <message>
-        <location line="+105"/>
+        <location line="+96"/>
         <source>Volvió la luz en medio del evento y la línea de tiempo está en HOLD: lo que te cuento es qué está pasando. Pasalo con linea_retomar, proponé cómo seguir (linea_editar o linea_ajustar con probar) y soltá con linea_soltar cuando lo confirme. </source>
         <translation>Питание вернулось посреди мероприятия, и шкала времени на HOLD: то, что я рассказываю, — это что происходит. Передай это через linea_retomar, предложи, как продолжить (linea_editar или linea_ajustar с probar), и сними через linea_soltar, когда я подтвержу. </translation>
     </message>
@@ -15550,8 +15463,102 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
         <source>REC  %1</source>
         <translation>REC  %1</translation>
     </message>
+</context>
+<context>
+    <name>Marco</name>
     <message>
-        <location line="+50"/>
+        <location filename="../src/app/qml/Marco.qml" line="+39"/>
+        <source>MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire</source>
+        <translation>ТЕСТОВЫЙ РЕЖИМ (--test): ассистент действует БЕЗ запроса одобрения, даже в эфире</translation>
+    </message>
+    <message>
+        <location line="+67"/>
+        <source>¿Cerrar %1?</source>
+        <translation>Закрыть %1?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se cierran la conferencia, las salidas y los asistentes.</source>
+        <translation>Конференция, выходы и ассистенты будут закрыты.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cerrar</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+27"/>
+        <location line="+11"/>
+        <source>Cancelar</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <location line="-14"/>
+        <source>¿Cortar la transmisión?</source>
+        <translation>Остановить трансляцию?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La emisión en vivo se va a detener.</source>
+        <translation>Прямая трансляция будет остановлена.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cortar</source>
+        <translation>Остановить</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Queda muy poco disco</source>
+        <translation>На диске очень мало места</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
+        <translation>
+            <numerusform>Хватит на ~%n минуту записи с этим битрейтом. Всё равно записывать?</numerusform>
+            <numerusform>Хватит на ~%n минуты записи с этим битрейтом. Всё равно записывать?</numerusform>
+            <numerusform>Хватит на ~%n минут записи с этим битрейтом. Всё равно записывать?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grabar igual</source>
+        <translation>Всё равно записывать</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Ya estás transmitiendo</source>
+        <translation>Трансляция уже идёт</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sale a %1. ¿Cambiar a %2? La transmisión se corta un instante.</source>
+        <translation>Идёт на %1. Переключить на %2? Трансляция на мгновение прервётся.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cambiar de destino</source>
+        <translation>Сменить назначение</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Seguir como está</source>
+        <translation>Оставить как есть</translation>
+    </message>
+    <message>
+        <location line="+66"/>
+        <source>«%1» no se puede abrir en una ventana</source>
+        <translation>«%1» нельзя открыть в окне</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>«%1» ya está en su ventana</source>
+        <translation>«%1» уже в своём окне</translation>
+    </message>
+    <message>
+        <location line="+117"/>
         <source>⚠ ALARMA: %1  (+%2)</source>
         <translation>⚠ ТРЕВОГА: %1  (+%2)</translation>
     </message>
@@ -15644,178 +15651,6 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
         <location line="+1"/>
         <source>BAJANDO %1</source>
         <translation>ЗАГРУЗКА %1</translation>
-    </message>
-</context>
-<context>
-    <name>ManualesPage</name>
-    <message>
-        <location filename="../src/app/qml/pages/ManualesPage.qml" line="+19"/>
-        <source>Manuales</source>
-        <translation>Руководства</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>El asistente de evento arma la biblioteca de manuales de usuario: saca una captura de cada pantalla (en un evento vacío, aparte, sin tocar el tuyo) y escribe los documentos en Word y PDF: el de los asistentes y la voz, el general, los flujos de trabajo y uno por tipo de evento. Tarda bastante y usa mucho del modelo; el programa se reinicia dos veces (al ir al evento de los manuales y al volver).</source>
-        <translation>Ассистент мероприятия создаёт библиотеку руководств пользователя: делает снимок каждого экрана (в отдельном пустом мероприятии, не трогая ваше) и пишет документы в Word и PDF: об ассистентах и голосе, общее, о рабочих процессах и по одному на каждый тип мероприятия. Это долго и сильно расходует модель; программа перезапускается дважды (при переходе в мероприятие руководств и при возврате).</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Activá el asistente con un modelo igual o mejor que %1 (para que quede de producción, %2): es una tarea larga y con modelos más chicos los manuales salen incompletos.</source>
-        <translation>Включите ассистента с моделью не хуже %1 (для production-качества — %2): задача длинная, и с моделями поменьше руководства получаются неполными.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Ahora el asistente de evento usa: %1.</source>
-        <translation>Сейчас ассистент мероприятия использует: %1.</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Idioma</source>
-        <translation>Язык</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 (el de la interfaz)</source>
-        <translation>%1 (язык интерфейса)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Alcance</source>
-        <translation>Охват</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Siete flujos de trabajo agrupados</source>
-        <translation>Семь сгруппированных рабочих процессов</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Un manual por cada tipo de evento (19)</source>
-        <translation>По руководству на каждый тип мероприятия (19)</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>PDF</source>
-        <translation>PDF</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Además del Word, en PDF</source>
-        <translation>Кроме Word, ещё и PDF</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Capturas</source>
-        <translation>Снимки экрана</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Marcar lo importante en algunas (recuadros)</source>
-        <translation>Выделять важное на некоторых (рамками)</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Generar los manuales con el asistente</source>
-        <translation>Создать руководства с ассистентом</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>El asistente no está disponible.</source>
-        <translation>Ассистент недоступен.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Falta el asistente</source>
-        <translation>Нет ассистента</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Los manuales los arma el asistente de evento, con un modelo igual o mejor que %1.</source>
-        <translation>Руководства создаёт ассистент мероприятия с моделью не хуже %1.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Ir al asistente</source>
-        <translation>К ассистенту</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <location line="+11"/>
-        <source>Cancelar</source>
-        <translation>Отмена</translation>
-    </message>
-    <message>
-        <location line="-5"/>
-        <source>¿Generar los manuales?</source>
-        <translation>Создать руководства?</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Se lo encargo al asistente de evento (%1). Abre un evento aparte para las capturas, así que el programa se reinicia; al terminar vuelve al tuyo. No lo hagas en vivo.</source>
-        <translation>Поручу это ассистенту мероприятия (%1). Для снимков он открывает отдельное мероприятие, поэтому программа перезапустится; по окончании вернётся к вашему. Не делайте этого в эфире.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>sin modelo elegido</source>
-        <translation>модель не выбрана</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>El asistente no está corriendo: lo arranco y se lo paso cuando esté listo.</source>
-        <translation>Ассистент не запущен: я запущу его и передам задачу, когда он будет готов.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Generar</source>
-        <translation>Создать</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Abrir la carpeta</source>
-        <translation>Открыть папку</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Se guardan en %1</source>
-        <translation>Сохраняются в %1</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Incluye las páginas web (la del evento, invitados, público, teleprompter, botonera…) como se ven en un celular, una tablet o una computadora.</source>
-        <translation>Включает веб-страницы (мероприятия, гостей, аудитории, телесуфлёра, пульта управления…) так, как они выглядят на телефоне, планшете или компьютере.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Sin las páginas web: %1</source>
-        <translation>Без веб-страниц: %1</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Manuales generados (%1 capturas)</source>
-        <translation>Созданные руководства (снимков: %1)</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Todavía no hay manuales en este idioma.</source>
-        <translation>На этом языке руководств пока нет.</translation>
-    </message>
-</context>
-<context>
-    <name>ManualesViewModel</name>
-    <message>
-        <location filename="../src/app/ui/ManualesViewModel.cpp" line="+128"/>
-        <source>Se está transmitiendo o grabando: los manuales se generan cuando termine (el asistente abre otro evento y reinicia el programa).</source>
-        <translation>Идёт трансляция или запись: руководства будут созданы после окончания (ассистент открывает другое мероприятие и перезапускает программу).</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Falta el encargo de los manuales (prompts/manuales.md) en la instalación.</source>
-        <translation>В установке нет задания для руководств (prompts/manuales.md).</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>El asistente no está disponible.</source>
-        <translation>Ассистент недоступен.</translation>
     </message>
 </context>
 <context>
@@ -16545,6 +16380,54 @@ La matriz no cambia lo que entra: decide a qué salidas va (las columnas: el pro
         <location filename="../src/app/qml/controls/MiniaturaPaso.qml" line="+59"/>
         <source>hace %1</source>
         <translation>%1 назад</translation>
+    </message>
+</context>
+<context>
+    <name>Minima</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/Minima.qml" line="+44"/>
+        <source>AL AIRE</source>
+        <translation>В ЭФИРЕ</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>FUERA DEL AIRE</source>
+        <translation>НЕ В ЭФИРЕ</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>GRABANDO</source>
+        <translation>ИДЁТ ЗАПИСЬ</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Escena: %1</source>
+        <translation>Сцена: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Dejar de grabar</source>
+        <translation>Остановить запись</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Grabar</source>
+        <translation>Записать</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cortar</source>
+        <translation>Остановить</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Transmitir</source>
+        <translation>Транслировать</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Siguiente</source>
+        <translation>Следующий</translation>
     </message>
 </context>
 <context>
@@ -39465,6 +39348,11 @@ Elegí otra cosa en Salidas → Pantallas.</source>
         <translation>опоздание %1</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>%1 perdidos</source>
+        <translation>потеряно %1</translation>
+    </message>
+    <message>
         <location line="+9"/>
         <source>Sala</source>
         <translation>Зал</translation>
@@ -39536,6 +39424,20 @@ Elegí otra cosa en Salidas → Pantallas.</source>
             <numerusform>%n опоздавший кадр за последнюю минуту</numerusform>
             <numerusform>%n опоздавших кадра за последнюю минуту</numerusform>
             <numerusform>%n опоздавших кадров за последнюю минуту</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Ningún cuadro perdido (último minuto)</source>
+        <translation>Потерянных кадров нет (последняя минута)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n cuadro perdido en el último minuto</source>
+        <translation>
+            <numerusform>%n потерянный кадр за последнюю минуту</numerusform>
+            <numerusform>%n потерянных кадра за последнюю минуту</numerusform>
+            <numerusform>%n потерянных кадров за последнюю минуту</numerusform>
         </translation>
     </message>
     <message>
@@ -60786,14 +60688,6 @@ Lo que queda vacío no deja separadores colgando: «{nombre} — {cargo}» sin c
     </message>
 </context>
 <context>
-    <name>manuales</name>
-    <message>
-        <location filename="../src/app/ui/ManualesViewModel.cpp" line="-19"/>
-        <source>Manual del sistema</source>
-        <translation>Руководство по системе</translation>
-    </message>
-</context>
-<context>
     <name>marca</name>
     <message>
         <location filename="../src/app/ui/RegistroViewModel.cpp" line="+96"/>
@@ -69180,6 +69074,10 @@ Con este repertorio se arma un gráfico SIN escribir código: es lo que conviene
         <location line="+4"/>
         <source>La app se mide sola, siempre: por cada video que dibuja, cada cuánto llega un cuadro nuevo en cada tramo (intervalo p50/p95/max en ms de los últimos 128, huecos = intervalos de más de 1,5 veces el período que debería tener, cps contra esperado_cps) y si viene «a_saltos» (sostenido 5 s; se avisa al operador). `grilla`: cada celda de la grilla de personas con lo del gateway (red: lo que llegó; deco: lo que salió del decodificador; guardado; pintado: lo que se ve en el mosaico, con salteados y repetidos; tirados) y el ritmo del mosaico publicado. `fuentes`: lo que llega a la interfaz por clave (program, guest:N…). `vistas`: cada video en pantalla (tomados, dibujados, salteados, tope_cps). `ventanas`: los cuadros que pone cada ventana en la pantalla. `peor`: el video con más huecos.</source>
         <translation>Приложение всегда измеряет себя само: для каждого видео, которое оно рисует, — как часто приходит новый кадр на каждом участке (интервал p50/p95/max в мс по последним 128, пропуски = интервалы длиннее 1,5 положенного периода, кадров/с против esperado_cps) и идёт ли оно «a_saltos» (держится 5 с; оператора предупреждают). `grilla`: каждая ячейка сетки людей с данными шлюза (сеть: что пришло; деко: что вышло из декодера; сохранено; отрисовано: что видно в мозаике, с пропущенными и повторёнными; выброшено) и темп опубликованной мозаики. `fuentes`: что приходит в интерфейс по ключу (program, guest:N…). `vistas`: каждое видео на экране (взято, нарисовано, пропущено, tope_cps). `ventanas`: кадры, которые каждое окно выводит на экран. `peor`: видео с наибольшим числом пропусков.</translation>
+    </message>
+    <message>
+        <source>true: `animaciones`, por ventana, las que corren ahora y de qué archivo (mientras corre una, la ventana se dibuja entera en cada refresco del monitor, aunque esté en una página escondida)</source>
+        <translation>true: `animaciones` — по каждому окну анимации, которые выполняются сейчас, и из какого файла (пока выполняется хоть одна, всё окно перерисовывается при каждом обновлении монитора, даже если она на скрытой странице)</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -80871,16 +80769,6 @@ Los archivos: app.log (Proceso A), gateway.log (Proceso B), graficos.log, launch
         <translation>Этот рабочий стол — Wayland: размещением окон занимается композитор, а не программа. РАЗМЕР применяется; ПОЛОЖЕНИЕ — нет. Это не ошибка приложения, и изнутри это не обойти. Внимание: запуск на XWayland (QT_QPA_PLATFORM=xcb) тоже не помогает: проверено, GNOME всё равно игнорирует запрошенное положение и расставляет окна по-своему. С рабочим столом, который это соблюдает (KDE, XFCE, тайловый менеджер или просто X11), эти инструменты работают полностью. А пока они полезны, чтобы ПРОЧИТАТЬ, где что находится, для размера и для полного экрана на мониторе — а это используется чаще всего.</translation>
     </message>
     <message>
-        <location line="+24"/>
-        <source>`archivo` va relativo a la carpeta Manuales, sin «..», y termina en .jpg o .png.</source>
-        <translation>`archivo` задаётся относительно папки Manuales, без «..», и заканчивается на .jpg или .png.</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>No se pudo guardar «%1».</source>
-        <translation>Не удалось сохранить «%1».</translation>
-    </message>
-    <message>
         <location line="+18"/>
         <source>Ventanas y monitores</source>
         <translation>Окна и мониторы</translation>
@@ -81138,14 +81026,10 @@ Tambien sirve de prueba: aparece con PANTALLA COMPLETA en cada monitor, que es l
         <location line="+5"/>
         <source>Una foto de la INTERFAZ del aparato, no de lo que sale al aire (eso es `foto_programa`). Es la unica forma de mirar una pagina: si algo se ve mal —una tarjeta encima de otra, un texto cortado, un boton que no aparece— esto lo muestra; describirlo de memoria no. Por defecto la ventana principal; `ventana_listar` da las otras (los paneles sueltos son `panel:&lt;id&gt;`).
 
-Para mirar una pagina puntual, primero `ui_show_page` y despues esto.
-
-`archivo` la guarda además (para un manual): una ruta relativa dentro de la carpeta Manuales de los datos (p. ej. «es/capturas/01-dashboard.jpg»), en `.jpg` o `.png`, al `ancho` pedido. `recuadros` marca ahí lo importante: [{x, y, w, h, color: rojo|amarillo}] en fracciones de la imagen (0..1); el original sin marcas se guarda aparte si se pide con otro `archivo`.</source>
+Para mirar una pagina puntual, primero `ui_show_page` y despues esto.</source>
         <translation>Снимок ИНТЕРФЕЙСА устройства, а не того, что идёт в эфир (это `foto_programa`). Это единственный способ посмотреть на страницу: если что-то выглядит не так —карточка поверх другой, обрезанный текст, кнопка, которой нет,— это покажет; описание по памяти — нет. По умолчанию главное окно; `ventana_listar` выдаёт остальные (вынесенные панели — `panel:&lt;id&gt;`).
 
-Чтобы посмотреть конкретную страницу, сначала `ui_show_page`, затем это.
-
-`archivo` дополнительно сохраняет снимок (для руководства): путь относительно папки Manuales в данных (напр. «es/capturas/01-dashboard.jpg»), в `.jpg` или `.png`, шириной `ancho`. `recuadros` отмечает там важное: [{x, y, w, h, color: rojo|amarillo}] в долях изображения (0..1); оригинал без пометок сохраняется отдельно, если запросить его с другим `archivo`.</translation>
+Чтобы посмотреть конкретную страницу, сначала `ui_show_page`, затем это.</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -81156,11 +81040,6 @@ Para mirar una pagina puntual, primero `ui_show_page` y despues esto.
         <location line="+5"/>
         <source>a cuanto achicarla. 1280 si no se dice</source>
         <translation>до какой ширины уменьшить. По умолчанию 1280</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>guardarla en Manuales/&lt;archivo&gt; (.jpg o .png)</source>
-        <translation>сохранить в Manuales/&lt;archivo&gt; (.jpg или .png)</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -81183,20 +81062,14 @@ Para mirar una pagina puntual, primero `ui_show_page` y despues esto.
         <translation>Интерфейс «%1».</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+65"/>
-        <source>Guardada en %1.</source>
-        <translation>Сохранено в %1.</translation>
-    </message>
-    <message>
         <location line="-52"/>
         <source>Ver una página web del aparato</source>
         <translation>Посмотреть веб-страницу устройства</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). `archivo` y `recuadros`, como en ventana_captura (para un manual). Solo direcciones del propio aparato.</source>
-        <translation>Снимок ВЕБ-СТРАНИЦЫ устройства так, как её видит открывающий: сайт мероприятия, страница гостей, аудитории, телесуфлёра, титров, пульта управления, удалённого заседания, консоли председателя, табло… (ссылки берутся из `enlaces_listar`: `local` или `remoto`). Через встроенный в установку Chrome без окна. `ancho` × `alto`: 430×900 — как на телефоне, 1440×900 — на компьютере, 1024×1366 — на планшете. `espera_ms` даёт странице поработать перед снимком (2500). `archivo` и `recuadros` — как в ventana_captura (для руководства). Только адреса самого устройства.</translation>
+        <source>Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). Solo direcciones del propio aparato.</source>
+        <translation>Снимок ВЕБ-СТРАНИЦЫ устройства так, как её видит открывающий: сайт мероприятия, страница гостей, аудитории, телесуфлёра, титров, пульта управления, удалённого заседания, консоли председателя, табло… (ссылки берутся из `enlaces_listar`: `local` или `remoto`). Через встроенный в установку Chrome без окна. `ancho` × `alto`: 430×900 — как на телефоне, 1440×900 — на компьютере, 1024×1366 — на планшете. `espera_ms` даёт странице поработать перед снимком (2500). Только адреса самого устройства.</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -81781,6 +81654,7 @@ Cerrar una pestaña sacada no pierde nada: la pagina sigue en la ventana princip
 - `margen_ms` (lo que suma el compositor de video arriba: 5 ms de fábrica, video.margenComposicionMs; el temblor de cada entrada ya va en lo que pide) y `tope_ms` (más que esto no arrastra: va con su propia demora). `tope_ms` lo cambia (-1 = automático, 250 ms); se guarda con el evento. `baja_latencia: true` es el modo baja latencia del evento: el tope en `baja_latencia_ms` (110 de fábrica, estudio.bajaLatenciaMs); las que lo pasan (una cámara IP) quedan con su propia demora, informada en `retraso_propio_ms`.
 - `oido`: los buses de oído (retornos de los invitados, escucha en vivo) esperan `latencia_ms` fijos, no la del estudio; `no_entran` son las entradas cuyo audio llega más tarde (no se oyen ahí). Cada entrada trae `entra_al_oido`.
 - `cuadros_tarde_60s`: los cuadros que llegaron al compositor después de su plazo en el último minuto (y por entrada). Tiene que ser 0: si aparecen, esa entrada tiembla más de lo que pide (se nota como un tironcito); la latencia sube sola si lo sostiene, o subí video.margenComposicionMs.
+- `cuadros_perdidos_60s`: los que la composición del programa descartó sin mostrar en el último minuto, en total y por entrada. Tiene que ser 0: si aparecen, esa entrada se ve a los saltos.
 Para ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el desfase entre dos cámaras de verdad: video_sincronia.</source>
         <translation>Состояние синхронизации. Все СИНХРОНИЗИРОВАННЫЕ входы (класс «sala»: камеры, карты захвата, микрофоны зала) выходят выровненными между собой и со звуком: студия ждёт самый медленный. Возвращает:
 - `latencia_ms`: ЗАФИКСИРОВАННАЯ задержка, которую используют все выходы. В эфире только растёт (если запрос держится 2 с); снижается сама, когда в эфире ничего нет, или с `bajar: true` (снижение в эфире сдвигает шкалу времени выходов: скачок). `objetivo_ms` — то, что запрашивается сейчас; `puede_bajarse` — есть ли ожидающее снижение.
@@ -81789,6 +81663,7 @@ Para ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el 
 - `margen_ms` (что добавляет видеокомпозитор сверху: 5 мс по умолчанию, video.margenComposicionMs; дрожание каждого входа уже учтено в его запросе) и `tope_ms` (больше этого не утягивает: идёт со своей задержкой). `tope_ms` меняет его (-1 = автоматически, 250 мс); сохраняется с мероприятием. `baja_latencia: true` — режим низкой задержки мероприятия: лимит в `baja_latencia_ms` (110 по умолчанию, estudio.bajaLatenciaMs); те, что его превышают (IP-камера), остаются со своей задержкой, указанной в `retraso_propio_ms`.
 - `oido`: шины прослушивания (контрольные выходы гостей, прослушивание в реальном времени) ждут фиксированные `latencia_ms`, а не задержку студии; `no_entran` — входы, звук которых приходит позже (там их не слышно). У каждого входа есть `entra_al_oido`.
 - `cuadros_tarde_60s`: кадры, пришедшие в композитор после своего срока за последнюю минуту (и по входам). Должно быть 0: если они появляются, этот вход дрожит больше, чем запрашивает (заметно как небольшой рывок); задержка сама растёт, если это продолжается, или поднимите video.margenComposicionMs.
+- `cuadros_perdidos_60s`: кадры, которые композиция программы отбросила, не показав, за последнюю минуту, всего и по входам. Должно быть 0: если они появляются, изображение этого входа дёргается.
 Чтобы увидеть, куда уходит время входа: tiempos_pipeline. Чтобы измерить расхождение двух реальных камер: video_sincronia.</translation>
     </message>
     <message>

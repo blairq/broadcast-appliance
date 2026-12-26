@@ -9,6 +9,29 @@ Item {
     id: page
     property real leftInset: 92 // espacio del riel de navegacion
 
+    // El vidrio de las tarjetas (GlassCard) mira el fondo cinco veces por segundo, todas juntas; sin
+    // video atrás, una. Con otra página a la vista o la ventana minimizada, nada. Con video, en el
+    // dibujo de un cuadro (Studio.cuadrosNuevos): cada renovación suelta eran dos dibujos más.
+    QtObject {
+        id: relojVidrio
+        property bool pendiente: false
+        signal toca()
+        function ya() { pendiente = false; toca() }
+    }
+    Timer {
+        interval: bgLayer.esMultiview || Studio.dashboard.background.length > 0 ? 200 : 1000
+        repeat: true
+        running: page.visible && page.Window.visibility !== Window.Minimized
+        // Si nadie avisó desde la vuelta anterior (no hay video), sale acá.
+        onTriggered: relojVidrio.pendiente || interval === 1000 ? relojVidrio.ya() : relojVidrio.pendiente = true
+    }
+    Connections {
+        target: Studio
+        enabled: relojVidrio.pendiente
+        ignoreUnknownSignals: true // el tablero web no lo tiene: ahí sale con el reloj
+        function onCuadrosNuevos() { relojVidrio.ya() }
+    }
+
     // --- Fondo: una o varias fuentes en vivo -------------------------------
     Item {
         id: bgLayer
@@ -71,7 +94,7 @@ Item {
         ColumnLayout {
             visible: !Theme.web // en el tablero web, sin títulos grandes (lo dice la barra de arriba)
             spacing: 0
-            Text { text: "Broadcast Appliance"; color: Theme.text; font { family: Theme.font; pixelSize: 20; weight: Font.DemiBold } }
+            Text { text: Qt.application.name; color: Theme.text; font { family: Theme.font; pixelSize: 20; weight: Font.DemiBold } }
             Text { text: qsTr("Escena: %1   ·   %2").arg(Studio.currentScene).arg(Studio.canvasLabel); color: Theme.textDim; font.pixelSize: 12 }
         }
         Item { Layout.fillWidth: true }
@@ -272,6 +295,7 @@ Item {
                                            title = Studio.extensiones.titulos[kind] || kind.slice(4)
                 area: cardArea
                 backdrop: bgLayer
+                pulsoVidrio: relojVidrio
                 backdropOffset: Qt.point(cardArea.x, cardArea.y)
                 ghost: snapGuide
                 onCloseRequested: Studio.dashboard.removeCard(cardId)

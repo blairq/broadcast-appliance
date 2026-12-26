@@ -19,6 +19,7 @@
 #include "ui/ScopeVista.hpp"
 #include "platform/Hilo.hpp"
 #include "platform/Paths.hpp"
+#include "programa/Programa.hpp"
 
 #include <QAbstractEventDispatcher>
 #include <QDesktopServices>
@@ -209,7 +210,7 @@ class AudioDelSistema {
 // cartel se repinta cuando una etapa avisa (ArranqueAviso.hpp). Se va cuando la
 // ventana principal dibujó.
 class CartelDeCarga : public QRasterWindow {
-    static constexpr const char* kRepo = "github.com/blairq/broadcast-appliance";
+    const QString repo_ = QStringLiteral("github.com/") + ba::programa::repositorio();
     static constexpr int kMargen = 36;
     /// El modelo y el QML se arman en este hilo: mientras el cartel es la única ventana, sus
     /// clics se atienden (el enlace); con la principal ya creándose, no (que no se meta en la carga).
@@ -220,7 +221,7 @@ class CartelDeCarga : public QRasterWindow {
    public:
     CartelDeCarga() {
         setFlags(Qt::SplashScreen | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
-        setTitle("Broadcast Appliance");
+        setTitle(QString::fromUtf8(ba::programa::nombre()));
         resize(560, 330);
         if (QScreen* pantalla = QGuiApplication::primaryScreen())
             setPosition(pantalla->availableGeometry().center() - QPoint(width() / 2, height() / 2));
@@ -257,7 +258,7 @@ class CartelDeCarga : public QRasterWindow {
     }
     void mousePressEvent(QMouseEvent* e) override {
         if (e->button() == Qt::LeftButton && enlace_.contains(e->position().toPoint()))
-            QDesktopServices::openUrl(QUrl(QStringLiteral("https://") + kRepo));
+            QDesktopServices::openUrl(QUrl(QStringLiteral("https://") + repo_));
     }
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
@@ -296,7 +297,7 @@ class CartelDeCarga : public QRasterWindow {
         p.setFont(f);
         p.setPen(texto);
         p.drawText(QRect(m + 108, 52, width() - m * 2 - 108, 40), Qt::AlignLeft | Qt::AlignVCenter,
-                   "Broadcast Appliance");
+                   QString::fromUtf8(ba::programa::nombre()));
         f.setPixelSize(14);
         f.setWeight(QFont::Normal);
         p.setFont(f);
@@ -349,8 +350,8 @@ class CartelDeCarga : public QRasterWindow {
         QFont fe = p.font();
         fe.setUnderline(sobreEnlace_); // es un enlace: subrayado con el mouse encima
         p.setFont(fe);
-        p.drawText(QRect(m, 264, width() - m * 2, 18), Qt::AlignLeft | Qt::AlignVCenter, kRepo);
-        enlace_ = QRect(m, 264, p.fontMetrics().horizontalAdvance(kRepo), 18);
+        p.drawText(QRect(m, 264, width() - m * 2, 18), Qt::AlignLeft | Qt::AlignVCenter, repo_);
+        enlace_ = QRect(m, 264, p.fontMetrics().horizontalAdvance(repo_), 18);
         fe.setUnderline(false);
         p.setFont(fe);
         p.setPen(apagado);
@@ -441,7 +442,7 @@ int runGui(int argc, char** argv) {
         break;
     }
 
-    QGuiApplication::setApplicationName("Broadcast Appliance");
+    QGuiApplication::setApplicationName(QString::fromUtf8(ba::programa::nombre()));
     // El logo en la barra de tareas, el Dock y el selector de ventanas. Varios
     // tamaños: el sistema elige (los chicos son el dibujo sin las ondas).
     {
@@ -646,7 +647,7 @@ int runGui(int argc, char** argv) {
         arranque::avisar(ba::i18n::traducir("arranque", "Abriendo la interfaz…"));
         // Al vigía del bucle: lo que traba de acá en más es la carga (no el último evento).
         ba::diag::VigiaBucle::interfaz().anotar(ba::i18n::traducir("arranque", "arranque: la interfaz (QML)"));
-        engine.load(QUrl("qrc:/qml/Main.qml"));
+        engine.load(QUrl(QString::fromUtf8(ba::programa::interfaz())));
         ba::diag::registro().info(ba::i18n::llenar(ba::i18n::traducir("arranque", "arranque: la interfaz (QML), %1 ms"),
                                                    {std::to_string(relojGui.restart())}));
         if (engine.rootObjects().isEmpty()) {

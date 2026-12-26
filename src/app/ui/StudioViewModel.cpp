@@ -43,6 +43,7 @@
 #include "graficos/GraficoSource.hpp"
 #include "graficos/Vinculos.hpp"
 #include "medios/Playlist.hpp"
+#include "modulos/Modulos.hpp"
 #include "platform/Paths.hpp"
 #include "plugins/Plugins.hpp"
 #include "sala/ClavesEvento.hpp"
@@ -53,11 +54,13 @@
 #include "sala/CupoSala.hpp"
 #include "ui/AlarmasViewModel.hpp"
 #include "ui/AtencionViewModel.hpp"
-#include "ui/PruebaSalaViewModel.hpp"
-#include "ui/PruebaAsambleaViewModel.hpp"
-#include "ui/EnlaceViewModel.hpp"
+#if BA_CON_PRUEBAS
 #include "ui/CapacidadViewModel.hpp"
+#include "ui/EnlaceViewModel.hpp"
 #include "ui/HistorialPruebasViewModel.hpp"
+#include "ui/PruebaAsambleaViewModel.hpp"
+#include "ui/PruebaSalaViewModel.hpp"
+#endif
 #include "ui/BitacoraEvento.hpp"
 #include "ui/CapturaError.hpp"
 #include "ui/CarruselViewModel.hpp"
@@ -99,7 +102,10 @@
 #include "ui/SeccionesConfig.hpp"
 #include "ui/SettingsModel.hpp"
 #include "ui/TemaEventoViewModel.hpp"
+#include "i18n/I18nTexto.hpp"
+#if BA_CON_TOTEMS
 #include "ui/TotemsViewModel.hpp"
+#endif
 #include "video/SuperRes.hpp"
 
 #include <QClipboard>
@@ -638,7 +644,6 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
             .alarmas = *alarmas_,
             .sala = *conference_,
             .evento = evento_.get(),
-            .enVivo = [this]() { return modoVivo(); },
             .guardarCredencial = [this](const QString& pl, const QVariantMap& v) {
                 return errorDe([&] { return cuentas_->saveAccountCredential(pl, v); });
             },
@@ -705,14 +710,19 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     // Dónde se muestra cada cosa en esta máquina: el catálogo, los monitores, las ventanas
     // sueltas y las multivistas (ui/EscritorioViewModel). Después de las cámaras, el
     // tablero y las pantallas de la red: el catálogo los lee a todos.
-    escritorio_ = std::make_unique<EscritorioViewModel>(EscritorioViewModel::Partes{
-        .rt = rt,
-        .ventanilla = ventanilla_,
-        .cuadros = *frames_,
-        .imagen = *imagen_,
-        .tablero = dashboard_.get(),
-        .pantallas = pantallas_.get(),
-        .totems = [this]() { return totems_ ? totems_->paraElegir() : QVariantList{}; }});
+    escritorio_ = std::make_unique<EscritorioViewModel>(
+        EscritorioViewModel::Partes{.rt = rt,
+                                    .ventanilla = ventanilla_,
+                                    .cuadros = *frames_,
+                                    .imagen = *imagen_,
+                                    .tablero = dashboard_.get(),
+                                    .pantallas = pantallas_.get(),
+                                    .totems = [this]() {
+#if BA_CON_TOTEMS
+                                        if (totems_) return totems_->paraElegir();
+#endif
+                                        return QVariantList{};
+                                    }});
     connect(&escritorio_->monitoresModelo(), &MonitoresModel::notify, this, &StudioViewModel::notify);
     connect(&escritorio_->distribuciones(), &DistribucionesModel::notify, this, &StudioViewModel::notify);
     connect(this, &StudioViewModel::escenasCambiaron, escritorio_.get(), &EscritorioViewModel::refrescarCatalogo);
@@ -735,7 +745,9 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     evento_->guionVm().setChequeosAparato([this]() {
         QVariantList out = imagen_->chequeosDelAparato(streamKeyAvailable());
         // La capacidad: el último resultado de esta máquina y de la conexión contra el cupo.
+#if BA_CON_PRUEBAS
         if (capacidad_) out += capacidad_->chequeoPrevio(conference_->client().snapshot().value("maxGuests").toInt());
+#endif
         return out;
     });
     // Abrir otro evento reinicia la app: no con algo al aire (la regla es de Configuraciones,
@@ -1016,72 +1028,36 @@ StudioViewModel::StudioViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
     }
     // El registro de personas por tótem (docs/funciones/REGISTRO-TOTEM.md): con la
     // atención (su voz), Personas, el evento y la sala ya armados. Existe aunque
-    // no haya motor de voz: la configuración y el catálogo no dependen de él.
-    totems_ = std::make_unique<TotemsViewModel>(rt, *this, &asistente_->voz(), &asistente_->modelos());
-    connect(totems_.get(), &TotemsViewModel::notify, this, &StudioViewModel::notify);
-    // El modelo que entiende en los tótems es el del rol «registro» (pestaña Agentes): si lo
-    // cambian (motor, modelo, apagarlo), la página de tótems dice con qué entiende.
-    totems_->setRoles(&asistente_->roles());
-    connect(&asistente_->despachador(), &agent::Despachador::cambio, totems_.get(), &TotemsViewModel::cambio);
-    connect(totems_.get(), &TotemsViewModel::cambio, escritorio_.get(), &EscritorioViewModel::refrescarCatalogo);
-    if (qr_) qr_->setTotems([this]() { return totems_ ? totems_->paraElegir() : QVariantList{}; });
+    // no haya motor de voz: la configuración y el catálogo no dependen de él. Con el módulo
+    // apagado no se crea (totemsVm() y Studio.totems dan null).
+#if BA_CON_TOTEMS
+    if (modulos::prendido("totems")) {
+        totems_ = std::make_unique<TotemsViewModel>(rt, *this, &asistente_->voz(), &asistente_->modelos());
+        connect(totems_.get(), &TotemsViewModel::notify, this, &StudioViewModel::notify);
+        // El modelo que entiende en los tótems es el del rol «registro» (pestaña Agentes): si lo
+        // cambian (motor, modelo, apagarlo), la página de tótems dice con qué entiende.
+        totems_->setRoles(&asistente_->roles());
+        connect(&asistente_->despachador(), &agent::Despachador::cambio, totems_.get(),
+                &TotemsViewModel::cambio);
+        connect(totems_.get(), &TotemsViewModel::cambio, escritorio_.get(),
+                &EscritorioViewModel::refrescarCatalogo);
+        if (qr_) qr_->setTotems([this]() { return totems_ ? totems_->paraElegir() : QVariantList{}; });
+    }
+#endif
     escritorio_->refrescarCatalogo();
     marca("totems");
-    // La medición del enlace por el túnel y cuánto necesita el evento (docs/funciones/ENLACE.md).
-    enlace_ = std::make_unique<EnlaceViewModel>(EnlaceViewModel::Partes{
-        conference_->client(), *evento_, [this]() { return alAire(); },
-        [this]() {
-            // «Alta definición hasta N»: la más chica de las grillas (0 = sin límite); sin
-            // grillas, la de fábrica.
-            int menor = -1;
-            bool sinLimite = false;
-            for (const auto& g : grillasPersonas_->estado().value("grillas", nlohmann::json::array())) {
-                const int a = g.value("alta_hasta", grilla::kAltaHastaDefecto);
-                if (a <= 0) sinLimite = true;
-                else menor = menor < 0 ? a : std::min(menor, a);
-            }
-            return menor > 0 ? menor : sinLimite ? 0 : grilla::kAltaHastaDefecto;
-        },
-        [this]() {
-            // «Alta definición como mucho»: la más chica de las grillas (la que manda en CapasGrilla).
-            int menor = grilla::kAltaMaxDefecto;
-            bool hay = false;
-            for (const auto& g : grillasPersonas_->estado().value("grillas", nlohmann::json::array())) {
-                const int a = g.value("alta_max", grilla::kAltaMaxDefecto);
-                if (a > 0) menor = hay ? std::min(menor, a) : a;
-                hay = hay || a > 0;
-            }
-            return menor;
-        },
-        [this]() {
-            // La prueba de sala o la de capacidad con invitados de prueba (son la carga).
-            const bool capacidadConCarga = capacidad_ && (capacidad_->estado() == QLatin1String("local") ||
-                                                          capacidad_->estado() == QLatin1String("recibiendo"));
-            return (pruebaSala_ && pruebaSala_->corriendo()) || capacidadConCarga;
-        }});
-    connect(enlace_.get(), &EnlaceViewModel::notify, this, &StudioViewModel::notify);
-    connect(aire_.get(), &EstadoAireViewModel::aireChanged, enlace_.get(), &EnlaceViewModel::revisar);
-    connect(grillasPersonas_.get(), &escenas::ControlGrillas::cambio, enlace_.get(), &EnlaceViewModel::revisar);
-    marca("enlace");
-    // La prueba de sala (simulacro antes del evento): la sala, su cupo, los recursos, el
-    // evento y el enlace.
-    pruebaSala_ = std::make_unique<PruebaSalaViewModel>(PruebaSalaViewModel::Partes{
-        conference_->client(), cupoSala(), *recursos_, *evento_, *enlace_, rt.dataRoot()});
-    connect(pruebaSala_.get(), &PruebaSalaViewModel::notify, this, &StudioViewModel::notify);
-    marca("prueba_sala");
-    // La prueba de asamblea (integrantes simulados por la sesión remota): la sala, la sesión,
-    // el Cuerpo y el evento (su carpeta Pruebas/ y su lista de chequeo).
-    pruebaAsamblea_ = std::make_unique<PruebaAsambleaViewModel>(PruebaAsambleaViewModel::Partes{
-        conference_->client(), asamblea_->sesionRemota(), asamblea_->cuerpo(), *evento_, rt.dataRoot()});
-    connect(pruebaAsamblea_.get(), &PruebaAsambleaViewModel::notify, this, &StudioViewModel::notify);
-    marca("prueba_asamblea");
-    crearCapacidad();
-    marca("capacidad");
+    // La prueba de sala, la de asamblea, la capacidad y el enlace (ui/StudioCapacidad.cpp).
+#if BA_CON_PRUEBAS
+    if (modulos::prendido("pruebas")) crearPruebas();
+    marca("pruebas");
+#endif
     // Sin un reloj de la interfaz a 10 Hz: cada cosa por su aviso.
     //   - Los vúmetros (el programa y cada tira) y los niveles del bus: a 10 Hz SOLO con
     //     alguien mirando (una vista, o quien los pidió al bus) y algo que suene
     //     (ui/RelojNiveles; en silencio, el canal lo despierta).
     niveles_ = std::make_unique<RelojNiveles>(rt_.niveles());
+    connect(frames_.get(), &FrameService::framesUpdated, niveles_.get(), &RelojNiveles::compas);
+    connect(frames_.get(), &FrameService::framesUpdated, this, &StudioViewModel::cuadrosNuevos);
     niveles_->medir([this]() { return mixer_->refreshLevels(); });
     niveles_->medir([this]() { return medirPrograma(); });
     niveles_->medir([this]() {
@@ -1312,7 +1288,6 @@ QObject* StudioViewModel::appQml() const {
     return app_.get();
 }
 QObject* StudioViewModel::agent() const { return asistente_->agenteQml(); }
-QObject* StudioViewModel::manualesQml() const { return asistente_->manualesQml(); }
 QObject* StudioViewModel::agenteAutomatizacion() const { return asistente_->agenteAutomatizacionQml(); }
 QObject* StudioViewModel::modelos() const { return asistente_->modelosQml(); }
 QObject* StudioViewModel::descargas() const { return &net::Descargas::la(); }
@@ -1373,7 +1348,20 @@ QObject* StudioViewModel::enlacesQml() const { return enlaces_.get(); }
 
 QObject* StudioViewModel::personas() const { return personas_.get(); }
 QObject* StudioViewModel::atencion() const { return atencion_.get(); }
-QObject* StudioViewModel::totems() const { return totems_.get(); }
+QObject* StudioViewModel::totems() const {
+#if BA_CON_TOTEMS
+    return totems_.get();
+#else
+    return nullptr;
+#endif
+}
+TotemsViewModel* StudioViewModel::totemsVm() const {
+#if BA_CON_TOTEMS
+    return totems_.get();
+#else
+    return nullptr;
+#endif
+}
 QObject* StudioViewModel::publico() const { return publico_.get(); }
 QObject* StudioViewModel::medios() const { return medios_.get(); }
 QObject* StudioViewModel::carruseles() const { return carruseles_.get(); }
@@ -1671,18 +1659,13 @@ void StudioViewModel::publicarSegundo() {
 }
 
 QObject* StudioViewModel::botoneraQml() const { return control_->botoneraQml(); }
-QObject* StudioViewModel::pruebaAsambleaQml() const {
-    QQmlEngine::setObjectOwnership(pruebaAsamblea_.get(), QQmlEngine::CppOwnership);
-    return pruebaAsamblea_.get();
-}
-QObject* StudioViewModel::pruebaSalaQml() const {
-    QQmlEngine::setObjectOwnership(pruebaSala_.get(), QQmlEngine::CppOwnership);
-    return pruebaSala_.get();
-}
-QObject* StudioViewModel::enlaceQml() const {
-    QQmlEngine::setObjectOwnership(enlace_.get(), QQmlEngine::CppOwnership);
-    return enlace_.get();
-}
+#if !BA_CON_PRUEBAS // con el módulo, en ui/StudioCapacidad.cpp
+QObject* StudioViewModel::pruebaAsambleaQml() const { return nullptr; }
+QObject* StudioViewModel::pruebaSalaQml() const { return nullptr; }
+QObject* StudioViewModel::enlaceQml() const { return nullptr; }
+QObject* StudioViewModel::capacidadQml() const { return nullptr; }
+QObject* StudioViewModel::historialPruebasQml() const { return nullptr; }
+#endif
 QObject* StudioViewModel::recursosQml() const {
     if (recursos_) QQmlEngine::setObjectOwnership(recursos_.get(), QQmlEngine::CppOwnership);
     return recursos_.get();

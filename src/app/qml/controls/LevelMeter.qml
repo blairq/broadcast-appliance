@@ -55,7 +55,7 @@ Item {
             GradientStop { position: 0.7; color: m.vertical ? "#35c46b" : "#f5b83d" }
             GradientStop { position: 1.0; color: m.vertical ? "#35c46b" : "#ff3b30" }
         }
-        Behavior on width { enabled: m.balistica === "pico"; NumberAnimation { duration: 90 } }
-        Behavior on height { enabled: m.balistica === "pico"; NumberAnimation { duration: 90 } }
+        // Sin Behavior: el nivel llega 10 veces por segundo, y animar 90 ms cada cambio era estar
+        // animando siempre (la ventana entera redibujada a 60 por segundo, aun con la página oculta).
     }
 }

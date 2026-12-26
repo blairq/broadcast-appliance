@@ -36,8 +36,8 @@ Rectangle {
                 readonly property string estado: modelData.estadoTiempo
                 spacing: 8
                 Rectangle { width: 10; height: 10; radius: 5; color: Theme.colorDeEstado(estado, Theme.ok)
-                    SequentialAnimation on opacity { loops: Animation.Infinite; running: timer.visible
-                        NumberAnimation { to: 0.3; duration: 600 } NumberAnimation { to: 1; duration: 600 } } }
+                    opacity: lateHabla.valor
+                    Latido { id: lateHabla; running: timer.visible; bajo: 0.3 } }
                 Text { text: modelData.name; color: Theme.text; font { pixelSize: 14; weight: Font.DemiBold } }
                 Text {
                     id: t

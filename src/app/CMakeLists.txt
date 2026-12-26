@@ -30,6 +30,7 @@ file(GLOB_RECURSE BA_APP_SOURCES CONFIGURE_DEPENDS
 list(FILTER BA_APP_SOURCES EXCLUDE REGEX ".*/tests/.*")
 list(FILTER BA_APP_SOURCES EXCLUDE REGEX ".*/mcp/bridge/.*") # ba-mcp es otro binario
 list(FILTER BA_APP_SOURCES EXCLUDE REGEX ".*/src/app/escritorio/.*") # ba-control es otro binario
+list(FILTER BA_APP_SOURCES EXCLUDE REGEX ".*/audio/SinVoz\\.cpp$") # lo compila ba_app_audio si no hay voz
 list(FILTER BA_APP_SOURCES EXCLUDE REGEX ".*/src/app/tools/.*") # herramientas con su propio main
 
 # WIN32 en MSVC: subsistema GUI (sin consola). En Linux es un ejecutable normal.
@@ -311,7 +312,8 @@ if(MSVC)
 else()
     set(_ba_sherpa_lib "${BA_SHERPA_DIR}/lib/libsherpa-onnx-core.a")
 endif()
-if(BA_HAVE_CLAP AND EXISTS "${BA_SHERPA_DIR}/.ok" AND EXISTS "${_ba_sherpa_lib}" AND BA_HAVE_ORT)
+# La voz va con el asistente: una versión sin él no lleva los reconocedores (sherpa-onnx).
+if(BA_HAVE_CLAP AND EXISTS "${BA_SHERPA_DIR}/.ok" AND EXISTS "${_ba_sherpa_lib}" AND BA_HAVE_ORT AND NOT BA_SIN_ASISTENTE)
     set(BA_HAVE_VOZ ON)
     # Las bibliotecas de sherpa-onnx (las enlazan ba-app, ba_app_audio y los tests de la voz).
     # Orden de enlace: de las APIs hacia abajo (son estaticas).
@@ -337,7 +339,7 @@ endif()
 # BA_HAVE_GST, BA_HAVE_ROSTROS y BA_HAVE_CODIGOS vienen con su biblioteca (ba::gstreamer,
 # ba_core, ba_codigos): quien las mira depende de ella.
 add_library(ba_app_comun INTERFACE)
-target_include_directories(ba_app_comun INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/motor"
+target_include_directories(ba_app_comun INTERFACE "${CMAKE_BINARY_DIR}/generado" "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/motor"
                                                   "${CMAKE_SOURCE_DIR}/src/emisor" "${CMAKE_SOURCE_DIR}/src/lspdsp")
 if(BA_HAVE_MOTOR)
     target_compile_definitions(ba_app_comun INTERFACE BA_HAVE_MOTOR=1)
@@ -492,9 +494,10 @@ if(BA_APP_QT_OK)
             set_property(GLOBAL APPEND PROPERTY BA_BIBLIOTECA_ba_app_audio_FUENTES
                          "${CMAKE_CURRENT_SOURCE_DIR}/audio/Escucha.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/audio/EscuchaNemotron.cpp"
                          "${CMAKE_CURRENT_SOURCE_DIR}/audio/Habla.cpp")
-            ba_biblioteca_completa(ba_app_audio audio)
+            ba_biblioteca_completa(ba_app_audio audio "/SinVoz\\.cpp$")
         else()
-            ba_biblioteca_completa(ba_app_audio audio "/(Escucha|EscuchaNemotron|Habla)\\.cpp$")
+            target_sources(ba_app_audio PRIVATE audio/SinVoz.cpp)
+            ba_biblioteca_completa(ba_app_audio audio "/(Escucha|EscuchaNemotron|Habla|SinVoz)\\.cpp$")
         endif()
         list(PREPEND BA_APP_BIBLIOTECAS ba_app_audio)
     endif()
@@ -766,12 +769,13 @@ if(BA_APP_QT_OK)
                 ui/EscenasViewModel.cpp ui/EscritorioViewModel.cpp ui/EstadoAireViewModel.cpp
                 ui/EventoAbierto.cpp ui/EventoViewModel.cpp ui/EventosListaViewModel.cpp
                 ui/ExtensionesModel.cpp ui/FacebookViewModel.cpp ui/FilaViva.cpp
-                ui/Formulario.cpp ui/FotosPersonas.cpp ui/FrameService.cpp ui/Fluidez.cpp ui/FuenteQrPintor.cpp
+                ui/Animaciones.cpp ui/Formulario.cpp ui/FotosPersonas.cpp ui/FrameService.cpp ui/Fluidez.cpp
+                ui/FuenteQrPintor.cpp
                 ui/GrabacionesModel.cpp ui/GraficoViewModel.cpp ui/GuionViewModel.cpp ui/HistoricoConsulta.cpp
                 ui/HistoricoViewModel.cpp ui/ImagenViewModel.cpp ui/ImagenViva.cpp
                 ui/InformeEventoViewModel.cpp ui/InputsViewModel.cpp ui/InterfazMcp.cpp
                 ui/LectorDocumentos.cpp ui/LineaProductor.cpp ui/LineaViewModel.cpp ui/ListModels.cpp
-                ui/ManualesViewModel.cpp ui/MediosViewModel.cpp ui/MezclaViewModel.cpp
+                ui/MediosViewModel.cpp ui/MezclaViewModel.cpp
                 ui/MultiviewViewModel.cpp ui/OperatorMessages.cpp ui/PadronViewModel.cpp
                 ui/PantallasViewModel.cpp ui/PdfEscena.cpp ui/PersonasViewModel.cpp ui/PlataformaViewModel.cpp
                 ui/PrompterViewModel.cpp ui/PropertiesModel.cpp ui/ProveedorCuadros.cpp ui/ProveedorFotos.cpp
@@ -808,6 +812,11 @@ if(MSVC)
 else()
     add_executable(ba-app ${BA_APP_SOURCES})
 endif()
+if(NOT BA_APP_QT_OK)
+    # A medias y sin Qt (BA_PERMITIR_INCOMPLETO: los sanitizers del CI) el operador no compila:
+    # queda afuera de «all» y lo demás se compila y se prueba igual.
+    set_target_properties(ba-app PROPERTIES EXCLUDE_FROM_ALL ON)
+endif()
 # QR de los links personales de la banca virtual (Nayuki, MIT; el mismo que el gateway).
 target_sources(ba-app PRIVATE "${CMAKE_SOURCE_DIR}/third_party/qrcodegen/qrcodegen.cpp")
 target_include_directories(ba-app PRIVATE "${CMAKE_SOURCE_DIR}/third_party/qrcodegen")
@@ -827,13 +836,14 @@ target_include_directories(ba-app PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 # Windows: el logo en el .exe (el mismo .ico que el launcher, ver tools/generar/icono.py).
 if(WIN32)
     enable_language(RC)
-    target_sources(ba-app PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/ba-app.rc")
-    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/ba-app.rc"
-        PROPERTIES COMPILE_OPTIONS "-I;${CMAKE_SOURCE_DIR}/assets/icons")
+    ba_version_rc("${CMAKE_CURRENT_SOURCE_DIR}/ba-app.rc" _ba_rc)
+    target_sources(ba-app PRIVATE "${_ba_rc}")
+    set_source_files_properties("${_ba_rc}"
+        PROPERTIES COMPILE_OPTIONS "-I;${BA_VERSION_ICONOS}")
 endif()
 # macOS: permisos de camara/microfono (TCC) en un ejecutable que no es .app.
 include(${CMAKE_SOURCE_DIR}/cmake/BaMacInfoPlist.cmake)
-ba_mac_embed_info_plist(ba-app io.github.blairq.broadcastappliance.app "Broadcast Appliance")
+ba_mac_embed_info_plist(ba-app ${BA_VERSION_IDENTIFICADOR}.app "${BA_VERSION_NOMBRE}")
 
 # MinGW GUI: subsistema GUI (sin consola), igual que el launcher. Sin esto,
 # MinGW enlaza como consola y el CRT espera `main` en vez de `WinMain`/
@@ -963,6 +973,16 @@ endif()
     # antes y no se compila un C++ enorme en cada cambio de la vista).
     file(GLOB_RECURSE BA_APP_QML RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS
          "${CMAKE_CURRENT_SOURCE_DIR}/qml/*.qml")
+    # Sin las vistas de los módulos que esta versión no trae (cmake/BaModulos.cmake).
+    foreach(_v IN LISTS BA_MODULOS_VISTAS_AFUERA)
+        list(REMOVE_ITEM BA_APP_QML "qml/${_v}")
+    endforeach()
+    # Y con la interfaz propia de la versión, si la trae (cmake/BaVersion.cmake).
+    foreach(_v IN LISTS BA_VERSION_QML_PROPIOS)
+        get_filename_component(_n "${_v}" NAME)
+        set_source_files_properties("${_v}" PROPERTIES QT_RESOURCE_ALIAS "qml/interfaces/${_n}")
+        list(APPEND BA_APP_QML "${_v}")
+    endforeach()
     set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
     set_target_properties(ba-app PROPERTIES QT_QMLCACHEGEN_ARGUMENTS "--only-bytecode")
     qt_add_qml_module(ba-app
@@ -1013,9 +1033,9 @@ endif()
     # El logo, para el icono de la ventana (tools/generar/icono.py los genera).
     set(_ba_iconos "")
     foreach(_lado 16 24 32 48 64 128 256 512)
-        list(APPEND _ba_iconos "${CMAKE_SOURCE_DIR}/assets/icons/broadcast-appliance-${_lado}.png")
+        list(APPEND _ba_iconos "${BA_VERSION_ICONOS}/broadcast-appliance-${_lado}.png")
     endforeach()
-    qt_add_resources(ba-app "ba_iconos" PREFIX "/icons" BASE "${CMAKE_SOURCE_DIR}/assets/icons" FILES ${_ba_iconos})
+    qt_add_resources(ba-app "ba_iconos" PREFIX "/icons" BASE "${BA_VERSION_ICONOS}" FILES ${_ba_iconos})
     target_link_libraries(ba-app PRIVATE ba_vterm)
     if(BA_HAVE_CLAP)
         target_include_directories(ba-app PRIVATE "${BA_CLAP_INC}")
@@ -2205,12 +2225,6 @@ endif()
     target_compile_definitions(test_captura_web PRIVATE BA_TEST_CHROME="${_ba_chs}")
     set_target_properties(test_captura_web PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_captura_web COMMAND test_captura_web)
-    add_executable(test_manuales tests/test_manuales.cpp)
-    target_include_directories(test_manuales PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(test_manuales PRIVATE ba_app_ui ba_app_net ba_core Qt6::Core Qt6::Gui)
-    target_compile_definitions(test_manuales PRIVATE BA_TEST_IDIOMAS="${CMAKE_SOURCE_DIR}/assets/idiomas")
-    set_target_properties(test_manuales PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
-    add_test(NAME test_manuales COMMAND test_manuales)
     add_executable(test_lista_prompters tests/test_lista_prompters.cpp)
     target_include_directories(test_lista_prompters PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_lista_prompters PRIVATE ba_app_sala ba_core Qt6::Core)
@@ -2375,9 +2389,29 @@ endif()
 # {desde: "demo:<nombre>"}); la app lista las del idioma del operador.
 # Ver src/app/arranque/Configuraciones.hpp.
 if(EXISTS "${CMAKE_SOURCE_DIR}/assets/demo")
-    install(DIRECTORY "${CMAKE_SOURCE_DIR}/assets/demo/"
-        DESTINATION Demos COMPONENT bundle
-    )
+    if(BA_VERSION_PLANTILLAS)
+        # Una versión especializada ofrece solo las de su oficio (version.json): cada demo dice
+        # de qué escenario es en su configuracion.json.
+        file(GLOB _ba_demos CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/demo/*/*/configuracion.json")
+        foreach(_c IN LISTS _ba_demos)
+            file(READ "${_c}" _t)
+            string(JSON _esc ERROR_VARIABLE _e GET "${_t}" plantillaDatos escenario)
+            if(NOT _e AND _esc IN_LIST BA_VERSION_PLANTILLAS)
+                get_filename_component(_d "${_c}" DIRECTORY)
+                file(RELATIVE_PATH _idioma "${CMAKE_SOURCE_DIR}/assets/demo" "${_d}")
+                get_filename_component(_idioma "${_idioma}" DIRECTORY)
+                install(DIRECTORY "${_d}" DESTINATION "Demos/${_idioma}" COMPONENT bundle)
+            endif()
+        endforeach()
+    else()
+        install(DIRECTORY "${CMAKE_SOURCE_DIR}/assets/demo/"
+            DESTINATION Demos COMPONENT bundle
+        )
+    endif()
+endif()
+# Las propias de la versión, al lado de su version.json (mismo formato).
+if(IS_DIRECTORY "${BA_VERSION_DIR}/plantillas")
+    install(DIRECTORY "${BA_VERSION_DIR}/plantillas/" DESTINATION Demos COMPONENT bundle)
 endif()
 
 # --- Extensiones de ejemplo -------------------------------------------------
@@ -2408,3 +2442,5 @@ endforeach()
 # En Linux, las bibliotecas de la app en un --start-group (en ba-app y en cada test que
 # enlaza dos o más): las áreas de nivel 2 todavía se usan entre sí (cmake/BaBiblioteca.cmake).
 ba_biblioteca_grupos_linux()
+
+ba_modulos_sacar_tests()

@@ -70,10 +70,12 @@
 #include <atomic>
 #include <functional>
 #include <cstdint>
+#include <deque>
 #include <map>
 #include <set>
 #include <mutex>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace ba::motor {
@@ -193,6 +195,7 @@ class Composicion {
         /// La edad con que llegan sus cuadros a la composición (a la salida del intersrc): lo que
         /// esperaron desde que salieron de la entrada es el colchón de esa entrada.
         MedidorEdad llega;
+        std::uint64_t tirados = 0; ///< los que su cola llevaba tirados en la última vuelta (tic)
         /// GL: llegó el tamaño de la fuente (al negociar, o porque cambió): tic() vuelve a
         /// calcular el recorte, que va en fracciones de ese tamaño. Lo pone el hilo de datos.
         std::atomic<bool> tamanoNuevo{false};
@@ -294,6 +297,12 @@ class Composicion {
     std::map<std::string, Rama*> dsk_;     ///< las capas del DSK por nombre
     mutable std::mutex mu_;
     unsigned serieRamas_ = 0; ///< sufijo de los nombres de elementos (únicos aunque dos claves se limpien igual)
+    /// Los cuadros que la cola de alguna capa tiró sin mostrar, por entrada y con su hora (ns):
+    /// los del último minuto. Por entrada y no por capa: un corte cambia las capas.
+    std::map<std::string, std::deque<std::pair<std::int64_t, int>>> tirados_;
+    std::int64_t tiradosNs_ = 0; ///< cuándo se miró por última vez
+    void anotarTirados();
+    int tirados60s(const std::string& entrada) const;
     std::map<std::string, Rama*> ramas_; ///< clave: <generación>/<clave de la capa>
     int generacion_ = 0;
     Escena escena_;

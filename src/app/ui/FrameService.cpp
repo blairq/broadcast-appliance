@@ -268,6 +268,9 @@ FrameService::FrameService(ApiMotor& engine, Encargar encargar, int guests, QObj
     despertador_ = std::make_shared<Despertador>();
     despertador_->fs = this;
     canales_ = std::make_unique<Canales>([d = despertador_]() { Despertador::tocar(d); });
+    juntar_.setSingleShot(true);
+    juntar_.setTimerType(Qt::PreciseTimer);
+    connect(&juntar_, &QTimer::timeout, this, [this]() { tomarTodo(true); });
     motor::ponerTimbreVistas([d = despertador_]() { Despertador::tocar(d); });
 }
 
@@ -548,22 +551,45 @@ void FrameService::pollDelTemporizador() {
 }
 
 void FrameService::poll() {
+    ultimoPollUs_ = ahoraUs();
+    if (juntar_.isActive()) return; // ya hay un cuadro del programa esperando a las demás
+    // EL COMPÁS ES EL PROGRAMA. Cada vista (el programa, la armada, las entradas, los invitados)
+    // llega en su fase; avisar por cada una era dibujar la ventana ENTERA por cada una, hasta en
+    // todos los refrescos del monitor. Mientras el programa sale, las demás esperan su próximo
+    // cuadro y se dibujan juntas. Si el programa se queda callado, cada una avisa.
+    //
+    // Y se toman kJuntarMs DESPUÉS de que llegó: la armada y las entradas salen de la misma grilla
+    // de cuadros, casi a la vez que él, un poco antes o un poco después. Tomándolas en el acto,
+    // la que llegaba después esperaba una vuelta y la siguiente la pisaba (24 cuadros de 30).
+    constexpr std::int64_t kCallado = 60'000;
+    motor::Cuadro c;
+    if (engine_.latestPreview(c, slots_["program"].serieMotor)) {
+        ultimoProgramaUs_ = ultimoPollUs_;
+        ponerCuadro("program", c);
+        juntar_.start(kJuntarMs);
+    } else if (ultimoPollUs_ - ultimoProgramaUs_ >= kCallado) {
+        tomarTodo(false);
+    }
+}
+
+void FrameService::ponerCuadro(const QString& key, const motor::Cuadro& c) {
+    Slot& s = slots_[key];
+    s.image = envolver(c);
+    s.origenUs = c.contenidoQpc != 0 ? static_cast<std::int64_t>(c.contenidoQpc / 1000) : ahoraUs();
+    ++s.serial;
+    BA_SONDA(s.ritmo->cuadro(ahoraUs()); if (!s.traza) s.traza = ba::diag::traza("ui:" + key.toStdString() + ":tomado");
+             s.traza->anotar(ba::diag::TrazaCuadros::ahoraUs(), s.origenUs, static_cast<std::int64_t>(c.numero));)
+}
+
+void FrameService::tomarTodo(bool hayPrograma) {
     const std::int64_t t0 = ahoraUs();
-    ultimoPollUs_ = t0;
-    bool any = false;
+    bool any = hayPrograma;
     motor::Cuadro c;
     // Un canal del motor: solo si trae un cuadro nuevo, y sin copiarlo (envolver).
     const auto tomar = [&](const QString& key) {
-        Slot& s = slots_[key];
-        s.image = envolver(c);
-        s.origenUs = c.contenidoQpc != 0 ? static_cast<std::int64_t>(c.contenidoQpc / 1000) : t0;
-        ++s.serial;
-        BA_SONDA(s.ritmo->cuadro(ahoraUs()); if (!s.traza) s.traza = ba::diag::traza("ui:" + key.toStdString() + ":tomado");
-                 s.traza->anotar(ba::diag::TrazaCuadros::ahoraUs(), s.origenUs, static_cast<std::int64_t>(c.numero));)
+        ponerCuadro(key, c);
         any = true;
     };
-    // Programa: vista previa del motor (BGRA, ya escalada en la GPU).
-    if (engine_.latestPreview(c, slots_["program"].serieMotor)) tomar("program");
     // La escena ARMADA: la que va a salir con el proximo take, renderizada
     // aunque no este al aire. Canal propio del motor, aparte del editor: son
     // dos escenas distintas al mismo tiempo y con un solo canal se pisaban

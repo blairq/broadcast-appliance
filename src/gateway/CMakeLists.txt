@@ -382,6 +382,7 @@ if(BA_GATEWAY_REAL_POSIX)
     # Las libs de C: ya hechas (extern/estaticas, IMPORTED) o, desde la fuente, objetivos
     # de este build (cmake/BaEstaticas.cmake).
     string(REPLACE ";" "|" _ba_gw_c_inc "${BA_ESTATICAS_INCLUDES}")
+    string(REPLACE ";" "," _ba_gw_excluidos "${BA_MODULOS_EXCLUIDOS}")
     set(_ba_gw_c_deps "")
     if(BA_ESTATICAS_DESDE_FUENTE)
         set(_ba_gw_c_deps DEPENDS mbedtls mbedx509 mbedcrypto everest p256m samplerate argon2)
@@ -397,6 +398,8 @@ if(BA_GATEWAY_REAL_POSIX)
             -DBA_SRC=${CMAKE_SOURCE_DIR}
             -DBA_WEBRTC_ROOT=${BA_WEBRTC_ROOT}
             -DBA_LIBCXX_CFG=${BA_WEBRTC_ROOT}/buildtools-libcxx
+            -DBA_GENERADO=${CMAKE_BINARY_DIR}/generado
+            "-DBA_EXCLUIDOS=${_ba_gw_excluidos}"
             "-DBA_C_LIBS=$<TARGET_FILE:mbedtls>|$<TARGET_FILE:mbedx509>|$<TARGET_FILE:mbedcrypto>|$<TARGET_FILE:everest>|$<TARGET_FILE:p256m>|$<TARGET_FILE:samplerate>|$<TARGET_FILE:argon2>"
             "-DBA_C_INCLUDES=${_ba_gw_c_inc}|${nlohmann_json_SOURCE_DIR}/include"
         INSTALL_COMMAND ""

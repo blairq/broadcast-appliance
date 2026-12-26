@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "emision/LatidoAire.hpp"
+
+#include "diag/VigiaTraba.hpp"
 #include "arranque/ArchivoConfig.hpp"
 #include "persist/ColaEscritura.hpp"
 #include "ajustes/Ajustes.hpp"
@@ -74,6 +76,7 @@ void LatidoAire::avisar(bool trabada, std::uint64_t ms, bool vivo) {
 void LatidoAire::uiTick(bool hayAire) {
     const std::uint64_t ahora = ahoraNs(), antes = ultimoUiNs_.exchange(ahora);
     hayAire_ = hayAire;
+    diag::VigiaTraba::conAire() = hayAire;
     // Volvió de una traba (más de 2 s sin tick): se avisa una vez. El primer
     // tick (antes == 0) no cuenta: es la carga de la interfaz.
     if (antes != 0 && ahora - antes > 2'000'000'000ULL) {

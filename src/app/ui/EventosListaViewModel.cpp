@@ -173,12 +173,13 @@ void EventosListaViewModel::guardarAjustesHistorico(nlohmann::json j) {
 
 void EventosListaViewModel::asegurarEnCurso() {
     if (!automatico_) return;
-    const std::string dia = QDate::currentDate().toString("yyyy-MM-dd").toStdString();
+    const std::string dia = hoy_ ? hoy_() : QDate::currentDate().toString("yyyy-MM-dd").toStdString();
     // Lo de siempre no va al disco: hay uno en curso y es el elegido (sigue aunque pase
     // la medianoche) o la jornada de hoy.
     if (!enCurso_.empty()) {
         const evento::DatosDelEvento d = datos(enCurso_);
         if (!d.automatico || d.dia == dia) return;
+        if (hayAire_ && hayAire_()) return; // se mira de nuevo al minuto
     }
     std::string err;
     const std::string c = store_.asegurarDelDia(dia, ahoraMs(), &err);

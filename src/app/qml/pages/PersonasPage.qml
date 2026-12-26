@@ -112,10 +112,14 @@ Rectangle {
             }
         }
 
-        PanelTotems {
+        // Por archivo y solo con su módulo: apagado no hay modelo, y una versión que no lo
+        // trae no trae el panel (cmake/BaModulos.cmake).
+        Loader {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: page.pestana === "registro"
+            active: Studio.modulos.prendidos.totems === true
+            source: "../controls/PanelTotems.qml"
         }
 
         RowLayout {

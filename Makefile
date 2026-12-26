@@ -61,7 +61,14 @@ BA_CMAKE_PERFIL = -DBA_PERFILAR=$(if $(filter 1,$(PERFILAR)),ON,OFF) \
 	-DBA_SONDAS_CUADROS=$(if $(filter 1,$(SONDAS)),ON,OFF) \
 	-DBA_DIAG_ACOPLES=$(if $(filter 0,$(DIAG_ACOPLES)),OFF,ON) \
 	-DBA_PERMITIR_INCOMPLETO=$(if $(filter 1,$(INCOMPLETO)),ON,OFF) \
-	-DBA_DEPURACION=$(if $(filter 0,$(DEPURACION)),OFF,ON)
+	-DBA_DEPURACION=$(if $(filter 0,$(DEPURACION)),OFF,ON) \
+	-DBA_VERSION_ARCHIVO=$(abspath $(VERSION_ARCHIVO))
+# Qué versión del programa: `make paquete-linux VERSION_ARCHIVO=../clases/version.json`
+# (cmake/BaVersion.cmake, docs/desarrollo/VERSIONES.md). Vacío, la completa.
+VERSION_ARCHIVO ?=
+export VERSION_ARCHIVO
+# Los módulos que esa versión no trae: lo que solo usaban ellos no se baja (mk/deps.mk).
+BA_EXCLUIDOS := $(shell tr -d '\n' < '$(or $(VERSION_ARCHIVO),versiones/completa/version.json)' | sed -n 's/.*"excluir": *\[\([^]]*\)\].*/\1/p' | tr '",' '  ')
 BA_SUFIJO = $(if $(filter 1,$(PERFILAR)),-perfil,)$(if $(filter 1,$(SONDAS)),-sondas,)
 export PERFILAR
 export SONDAS
@@ -133,9 +140,12 @@ BA_VERSION := $(shell awk '/^project\(/,/\)/' CMakeLists.txt | awk '/VERSION/{pr
 # De que commit sale cada archivo de dist/ (su .commit al lado): tools/publicar.sh
 # no sube nada que no sea del commit actual. "-dirty" = habia cambios sin commitear.
 ESTE_COMMIT = $(shell git rev-parse HEAD 2>/dev/null)$(shell git status --porcelain --untracked-files=no 2>/dev/null | grep -q . && echo -dirty)
-DIST_LINUX = dist/BroadcastAppliance-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz
-DIST_WIN   = dist/BroadcastAppliance-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip
-DIST_MACOS = dist/BroadcastAppliance-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg
+# Cómo empiezan los archivos de dist/: «paquete» del version.json.
+BA_PAQUETE := $(shell sed -n 's/^ *"paquete": *"\([A-Za-z0-9-]*\)".*/\1/p' '$(or $(VERSION_ARCHIVO),versiones/completa/version.json)')
+$(if $(BA_PAQUETE),,$(error VERSION_ARCHIVO: no se pudo leer «paquete» de $(VERSION_ARCHIVO)))
+DIST_LINUX = dist/$(BA_PAQUETE)-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz
+DIST_WIN   = dist/$(BA_PAQUETE)-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip
+DIST_MACOS = dist/$(BA_PAQUETE)-$(BA_VERSION)-macos-arm64$(BA_SUFIJO).dmg
 
 EXTERNS_DIR ?= extern
 DL_DIR      := $(EXTERNS_DIR)/.downloads

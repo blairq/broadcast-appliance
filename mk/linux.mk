@@ -80,7 +80,7 @@ deps-craft-linux:
 	tools/deps/craft.sh linux
 
 deps-llamacpp-linux:
-	tools/deps/llamacpp-lib.sh linux
+	$(if $(filter asistente,$(BA_EXCLUIDOS)),@echo "[deps] llama.cpp: esta versión no trae el módulo «asistente»",tools/deps/llamacpp-lib.sh linux)
 
 # GStreamer de Linux: desde fuente, la misma versión (tools/deps/gstreamer-linux.sh).
 .PHONY: deps-gstreamer-linux
@@ -144,5 +144,5 @@ dist-linux-tar:
 	@mkdir -p dist
 	@# Con pigz si está (gzip en todos los núcleos; el mismo formato): el .tar.gz de 1,8 GB
 	@# con gzip solo eran ~70 s bajo Rosetta.
-	tar -C release $$(command -v pigz >/dev/null 2>&1 && echo "-I pigz" || echo "-z") -cf dist/BroadcastAppliance-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz --transform 's,^\.,BroadcastAppliance,' .
-	@cd dist && $(SHA256) BroadcastAppliance-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz > BroadcastAppliance-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz.sha256
+	tar -C release $$(command -v pigz >/dev/null 2>&1 && echo "-I pigz" || echo "-z") -cf dist/$(BA_PAQUETE)-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz --transform 's,^\.,BroadcastAppliance,' .
+	@cd dist && $(SHA256) $(BA_PAQUETE)-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz > $(BA_PAQUETE)-$(BA_VERSION)-linux-x64$(BA_SUFIJO).tar.gz.sha256

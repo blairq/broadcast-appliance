@@ -4,7 +4,6 @@
 
 #include "ui/DashboardModel.hpp"
 
-#include "modulos/Modulos.hpp"
 #include "pantallas/Tarjetas.hpp"
 #include <QCoreApplication>
 #include <QSizeF>
@@ -33,9 +32,6 @@ constexpr double kMinH = 0.10;
 // Los tipos de tarjeta salen de pantallas/Tarjetas.hpp: la misma tabla que usa
 // el catálogo de cosas que se pueden mostrar (ventanas y monitores).
 const auto& kKinds = tarjetas::kTipos;
-
-/// Una tarjeta de un módulo apagado: no se ofrece ni se crea (las de Extensiones, siempre).
-bool hay(const QString& kind) { return modulos::prendido(modulos::deTarjeta(kind.toStdString())); }
 
 } // namespace
 

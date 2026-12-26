@@ -635,7 +635,7 @@ Rectangle {
                                         color: modelData.error ? Theme.warn : Theme.textFaint; font.pixelSize: 10
                                     }
                                 }
-                                GlassButton { compact: true; text: qsTr("Plugins"); onClicked: ApplicationWindow.window.page = 23 }
+                                GlassButton { compact: true; text: qsTr("Plugins"); onClicked: ApplicationWindow.window.showPage(23) }
                             }
                         }
                         Rectangle { Layout.fillWidth: true; height: 1; color: Theme.glassBorder; Layout.topMargin: 4 }

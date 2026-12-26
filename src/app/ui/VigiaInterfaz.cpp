@@ -44,7 +44,9 @@ VigiaInterfaz::VigiaInterfaz(QObject* app) : QObject(app) {
     o.dir = ba::platform::dataRoot() / "Logs" / "dumps";
     o.proceso = "A";
     o.edadMs = [&v]() { return v.edadMs(); };
-    o.umbralMs = []() { return ba::ajustes::entero("diag.trabaInterfazMs", 2000); };
+    o.umbralMs = []() {
+        return diag::VigiaTraba::conAire() ? 0 : ba::ajustes::entero("diag.trabaInterfazMs", 2000);
+    };
     o.cadaS = []() { return ba::ajustes::entero("diag.trabaInterfazCadaS", 60); };
     o.corria = [&v]() {
         v.fijarCulpable();

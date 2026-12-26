@@ -59,9 +59,15 @@ class Integrity {
     /// existir tras un cierre ordenado, así que después de un apagado de Windows
     /// con la app abierta, un corte o un cuelgue se releían los ~13.000 archivos
     /// (37 s medidos en la PC de pruebas, con el antivirus escaneando cada .dll)
-    /// antes de mostrar la app. Ahora un caché de más de 7 días no se usa (todo
-    /// se vuelve a leer, en el fondo): un archivo que se corrompe sin cambiar
-    /// ni tamaño ni fecha se encuentra a la semana como mucho.
+    /// antes de mostrar la app.
+    ///
+    /// El repaso: un archivo que se corrompe sin cambiar ni tamaño ni fecha solo se encuentra
+    /// leyéndolo. Cada uno recuerda cuándo se leyó entero; la verificación completa vuelve a
+    /// leer los de hace más de kRepasoS, hasta kRepasoBytes por vez. Antes, un caché de más de
+    /// una semana se tiraba entero: al abrir después de unos días sin uso se releían los 2 GB
+    /// (151 s de disco en una notebook) justo cuando la app arrancaba.
+    ///
+    /// Si se corta (`parar`), lo ya verificado queda para guardarCache: la próxima sigue desde ahí.
     ///
     /// :param cachePath: archivo del caché (vacío = sin caché).
     /// :param modo: Completa lee lo que no está en el caché; Rapida no lee nada:
@@ -70,6 +76,8 @@ class Integrity {
     /// :param parar: si se pone en true, se deja de leer (cierre de la app).
     /// :param bajaPrioridad: los hilos con prioridad de fondo (E/S y CPU).
     enum class Modo { Completa, Rapida };
+    static constexpr long long kRepasoS = 7LL * 24 * 3600;
+    static constexpr long long kRepasoBytes = 300LL * 1000 * 1000;
     static IntegrityReport verify(const std::wstring& root, const std::filesystem::path& cachePath,
                                   int workers = 0, Modo modo = Modo::Completa,
                                   const std::atomic<bool>* parar = nullptr, bool bajaPrioridad = false);

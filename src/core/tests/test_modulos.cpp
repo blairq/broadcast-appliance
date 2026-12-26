@@ -11,6 +11,7 @@
 // ============================================================================
 #include "RutasPrueba.h"
 #include "modulos/Modulos.hpp"
+#include "programa/Programa.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -51,7 +52,7 @@ int main() {
     CHECK(deHerramienta("totem_crear") == "totems" && deHerramienta("record_start").empty() && deHerramienta("superres_plugins").empty(),
           "1: herramientas");
 
-    CHECK(excluidos().empty(), "7: de fábrica no falta ninguno");
+    if (ba::programa::esLaCompleta()) CHECK(excluidos().empty(), "7: a la completa no le falta ninguno");
     CHECK((deLista("asistente,no_existe,pruebas") == Apagados{"agentes", "asistente", "atencion", "pruebas", "totems"}), "7: la lista de CMake");
     CHECK(deLista("").empty(), "7: vacía, ninguno");
 
@@ -85,12 +86,19 @@ int main() {
     escribir(g, R"({"apagados": ["asistente"], "perfil": "completa"})");
     CHECK(leer(g).count("totems") == 1, "4: manda «apagados», normalizado");
 
-    CHECK(prendido("qr") && !pendienteDeReinicio(), "5: sin iniciar, todo prendido");
-    CHECK(guardar(f, {"personas"}) && leer(f) == Apagados({"personas", "totems"}), "5: ida y vuelta");
-    CHECK(iniciar(f).empty() && !prendido("totems") && prendido("qr") && prendido("no_existe"), "5: lo de esta corrida");
-    CHECK(ponerParaDespues({"qr"}) && pendienteDeReinicio() && prendido("qr") && !prendido("personas"), "5: el cambio espera");
-    CHECK(apagadosGuardados() == Apagados{"qr"} && leer(f) == Apagados{"qr"}, "5: y quedó guardado");
-    CHECK(ponerParaDespues({"personas"}) && !pendienteDeReinicio(), "5: volver atrás no pide reinicio");
+    // Con «qr», «personas» y «totems» adentro; a una versión que excluye módulos le toca lo de abajo.
+    if (excluidos().empty()) {
+        CHECK(prendido("qr") && !pendienteDeReinicio(), "5: sin iniciar, todo prendido");
+        CHECK(guardar(f, {"personas"}) && leer(f) == Apagados({"personas", "totems"}), "5: ida y vuelta");
+        CHECK(iniciar(f).empty() && !prendido("totems") && prendido("qr") && prendido("no_existe"), "5: lo de esta corrida");
+        CHECK(ponerParaDespues({"qr"}) && pendienteDeReinicio() && prendido("qr") && !prendido("personas"), "5: el cambio espera");
+        CHECK(apagadosGuardados() == Apagados{"qr"} && leer(f) == Apagados{"qr"}, "5: y quedó guardado");
+        CHECK(ponerParaDespues({"personas"}) && !pendienteDeReinicio(), "5: volver atrás no pide reinicio");
+    } else {
+        CHECK(guardar(f, {}) && iniciar(f).empty(), "5: nada guardado");
+        for (const std::string& x : excluidos()) CHECK(!prendido(x), "7: el que no viene, apagado: " + x);
+        CHECK(ponerParaDespues({}) && !prendido(*excluidos().begin()), "7: y no se puede prender");
+    }
     fs::remove_all(dir);
 
     const char* inventario = ba_prueba_fuente("docs/mcp.json");

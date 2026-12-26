@@ -652,9 +652,9 @@
     </message>
 </context>
 <context>
-    <name>Main</name>
+    <name>Marco</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/Main.qml" line="+205"/>
+        <location filename="../src/app/qml/Marco.qml" line="+147"/>
         <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
         <translation>
             <numerusform>Alcanza para ~%n minuto de grabación a este bitrate. ¿Grabar igual?</numerusform>
@@ -1594,6 +1594,14 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
         <translation>
             <numerusform>%n cuadro tarde en el último minuto</numerusform>
             <numerusform>%n cuadros tarde en el último minuto</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>%n cuadro perdido en el último minuto</source>
+        <translation>
+            <numerusform>%n cuadro perdido en el último minuto</numerusform>
+            <numerusform>%n cuadros perdidos en el último minuto</numerusform>
         </translation>
     </message>
     <message numerus="yes">

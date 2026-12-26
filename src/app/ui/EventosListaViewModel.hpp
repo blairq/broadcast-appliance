@@ -79,7 +79,12 @@ class EventosListaViewModel : public QObject {
     // --- Cambios (en el hilo de la interfaz: son acciones del operador) --------------
     /// Que haya uno en curso (el del día si hace falta). Corre cada minuto: solo va al
     /// disco cuando hace falta (no hay ninguno, o el automático es de otro día).
+    /// CON ALGO AL AIRE O GRABANDO NO CAMBIA: una sesión que pasa la medianoche (o un reloj que
+    /// se corrige) sigue en su evento; la jornada nueva empieza cuando se corta el aire.
     void asegurarEnCurso();
+    void setHayAire(std::function<bool()> fn) { hayAire_ = std::move(fn); }
+    /// El día de hoy, "yyyy-MM-dd" (las pruebas ponen el suyo).
+    void setHoy(std::function<std::string()> fn) { hoy_ = std::move(fn); }
     bool iniciar(const std::string& carpeta, std::string* err);
     bool terminar(std::string* err);
     /// Termina el que está en curso (la página; el error, a `notify`). Con el automático
@@ -104,6 +109,8 @@ class EventosListaViewModel : public QObject {
     void notify(const QString& texto, const QString& tipo);
 
    private:
+    std::function<bool()> hayAire_;
+    std::function<std::string()> hoy_;
     struct Leido {
         std::vector<evento::Ficha> fichas;
         std::vector<std::string> carpetas;

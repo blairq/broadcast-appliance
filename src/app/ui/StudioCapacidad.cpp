@@ -22,6 +22,7 @@
 #include "sala/CupoSala.hpp"
 #include "sala/GeneradorCarga.hpp"
 #include "sala/MedidaMaquina.hpp"
+#include "ui/AsambleaViewModel.hpp"
 #include "ui/CapacidadViewModel.hpp"
 #include "ui/ConferenceClient.hpp"
 #include "ui/ConferenceViewModel.hpp"
@@ -41,7 +42,56 @@ namespace ba::app {
 namespace cap = sala::capacidad;
 using json = nlohmann::json;
 
-void StudioViewModel::crearCapacidad() {
+void StudioViewModel::crearPruebas() {
+    // La medición del enlace por el túnel y cuánto necesita el evento (docs/funciones/ENLACE.md).
+    enlace_ = std::make_unique<EnlaceViewModel>(EnlaceViewModel::Partes{
+        conference_->client(), *evento_, [this]() { return alAire(); },
+        [this]() {
+            // «Alta definición hasta N»: la más chica de las grillas (0 = sin límite); sin
+            // grillas, la de fábrica.
+            int menor = -1;
+            bool sinLimite = false;
+            for (const auto& g : grillasPersonas_->estado().value("grillas", nlohmann::json::array())) {
+                const int a = g.value("alta_hasta", grilla::kAltaHastaDefecto);
+                if (a <= 0)
+                    sinLimite = true;
+                else
+                    menor = menor < 0 ? a : std::min(menor, a);
+            }
+            return menor > 0 ? menor : sinLimite ? 0 : grilla::kAltaHastaDefecto;
+        },
+        [this]() {
+            // «Alta definición como mucho»: la más chica de las grillas (la que manda en CapasGrilla).
+            int menor = grilla::kAltaMaxDefecto;
+            bool hay = false;
+            for (const auto& g : grillasPersonas_->estado().value("grillas", nlohmann::json::array())) {
+                const int a = g.value("alta_max", grilla::kAltaMaxDefecto);
+                if (a > 0) menor = hay ? std::min(menor, a) : a;
+                hay = hay || a > 0;
+            }
+            return menor;
+        },
+        [this]() {
+            // La prueba de sala o la de capacidad con invitados de prueba (son la carga).
+            const bool capacidadConCarga =
+                capacidad_ && (capacidad_->estado() == QLatin1String("local") ||
+                               capacidad_->estado() == QLatin1String("recibiendo"));
+            return (pruebaSala_ && pruebaSala_->corriendo()) || capacidadConCarga;
+        }});
+    connect(enlace_.get(), &EnlaceViewModel::notify, this, &StudioViewModel::notify);
+    connect(aire_.get(), &EstadoAireViewModel::aireChanged, enlace_.get(), &EnlaceViewModel::revisar);
+    connect(grillasPersonas_.get(), &escenas::ControlGrillas::cambio, enlace_.get(),
+            &EnlaceViewModel::revisar);
+    // La prueba de sala (simulacro antes del evento): la sala, su cupo, los recursos, el
+    // evento y el enlace.
+    pruebaSala_ = std::make_unique<PruebaSalaViewModel>(PruebaSalaViewModel::Partes{
+        conference_->client(), cupoSala(), *recursos_, *evento_, *enlace_, rt_.dataRoot()});
+    connect(pruebaSala_.get(), &PruebaSalaViewModel::notify, this, &StudioViewModel::notify);
+    // La prueba de asamblea (integrantes simulados por la sesión remota): la sala, la sesión,
+    // el Cuerpo y el evento (su carpeta Pruebas/ y su lista de chequeo).
+    pruebaAsamblea_ = std::make_unique<PruebaAsambleaViewModel>(PruebaAsambleaViewModel::Partes{
+        conference_->client(), asamblea_->sesionRemota(), asamblea_->cuerpo(), *evento_, rt_.dataRoot()});
+    connect(pruebaAsamblea_.get(), &PruebaAsambleaViewModel::notify, this, &StudioViewModel::notify);
     ConferenceClient& cli = conference_->client();
     CapacidadViewModel::Partes p;
     p.online = [&cli]() { return cli.online(); };
@@ -187,6 +237,21 @@ void StudioViewModel::crearCapacidad() {
             return QString::fromStdString(ba::i18n::traducir("capacidad", "hay una prueba de capacidad corriendo"));
         return {};
     });
+}
+
+QObject* StudioViewModel::pruebaAsambleaQml() const {
+    QQmlEngine::setObjectOwnership(pruebaAsamblea_.get(), QQmlEngine::CppOwnership);
+    return pruebaAsamblea_.get();
+}
+
+QObject* StudioViewModel::pruebaSalaQml() const {
+    QQmlEngine::setObjectOwnership(pruebaSala_.get(), QQmlEngine::CppOwnership);
+    return pruebaSala_.get();
+}
+
+QObject* StudioViewModel::enlaceQml() const {
+    QQmlEngine::setObjectOwnership(enlace_.get(), QQmlEngine::CppOwnership);
+    return enlace_.get();
 }
 
 QObject* StudioViewModel::historialPruebasQml() const {

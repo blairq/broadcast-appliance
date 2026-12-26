@@ -38,7 +38,7 @@ deps-win:
 deps-win-todo: deps-win-toolchain deps-qt deps-qt-host deps-ndi-src deps-webrtc-win \
           deps-src deps-estaticas-win deps-lwip deps-cacert deps-libvterm deps-fonts deps-cloudflared deps-pinggy-win deps-clap deps-lsp-win deps-lspdsp-win \
           deps-craft-win deps-fuentes-texto deps-herramientas-win deps-gstreamer-win deps-gstreamer-win-pdb deps-python-win deps-gst-python-win \
-          deps-rostros deps-onnxruntime-win deps-sherpa-onnx-win deps-ncnn-win deps-llamacpp-win deps-chrome-headless-win deps-hinchada
+          deps-rostros deps-onnxruntime-win deps-sherpa-onnx-win deps-ncnn-win deps-llamacpp-win deps-chrome-headless-win deps-hinchada-win
 
 # Plugins LSP (CLAP) para Windows: compilados desde fuente (tools/deps/lsp-win.sh).
 deps-lsp-win: deps-win-toolchain
@@ -122,7 +122,7 @@ deps-msitools:
 # llama.cpp como BIBLIOTECA para el ba-modelo de Windows y Linux (el modelo local
 # fuera de la Mac, src/modelo-llama): los binarios oficiales con Vulkan.
 deps-llamacpp-win: deps-win-toolchain
-	tools/deps/llamacpp-lib.sh win
+	$(if $(filter asistente,$(BA_EXCLUIDOS)),@echo "[deps] llama.cpp: esta versión no trae el módulo «asistente»",tools/deps/llamacpp-lib.sh win)
 
 deps-python-win: deps-python
 	@if [ -f "$(EXTERNS_DIR)/python-win/python.exe" ] && [ -d "$(EXTERNS_DIR)/python-win/Lib/site-packages/ctranslate2" ] && \
@@ -211,13 +211,13 @@ dist-win: release-win
 
 dist-win-zip:
 	@mkdir -p dist
-	rm -f dist/BroadcastAppliance-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip
+	rm -f dist/$(BA_PAQUETE)-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip
 	@# Con carpeta raiz (como el .tar.gz de Linux): "Extraer aqui" no desparrama
 	@# los archivos del programa en la carpeta del usuario.
 	rm -rf dist/.zip-stage && mkdir -p dist/.zip-stage
 	cp -al $(WIN_RELEASE) dist/.zip-stage/BroadcastAppliance 2>/dev/null || cp -a $(WIN_RELEASE) dist/.zip-stage/BroadcastAppliance
 	@# -mx=3 y no 7: medido sobre el bundle (2,7 GB, casi todo DLLs ya comprimidas), 13 s y
 	@# 826 MB contra 164 s y 814 MB; bajo Docker en una Mac el 7z corre emulado.
-	cd dist/.zip-stage && 7z a -tzip -mx=3 -mcu=on -bso0 ../BroadcastAppliance-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip BroadcastAppliance
+	cd dist/.zip-stage && 7z a -tzip -mx=3 -mcu=on -bso0 ../$(BA_PAQUETE)-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip BroadcastAppliance
 	rm -rf dist/.zip-stage
-	@cd dist && $(SHA256) BroadcastAppliance-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip > BroadcastAppliance-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip.sha256
+	@cd dist && $(SHA256) $(BA_PAQUETE)-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip > $(BA_PAQUETE)-$(BA_VERSION)-windows-x64$(BA_SUFIJO).zip.sha256

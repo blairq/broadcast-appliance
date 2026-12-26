@@ -11676,7 +11676,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAccountTools.cpp",
-        "linea": 212
+        "linea": 217
       },
       "roles": [
         "asistente"
@@ -11723,7 +11723,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAccountTools.cpp",
-        "linea": 158
+        "linea": 163
       },
       "roles": [
         "asistente"
@@ -11767,7 +11767,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAccountTools.cpp",
-        "linea": 124
+        "linea": 129
       },
       "roles": [
         "asistente"
@@ -11806,7 +11806,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAccountTools.cpp",
-        "linea": 103
+        "linea": 108
       },
       "roles": [
         "asistente"
@@ -11832,7 +11832,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpAccountTools.cpp",
-        "linea": 88
+        "linea": 93
       },
       "roles": [
         "asistente"
@@ -14067,7 +14067,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1212
+        "linea": 1236
       },
       "roles": [
         "asistente",
@@ -14151,7 +14151,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1232
+        "linea": 1256
       },
       "roles": [
         "asistente",
@@ -14946,7 +14946,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1247
+        "linea": 1271
       },
       "roles": [
         "asistente",
@@ -15012,7 +15012,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1177
+        "linea": 1201
       },
       "roles": [
         "asistente",
@@ -15096,7 +15096,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1268
+        "linea": 1292
       },
       "roles": [
         "asistente",
@@ -17978,7 +17978,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 287
+        "linea": 291
       },
       "roles": [
         "asistente",
@@ -18019,7 +18019,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 256
+        "linea": 260
       },
       "roles": [
         "asistente",
@@ -18055,7 +18055,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 265
+        "linea": 269
       },
       "roles": [
         "asistente",
@@ -18125,7 +18125,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 233
+        "linea": 237
       },
       "roles": [
         "asistente",
@@ -18222,7 +18222,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 247
+        "linea": 251
       },
       "roles": [
         "asistente",
@@ -18263,7 +18263,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpGrillaTools.cpp",
-        "linea": 240
+        "linea": 244
       },
       "roles": [
         "asistente",
@@ -20808,7 +20808,7 @@
       "nombre": "ventana_captura",
       "titulo": "Ver la interfaz",
       "categoria": "interfaz",
-      "descripcion": "Una foto de la INTERFAZ del aparato, no de lo que sale al aire (eso es `foto_programa`). Es la unica forma de mirar una pagina: si algo se ve mal —una tarjeta encima de otra, un texto cortado, un boton que no aparece— esto lo muestra; describirlo de memoria no. Por defecto la ventana principal; `ventana_listar` da las otras (los paneles sueltos son `panel:<id>`).\n\nPara mirar una pagina puntual, primero `ui_show_page` y despues esto.\n\n`archivo` la guarda además (para un manual): una ruta relativa dentro de la carpeta Manuales de los datos (p. ej. «es/capturas/01-dashboard.jpg»), en `.jpg` o `.png`, al `ancho` pedido. `recuadros` marca ahí lo importante: [{x, y, w, h, color: rojo|amarillo}] en fracciones de la imagen (0..1); el original sin marcas se guarda aparte si se pide con otro `archivo`.",
+      "descripcion": "Una foto de la INTERFAZ del aparato, no de lo que sale al aire (eso es `foto_programa`). Es la unica forma de mirar una pagina: si algo se ve mal —una tarjeta encima de otra, un texto cortado, un boton que no aparece— esto lo muestra; describirlo de memoria no. Por defecto la ventana principal; `ventana_listar` da las otras (los paneles sueltos son `panel:<id>`).\n\nPara mirar una pagina puntual, primero `ui_show_page` y despues esto.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -20822,37 +20822,6 @@
             "minimum": 320,
             "maximum": 3840,
             "description": "a cuanto achicarla. 1280 si no se dice"
-          },
-          "archivo": {
-            "type": "string",
-            "description": "guardarla en Manuales/<archivo> (.jpg o .png)"
-          },
-          "recuadros": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "x": {
-                  "type": "number"
-                },
-                "y": {
-                  "type": "number"
-                },
-                "w": {
-                  "type": "number"
-                },
-                "h": {
-                  "type": "number"
-                },
-                "color": {
-                  "type": "string",
-                  "enum": [
-                    "rojo",
-                    "amarillo"
-                  ]
-                }
-              }
-            }
           }
         }
       },
@@ -20867,7 +20836,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVentanaTools.cpp",
-        "linea": 706
+        "linea": 661
       },
       "roles": [
         "asistente"
@@ -20877,7 +20846,7 @@
       "nombre": "web_captura",
       "titulo": "Ver una página web del aparato",
       "categoria": "interfaz",
-      "descripcion": "Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). `archivo` y `recuadros`, como en ventana_captura (para un manual). Solo direcciones del propio aparato.",
+      "descripcion": "Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). Solo direcciones del propio aparato.",
       "esquema": {
         "type": "object",
         "required": [
@@ -20901,36 +20870,6 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 20000
-          },
-          "archivo": {
-            "type": "string"
-          },
-          "recuadros": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "x": {
-                  "type": "number"
-                },
-                "y": {
-                  "type": "number"
-                },
-                "w": {
-                  "type": "number"
-                },
-                "h": {
-                  "type": "number"
-                },
-                "color": {
-                  "type": "string",
-                  "enum": [
-                    "rojo",
-                    "amarillo"
-                  ]
-                }
-              }
-            }
           }
         }
       },
@@ -20945,7 +20884,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVentanaTools.cpp",
-        "linea": 789
+        "linea": 728
       },
       "roles": [
         "asistente"
@@ -35195,7 +35134,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVentanaTools.cpp",
-        "linea": 679
+        "linea": 634
       },
       "roles": [
         "asistente"
@@ -35228,7 +35167,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVentanaTools.cpp",
-        "linea": 856
+        "linea": 792
       },
       "roles": [
         "asistente"
@@ -35254,7 +35193,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVentanaTools.cpp",
-        "linea": 279
+        "linea": 234
       },
       "roles": [
         "asistente"
@@ -35324,7 +35263,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVentanaTools.cpp",
-        "linea": 338
+        "linea": 293
       },
       "roles": [
         "asistente"
@@ -35355,7 +35294,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpVentanaTools.cpp",
-        "linea": 546
+        "linea": 501
       },
       "roles": [
         "asistente"
@@ -35495,7 +35434,7 @@
       "nombre": "estudio_latencia",
       "titulo": "Sincronía del estudio: la latencia, quién la marca y cada entrada",
       "categoria": "video",
-      "descripcion": "El estado de la sincronía. Todas las entradas SINCRONIZADAS (clase «sala»: cámaras, capturadoras, micrófonos de la sala) salen alineadas entre sí y con el audio: el estudio espera a la más lenta. Devuelve:\n- `latencia_ms`: la FIJADA, la que usan todas las salidas. En vivo solo sube (si lo piden sostenido 2 s); baja sola sin nada al aire o con `bajar: true` (bajarla al aire mueve la línea de tiempo de las salidas: un salto). `objetivo_ms` es lo que piden ahora; `puede_bajarse` si hay una bajada esperando.\n- `la_marca`: la entrada que la marca (para bajarla, hay que mejorar ESA: otro modo de cámara, menos procesamiento, o pasarla a «propia» con sincronia_clase).\n- `entradas`: cada una con `clase` (sala | propia), `pide_ms` (su edad p90 + lo que tiembla + 5), `tiembla_ms` (p98 − p90: su propio colchón), `edad_p50_ms`/`edad_p95_ms`, `cuadros_tarde_60s`, `retraso_propio_ms` (las «propias»: cuánto se les corre la hora para entrar al plazo sin arrastrar a las demás; audio y video juntos), `llega_tarde`.\n- `margen_ms` (lo que suma el compositor de video arriba: 5 ms de fábrica, video.margenComposicionMs; el temblor de cada entrada ya va en lo que pide) y `tope_ms` (más que esto no arrastra: va con su propia demora). `tope_ms` lo cambia (-1 = automático, 250 ms); se guarda con el evento. `baja_latencia: true` es el modo baja latencia del evento: el tope en `baja_latencia_ms` (110 de fábrica, estudio.bajaLatenciaMs); las que lo pasan (una cámara IP) quedan con su propia demora, informada en `retraso_propio_ms`.\n- `oido`: los buses de oído (retornos de los invitados, escucha en vivo) esperan `latencia_ms` fijos, no la del estudio; `no_entran` son las entradas cuyo audio llega más tarde (no se oyen ahí). Cada entrada trae `entra_al_oido`.\n- `cuadros_tarde_60s`: los cuadros que llegaron al compositor después de su plazo en el último minuto (y por entrada). Tiene que ser 0: si aparecen, esa entrada tiembla más de lo que pide (se nota como un tironcito); la latencia sube sola si lo sostiene, o subí video.margenComposicionMs.\nPara ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el desfase entre dos cámaras de verdad: video_sincronia.",
+      "descripcion": "El estado de la sincronía. Todas las entradas SINCRONIZADAS (clase «sala»: cámaras, capturadoras, micrófonos de la sala) salen alineadas entre sí y con el audio: el estudio espera a la más lenta. Devuelve:\n- `latencia_ms`: la FIJADA, la que usan todas las salidas. En vivo solo sube (si lo piden sostenido 2 s); baja sola sin nada al aire o con `bajar: true` (bajarla al aire mueve la línea de tiempo de las salidas: un salto). `objetivo_ms` es lo que piden ahora; `puede_bajarse` si hay una bajada esperando.\n- `la_marca`: la entrada que la marca (para bajarla, hay que mejorar ESA: otro modo de cámara, menos procesamiento, o pasarla a «propia» con sincronia_clase).\n- `entradas`: cada una con `clase` (sala | propia), `pide_ms` (su edad p90 + lo que tiembla + 5), `tiembla_ms` (p98 − p90: su propio colchón), `edad_p50_ms`/`edad_p95_ms`, `cuadros_tarde_60s`, `retraso_propio_ms` (las «propias»: cuánto se les corre la hora para entrar al plazo sin arrastrar a las demás; audio y video juntos), `llega_tarde`.\n- `margen_ms` (lo que suma el compositor de video arriba: 5 ms de fábrica, video.margenComposicionMs; el temblor de cada entrada ya va en lo que pide) y `tope_ms` (más que esto no arrastra: va con su propia demora). `tope_ms` lo cambia (-1 = automático, 250 ms); se guarda con el evento. `baja_latencia: true` es el modo baja latencia del evento: el tope en `baja_latencia_ms` (110 de fábrica, estudio.bajaLatenciaMs); las que lo pasan (una cámara IP) quedan con su propia demora, informada en `retraso_propio_ms`.\n- `oido`: los buses de oído (retornos de los invitados, escucha en vivo) esperan `latencia_ms` fijos, no la del estudio; `no_entran` son las entradas cuyo audio llega más tarde (no se oyen ahí). Cada entrada trae `entra_al_oido`.\n- `cuadros_tarde_60s`: los cuadros que llegaron al compositor después de su plazo en el último minuto (y por entrada). Tiene que ser 0: si aparecen, esa entrada tiembla más de lo que pide (se nota como un tironcito); la latencia sube sola si lo sostiene, o subí video.margenComposicionMs.\n- `cuadros_perdidos_60s`: los que la composición del programa descartó sin mostrar en el último minuto, en total y por entrada. Tiene que ser 0: si aparecen, esa entrada se ve a los saltos.\nPara ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el desfase entre dos cámaras de verdad: video_sincronia.",
       "esquema": {
         "type": "object",
         "properties": {
@@ -36840,6 +36779,10 @@
       "esquema": {
         "type": "object",
         "properties": {
+          "animaciones": {
+            "type": "boolean",
+            "description": "true: `animaciones`, por ventana, las que corren ahora y de qué archivo (mientras corre una, la ventana se dibuja entera en cada refresco del monitor, aunque esté en una página escondida)"
+          },
           "trazas_s": {
             "type": "integer",
             "minimum": 0,

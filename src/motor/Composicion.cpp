@@ -1483,11 +1483,55 @@ bool Composicion::ponerDsk(const std::vector<Capa>& capas, int ms) {
     return true;
 }
 
+namespace {
+/// Los cuadros que la cola de una capa tiró sin mostrar (el intersrc es un bin con un appsrc adentro).
+guint64 tiradosDe(GstElement* intersrc) {
+    guint64 n = 0;
+    if (intersrc == nullptr || !GST_IS_BIN(intersrc)) return n;
+    GstIterator* it = gst_bin_iterate_sources(GST_BIN(intersrc));
+    GValue v = G_VALUE_INIT;
+    while (gst_iterator_next(it, &v) == GST_ITERATOR_OK) {
+        GObject* o = G_OBJECT(g_value_get_object(&v));
+        if (g_object_class_find_property(G_OBJECT_GET_CLASS(o), "dropped") != nullptr) g_object_get(o, "dropped", &n, nullptr);
+        g_value_reset(&v);
+    }
+    g_value_unset(&v);
+    gst_iterator_free(it);
+    return n;
+}
+} // namespace
+
+void Composicion::anotarTirados() {
+    const std::int64_t ahora = ahoraNs();
+    if (ahora - tiradosNs_ < 500'000'000LL) return;
+    tiradosNs_ = ahora;
+    for (auto& [k, r] : ramas_) {
+        const std::uint64_t van = tiradosDe(r->src);
+        // Mientras se arma todavía no se ve: no se le perdió nada a nadie.
+        if (r->listo.load() && van > r->tirados) tirados_[r->entrada].emplace_back(ahora, static_cast<int>(van - r->tirados));
+        r->tirados = van;
+    }
+    for (auto it = tirados_.begin(); it != tirados_.end();) {
+        auto& cuando = it->second;
+        while (!cuando.empty() && ahora - cuando.front().first > 60'000'000'000LL) cuando.pop_front();
+        it = cuando.empty() ? tirados_.erase(it) : std::next(it);
+    }
+}
+
+int Composicion::tirados60s(const std::string& entrada) const {
+    const auto it = tirados_.find(entrada);
+    int n = 0;
+    if (it != tirados_.end())
+        for (const auto& [cuando, cuantos] : it->second) n += cuantos;
+    return n;
+}
+
 void Composicion::tic() {
     std::lock_guard<std::mutex> l(mu_);
     if (pipeline_ == nullptr) return;
     if (gpu_) aplicarFallaDeGpu(mezclador_); // banco de caos (F3-09); sin nada programado, una carga atómica
     aplicarLatencia();
+    anotarTirados();
     if (ahoraNs() - consultaNs_ > 1'000'000'000LL) {
         consultaNs_ = ahoraNs();
         // En otro hilo: ver LatenciaAparte (Piezas.hpp).
@@ -1617,6 +1661,7 @@ json Composicion::estado() const {
                               return a;
                           }()},
                          {"edad_llega", r->llega.json()},
+                         {"tirados", tiradosDe(r->src)},
                          {"mostrado", mostradoJson(r->pad)}});
     return {{"bus", nombre_},
             {"anda", pipeline_ != nullptr},
@@ -1641,6 +1686,12 @@ json Composicion::estado() const {
                  int n = 0;
                  for (const auto& [k, r] : ramas_) n += r->llega.tarde60s();
                  return n;
+             }()},
+            {"cuadros_perdidos_60s", [&]() {
+                 json porEntrada = json::object();
+                 for (const auto& [id, cuando] : tirados_)
+                     if (const int n = tirados60s(id); n > 0) porEntrada[id] = n;
+                 return porEntrada;
              }()},
             {"capas", capas}};
 }

@@ -54,7 +54,7 @@ Window {
               : esPanel ? "ba:panel:" + cosa.dibujo.panel
               : "ba:salida:" + ventanaId
 
-    title: "Broadcast Appliance — " + titulo
+    title: Qt.application.name + " — " + titulo
     color: deVideo ? "black" : Theme.bg
 
     // Los controles de Qt, en oscuro. Los colores salen de Theme porque esta

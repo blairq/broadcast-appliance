@@ -32,7 +32,10 @@ case "$PLAT" in
 esac
 
 # Los paquetes de Ubuntu 24.04 (noble, amd64) con las bibliotecas que faltan en Linux.
+# El archivo de Ubuntu borra una versión cuando sale la siguiente (404): Launchpad las guarda
+# todas. Mismo archivo, mismo sha256.
 UBUNTU="https://archive.ubuntu.com/ubuntu"
+LAUNCHPAD="https://launchpad.net/ubuntu/+archive/primary/+files"
 DEBS=(
     "pool/main/n/nss/libnss3_3.98-1ubuntu0.3_amd64.deb e11fdf8c09a068d0f0c3fd90ed971253dfed7227cc20d3d487fd615d4771f1bb"
     "pool/main/n/nspr/libnspr4_4.35-1.1build1_amd64.deb e579e72d091f6c7a13f5a756c31065b15aae5b81840d61b069355aa2283c07b4"
@@ -58,9 +61,11 @@ sha_ok() { # <archivo> <sha>
     if command -v sha256sum >/dev/null 2>&1; then h="$(sha256sum "$1" | cut -d' ' -f1)"; else h="$(shasum -a 256 "$1" | cut -d' ' -f1)"; fi
     [ "$h" = "$2" ]
 }
-bajar() { # <url> <destino> <sha>
+bajar() { # <url> <destino> <sha> [<otra url>]
     if [ -f "$2" ] && sha_ok "$2" "$3"; then return 0; fi
-    curl -fL --retry 3 --connect-timeout 30 -o "$2.part" "$1" || { echo "[chrome-headless] ERROR: no se pudo bajar $1" >&2; exit 1; }
+    curl -fL --retry 3 --connect-timeout 30 -o "$2.part" "$1" \
+        || { [ -n "${4:-}" ] && curl -fL --retry 3 --connect-timeout 30 -o "$2.part" "$4"; } \
+        || { echo "[chrome-headless] ERROR: no se pudo bajar $1" >&2; exit 1; }
     sha_ok "$2.part" "$3" || { rm -f "$2.part"; echo "[chrome-headless] ERROR: el sha256 de $1 no coincide" >&2; exit 1; }
     mv "$2.part" "$2"
 }
@@ -85,7 +90,7 @@ if [ "$PLAT" = linux64 ]; then
     mkdir -p "$DEST/lib" "$TMP/debs"
     for d in "${DEBS[@]}"; do
         ruta="${d% *}"; sha="${d#* }"; archivo="$DL/$(basename "$ruta")"
-        bajar "$UBUNTU/$ruta" "$archivo" "$sha"
+        bajar "$UBUNTU/$ruta" "$archivo" "$sha" "$LAUNCHPAD/$(basename "$ruta")"
         # Un .deb es un ar: data.tar.* adentro (con bsdtar o ar + tar, el que haya).
         rm -rf "$TMP/debs/x" && mkdir -p "$TMP/debs/x"
         (cd "$TMP/debs/x" && { ar x "$archivo" 2>/dev/null || bsdtar -xf "$archivo"; } && tar -xf data.tar.* )

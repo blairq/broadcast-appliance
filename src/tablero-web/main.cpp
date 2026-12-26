@@ -243,6 +243,10 @@ int main(int argc, char** argv) {
         if (!puente.isUndefined())
             puente.call<void>("guardarTablero", QJsonDocument(o).toJson(QJsonDocument::Compact).toStdString());
     };
+    almacen.hay = [](const QString& tipo) {
+        emscripten::val puente = emscripten::val::global("baPuente");
+        return puente.isUndefined() || puente.call<bool>("hayTarjeta", tipo.toStdString());
+    };
 #endif
     g_tablero = new ba::app::DashboardModel(almacen, app);
     QQmlEngine::setObjectOwnership(g_tablero, QQmlEngine::CppOwnership);

@@ -60,6 +60,8 @@ class DashboardModel : public QAbstractListModel {
     struct Almacen {
         std::function<QJsonObject()> leer;           ///< vacío = la de fábrica
         std::function<void(const QJsonObject&)> guardar; ///< nulo = no se guarda
+        /// Si un tipo de tarjeta se ofrece (el módulo que la trae está prendido); nulo = todos.
+        std::function<bool(const QString&)> hay;
     };
     explicit DashboardModel(Almacen almacen, QObject* parent = nullptr);
     explicit DashboardModel(std::filesystem::path file, QObject* parent = nullptr);
@@ -130,6 +132,8 @@ class DashboardModel : public QAbstractListModel {
     int rowOf(int id) const;
 
     Almacen almacen_;
+    /// Una tarjeta de un módulo apagado: no se ofrece ni se crea (las de Extensiones, siempre).
+    bool hay(const QString& kind) const { return !almacen_.hay || almacen_.hay(kind); }
     std::vector<Card> cards_;
     /// Las ocultas con la barra: dónde estaban y qué mostraban, para volver igual.
     std::vector<Card> ocultas_;

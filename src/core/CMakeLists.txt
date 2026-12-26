@@ -78,6 +78,9 @@ add_library(ba_core STATIC ${BA_CORE_SOURCES})
 if(BA_PERFILAR)
     set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/diag/Perfil.cpp" PROPERTIES COMPILE_DEFINITIONS BA_PERFILAR=1)
 endif()
+# El nombre y la ventana de esta versión (cmake/BaVersion.cmake): solo este archivo lo sabe.
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/programa/Programa.cpp" PROPERTIES
+                            INCLUDE_DIRECTORIES "${CMAKE_BINARY_DIR}/generado")
 # Los módulos que esta versión no trae (cmake/BaModulos.cmake): solo este archivo lo sabe.
 if(BA_MODULOS_EXCLUIDOS)
     string(REPLACE ";" "," _ba_excluidos "${BA_MODULOS_EXCLUIDOS}")

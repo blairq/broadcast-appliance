@@ -8,6 +8,7 @@
 
 #include "arranque/RuntimeConfig.hpp"
 #include "ui/StudioViewModel.hpp"
+#include "ui/Animaciones.hpp"
 #include "ui/Fluidez.hpp"
 
 namespace ba::app {
@@ -36,7 +37,6 @@ control::BotoneraGateway& InterfazMcp::botoneraGateway() { return studio_.botone
 control::BusEventos& InterfazMcp::bus() { return studio_.bus(); }
 QObject* InterfazMcp::camaras() const { return studio_.camaras(); }
 QString InterfazMcp::canvasLabel() const { return studio_.canvasLabel(); }
-CapacidadViewModel& InterfazMcp::capacidad() { return studio_.capacidad(); }
 control::CarasBotonera& InterfazMcp::carasBotonera() { return studio_.carasBotonera(); }
 QObject* InterfazMcp::carruseles() const { return studio_.carruseles(); }
 CatalogoVisible* InterfazMcp::catalogoVisible() const { return studio_.catalogoVisible(); }
@@ -64,7 +64,6 @@ DocumentosViewModel* InterfazMcp::documentos() const { return studio_.documentos
 EmisionViewModel& InterfazMcp::emision() { return studio_.emision(); }
 graficos::Emisor* InterfazMcp::emisor() { return studio_.emisor(); }
 EnergiaAire* InterfazMcp::energia() const { return studio_.energia(); }
-EnlaceViewModel& InterfazMcp::enlace() { return studio_.enlace(); }
 EnlacesViewModel* InterfazMcp::enlacesVm() const { return studio_.enlacesVm(); }
 dispositivos::Dispositivos* InterfazMcp::equipos() const { return studio_.equipos(); }
 EscenasViewModel& InterfazMcp::escenas() { return studio_.escenas(); }
@@ -77,6 +76,7 @@ QObject* InterfazMcp::flujos() const { return studio_.flujos(); }
 QObject* InterfazMcp::frames() const { return studio_.frames(); }
 bool InterfazMcp::gatewayAlive() const { return studio_.gatewayAlive(); }
 escenas::ControlGrillas* InterfazMcp::grillasPersonas() { return studio_.grillasPersonas(); }
+nlohmann::json InterfazMcp::animacionesCorriendo() const { return ba::app::animacionesCorriendo(); }
 const nlohmann::json* InterfazMcp::fluidezEstado() {
     auto* f = studio_.fluidez();
     return f != nullptr ? &f->estado() : nullptr;
@@ -110,8 +110,12 @@ asamblea::Presidencia* InterfazMcp::presidencia() { return studio_.presidencia()
 double InterfazMcp::programPeakL() const { return studio_.programPeakL(); }
 double InterfazMcp::programPeakR() const { return studio_.programPeakR(); }
 QObject* InterfazMcp::prompter() const { return studio_.prompter(); }
+#if BA_CON_PRUEBAS // solo las llaman las herramientas de ese módulo
 PruebaAsambleaViewModel& InterfazMcp::pruebaAsamblea() { return studio_.pruebaAsamblea(); }
 PruebaSalaViewModel& InterfazMcp::pruebaSala() { return studio_.pruebaSala(); }
+CapacidadViewModel& InterfazMcp::capacidad() { return studio_.capacidad(); }
+EnlaceViewModel& InterfazMcp::enlace() { return studio_.enlace(); }
+#endif
 QObject* InterfazMcp::qr() const { return studio_.qr(); }
 void InterfazMcp::quitRequested() { emit studio_.quitRequested(); }
 asamblea::Quorum& InterfazMcp::quorum() { return studio_.quorum(); }

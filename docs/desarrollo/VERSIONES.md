@@ -1,0 +1,101 @@
+# Versiones especializadas
+
+Este repositorio es la base: acá se desarrollan todas las funciones. Una versión especializada
+(para dar clases, para una iglesia, para un acto) es **este mismo código más un archivo** que dice
+cómo se llama, con qué ventana abre, qué módulos no trae y qué plantillas ofrece.
+
+Una versión no copia ni edita código de la base. Por eso tomar lo nuevo es cambiar contra qué
+commit se compila: no hay nada que fusionar.
+
+## El archivo
+
+`version.json`, que se pasa al compilar:
+
+```bash
+make paquete-linux VERSION_ARCHIVO=versiones/minima/version.json
+cmake -DBA_VERSION_ARCHIVO=versiones/minima/version.json …
+```
+
+Sin eso se compila `versiones/completa`, el programa de siempre.
+
+| Clave | Qué es |
+|---|---|
+| `id` | minúsculas, números y «-». Separa lo que cada versión deja en la máquina: el inicio con el sistema, la copia temporal, el acceso directo |
+| `nombre` | el que se ve: las ventanas, los avisos, el cartel de carga, las Propiedades del `.exe`, la `.app` |
+| `identificador` | el de macOS (`io.github.quien.que`) |
+| `paquete` | cómo empiezan los archivos de `dist/` |
+| `repositorio` | `dueño/nombre` en GitHub: el enlace del cartel de carga |
+| `interfaz` | `operador`, una de `src/app/qml/interfaces/` (`Minima`) o un `.qml` al lado del archivo (`interfaz/Clase.qml`) |
+| `excluir` | ids de [módulos](../funciones/MODULOS.md) que no trae. Opcional |
+| `plantillas` | ids de escenario (`assets/idiomas/es/guias/escenarios`) de las plantillas que ofrece. Opcional: todas |
+| `iconos` | carpeta con los mismos nombres que `assets/icons`; lo que falte sale de ahí. Opcional |
+
+Las plantillas propias van en `plantillas/<idioma>/<nombre>/`, al lado del archivo, con la forma
+de `assets/demo`. Una clave mal escrita o un id que no existe frena la configuración.
+
+En el código y en las traducciones el programa se llama siempre «Broadcast Appliance»:
+`ba::i18n::traducir` pone el nombre de la versión al entregar cada texto.
+
+## La interfaz
+
+La ventana se arma con dos piezas:
+
+- **`qml/Marco.qml`** es lo que cualquier interfaz necesita: el cierre con su pregunta, los avisos,
+  las confirmaciones, la alarma, salir al aire, los atajos, los monitores, las ventanas sueltas y
+  el reinicio. No dibuja ninguna página.
+- **La interfaz** es un `Marco { }` con lo suyo adentro. `qml/Main.qml` es la del operador (el riel
+  y todas las páginas). `qml/interfaces/Minima.qml` es la más chica: el programa, la escena que
+  sigue, grabar y transmitir.
+
+Para hacer una, copiar `Minima.qml` y cambiarla:
+
+```qml
+import QtQuick
+import BA
+import ".."            // Marco
+import "../controls"   // GlassButton, Panel, Toggle…
+
+Marco {
+    id: win
+    GlassButton { text: qsTr("Público"); onClicked: Studio.escenas.takeScene("Público") }
+}
+```
+
+- Todo sale de `Studio`, igual que en la completa. **Una regla o una función nueva va en la base**,
+  no en la interfaz: así la tienen todas.
+- Las tarjetas (`cards/`) y los controles (`controls/`) andan en cualquier interfaz: lo que le piden
+  a la ventana está en `Marco`.
+- `showPage(i)` abre la página en su propia ventana. Una interfaz con páginas adentro lo redefine,
+  como `Main.qml`.
+- Lo que ocupe un borde se declara en `libreIzq`, `libreDer`, `libreArr` y `libreAba`: los avisos y
+  la barra de mensajes lo esquivan.
+
+Todos los `.qml` de la carpeta de la interfaz van en el programa, en `qrc:/qml/interfaces/`.
+
+## El repositorio de una versión
+
+`versiones/plantilla/` es el repositorio entero, para copiar:
+
+| Archivo | Qué es |
+|---|---|
+| `version.json`, `interfaz/` | lo de arriba |
+| `BASE` | una línea: el tag, el commit o la rama de la base con la que se compila |
+| `.github/workflows/compilar.yml` | llama al CI de la base (`ci.yml`, `workflow_call`): los mismos pasos, sobre la base, con este `version.json` |
+
+El workflow corre todos los días. Si la base publicó una versión nueva, compila y prueba con ella y,
+**solo si todo pasa**, la anota en `BASE`. Si falla, la versión sigue con la de antes. Publicar es
+siempre a mano (Actions → Compilar → Run workflow → «publicar»).
+
+La base es pública, así que no hacen falta claves entre repositorios.
+**Lo que no sea libre no va en estos repositorios ni en el paquete**: son públicos y GPL-3.0.
+
+**hinchada**, el probador del módulo `pruebas`, es otro repositorio
+([broadcast-appliance/hinchada](https://github.com/broadcast-appliance/hinchada)): `make deps-*` lo compila en
+el commit fijado en `mk/versiones.mk` (`HINCHADA_COMMIT`). De lo que solo usa un módulo excluido
+(hinchada, llama.cpp) no se baja nada.
+
+Para probar en la máquina propia, con el repositorio de la versión al lado de este:
+
+```bash
+make app VERSION_ARCHIVO=../mi-version/version.json BUILD_DIR=build/mi-version
+```

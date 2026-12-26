@@ -8,21 +8,28 @@
 #
 # Jobs:
 #   1. lint        clang-format (version fijada en versions.cmake).
-#   2. linux       deps completas + build + ctest + pytest + dist-linux
+#   2. tablero     el tablero web (WebAssembly), que llevan los dos bundles.
+#   3. linux       deps completas + build + ctest + pytest + dist-linux
 #                  (bundle portable verificado por check-portable.sh).
-#   3. windows     cross desde Linux (clang-cl, ABI MSVC) + tests bajo Wine
+#   4. windows     cross desde Linux (clang-cl, ABI MSVC) + tests bajo Wine
 #                  + dist-win (bundle verificado por check-portable-win.sh).
-#   4. windows-smoke  el .zip publicado, corrido en un Windows real: nucleo,
+#   5. windows-smoke  el .zip publicado, corrido en un Windows real: nucleo,
 #                  arranque del operador y motor. Es lo unico que ve los
 #                  fallos que Wine tapa (el CRT de Microsoft es mas estricto).
-#   5. sanitizers  ASan/UBSan y TSan sobre la suite.
-#   6. release     solo si se pidio "publicar" y se lanzo sobre master: publica
+#   6. sanitizers  ASan/UBSan y TSan sobre la suite.
+#   7. release     solo si se pidio "publicar" y se lanzo sobre master: publica
 #                  el .tar.gz de Linux y el .zip de Windows (con sus .sha256)
 #                  en un GitHub Release, tag v<version de CMakeLists>-build.<n>.
 #
 # SOLO A MANO: Actions -> CI -> Run workflow. Nada corre solo en cada push ni
 # en cada PR (el repo es privado: cada corrida gasta minutos del cupo). Sin
 # "publicar", compila y prueba; con "publicar", ademas sale el release.
+#
+# VERSIONES DERIVADAS (docs/desarrollo/VERSIONES.md): el repositorio de una version
+# especializada llama a ESTE archivo (workflow_call) con su version.json y contra que commit
+# de la base compilar. Corren los mismos jobs sobre la base, con su archivo al lado en
+# derivada/; lint y sanitizers no, que son del codigo y ya corrieron aca. La plantilla del
+# que llama: versiones/plantilla/.github/workflows/compilar.yml.
 #
 # Tambien se puede compilar en una maquina propia y subir de ahi, sin gastar
 # nada: make publicar-linux / publicar-win (en Linux) y make publicar-macos
@@ -42,6 +49,24 @@ on:
         description: "Publicar el release (solo sobre master)"
         type: boolean
         default: false
+      version_archivo:
+        description: "Otra version de este arbol (p. ej. versiones/minima/version.json). Vacio: la completa"
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      base:
+        description: "Contra que commit, tag o rama de blairq/broadcast-appliance compilar"
+        type: string
+        required: true
+      version_archivo:
+        description: "El version.json, relativo a la raiz del repositorio que llama"
+        type: string
+        default: "version.json"
+      publicar:
+        description: "Publicar el release en el repositorio que llama"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,7 +76,7 @@ permissions:
 
 # Un push nuevo a la misma rama cancela la corrida anterior (ahorra minutos).
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -59,11 +84,15 @@ env:
   # Lo que se publica sale sin el detector de acoples (BA_DIAG_ACOPLES, solo pruebas): el
   # Makefile lo lee del entorno (DIAG_ACOPLES ?= 1).
   DIAG_ACOPLES: ${{ inputs.publicar && '0' || '1' }}
+  # El Makefile lo lee del entorno (cmake/BaVersion.cmake). `inputs.base` solo viene en
+  # workflow_call: ahi el archivo es del que llama, que se baja en derivada/.
+  VERSION_ARCHIVO: ${{ inputs.base && format('derivada/{0}', inputs.version_archivo) || inputs.version_archivo }}
 
 jobs:
   # ==========================================================================
   lint:
     name: "Lint (clang-format)"
+    if: ${{ !inputs.base }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -80,11 +109,60 @@ jobs:
       - run: make lint
 
   # ==========================================================================
-  linux:
-    name: "Linux: deps + build + tests + bundle"
+  # El tablero web (Qt para WebAssembly): el mismo para Linux y Windows, se arma una vez.
+  # Sin el, la configuracion se frena ("Al programa le faltan partes").
+  tablero:
+    name: "Tablero web (WebAssembly)"
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          ref: ${{ inputs.base }}
+      - name: La version derivada (derivada/)
+        if: inputs.base
+        uses: actions/checkout@v5
+        with:
+          path: derivada
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install tools (apt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build curl ca-certificates unzip xz-utils brotli libgl1-mesa-dev libegl1-mesa-dev
+      - name: Restaurar extern/ (tablero)
+        uses: actions/cache@v5
+        with:
+          path: extern
+          key: extern-tablero-${{ hashFiles('mk/versiones.mk', 'mk/tablero-web.mk', 'versions.cmake', 'tools/deps/fuentes-texto.sh') }}
+      - name: Tablero web (make tablero-web)
+        run: |
+          python -m venv .venv
+          make deps-src deps-fonts deps-fuentes-texto
+          make tablero-web JOBS=$(nproc)
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 1
+          name: tablero-web
+          path: build-tablero-web/salida/
+          if-no-files-found: error
+
+  # ==========================================================================
+  linux:
+    name: "Linux: deps + build + tests + bundle"
+    needs: tablero
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          ref: ${{ inputs.base }}
+      - name: La version derivada (derivada/)
+        if: inputs.base
+        uses: actions/checkout@v5
+        with:
+          path: derivada
 
       # El runner trae ~14 GB libres y el job usa mas de 10: se borran SDKs
       # preinstalados que no se usan (Android, .NET, Haskell, CodeQL).
@@ -108,10 +186,17 @@ jobs:
             libxext-dev libxrender-dev libxrandr-dev \
             libpulse-dev libasound2-dev libudev-dev \
             libwayland-dev libdrm-dev libfreetype-dev libfontconfig1-dev
+          # Lo mismo que tools/ci/compilar.Dockerfile: el DSP de LSP (tools/deps/lspdsp.sh) y
+          # GStreamer con introspeccion lo piden para compilar; no va al bundle.
+          sudo apt-get install -y flex bison libglib2.0-dev libsndfile1-dev libcairo2-dev libgl-dev
 
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      # gobject-introspection lo pide al python3 del PATH, que es el de setup-python. La
+      # version de Ubuntu 24.04 (compilar.Dockerfile): las nuevas no traen distutils.msvccompiler.
+      - run: python -m pip install setuptools==68.1.2
 
       # Se guarda apenas terminan las dependencias (aunque despues falle un
       # test): la primera corrida compila FFmpeg/GStreamer y tarda.
@@ -122,7 +207,9 @@ jobs:
           path: |
             extern
             !extern/.build-*
-          key: extern-linux-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/terceros-linux.sh', 'tools/deps/gstreamer-linux.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh') }}
+          key: extern-linux-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/hinchada.sh', 'tools/deps/terceros-linux.sh', 'tools/deps/gstreamer-linux.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh') }}-${{ hashFiles(env.VERSION_ARCHIVO || 'versiones/completa/version.json') }}
+          # Con otro version.json cambia poco (lo que solo usa un módulo): se parte de lo que haya.
+          restore-keys: extern-linux-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/hinchada.sh', 'tools/deps/terceros-linux.sh', 'tools/deps/gstreamer-linux.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh') }}-
 
       - name: Dependencias (make deps-linux)
         run: |
@@ -138,17 +225,31 @@ jobs:
             !extern/.build-*
           key: ${{ steps.extern-cache.outputs.cache-primary-key }}
 
+      - name: Tablero web (del job tablero)
+        uses: actions/download-artifact@v4
+        with:
+          name: tablero-web
+          path: build-tablero-web/salida
+
       - name: Build
         run: make build JOBS=$(nproc)
 
       # Los tests que necesitan GPU/sesion grafica devuelven 77 (saltados).
+      # Antes que ctest: los test_py_* (cmake/BaTestsPy.cmake) corren con este pytest.
+      - run: .venv/bin/pip install -r requirements-dev.lock
+
+      # Lo que tiene un Linux de escritorio y el runner no: una pantalla con OpenGL (virtual y por
+      # software) y el aislamiento de Chrome (el AppArmor de Ubuntu 24.04 se lo niega a un Chrome
+      # que no es el del sistema; lo usa test_captura_web).
       - name: Tests C++ (ctest)
-        run: make test TESTS_JOBS=1
+        run: |
+          sudo apt-get install -y xvfb libgl1-mesa-dri libxi6 libxcb-cursor0 \
+            libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xkb1 libxcb-randr0 libxkbcommon-x11-0
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" make test TESTS_JOBS=1
 
       - name: Tests Python (pytest)
-        run: |
-          .venv/bin/pip install -r requirements-dev.lock
-          .venv/bin/pytest -q
+        run: .venv/bin/pytest -q
 
       - name: Bundle portable (make dist-linux)
         run: make dist-linux JOBS=$(nproc)
@@ -186,9 +287,18 @@ jobs:
   # ==========================================================================
   windows:
     name: "Windows x64 (clang-cl desde Linux) + tests en Wine + bundle"
+    needs: tablero
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          ref: ${{ inputs.base }}
+      - name: La version derivada (derivada/)
+        if: inputs.base
+        uses: actions/checkout@v5
+        with:
+          path: derivada
 
       # El runner trae ~14 GB libres y el job usa mas de 10: se borran SDKs
       # preinstalados que no se usan (Android, .NET, Haskell, CodeQL).
@@ -219,7 +329,9 @@ jobs:
           path: |
             extern
             !extern/.build-*
-          key: extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}
+          key: extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/hinchada.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}-${{ hashFiles(env.VERSION_ARCHIVO || 'versiones/completa/version.json') }}
+          # Con otro version.json cambia poco (lo que solo usa un módulo): se parte de lo que haya.
+          restore-keys: extern-win-${{ hashFiles('Makefile', 'mk/*.mk', 'versions.cmake', 'tools/deps/win-toolchain.sh', 'tools/deps/hinchada.sh', 'tools/deps/ndi-src.sh', 'tools/deps/lsp-win.sh', 'tools/ci/test-win.sh', 'tools/deps/craft.sh', 'tools/deps/fuentes-texto.sh', 'tools/deps/msitools.sh') }}-
 
       # deps-win incluye el Qt del host (moc/rcc/qmlcachegen corren en Linux).
       - name: Dependencias (make deps-win)
@@ -236,11 +348,31 @@ jobs:
             !extern/.build-*
           key: ${{ steps.extern-cache.outputs.cache-primary-key }}
 
+      - name: Tablero web (del job tablero)
+        uses: actions/download-artifact@v4
+        with:
+          name: tablero-web
+          path: build-tablero-web/salida
+
+      # Lo compilado en corridas anteriores: solo se vuelve a compilar lo que cambió.
+      - name: Restaurar ccache (win)
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-win-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-win-
+
       - name: Build (make win)
+        env:
+          CCACHE_MAXSIZE: 1500M
         run: make win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1
 
-      - name: Tests de Windows bajo Wine (make test-win)
-        run: make test-win BA_ACCEPT_MSVC_LICENSE=1
+      - name: Guardar ccache (win)
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.cache/ccache
+          key: ccache-win-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Bundle portable (make dist-win)
         run: make dist-win JOBS=$(nproc) BA_ACCEPT_MSVC_LICENSE=1
@@ -255,12 +387,18 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+      # Después de subir el bundle: así ya se puede bajar para probarlo mientras corren.
+      - name: Tests de Windows bajo Wine (make test-win)
+        run: make test-win BA_ACCEPT_MSVC_LICENSE=1
+
   # ==========================================================================
   # El nucleo es lock-free (atomic_ref sobre memoria compartida, seqlock, ring
   # SPSC): esa clase de fallo no la ve un test funcional. ASan y TSan son
-  # incompatibles entre si: dos pasadas. Compila sin deps (modo headless).
+  # incompatibles entre si: dos pasadas. Compila sin deps (modo headless), a medias a proposito:
+  # BA_PERMITIR_INCOMPLETO.
   sanitizers:
     name: "Sanitizers (${{ matrix.name }})"
+    if: ${{ !inputs.base }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -278,12 +416,13 @@ jobs:
           sudo apt-get install -y cmake build-essential pkg-config git curl ca-certificates rsync unzip xz-utils file
       # Las estáticas de terceros (mbedtls…) desde la fuente y adentro del build, con
       # las banderas del sanitizer (TSan quiere instrumentado también lo de terceros).
-      - name: Fuentes de terceros (make deps-src)
-        run: make deps-src
+      # libyuv y lwIP: los pide el gateway.
+      - name: Fuentes de terceros (make deps-src deps-libyuv deps-lwip)
+        run: make deps-src deps-libyuv deps-lwip
       - name: Configure (${{ matrix.name }})
         run: |
           cmake -S . -B "build-san-${{ matrix.name }}" \
-            -DCMAKE_BUILD_TYPE=Debug -DBA_ESTATICAS_DESDE_FUENTE=ON \
+            -DCMAKE_BUILD_TYPE=Debug -DBA_ESTATICAS_DESDE_FUENTE=ON -DBA_PERMITIR_INCOMPLETO=ON \
             -DCMAKE_CXX_FLAGS="${{ matrix.flags }}" \
             -DCMAKE_C_FLAGS="${{ matrix.flags }}" \
             -DCMAKE_EXE_LINKER_FLAGS="${{ matrix.flags }}"
@@ -296,7 +435,7 @@ jobs:
           ASAN_OPTIONS: "detect_leaks=1:halt_on_error=1:abort_on_error=1"
           UBSAN_OPTIONS: "halt_on_error=1:print_stacktrace=1"
           TSAN_OPTIONS: "halt_on_error=1:second_deadlock_stack=1"
-        run: setarch -R ctest --test-dir "build-san-${{ matrix.name }}" --output-on-failure
+        run: setarch -R ctest --test-dir "build-san-${{ matrix.name }}" --output-on-failure --timeout 600
 
   # ==========================================================================
   # El job `windows` cross-compila desde Linux y prueba bajo Wine: nadie corria
@@ -309,6 +448,9 @@ jobs:
     runs-on: windows-2022
     needs: [windows]
     timeout-minutes: 30
+    # Los pasos buscan los avisos en español y el Windows del runner esta en ingles.
+    env:
+      BA_IDIOMA: es
     defaults:
       run:
         shell: pwsh
@@ -377,14 +519,27 @@ jobs:
     name: "Release (GitHub)"
     runs-on: ubuntu-24.04
     needs: [lint, linux, windows, windows-smoke, sanitizers]
-    if: inputs.publicar && github.ref == 'refs/heads/master'
+    # !failure() y no success(): en una derivada, lint y sanitizers se saltean.
+    if: >-
+      ${{ !failure() && !cancelled() && inputs.publicar && needs.linux.result == 'success'
+      && needs.windows-smoke.result == 'success'
+      && github.ref == format('refs/heads/{0}', inputs.base && github.event.repository.default_branch || 'master') }}
     permissions:
       contents: write
     steps:
       # Solo por las notas (packaging/notas-release.md).
       - uses: actions/checkout@v5
+        with:
+          repository: ${{ inputs.base && 'blairq/broadcast-appliance' || github.repository }}
+          ref: ${{ inputs.base }}
+      - name: La version derivada (derivada/)
+        if: inputs.base
+        uses: actions/checkout@v5
+        with:
+          path: derivada
       - uses: actions/download-artifact@v4
         with:
+          pattern: dist-*
           path: dist
           merge-multiple: true
       - name: Publicar el release
@@ -393,12 +548,19 @@ jobs:
         run: |
           ls -la dist
           # Version del proyecto sacada del nombre del bundle (make dist-*).
-          ver="$(ls dist/*-linux-x64.tar.gz | sed -E 's/.*BroadcastAppliance-(.*)-linux-x64\.tar\.gz/\1/')"
+          ver="$(ls dist/*-linux-x64.tar.gz | sed -E 's/.*-([0-9]+\.[0-9]+\.[0-9]+[^-]*)-linux-x64\.tar\.gz/\1/')"
           tag="v${ver}-build.${GITHUB_RUN_NUMBER}"
           # Notas para quien baja el programa (arriba); el detalle tecnico de
           # los cambios lo agrega --generate-notes debajo. Las mismas que usa
           # tools/publicar.sh cuando se publica desde una maquina propia.
           cp packaging/notas-release.md notas.md
+          archivo="${VERSION_ARCHIVO:-versiones/completa/version.json}"
+          nombre="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["nombre"])' "$archivo")"
+          if [ -d derivada ]; then
+            # Las suyas si las trae, y siempre de que codigo sale (la GPL lo pide).
+            [ -f derivada/notas-release.md ] && cp derivada/notas-release.md notas.md
+            printf '\n\nHecho con https://github.com/blairq/broadcast-appliance/tree/%s\n' "$(git rev-parse HEAD)" >> notas.md
+          fi
           gh release create "${tag}" dist/* \
             --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
-            --title "Broadcast Appliance ${tag}" --notes-file notas.md --generate-notes --latest
+            --title "${nombre} ${tag}" --notes-file notas.md --generate-notes --latest

@@ -15052,12 +15052,7 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
 <context>
     <name>Main</name>
     <message>
-        <location filename="../src/app/qml/Main.qml" line="+25"/>
-        <source>MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire</source>
-        <translation>TEST MODE (--test): the assistant acts WITHOUT asking for approval, even on air</translation>
-    </message>
-    <message>
-        <location line="+73"/>
+        <location filename="../src/app/qml/Main.qml" line="+53"/>
         <source>Esa sección está apagada en este equipo (Configuración → Módulos)</source>
         <translation>That section is turned off on this computer (Configuration → Modules)</translation>
     </message>
@@ -15084,97 +15079,16 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
     </message>
     <message>
         <location line="+3"/>
-        <location line="+36"/>
-        <location line="+25"/>
-        <location line="+11"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="-70"/>
+        <location line="+2"/>
         <source>Entrar</source>
         <translation>Enter</translation>
     </message>
     <message>
-        <location line="+30"/>
-        <source>¿Cerrar Broadcast Appliance?</source>
-        <translation>Close Broadcast Appliance?</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Se cierran la conferencia, las salidas y los asistentes.</source>
-        <translation>The conference, the outputs and the assistants are closed.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cerrar</source>
-        <translation>Close</translation>
-    </message>
-    <message>
-        <location line="+23"/>
-        <source>¿Cortar la transmisión?</source>
-        <translation>Stop the stream?</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>La emisión en vivo se va a detener.</source>
-        <translation>The live broadcast will stop.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cortar</source>
-        <translation>Stop</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Queda muy poco disco</source>
-        <translation>Very little disk left</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+1"/>
-        <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
-        <translation>
-            <numerusform>Enough for ~%n minute of recording at this bitrate. Record anyway?</numerusform>
-            <numerusform>Enough for ~%n minutes of recording at this bitrate. Record anyway?</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Grabar igual</source>
-        <translation>Record anyway</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Ya estás transmitiendo</source>
-        <translation>You&apos;re already streaming</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Sale a %1. ¿Cambiar a %2? La transmisión se corta un instante.</source>
-        <translation>Going out to %1. Switch to %2? The stream drops for a moment.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cambiar de destino</source>
-        <translation>Switch destination</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Seguir como está</source>
-        <translation>Keep as is</translation>
-    </message>
-    <message>
-        <location line="+149"/>
-        <source>«%1» no se puede abrir en una ventana</source>
-        <translation>“%1” can&apos;t open in a window</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>«%1» ya está en su ventana</source>
-        <translation>“%1” is already in its window</translation>
-    </message>
-    <message>
-        <location line="+105"/>
+        <location line="+96"/>
         <source>Volvió la luz en medio del evento y la línea de tiempo está en HOLD: lo que te cuento es qué está pasando. Pasalo con linea_retomar, proponé cómo seguir (linea_editar o linea_ajustar con probar) y soltá con linea_soltar cuando lo confirme. </source>
         <translation>Power came back in the middle of the event and the timeline is on HOLD: what I&apos;m telling you is what&apos;s going on. Pass it with linea_retomar, propose how to continue (linea_editar or linea_ajustar with probar) and release with linea_soltar once I confirm. </translation>
     </message>
@@ -15478,8 +15392,101 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <source>REC  %1</source>
         <translation>REC  %1</translation>
     </message>
+</context>
+<context>
+    <name>Marco</name>
     <message>
-        <location line="+50"/>
+        <location filename="../src/app/qml/Marco.qml" line="+39"/>
+        <source>MODO PRUEBA (--test): el asistente actúa SIN pedir aprobación, ni siquiera en el aire</source>
+        <translation>TEST MODE (--test): the assistant acts WITHOUT asking for approval, even on air</translation>
+    </message>
+    <message>
+        <location line="+67"/>
+        <source>¿Cerrar %1?</source>
+        <translation>Close %1?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se cierran la conferencia, las salidas y los asistentes.</source>
+        <translation>The conference, the outputs and the assistants are closed.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cerrar</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+27"/>
+        <location line="+11"/>
+        <source>Cancelar</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <location line="-14"/>
+        <source>¿Cortar la transmisión?</source>
+        <translation>Stop the stream?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La emisión en vivo se va a detener.</source>
+        <translation>The live broadcast will stop.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cortar</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Queda muy poco disco</source>
+        <translation>Very little disk left</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
+        <translation>
+            <numerusform>Enough for ~%n minute of recording at this bitrate. Record anyway?</numerusform>
+            <numerusform>Enough for ~%n minutes of recording at this bitrate. Record anyway?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grabar igual</source>
+        <translation>Record anyway</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Ya estás transmitiendo</source>
+        <translation>You&apos;re already streaming</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sale a %1. ¿Cambiar a %2? La transmisión se corta un instante.</source>
+        <translation>Going out to %1. Switch to %2? The stream drops for a moment.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cambiar de destino</source>
+        <translation>Switch destination</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Seguir como está</source>
+        <translation>Keep as is</translation>
+    </message>
+    <message>
+        <location line="+66"/>
+        <source>«%1» no se puede abrir en una ventana</source>
+        <translation>“%1” can&apos;t open in a window</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>«%1» ya está en su ventana</source>
+        <translation>“%1” is already in its window</translation>
+    </message>
+    <message>
+        <location line="+117"/>
         <source>⚠ ALARMA: %1  (+%2)</source>
         <translation>⚠ ALARM: %1  (+%2)</translation>
     </message>
@@ -15572,178 +15579,6 @@ It&apos;s changed in its code (Plugins section, or by asking the assistant). Her
         <location line="+1"/>
         <source>BAJANDO %1</source>
         <translation>DOWNLOADING %1</translation>
-    </message>
-</context>
-<context>
-    <name>ManualesPage</name>
-    <message>
-        <location filename="../src/app/qml/pages/ManualesPage.qml" line="+19"/>
-        <source>Manuales</source>
-        <translation>Manuals</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>El asistente de evento arma la biblioteca de manuales de usuario: saca una captura de cada pantalla (en un evento vacío, aparte, sin tocar el tuyo) y escribe los documentos en Word y PDF: el de los asistentes y la voz, el general, los flujos de trabajo y uno por tipo de evento. Tarda bastante y usa mucho del modelo; el programa se reinicia dos veces (al ir al evento de los manuales y al volver).</source>
-        <translation>The event assistant builds the user manual library: it takes a screenshot of every screen (in a separate empty event, without touching yours) and writes the documents in Word and PDF: the assistants and voice one, the general one, the workflows and one per kind of event. It takes a while and uses a lot of the model; the program restarts twice (going to the manuals event and coming back).</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Activá el asistente con un modelo igual o mejor que %1 (para que quede de producción, %2): es una tarea larga y con modelos más chicos los manuales salen incompletos.</source>
-        <translation>Turn on the assistant with a model equal to or better than %1 (for production quality, %2): it is a long task and with smaller models the manuals come out incomplete.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Ahora el asistente de evento usa: %1.</source>
-        <translation>The event assistant is now using: %1.</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Idioma</source>
-        <translation>Language</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>%1 (el de la interfaz)</source>
-        <translation>%1 (the interface&apos;s)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Alcance</source>
-        <translation>Scope</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Siete flujos de trabajo agrupados</source>
-        <translation>Seven grouped workflows</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Un manual por cada tipo de evento (19)</source>
-        <translation>One manual per kind of event (19)</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>PDF</source>
-        <translation>PDF</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Además del Word, en PDF</source>
-        <translation>PDF as well as Word</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Capturas</source>
-        <translation>Screenshots</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Marcar lo importante en algunas (recuadros)</source>
-        <translation>Mark the important parts in some (boxes)</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Generar los manuales con el asistente</source>
-        <translation>Generate the manuals with the assistant</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>El asistente no está disponible.</source>
-        <translation>The assistant is not available.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Falta el asistente</source>
-        <translation>The assistant is missing</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Los manuales los arma el asistente de evento, con un modelo igual o mejor que %1.</source>
-        <translation>The manuals are built by the event assistant, with a model equal to or better than %1.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Ir al asistente</source>
-        <translation>Go to the assistant</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>¿Generar los manuales?</source>
-        <translation>Generate the manuals?</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Se lo encargo al asistente de evento (%1). Abre un evento aparte para las capturas, así que el programa se reinicia; al terminar vuelve al tuyo. No lo hagas en vivo.</source>
-        <translation>I&apos;ll hand it to the event assistant (%1). It opens a separate event for the screenshots, so the program restarts; when done it returns to yours. Don&apos;t do it live.</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>sin modelo elegido</source>
-        <translation>no model chosen</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>El asistente no está corriendo: lo arranco y se lo paso cuando esté listo.</source>
-        <translation>The assistant is not running: I&apos;ll start it and hand it over when it&apos;s ready.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Generar</source>
-        <translation>Generate</translation>
-    </message>
-    <message>
-        <location line="-11"/>
-        <location line="+11"/>
-        <source>Cancelar</source>
-        <translation>Cancel</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Abrir la carpeta</source>
-        <translation>Open folder</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Se guardan en %1</source>
-        <translation>They are saved in %1</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Incluye las páginas web (la del evento, invitados, público, teleprompter, botonera…) como se ven en un celular, una tablet o una computadora.</source>
-        <translation>Includes the web pages (the event&apos;s, guests, audience, teleprompter, control surface…) as they look on a phone, a tablet or a computer.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Sin las páginas web: %1</source>
-        <translation>Without the web pages: %1</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Manuales generados (%1 capturas)</source>
-        <translation>Generated manuals (%1 screenshots)</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Todavía no hay manuales en este idioma.</source>
-        <translation>There are no manuals in this language yet.</translation>
-    </message>
-</context>
-<context>
-    <name>ManualesViewModel</name>
-    <message>
-        <location filename="../src/app/ui/ManualesViewModel.cpp" line="+128"/>
-        <source>Se está transmitiendo o grabando: los manuales se generan cuando termine (el asistente abre otro evento y reinicia el programa).</source>
-        <translation>Streaming or recording: the manuals are generated when it ends (the assistant opens another event and restarts the program).</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Falta el encargo de los manuales (prompts/manuales.md) en la instalación.</source>
-        <translation>The manuals brief (prompts/manuales.md) is missing from the installation.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>El asistente no está disponible.</source>
-        <translation>The assistant is not available.</translation>
     </message>
 </context>
 <context>
@@ -16469,6 +16304,54 @@ The matrix doesn&apos;t change what comes in: it decides which outputs it goes t
         <location filename="../src/app/qml/controls/MiniaturaPaso.qml" line="+59"/>
         <source>hace %1</source>
         <translation>%1 ago</translation>
+    </message>
+</context>
+<context>
+    <name>Minima</name>
+    <message>
+        <location filename="../src/app/qml/interfaces/Minima.qml" line="+44"/>
+        <source>AL AIRE</source>
+        <translation>ON AIR</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>FUERA DEL AIRE</source>
+        <translation>OFF AIR</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>GRABANDO</source>
+        <translation>RECORDING</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Escena: %1</source>
+        <translation>Scene: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Dejar de grabar</source>
+        <translation>Stop recording</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Grabar</source>
+        <translation>Record</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cortar</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Transmitir</source>
+        <translation>Stream</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Siguiente</source>
+        <translation>Next</translation>
     </message>
 </context>
 <context>
@@ -39296,6 +39179,11 @@ Choose something else in Outputs → Screens.</translation>
         <translation>%1 late</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>%1 perdidos</source>
+        <translation>%1 dropped</translation>
+    </message>
+    <message>
         <location line="+9"/>
         <source>Sala</source>
         <translation>Room</translation>
@@ -39366,6 +39254,19 @@ Choose something else in Outputs → Screens.</translation>
         <translation>
             <numerusform>%n late frame in the last minute</numerusform>
             <numerusform>%n late frames in the last minute</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Ningún cuadro perdido (último minuto)</source>
+        <translation>No dropped frames (last minute)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n cuadro perdido en el último minuto</source>
+        <translation>
+            <numerusform>%n dropped frame in the last minute</numerusform>
+            <numerusform>%n dropped frames in the last minute</numerusform>
         </translation>
     </message>
     <message>
@@ -60608,14 +60509,6 @@ Empty values leave no dangling separators: “{nombre} — {cargo}” with no ti
     </message>
 </context>
 <context>
-    <name>manuales</name>
-    <message>
-        <location filename="../src/app/ui/ManualesViewModel.cpp" line="-19"/>
-        <source>Manual del sistema</source>
-        <translation>System manual</translation>
-    </message>
-</context>
-<context>
     <name>marca</name>
     <message>
         <location filename="../src/app/ui/RegistroViewModel.cpp" line="+96"/>
@@ -68961,6 +68854,10 @@ With this repertoire you build a graphic WITHOUT writing code: it is what you sh
         <location line="+4"/>
         <source>La app se mide sola, siempre: por cada video que dibuja, cada cuánto llega un cuadro nuevo en cada tramo (intervalo p50/p95/max en ms de los últimos 128, huecos = intervalos de más de 1,5 veces el período que debería tener, cps contra esperado_cps) y si viene «a_saltos» (sostenido 5 s; se avisa al operador). `grilla`: cada celda de la grilla de personas con lo del gateway (red: lo que llegó; deco: lo que salió del decodificador; guardado; pintado: lo que se ve en el mosaico, con salteados y repetidos; tirados) y el ritmo del mosaico publicado. `fuentes`: lo que llega a la interfaz por clave (program, guest:N…). `vistas`: cada video en pantalla (tomados, dibujados, salteados, tope_cps). `ventanas`: los cuadros que pone cada ventana en la pantalla. `peor`: el video con más huecos.</source>
         <translation>The app always measures itself: for each video it draws, how often a new frame arrives at each stage (p50/p95/max interval in ms over the last 128, gaps = intervals longer than 1.5 times the period it should have, fps versus esperado_cps) and whether it is «a_saltos» (sustained for 5 s; the operator is warned). `grilla`: each cell of the people grid with the gateway&apos;s data (network: what arrived; deco: what left the decoder; stored; painted: what shows in the mosaic, with skipped and repeated; dropped) and the rate of the published mosaic. `fuentes`: what reaches the interface per key (program, guest:N…). `vistas`: each video on screen (taken, drawn, skipped, tope_cps). `ventanas`: the frames each window puts on screen. `peor`: the video with the most gaps.</translation>
+    </message>
+    <message>
+        <source>true: `animaciones`, por ventana, las que corren ahora y de qué archivo (mientras corre una, la ventana se dibuja entera en cada refresco del monitor, aunque esté en una página escondida)</source>
+        <translation>true: `animaciones`, per window, the ones running right now and from which file (while one runs, the whole window is redrawn on every monitor refresh, even if it is on a hidden page)</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -80922,14 +80819,10 @@ It also works as a test: it appears in FULL SCREEN on each monitor, which is the
         <location line="+5"/>
         <source>Una foto de la INTERFAZ del aparato, no de lo que sale al aire (eso es `foto_programa`). Es la unica forma de mirar una pagina: si algo se ve mal —una tarjeta encima de otra, un texto cortado, un boton que no aparece— esto lo muestra; describirlo de memoria no. Por defecto la ventana principal; `ventana_listar` da las otras (los paneles sueltos son `panel:&lt;id&gt;`).
 
-Para mirar una pagina puntual, primero `ui_show_page` y despues esto.
-
-`archivo` la guarda además (para un manual): una ruta relativa dentro de la carpeta Manuales de los datos (p. ej. «es/capturas/01-dashboard.jpg»), en `.jpg` o `.png`, al `ancho` pedido. `recuadros` marca ahí lo importante: [{x, y, w, h, color: rojo|amarillo}] en fracciones de la imagen (0..1); el original sin marcas se guarda aparte si se pide con otro `archivo`.</source>
+Para mirar una pagina puntual, primero `ui_show_page` y despues esto.</source>
         <translation>A snapshot of the device&apos;s INTERFACE, not of what goes on air (that&apos;s `foto_programa`). It&apos;s the only way to look at a page: if something looks wrong —a card on top of another, cut-off text, a button that doesn&apos;t appear— this shows it; describing it from memory doesn&apos;t. The main window by default; `ventana_listar` gives the others (floating panels are `panel:&lt;id&gt;`).
 
-To look at a specific page, first `ui_show_page` and then this.
-
-`archivo` also saves it (for a manual): a path relative to the Manuales folder of the data (e.g. «es/capturas/01-dashboard.jpg»), in `.jpg` or `.png`, at the requested `ancho`. `recuadros` marks the important parts there: [{x, y, w, h, color: rojo|amarillo}] in fractions of the image (0..1); the unmarked original is saved separately if asked for with another `archivo`.</translation>
+To look at a specific page, first `ui_show_page` and then this.</translation>
     </message>
     <message>
         <location line="+15"/>
@@ -80940,11 +80833,6 @@ To look at a specific page, first `ui_show_page` and then this.
         <location line="+5"/>
         <source>a cuanto achicarla. 1280 si no se dice</source>
         <translation>how much to shrink it. 1280 if not specified</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>guardarla en Manuales/&lt;archivo&gt; (.jpg o .png)</source>
-        <translation>save it in Manuales/&lt;archivo&gt; (.jpg or .png)</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -80967,20 +80855,14 @@ To look at a specific page, first `ui_show_page` and then this.
         <translation>Interface of “%1”.</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+65"/>
-        <source>Guardada en %1.</source>
-        <translation>Saved in %1.</translation>
-    </message>
-    <message>
         <location line="-52"/>
         <source>Ver una página web del aparato</source>
         <translation>See one of the appliance&apos;s web pages</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). `archivo` y `recuadros`, como en ventana_captura (para un manual). Solo direcciones del propio aparato.</source>
-        <translation>A screenshot of one of the appliance&apos;s WEB PAGES as whoever opens it sees it: the event&apos;s web page, the guests&apos;, the audience, the teleprompter, the titles, the control surface, the remote session, the chair console, the dashboard… (the links come from `enlaces_listar`: `local` or `remoto`). With a windowless Chrome included in the installation. `ancho` × `alto`: 430×900 for how it looks on a phone, 1440×900 on a computer, 1024×1366 on a tablet. `espera_ms` lets the page run before the screenshot (2500). `archivo` and `recuadros`, as in ventana_captura (for a manual). Only the appliance&apos;s own addresses.</translation>
+        <source>Una foto de una PÁGINA WEB del aparato tal como la ve quien la abre: la web del evento, la de los invitados, el público, el teleprompter, los rótulos, la botonera, la sesión remota, la consola de la presidencia, el tablero… (los enlaces salen de `enlaces_listar`: `local` o `remoto`). Con un Chrome sin ventana que viene en la instalación. `ancho` × `alto`: 430×900 para cómo se ve en un celular, 1440×900 en una computadora, 1024×1366 en una tablet. `espera_ms` deja correr la página antes de la foto (2500). Solo direcciones del propio aparato.</source>
+        <translation>A screenshot of one of the appliance&apos;s WEB PAGES as whoever opens it sees it: the event&apos;s web page, the guests&apos;, the audience, the teleprompter, the titles, the control surface, the remote session, the chair console, the dashboard… (the links come from `enlaces_listar`: `local` or `remoto`). With a windowless Chrome included in the installation. `ancho` × `alto`: 430×900 for how it looks on a phone, 1440×900 on a computer, 1024×1366 on a tablet. `espera_ms` lets the page run before the screenshot (2500). Only the appliance&apos;s own addresses.</translation>
     </message>
     <message>
         <location line="+22"/>
@@ -80996,16 +80878,6 @@ To look at a specific page, first `ui_show_page` and then this.
         <location line="+12"/>
         <source>Página %1 (%2x%3).</source>
         <translation>Page %1 (%2x%3).</translation>
-    </message>
-    <message>
-        <location line="-601"/>
-        <source>`archivo` va relativo a la carpeta Manuales, sin «..», y termina en .jpg o .png.</source>
-        <translation>`archivo` is relative to the Manuales folder, without «..», and ends in .jpg or .png.</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>No se pudo guardar «%1».</source>
-        <translation>Could not save «%1».</translation>
     </message>
     <message>
         <location line="+26"/>
@@ -81585,6 +81457,7 @@ Closing a popped-out tab loses nothing: the page is still in the main window.</t
 - `margen_ms` (lo que suma el compositor de video arriba: 5 ms de fábrica, video.margenComposicionMs; el temblor de cada entrada ya va en lo que pide) y `tope_ms` (más que esto no arrastra: va con su propia demora). `tope_ms` lo cambia (-1 = automático, 250 ms); se guarda con el evento. `baja_latencia: true` es el modo baja latencia del evento: el tope en `baja_latencia_ms` (110 de fábrica, estudio.bajaLatenciaMs); las que lo pasan (una cámara IP) quedan con su propia demora, informada en `retraso_propio_ms`.
 - `oido`: los buses de oído (retornos de los invitados, escucha en vivo) esperan `latencia_ms` fijos, no la del estudio; `no_entran` son las entradas cuyo audio llega más tarde (no se oyen ahí). Cada entrada trae `entra_al_oido`.
 - `cuadros_tarde_60s`: los cuadros que llegaron al compositor después de su plazo en el último minuto (y por entrada). Tiene que ser 0: si aparecen, esa entrada tiembla más de lo que pide (se nota como un tironcito); la latencia sube sola si lo sostiene, o subí video.margenComposicionMs.
+- `cuadros_perdidos_60s`: los que la composición del programa descartó sin mostrar en el último minuto, en total y por entrada. Tiene que ser 0: si aparecen, esa entrada se ve a los saltos.
 Para ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el desfase entre dos cámaras de verdad: video_sincronia.</source>
         <translation>The sync state. All SYNCHRONIZED inputs (class “sala”: cameras, capture cards, room microphones) go out aligned with each other and with the audio: the studio waits for the slowest one. Returns:
 - `latencia_ms`: the FIXED one, used by every output. Live it only goes up (if requested for a sustained 2 s); it goes down on its own with nothing on air or with `bajar: true` (lowering it on air moves the outputs&apos; timeline: a jump). `objetivo_ms` is what&apos;s being requested now; `puede_bajarse` whether there&apos;s a decrease pending.
@@ -81593,6 +81466,7 @@ Para ver dónde se va el tiempo de una entrada: tiempos_pipeline. Para medir el 
 - `margen_ms` (what the video compositor adds on top: 5 ms by default, video.margenComposicionMs; each input&apos;s jitter is already in what it requests) and `tope_ms` (beyond this it doesn&apos;t drag: it runs with its own delay). `tope_ms` changes it (-1 = automatic, 250 ms); it&apos;s saved with the event. `baja_latencia: true` is the event&apos;s low latency mode: the limit in `baja_latencia_ms` (110 by default, estudio.bajaLatenciaMs); those that exceed it (an IP camera) run with their own delay, reported in `retraso_propio_ms`.
 - `oido`: the monitoring buses (guest returns, live monitoring) wait a fixed `latencia_ms`, not the studio&apos;s; `no_entran` are the inputs whose audio arrives later (they aren&apos;t heard there). Each input has `entra_al_oido`.
 - `cuadros_tarde_60s`: the frames that reached the compositor after their deadline in the last minute (and per input). It has to be 0: if they show up, that input jitters more than it requests (it shows as a small hitch); the latency goes up on its own if it persists, or raise video.margenComposicionMs.
+- `cuadros_perdidos_60s`: the frames the program composition dropped without showing in the last minute, in total and per input. It has to be 0: if they show up, that input looks jerky.
 To see where an input&apos;s time goes: tiempos_pipeline. To measure the offset between two real cameras: video_sincronia.</translation>
     </message>
     <message>

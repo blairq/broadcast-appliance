@@ -27,6 +27,7 @@
 #include <chrono>
 #include <cstdint>
 #include <functional>
+#include "ConModulos.hpp"
 #include "control/BusEventos.hpp"
 #include "comun/UsoCpu.hpp"
 // Los ViewModels de área (ui/AreasStudio.hpp) van declarados abajo, no incluidos.
@@ -179,7 +180,6 @@ class HistoricoViewModel;
 class GraficoViewModel;
 class RotuladorViewModel;
 class PrompterViewModel;
-class ManualesViewModel;
 class PantallasViewModel;
 class CatalogoVisible;
 class MonitoresModel;
@@ -384,8 +384,6 @@ class StudioViewModel : public QObject {
     Q_PROPERTY(QObject* rotulador READ rotulador CONSTANT)
     /// El teleprompter: los discursos, quién está conectado y los controles.
     Q_PROPERTY(QObject* prompter READ prompter CONSTANT)
-    /// Los manuales de usuario que arma el asistente (Configuración → Sistema → Manuales).
-    Q_PROPERTY(QObject* manuales READ manualesQml CONSTANT)
     /// Pantallas externas (televisores): dónde mostrar y qué mostrar.
     Q_PROPERTY(QObject* pantallas READ pantallas CONSTANT)
     /// Todo lo que se puede mostrar en una ventana, un monitor o una TV, con id
@@ -569,15 +567,17 @@ class StudioViewModel : public QObject {
     /// El muestreador de recursos de la máquina (tarjeta «Sistema», sistema_recursos, alarmas).
     RecursosViewModel* recursos() const { return recursos_.get(); }
     QObject* recursosQml() const;
+#if BA_CON_PRUEBAS // solo con el módulo «pruebas» prendido: apagado no existen
     PruebaSalaViewModel& pruebaSala() { return *pruebaSala_; }
     PruebaAsambleaViewModel& pruebaAsamblea() { return *pruebaAsamblea_; }
     CapacidadViewModel& capacidad() { return *capacidad_; }
+    HistorialPruebasViewModel& historialPruebas() { return *historialPruebas_; }
+    EnlaceViewModel& enlace() { return *enlace_; }
+#endif
     QObject* capacidadQml() const;
     QObject* historialPruebasQml() const;
-    HistorialPruebasViewModel& historialPruebas() { return *historialPruebas_; }
     QObject* pruebaSalaQml() const;
     QObject* pruebaAsambleaQml() const;
-    EnlaceViewModel& enlace() { return *enlace_; }
     QObject* enlaceQml() const;
     /// El corte de luz (F1-11): de dónde viene la energía y la política (arranque/EnergiaAire).
     EnergiaAire* energia() const { return energia_.get(); }
@@ -600,7 +600,6 @@ class StudioViewModel : public QObject {
     QObject* ordenDelDiaQml() const;
     asamblea::OrdenDelDia& ordenDelDia();
     QObject* informesQml() const;
-    QObject* manualesQml() const;
     asamblea::InformesResultado* informes();
     QObject* quorumQml() const;
     asamblea::Quorum& quorum();
@@ -699,7 +698,8 @@ class StudioViewModel : public QObject {
     QObject* atencion() const;
     AtencionViewModel* atencionVm() const { return atencion_.get(); }
     QObject* totems() const;
-    TotemsViewModel* totemsVm() const { return totems_.get(); }
+    /// null con el módulo «totems» apagado (o en una versión que no lo trae).
+    TotemsViewModel* totemsVm() const;
     QObject* publico() const;
     QObject* medios() const;
     QObject* carruseles() const;
@@ -825,6 +825,9 @@ class StudioViewModel : public QObject {
     void refreshModels();
 
    signals:
+    /// Llegaron cuadros de video y la ventana se va a dibujar: lo que se renueva solo (los
+    /// vúmetros, el vidrio de las tarjetas) sale en ese mismo dibujo y no pide otro.
+    void cuadrosNuevos();
     void latidoChanged();
     /// Lo de la configuración que muestran la raíz y las tarjetas (streamServer, la clave,
     /// room, guests): sale de la parte Ajustes de la foto.
@@ -1013,9 +1016,12 @@ class StudioViewModel : public QObject {
     /// agentes, Personas, el evento y la sesión remota. Declarada última, se
     /// destruye antes que todos ellos.
     std::unique_ptr<AtencionViewModel> atencion_;
+#if BA_CON_TOTEMS
     /// Los tótems de registro: usan la atención (su voz), Personas, el evento y
     /// la sala. Después de la atención, se destruyen antes.
     std::unique_ptr<TotemsViewModel> totems_;
+#endif
+#if BA_CON_PRUEBAS
     /// La medición del enlace: usa la sala, el evento, lo que está al aire y la grilla.
     /// Antes que la prueba de sala (que la consulta): se destruye después.
     std::unique_ptr<EnlaceViewModel> enlace_;
@@ -1026,11 +1032,12 @@ class StudioViewModel : public QObject {
     /// La prueba de capacidad: usa la sala, el cupo, los recursos, el enlace, pinggy y la
     /// grilla. Después de todo: se destruye primero (corta hinchada).
     std::unique_ptr<CapacidadViewModel> capacidad_;
-    /// El historial de pruebas (lo arma crearCapacidad: lo llenan la prueba de sala, la de
+    /// El historial de pruebas (lo arma crearPruebas: lo llenan la prueba de sala, la de
     /// capacidad y la de asamblea).
     std::unique_ptr<HistorialPruebasViewModel> historialPruebas_;
-    /// La arma con todo lo de afuera (ui/StudioCapacidad.cpp).
-    void crearCapacidad();
+    /// Las arma con todo lo de afuera (ui/StudioCapacidad.cpp).
+    void crearPruebas();
+#endif
 };
 
 } // namespace ba::app

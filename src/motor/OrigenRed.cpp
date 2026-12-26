@@ -28,6 +28,16 @@ using ba::i18n::traducir;
 
 namespace {
 
+/// Lo más que se espera la hora de un cuadro. Lo adelantado por la multiplexación no llega a 1 s; más
+/// que esto es que la hora del que manda saltó (se reinició, o el reloj de captura está mal).
+constexpr GstClockTimeDiff kAdelantoMax = 2 * GST_SECOND;
+
+/// El corrimiento de las horas de un origen, el mismo para el video y el audio (siguen juntos).
+struct Corrimiento {
+    std::mutex mu;
+    gint64 ns = 0;
+};
+
 struct Origen {
     std::string uri;
     Opciones op;
@@ -104,6 +114,33 @@ void desarmar(Origen& o) {
     }).detach();
 }
 
+// NADA QUEDA ESPERANDO UNA HORA LEJANA. Con cada cuadro publicado a su hora, un salto de varios
+// segundos hacia adelante dejaría la cámara congelada ese tiempo: acá se corre para que salga ya.
+// Si después la hora vuelve atrás, el corrimiento se deshace.
+GstPadProbeReturn alSalirDelDecodificador(GstPad* pad, GstPadProbeInfo* info, gpointer d) {
+    GstBuffer* b = GST_PAD_PROBE_INFO_BUFFER(info);
+    if (b == nullptr || !GST_BUFFER_PTS_IS_VALID(b)) return GST_PAD_PROBE_OK;
+    GstEvent* ev = gst_pad_get_sticky_event(pad, GST_EVENT_SEGMENT, 0);
+    if (ev == nullptr) return GST_PAD_PROBE_OK;
+    const GstSegment* seg = nullptr;
+    gst_event_parse_segment(ev, &seg);
+    const guint64 hora = seg->format == GST_FORMAT_TIME ? gst_segment_to_running_time(seg, GST_FORMAT_TIME, GST_BUFFER_PTS(b))
+                                                        : GST_CLOCK_TIME_NONE;
+    gst_event_unref(ev);
+    GstElement* e = gst_pad_get_parent_element(pad);
+    if (e == nullptr) return GST_PAD_PROBE_OK;
+    const GstClockTime ahora = gst_element_get_current_running_time(e);
+    gst_object_unref(e);
+    if (!GST_CLOCK_TIME_IS_VALID(hora) || !GST_CLOCK_TIME_IS_VALID(ahora)) return GST_PAD_PROBE_OK;
+    auto& c = **static_cast<std::shared_ptr<Corrimiento>*>(d);
+    std::lock_guard<std::mutex> l(c.mu);
+    const gint64 adelanto = static_cast<gint64>(hora) - static_cast<gint64>(ahora);
+    if (c.ns != 0 && adelanto + c.ns < -kAdelantoMax) c.ns = 0; // la hora volvió atrás
+    if (adelanto + c.ns > kAdelantoMax) c.ns = -adelanto;
+    if (gst_pad_get_offset(pad) != c.ns) gst_pad_set_offset(pad, c.ns); // el segmento corrido sale antes que este cuadro
+    return GST_PAD_PROBE_OK;
+}
+
 void armar(Origen& o) {
     desarmar(o);
     if (o.desarmando && !o.desarmando->load()) {
@@ -120,11 +157,18 @@ void armar(Origen& o) {
     // cada entrada a subir el cuadro de nuevo: medido con 8 entradas de una
     // cámara, 270 % de CPU y el programa a 10 cuadros/s, contra 170 % y 30.
     // Sin GPU, memoria de sistema. El EOS no pasa (event-types vacío).
+    // CADA CUADRO A SU HORA (sync=true, con la latencia del pipeline en 0: ver abajo). MPEG-TS
+    // (SRT, UDP, HTTP) manda lo suyo adelantado (ffmpeg, ~0,4-0,7 s entre el PCR y la hora del
+    // cuadro). Publicado apenas llegaba, la composición, que guarda los últimos 3 de cada capa,
+    // tiraba los demás antes de que les tocara: 7 de cada 10 cuadros (medido el 2026-12-22, tres
+    // cámaras SRT 1080p30). Lo que se espera acá espera comprimido, antes del decodificador.
+    // El audio NO espera: la mezcla acomoda lo adelantado, y lo que sale justo sobre su hora le llega
+    // tarde y lo tira (medido el mismo día: 159 bloques en un minuto y medio, contra 4).
     const std::string video = gpuVideo() ? subirGpu() + " ! " + texturaGpu() : std::string("video/x-raw");
     const std::string d =
         "uridecodebin3 name=ba_dec uri=" + conComillasGst(o.uri) +
         " ba_dec.video_0 ! queue max-size-buffers=4 max-size-time=0 max-size-bytes=0 ! " + video + " ! intersink producer-name=" +
-        conComillasGst(o.prefijo + ":video") + " sync=false event-types=\"<>\"" +
+        conComillasGst(o.prefijo + ":video") + " sync=true event-types=\"<>\"" +
         " ba_dec.audio_0 ! queue ! audioconvert ! intersink producer-name=" + conComillasGst(o.prefijo + ":audio") +
         " sync=false event-types=\"<>\"";
     GError* e = nullptr;
@@ -161,10 +205,23 @@ void armar(Origen& o) {
                              }
                          }),
                          &o);
+        // Un corrimiento por conexión: al reconectar se empieza de cero.
+        g_signal_connect_data(dec, "pad-added",
+                              G_CALLBACK(+[](GstElement*, GstPad* pad, gpointer d) {
+                                  gst_pad_add_probe(pad, GST_PAD_PROBE_TYPE_BUFFER, &alSalirDelDecodificador,
+                                                    new std::shared_ptr<Corrimiento>(*static_cast<std::shared_ptr<Corrimiento>*>(d)),
+                                                    [](gpointer x) { delete static_cast<std::shared_ptr<Corrimiento>*>(x); });
+                              }),
+                              new std::shared_ptr<Corrimiento>(std::make_shared<Corrimiento>()),
+                              [](gpointer x, GClosure*) { delete static_cast<std::shared_ptr<Corrimiento>*>(x); },
+                              static_cast<GConnectFlags>(0));
         gst_object_unref(dec);
     }
     sinRelojPropio(p);
     o.reloj->adoptar(p);
+    // La espera es hasta la hora del cuadro, sin sumarle la latencia de esta parte: esa ya la
+    // pone el estudio. Lo que llega con su hora pasada (RTSP, RTMP) sale enseguida, como antes.
+    gst_pipeline_set_latency(GST_PIPELINE(p), 0);
     o.pipeline = p;
     o.reintentoEn = 0;
     if (gst_element_set_state(p, GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE) {
