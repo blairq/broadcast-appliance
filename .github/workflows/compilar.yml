@@ -483,13 +483,20 @@ jobs:
           .venv/bin/pytest -q || .venv/bin/pytest -q --lf
 
       - name: Armar el .dmg (make dmg-macos)
-        run: make dmg-macos JOBS=$(sysctl -n hw.ncpu) BA_SUFIJO=
+        # Recién armado, a veces macOS no abre el .dmg para comprobarlo: se arma una vez más. Va
+        # también acá porque una base anterior no trae el reintento de tools/deps/app-macos.sh.
+        run: |
+          armar() { make dmg-macos JOBS=$(sysctl -n hw.ncpu) BA_SUFIJO=; }
+          armar || { df -h /System/Volumes/Data; sleep 30; armar; }
 
       - name: El .dmg abre y la firma es valida
         run: |
           shasum -a 256 -c <(cd dist && cat ./*.dmg.sha256 | sed 's#  #  dist/#')
           m="$RUNNER_TEMP/dmg" && mkdir -p "$m"
-          hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$m" dist/*-macos-arm64.dmg
+          for i in 1 2 3 4 5; do
+            hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$m" dist/*-macos-arm64.dmg && break
+            [ "$i" -lt 5 ] && sleep 10 || exit 1
+          done
           codesign --verify --deep --strict "$m"/*.app
           ls "$m"
           hdiutil detach "$m"
