@@ -177,7 +177,7 @@ Vinculos::Vinculos(std::filesystem::path archivo, Emisor& emisor, QObject* padre
     d_->leer();
     d_->reloj.setInterval(kRevisarMs);
     connect(&d_->reloj, &QTimer::timeout, this, &Vinculos::revisar);
-    d_->reloj.start();
+    if (!d_->vs.isEmpty()) d_->reloj.start(); // sin ningún vínculo no hay qué revisar
 }
 
 Vinculos::~Vinculos() = default;
@@ -239,6 +239,7 @@ QString Vinculos::poner(const QJsonObject& v, QString* idOut) {
         d_->vs[i] = o;
     else
         d_->vs.append(o);
+    if (!d_->reloj.isActive()) d_->reloj.start();
     d_->guardar();
     if (idOut != nullptr) *idOut = o.value("id").toString();
     emit cambio();
@@ -249,6 +250,7 @@ bool Vinculos::quitar(const QString& id) {
     const int i = d_->indiceDe(id);
     if (i < 0) return false;
     d_->vs.removeAt(i);
+    if (d_->vs.isEmpty()) d_->reloj.stop();
     d_->ultimo.remove(id);
     d_->guardar();
     emit cambio();

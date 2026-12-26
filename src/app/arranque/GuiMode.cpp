@@ -195,7 +195,6 @@ class AudioDelSistema {
     QThread hilo_;
 };
 
-constexpr int kPreviewWidth = 1280; // vista previa/fondo: 720p alcanza y es barata
 
 #ifndef BA_APP_VERSION
 #define BA_APP_VERSION ""
@@ -545,7 +544,9 @@ int runGui(int argc, char** argv) {
             if (rc == 0) {
                 // (Las entradas de audio que el sistema tardó en abrir se enganchan en el reloj del motor.)
                 const VideoConfig& v = rt.config().video;
-                rt.engine().enablePreview(kPreviewWidth, (kPreviewWidth * v.outputHeight / std::max(1, v.outputWidth)) & ~1);
+                // El ancho de las vistas previas (Apariencia); de fábrica 1280: 720p alcanza y es barata.
+                const int ancho = std::clamp(rt.config().previewWidth, 320, 3840) & ~1;
+                rt.engine().enablePreview(ancho, (ancho * v.outputHeight / std::max(1, v.outputWidth)) & ~1);
                 // Lo que se le encarga al dueño desde otro hilo va a la agenda del plano; la
                 // interfaz que todavía entra directo lo hace con el turno de cada evento (y se cuenta).
                 TurnoMotor::participar("control");

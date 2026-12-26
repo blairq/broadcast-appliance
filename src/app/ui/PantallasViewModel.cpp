@@ -5,6 +5,7 @@
 
 #include "arranque/ArchivoConfig.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "modulos/Modulos.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -261,10 +262,12 @@ PantallasViewModel::PantallasViewModel(AppRuntime& rt, VentanillaMotor& ventanil
     // usaba pasó a otra cosa, se apagó o se la tomó otra aplicación, se suelta
     // (es una composición entera andando de gusto).
     connect(this, &PantallasViewModel::cambio, this, [this]() { revisarCanales(); });
-    d_->mantenimiento.start();
+    // Con el módulo apagado no se buscan ni se atienden televisores: ni reloj ni mDNS.
+    const bool andar = modulos::prendido("pantallas_red");
+    if (andar) d_->mantenimiento.start();
     // Al arrancar se busca una vez: sin eso, una pantalla con IP nueva no se
     // encontraría hasta que alguien apretara el botón.
-    QTimer::singleShot(4000, this, [this]() { buscar(); });
+    if (andar) QTimer::singleShot(4000, this, [this]() { buscar(); });
 
     // Las direcciones de esta máquina, para armar URLs que el televisor pueda
     // alcanzar. Se pregunta una vez al arrancar y en cada búsqueda.

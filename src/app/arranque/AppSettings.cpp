@@ -306,7 +306,10 @@ AppConfig loadAppConfig(const fs::path& path, const fs::path& dataRoot) {
     const json ui = j.value("ui", json::object());
     c.theme = get<std::string>(ui, "theme", "dark");
     c.balistica = get<std::string>(ui, "balistica", "pico");
-    c.previewWidth = get(ui, "previewWidth", 960);
+    // Con otra clave que la de antes («previewWidth») a propósito: aquella se guardaba siempre
+    // (960) y no la leía nadie, la vista salía a 1280 igual. Tomarla ahora le achicaría la
+    // vista a quien nunca lo pidió.
+    c.previewWidth = get(ui, "previewAncho", 1280);
     const json mcp = j.value("mcp", json::object());
     c.mcpEnabled = get(mcp, "enabled", true);
     c.mcpPort = std::clamp(get(mcp, "port", 8790), 1024, 65535);
@@ -430,7 +433,7 @@ bool saveAppConfig(const fs::path& path, const AppConfig& c, const fs::path& dat
         {"returnFeeds", c.returnFeeds},
         {"conference", {{"operatorVideo", c.operatorVideo}, {"operatorAudio", c.operatorAudio}}},
         {"transition", {{"type", c.transition.type}, {"durationMs", c.transition.durationMs}}},
-        {"ui", {{"theme", c.theme}, {"previewWidth", c.previewWidth}, {"balistica", c.balistica}}},
+        {"ui", {{"theme", c.theme}, {"previewAncho", c.previewWidth}, {"balistica", c.balistica}}},
         {"mcp", {{"enabled", c.mcpEnabled}, {"port", c.mcpPort}, {"approval", c.mcpApproval}, {"aprobacionMin", c.mcpAprobacionMin}}},
         {"ajustes", *c.ajustes},
         {"scenes", scenes},

@@ -8,10 +8,10 @@
     "«hay acople» llegue a audio_set sin que nadie nombre la herramienta."
   ],
   "fuente": "codigo",
-  "cuantas": 862,
+  "cuantas": 864,
   "por_clase": {
-    "lectura": 288,
-    "escritura": 506,
+    "lectura": 289,
+    "escritura": 507,
     "aire": 50,
     "ui": 18
   },
@@ -305,6 +305,8 @@
       "herramientas": [
         "app_save",
         "mcp_token_rotar",
+        "modulos_listar",
+        "modulos_poner",
         "seguridad_estado",
         "settings_list",
         "settings_set"
@@ -7320,7 +7322,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpCore.cpp",
-        "linea": 101
+        "linea": 102
       },
       "roles": [
         "asistente",
@@ -7361,7 +7363,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpCore.cpp",
-        "linea": 159
+        "linea": 160
       },
       "roles": [
         "asistente",
@@ -7394,7 +7396,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpCore.cpp",
-        "linea": 144
+        "linea": 145
       },
       "roles": [
         "asistente",
@@ -11078,6 +11080,71 @@
       ]
     },
     {
+      "nombre": "modulos_listar",
+      "titulo": "Módulos del programa",
+      "categoria": "config",
+      "descripcion": "Las secciones del programa que se pueden apagar en este equipo (youtube, asistente, asamblea, plugins…): cuáles están prendidas ahora (`ahora`), cuáles quedan para el próximo arranque (`prendido`), qué ahorra apagar cada una, de cuáles depende y el perfil. Mirala cuando una herramienta conteste que su módulo está apagado, o si el programa anda lento en un equipo chico.",
+      "esquema": {
+        "type": "object",
+        "properties": {}
+      },
+      "clase": "lectura",
+      "hilo": "interfaz",
+      "soloLectura": true,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "modulos secciones del programa prendidas apagadas que se usa en este equipo perfil liviano lento",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpModulosTools.cpp",
+        "linea": 26
+      },
+      "roles": [
+        "asistente"
+      ]
+    },
+    {
+      "nombre": "modulos_poner",
+      "titulo": "Prender o apagar módulos",
+      "categoria": "config",
+      "descripcion": "Prende o apaga una sección del programa en este equipo (`id` y `prendido`), o pone un `perfil` entero. NO cambia nada ahora: queda guardado y rige cuando el programa vuelva a abrir. Al prender uno se prenden los que necesita, y al apagarlo, los que dependen de él (van en `arrastrados`). No borra nada de lo que ese módulo tenía guardado. Hacelo solo si el operador lo pidió.",
+      "esquema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "El módulo (ver modulos_listar)."
+          },
+          "prendido": {
+            "type": "boolean",
+            "description": "true lo prende, false lo apaga (va con `id`)."
+          },
+          "perfil": {
+            "type": "string",
+            "description": "En vez de `id`: el perfil entero (completa, conferencia, asamblea o switcher)."
+          }
+        }
+      },
+      "clase": "escritura",
+      "hilo": "interfaz",
+      "soloLectura": false,
+      "destructiva": false,
+      "idempotente": false,
+      "etiquetas": {
+        "propias": "prender apagar desactivar modulo seccion del programa perfil conferencia asamblea switcher",
+        "porPrefijo": ""
+      },
+      "donde": {
+        "archivo": "src/app/mcp/McpModulosTools.cpp",
+        "linea": 43
+      },
+      "roles": [
+        "asistente"
+      ]
+    },
+    {
       "nombre": "seguridad_estado",
       "titulo": "Seguridad: estado y ajustes",
       "categoria": "config",
@@ -14000,7 +14067,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1211
+        "linea": 1212
       },
       "roles": [
         "asistente",
@@ -14084,7 +14151,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1231
+        "linea": 1232
       },
       "roles": [
         "asistente",
@@ -14879,7 +14946,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1246
+        "linea": 1247
       },
       "roles": [
         "asistente",
@@ -14945,7 +15012,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1176
+        "linea": 1177
       },
       "roles": [
         "asistente",
@@ -15029,7 +15096,7 @@
       },
       "donde": {
         "archivo": "src/app/mcp/McpService.cpp",
-        "linea": 1267
+        "linea": 1268
       },
       "roles": [
         "asistente",

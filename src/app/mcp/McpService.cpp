@@ -429,6 +429,7 @@ McpService::McpService(AppRuntime& rt, InterfazMcp& vm, QObject* parent)
     registerPruebaAsambleaTools();
     registerEnlaceTools();
     registerCapacidadTools();
+    registerModulosTools();
     registerUiTools();
     registerPlataformaTools();
     registerAlertTools();

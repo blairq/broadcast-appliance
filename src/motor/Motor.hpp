@@ -411,6 +411,12 @@ class Motor {
         std::unique_ptr<Mezcla> mezcla;                   ///< bus:programa[:<id>]
         std::string errorMezcla;                          ///< por qué no está `mezcla` (no se pudo armar)
         std::unique_ptr<Composicion> programa, preview;   ///< video:programa[:<id>], video:preview[:<id>]
+        /// EL PREVIEW DESCANSA (video.previewDescansa): sin nadie que lo mire no hay composición
+        /// (`preview` es nullptr) y se arma, con lo que haya armado, cuando alguien la pide. Es
+        /// una composición entera a la cadencia del estudio, y la interfaz mira lo armado por
+        /// otra vista. El TAKE y la T-bar no pasan por ella: el PROGRAMA arma sus capas.
+        bool previewDescansa = false;
+        std::int64_t previewPedidaUs = 0; ///< la última vez que alguien pidió su productor
         std::string alAire, armada;
         /// EL AUDIO SIGUE A LA IMAGEN: mientras el programa arma fuera del aire la escena
         /// que entra (Composicion::armando), su audio espera acá y sigue sonando la
@@ -691,6 +697,13 @@ class Motor {
     /// Qué entradas está mostrando alguien (composiciones y vistas): las demás
     /// van a 2 cuadros/s (Entrada::ponerEnUso). Con mu_ tomado.
     void actualizarUso();
+    /// Arma el preview de una salida que descansaba (con su escena armada).
+    void despertarPreview(const std::string& id, Salida& s);
+    /// Los que hace rato que nadie mira, a descansar. En cada vuelta del bucle.
+    void descansarPreviews();
+    /// Se despertó uno al preguntar por su productor: el uso se reparte en la vuelta siguiente
+    /// (quien pregunta es Vistas, con su candado, y actualizarUso() le pregunta a Vistas).
+    bool usoPorRepartir_ = false;
     /// Las entradas en uso (lo que reparte actualizarUso), sin tocar ninguna. Con mu_ tomado.
     std::set<std::string> entradasEnUsoYa() const;
     std::map<std::string, Escena> escenas_;

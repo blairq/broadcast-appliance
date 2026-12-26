@@ -78,17 +78,29 @@ FocusScope {
         height = Qt.binding(() => fh * area.height)
     }
 
+    /// Sin el vidrio (Configuración → Apariencia, o «Interfaz liviana»): un rectángulo casi
+    /// opaco. Los efectos NO SE CREAN (Loader), no se esconden: con visible: false el
+    /// ShaderEffectSource igual volvería a dibujar el fondo entero en cada cuadro, por cada
+    /// tarjeta. En el tablero web no hay ajuste (es del equipo): va como siempre.
+    readonly property bool vidrio: Theme.web || Studio.modulos.efectos
+
     // --- Sombra suave (MultiEffect: Qt 6.6 no tiene RectangularShadow) ------
-    Rectangle { id: shadowSrc; anchors.fill: parent; radius: card.radio; color: "black"; visible: false }
-    MultiEffect {
-        anchors.fill: shadowSrc
-        source: shadowSrc
-        autoPaddingEnabled: true
-        shadowEnabled: true
-        shadowBlur: card.moving ? 1.0 : 0.7
-        shadowVerticalOffset: card.moving ? 18 : 8
-        shadowColor: Qt.rgba(0, 0, 0, card.moving ? 0.6 : 0.45)
-        opacity: 0.9
+    Loader {
+        anchors.fill: parent
+        active: card.vidrio
+        sourceComponent: Item {
+            Rectangle { id: shadowSrc; anchors.fill: parent; radius: card.radio; color: "black"; visible: false }
+            MultiEffect {
+                anchors.fill: shadowSrc
+                source: shadowSrc
+                autoPaddingEnabled: true
+                shadowEnabled: true
+                shadowBlur: card.moving ? 1.0 : 0.7
+                shadowVerticalOffset: card.moving ? 18 : 8
+                shadowColor: Qt.rgba(0, 0, 0, card.moving ? 0.6 : 0.45)
+                opacity: 0.9
+            }
+        }
     }
 
     // --- Vidrio: desenfoque de lo que hay detras ------------------------------
@@ -98,26 +110,34 @@ FocusScope {
         scale: card.moving ? 1.015 : 1.0
         Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
-        ShaderEffectSource {
-            id: behind
+        Loader {
             anchors.fill: parent
-            sourceItem: card.backdrop
-            sourceRect: Qt.rect(card.x + card.backdropOffset.x, card.y + card.backdropOffset.y, card.width, card.height)
-            visible: false
-            live: true
+            active: card.vidrio
+            sourceComponent: Item {
+                ShaderEffectSource {
+                    id: behind
+                    anchors.fill: parent
+                    sourceItem: card.backdrop
+                    sourceRect: Qt.rect(card.x + card.backdropOffset.x, card.y + card.backdropOffset.y, card.width, card.height)
+                    visible: false
+                    live: true
+                }
+                Rectangle { id: mask; anchors.fill: parent; radius: card.radio; visible: false; layer.enabled: true }
+                MultiEffect {
+                    anchors.fill: parent
+                    source: behind
+                    blurEnabled: true
+                    blur: 1.0
+                    blurMax: 56
+                    saturation: 0.25
+                    brightness: -0.08
+                    maskEnabled: true
+                    maskSource: mask
+                }
+            }
         }
-        Rectangle { id: mask; anchors.fill: parent; radius: card.radio; visible: false; layer.enabled: true }
-        MultiEffect {
-            anchors.fill: parent
-            source: behind
-            blurEnabled: true
-            blur: 1.0
-            blurMax: 56
-            saturation: 0.25
-            brightness: -0.08
-            maskEnabled: true
-            maskSource: mask
-        }
+        // Sin desenfoque, lo de atrás se leería mezclado con el texto: una base casi opaca.
+        Rectangle { anchors.fill: parent; radius: card.radio; visible: !card.vidrio; color: Theme.fondoTarjeta }
         Rectangle {
             anchors.fill: parent
             radius: card.radio

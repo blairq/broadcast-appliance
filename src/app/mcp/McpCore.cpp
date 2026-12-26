@@ -8,6 +8,7 @@
 #include "mcp/McpIndice.hpp"
 #include "mcp/McpTraza.hpp"
 #include "i18n/I18nTexto.hpp"
+#include "modulos/Modulos.hpp"
 
 #include <chrono>
 
@@ -329,7 +330,7 @@ void McpCore::verificarJuegos() const {
             }
     for (const auto& [rol, cats] : roles_)
         for (const std::string& c : cats)
-            if (reales.count(c) == 0)
+            if (reales.count(c) == 0 && categoriasApagadas_.count(c) == 0) // vacía por un módulo apagado: está bien
                 ba::diag::registro().linea(
                     ba::diag::Nivel::Aviso, "mcp", 0,
                     ba::i18n::llenar(ba::i18n::traducir("mcp", "el juego de '%1' nombra la categoria '%2', que no la "
@@ -395,6 +396,15 @@ const char* nombreHilo(Hilo h) {
 }
 
 void McpCore::addTool(Tool tool) {
+    // La de un módulo apagado no se registra (ni ocupa el catálogo de nadie): se anota de
+    // quién es, para contestar qué hay que prender si alguien la pide.
+    if (const std::string modulo = modulos::deHerramienta(tool.name); !modulos::prendido(modulo)) {
+        const std::lock_guard<std::recursive_mutex> registro(registroMu_);
+        apagadas_[tool.name] = modulo;
+        for (const std::string& viejo : tool.antes) apagadas_[viejo] = modulo;
+        categoriasApagadas_.insert(tool.category);
+        return;
+    }
     // La clase declarada manda: `readOnly` sale de ella (no son dos cosas que
     // puedan decir distinto). Sin clase solo llega una armada en ejecución (una
     // prueba): se deduce de readOnly, como era antes del registro declarativo.
@@ -505,6 +515,12 @@ const Tool* McpCore::findTool(const std::string& name) const {
     return nullptr;
 }
 
+std::string McpCore::moduloApagadoDe(const std::string& herramienta) const {
+    const std::lock_guard<std::recursive_mutex> registro(registroMu_);
+    const auto it = apagadas_.find(herramienta);
+    return it == apagadas_.end() ? std::string() : it->second;
+}
+
 std::string McpCore::nombreActual(const std::string& name) const {
     const Tool* t = findTool(name);
     return t != nullptr ? t->name : name;
@@ -515,6 +531,11 @@ bool McpCore::agregarNombreAnterior(const std::string& actual, const std::string
     for (Tool& t : tools_) {
         if (t.name != actual) continue;
         if (std::find(t.antes.begin(), t.antes.end(), viejo) == t.antes.end()) t.antes.push_back(viejo);
+        return true;
+    }
+    if (const auto it = apagadas_.find(actual); it != apagadas_.end()) {
+        const std::string modulo = it->second;
+        apagadas_[viejo] = modulo;
         return true;
     }
     return false;
@@ -1059,6 +1080,25 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
         done(out);
     };
     if (tool == nullptr) {
+        if (const std::string modulo = moduloApagadoDe(name); !modulo.empty()) {
+            const modulos::Modulo* m = modulos::porId(modulo);
+            const std::string nombre = m != nullptr ? ba::i18n::traducir("modulos", m->nombre) : modulo;
+            if (modulos::excluidos().count(modulo) != 0) {
+                ToolResult r = ToolResult::error(ba::i18n::llenar(
+                    ba::i18n::traducir("mcp", "'%1' es del módulo «%2», que esta versión del programa no trae."), {name, nombre}));
+                r.structured = json{{"modulo_no_incluido", modulo}};
+                finish(r);
+                return;
+            }
+            ToolResult r = ToolResult::error(ba::i18n::llenar(
+                ba::i18n::traducir("mcp", "'%1' es del módulo «%2», que está apagado en este equipo. Para usarla, prendelo con "
+                                          "`modulos_poner {\"id\": \"%3\", \"prendido\": true}` (o en Configuración → "
+                                          "Módulos) y reiniciá el programa."),
+                {name, nombre, modulo}));
+            r.structured = json{{"modulo_apagado", modulo}};
+            finish(r);
+            return;
+        }
         const json hits = search(name, ctx.rol);
         std::string hint;
         for (const auto& h : hits)
@@ -1087,7 +1127,7 @@ void McpCore::procesar(const Tool* tool, const std::string& name, const json& ar
     if (ctx.rol == "disparador") {
         static const std::set<std::string> kNo{"stream_stop",      "record_stop",  "app_quit",
                                                "gateway_restart",  "participant_kick", "settings_set",
-                                               "agente_configurar", "mcp_aire_ajustar"};
+                                               "agente_configurar", "mcp_aire_ajustar", "modulos_poner"};
         const bool negada = kNo.count(name) != 0 || name.rfind("plugin_", 0) == 0;
         if (negada && ctx.permitidas.count(name) == 0) {
             ToolResult r = ToolResult::error(ba::i18n::llenar(

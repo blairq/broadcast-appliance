@@ -654,7 +654,7 @@
 <context>
     <name>Main</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/Main.qml" line="+198"/>
+        <location filename="../src/app/qml/Main.qml" line="+205"/>
         <source>Alcanza para ~%n minutos de grabación a este bitrate. ¿Grabar igual?</source>
         <translation>
             <numerusform>Alcanza para ~%n minuto de grabación a este bitrate. ¿Grabar igual?</numerusform>
@@ -1095,7 +1095,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>PantallasViewModel</name>
     <message numerus="yes">
-        <location filename="../src/app/ui/PantallasViewModel.cpp" line="+415"/>
+        <location filename="../src/app/ui/PantallasViewModel.cpp" line="+418"/>
         <source>Encontré %n pantalla</source>
         <translation>
             <numerusform>Encontré %n pantalla</numerusform>
@@ -1396,7 +1396,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>SettingsPage</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/pages/SettingsPage.qml" line="+1061"/>
+        <location filename="../src/app/qml/pages/SettingsPage.qml" line="+1068"/>
         <source>Entrenado con %n herramienta</source>
         <translation>
             <numerusform>Entrenado con %n herramienta</numerusform>
@@ -1488,7 +1488,7 @@ No se borran del disco: si alguno estaba en una escena, se lo saca de ahí y lis
 <context>
     <name>Theme</name>
     <message numerus="yes">
-        <location filename="../src/app/qml/Theme.qml" line="+66"/>
+        <location filename="../src/app/qml/Theme.qml" line="+68"/>
         <source>%n s</source>
         <comment>segundos, abreviado</comment>
         <translation>

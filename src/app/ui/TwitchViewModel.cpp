@@ -4,6 +4,7 @@
 
 #include "ui/TwitchViewModel.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "modulos/Modulos.hpp"
 #include "platform/Paths.hpp"
 
 #include <QPointer>
@@ -68,6 +69,8 @@ TwitchViewModel::TwitchViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, QO
         if (s.contains("valida") || s.contains("no se pudo")) emit notify(s, "warn");
     });
     connect(&streamTimer_, &QTimer::timeout, this, &TwitchViewModel::pollStream);
+    // Con el módulo apagado, la cuenta queda guardada pero nadie le pregunta nada a la red.
+    if (!modulos::prendido("twitch")) return;
     streamTimer_.start(ba::ajustes::sAMs("twitch.estadoS", 30)); // estado del vivo (barato)
     QTimer::singleShot(0, client_.get(), &TwitchClient::stateChanged);
     if (loggedIn()) QTimer::singleShot(1500, this, &TwitchViewModel::refresh);

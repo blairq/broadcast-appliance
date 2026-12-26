@@ -60,6 +60,8 @@ class RielConfig : public QObject {
     /// la app. La vista lee estos mapas (`paginaPorId["audio"] ?? -1`), no una función.
     Q_PROPERTY(QVariantMap paginaPorId READ paginaPorId CONSTANT)
     Q_PROPERTY(QVariantMap idPorPagina READ idPorPagina CONSTANT)
+    /// Los índices de las páginas de los módulos apagados: Main.qml ni las crea ni las abre.
+    Q_PROPERTY(QVariantList paginasApagadas READ paginasApagadas CONSTANT)
     /// {índice: título corto} (traducido).
     Q_PROPERTY(QVariantMap tituloPorPagina READ tituloPorPagina NOTIFY cambio)
 
@@ -85,6 +87,7 @@ class RielConfig : public QObject {
     QVariantMap paginaPorId() const;
     QVariantMap idPorPagina() const;
     QVariantMap tituloPorPagina() const;
+    QVariantList paginasApagadas() const;
 
     /// Para el C++ (el MCP): la vista usa los mapas de arriba.
     /// El índice de página de un id ("guion"), o -1 si no existe.
@@ -95,6 +98,8 @@ class RielConfig : public QObject {
     QString tituloDePagina(int pagina) const;
     /// Todos los ids, en el orden del catálogo. Es lo que ofrece el MCP.
     static QStringList idsDePaginas();
+    /// Los del catálogo entero, también los de los módulos apagados (para las pruebas).
+    static QStringList idsDeFabrica();
     /// Todas las páginas, también el asistente: [{page, id, icon, titulo}]. Es
     /// lo que usa el catálogo de cosas que se pueden mostrar (pantallas/Catalogo).
     static QVariantList todasLasPaginas();

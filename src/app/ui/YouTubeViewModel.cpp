@@ -4,6 +4,7 @@
 
 #include "ui/YouTubeViewModel.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "modulos/Modulos.hpp"
 #include "platform/Paths.hpp"
 
 #include <QCoreApplication>
@@ -71,10 +72,12 @@ YouTubeViewModel::YouTubeViewModel(AppRuntime& rt, VentanillaMotor& ventanilla, 
                 upload_["total"] = total;
                 emit uploadChanged();
             });
-    QTimer::singleShot(0, client_.get(), &YouTubeClient::stateChanged); // avatar del canal guardado
+    // Con el módulo apagado, la cuenta queda guardada pero nadie le pregunta nada a la red.
+    const bool andar = modulos::prendido("youtube");
+    if (andar) QTimer::singleShot(0, client_.get(), &YouTubeClient::stateChanged); // avatar del canal guardado
     chatTimer_.setSingleShot(true);
     connect(&chatTimer_, &QTimer::timeout, this, &YouTubeViewModel::pollChat);
-    if (loggedIn()) QTimer::singleShot(1500, this, &YouTubeViewModel::refresh);
+    if (andar && loggedIn()) QTimer::singleShot(1500, this, &YouTubeViewModel::refresh);
 }
 
 YouTubeViewModel::~YouTubeViewModel() = default;

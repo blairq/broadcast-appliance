@@ -195,6 +195,7 @@ class MediosViewModel;
 class RegistroViewModel;
 class ExtensionesModel;
 class RielConfig;
+class ModulosViewModel;
 namespace graficos {
 class Emisor;
 class Vinculos;
@@ -425,6 +426,8 @@ class StudioViewModel : public QObject {
     Q_PROPERTY(QObject* registro READ registro CONSTANT)
     /// Las tarjetas que vienen de Extensiones/ (ver ExtensionesModel.hpp).
     Q_PROPERTY(QObject* extensiones READ extensiones CONSTANT)
+    /// Las secciones del programa que se prenden y se apagan, y la interfaz liviana.
+    Q_PROPERTY(QObject* modulos READ modulos CONSTANT)
     /// La barra de navegacion: donde va, de que tamaño y que muestra.
     Q_PROPERTY(QObject* riel READ riel CONSTANT)
     /// Que seccion de Configuracion esta abierta. Vive aca y no adentro del
@@ -704,6 +707,7 @@ class StudioViewModel : public QObject {
     QObject* registro() const;
     QObject* extensiones() const;
     QObject* riel() const;
+    QObject* modulos() const;
     QString seccionConfig() const { return seccionConfig_; }
     void setSeccionConfig(const QString& s);
     /// De donde sacan sus valores los vinculos (ver graficos/Vinculos.hpp):
@@ -894,6 +898,7 @@ class StudioViewModel : public QObject {
     std::unique_ptr<RegistroViewModel> registro_;
     std::unique_ptr<ExtensionesModel> extensiones_;
     std::unique_ptr<RielConfig> riel_;
+    std::unique_ptr<ModulosViewModel> modulos_;
     /// El catálogo, los monitores, las ventanas sueltas y las multivistas (ui/EscritorioViewModel).
     std::unique_ptr<EscritorioViewModel> escritorio_;
     QString seccionConfig_;

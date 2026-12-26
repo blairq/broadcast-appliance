@@ -6,6 +6,7 @@
 #include "arranque/ArchivoConfig.hpp"
 #include "i18n/I18nTexto.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "modulos/Modulos.hpp"
 #include "platform/Paths.hpp"
 
 #include <QCoreApplication>
@@ -238,7 +239,9 @@ PersonasViewModel::PersonasViewModel(AppRuntime& rt, StudioViewModel& vm, QObjec
     // y la página los va a usar en cada refresco.
     // Vienen con el programa (no son datos del usuario).
     const std::string modelos = (ba::platform::bundleRoot() / "data" / "rostros").string();
-    if (d_->rec.abrir(modelos)) {
+    if (!modulos::prendido("personas")) {
+        d_->aviso = tr("El reconocimiento de personas está apagado en este equipo (Configuración → Módulos).");
+    } else if (d_->rec.abrir(modelos)) {
         d_->listo = true;
         d_->libreta.leer(d_->archivo.toStdString());
         d_->altaAutomatica =

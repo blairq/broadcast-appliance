@@ -133,6 +133,9 @@ class DashboardModel : public QAbstractListModel {
     std::vector<Card> cards_;
     /// Las ocultas con la barra: dónde estaban y qué mostraban, para volver igual.
     std::vector<Card> ocultas_;
+    /// Las de los módulos apagados (modulos/Modulos.hpp), con su puesto en la lista: no se
+    /// muestran, y se vuelven a guardar tal cual.
+    std::vector<std::pair<std::size_t, Card>> apagadas_;
     QStringList background_;
     escenas::TablaEscenas escenas_;
     /// «escena:<nombre o id>» de una escena que hay → «escena:<id>»; lo demás, igual.

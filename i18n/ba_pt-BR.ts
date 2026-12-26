@@ -530,7 +530,7 @@
 <context>
     <name>AgentViewModel</name>
     <message>
-        <location filename="../src/app/agent/AgentViewModel.cpp" line="+459"/>
+        <location filename="../src/app/agent/AgentViewModel.cpp" line="+460"/>
         <source>Falta la dirección del servidor.</source>
         <translation>Falta o endereço do servidor.</translation>
     </message>
@@ -763,7 +763,7 @@
         <translation>As funções automáticas ainda não podem usar o Gemini (Antigravity).</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+51"/>
         <source>El servidor MCP está apagado: activalo en Configuración -&gt; Asistente (MCP) y reiniciá la app.</source>
         <translation>O servidor MCP está desligado: ative-o em Configurações -&gt; Assistente (MCP) e reinicie o app.</translation>
     </message>
@@ -773,7 +773,12 @@
         <translation>Instale o agente primeiro (botão Instalar).</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="-4"/>
+        <source>El asistente está apagado en este equipo (Configuración → Módulos).</source>
+        <translation>O assistente está desligado neste computador (Configuração → Módulos).</translation>
+    </message>
+    <message>
+        <location line="+25"/>
         <location line="+90"/>
         <source>No se pudo preparar el agente.</source>
         <translation>Não foi possível preparar o agente.</translation>
@@ -1817,12 +1822,12 @@
 <context>
     <name>AsistenteViewModel</name>
     <message>
-        <location filename="../src/app/ui/AsistenteViewModel.cpp" line="+166"/>
+        <location filename="../src/app/ui/AsistenteViewModel.cpp" line="+168"/>
         <source>Modo seguro</source>
         <translation>Modo seguro</translation>
     </message>
     <message>
-        <location line="+173"/>
+        <location line="+176"/>
         <source>Nombres del cuerpo: %1</source>
         <translation>Nomes do colegiado: %1</translation>
     </message>
@@ -3559,12 +3564,17 @@ Isto o abre em outra janela, para ter as duas coisas ao mesmo tempo.</translatio
 <context>
     <name>BotoneraGateway</name>
     <message>
-        <location filename="../src/app/control/BotoneraGateway.cpp" line="+59"/>
+        <location filename="../src/app/control/BotoneraGateway.cpp" line="+54"/>
+        <source>La botonera está apagada en este equipo</source>
+        <translation>A superfície de controle está desligada neste computador</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>API remota de la botonera: %1</source>
         <translation>API remota da superfície de controle: %1</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+32"/>
         <source>El gateway no está andando: la tablet no tendría a quién conectarse.</source>
         <translation>O gateway não está rodando: o tablet não teria a quem se conectar.</translation>
     </message>
@@ -6540,7 +6550,12 @@ O PIN anterior deixa de servir para entrar.</translation>
 <context>
     <name>ControlWebGateway</name>
     <message>
-        <location filename="../src/app/control/ControlWebGateway.cpp" line="+196"/>
+        <location filename="../src/app/control/ControlWebGateway.cpp" line="+157"/>
+        <source>El control web está apagado en este equipo</source>
+        <translation>O controle web está desligado neste computador</translation>
+    </message>
+    <message>
+        <location line="+55"/>
         <source>El gateway no está andando: el navegador no tendría a quién conectarse.</source>
         <translation>O gateway não está rodando: o navegador não teria a quem se conectar.</translation>
     </message>
@@ -12192,7 +12207,7 @@ Ligue-a pelo Log.</translation>
 <context>
     <name>FacebookViewModel</name>
     <message>
-        <location filename="../src/app/ui/FacebookViewModel.cpp" line="+125"/>
+        <location filename="../src/app/ui/FacebookViewModel.cpp" line="+127"/>
         <source>App de Meta guardada: ahora conecta tu cuenta.</source>
         <translation>App da Meta salvo: agora conecte sua conta.</translation>
     </message>
@@ -12367,7 +12382,7 @@ Ligue-a pelo Log.</translation>
 <context>
     <name>FlujosTexto</name>
     <message>
-        <location filename="../src/app/agent/FlujosTexto.cpp" line="+161"/>
+        <location filename="../src/app/agent/FlujosTexto.cpp" line="+162"/>
         <source>esa frase ya salió (o no existe)</source>
         <translation>essa frase já saiu (ou não existe)</translation>
     </message>
@@ -15042,7 +15057,12 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
         <translation>MODO TESTE (--test): o assistente age SEM pedir aprovação, nem mesmo no ar</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+73"/>
+        <source>Esa sección está apagada en este equipo (Configuración → Módulos)</source>
+        <translation>Essa seção está desligada neste computador (Configuração → Módulos)</translation>
+    </message>
+    <message>
+        <location line="+18"/>
         <source>CONFIRMAR</source>
         <comment>palabra que se escribe para entrar a una página protegida</comment>
         <translation>CONFIRMAR</translation>
@@ -15409,12 +15429,12 @@ Se cambia en su código (sección Plugins, o pidiéndoselo al asistente). Acá s
         <translation>Baixe o nível de log para depuração, assim fica mais detalhe do que vier.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+25"/>
         <source>Pedido mandado. La respuesta aparece en el Asistente.</source>
         <translation>Pedido enviado. A resposta aparece no Assistente.</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+26"/>
         <source>RECONECTANDO</source>
         <translation>RECONECTANDO</translation>
     </message>
@@ -16834,6 +16854,45 @@ A matriz não muda o que entra: decide para quais saídas vai (as colunas: o pro
         <location line="+40"/>
         <source>el modelo activo no trae visión</source>
         <translation>o modelo ativo não tem visão</translation>
+    </message>
+</context>
+<context>
+    <name>ModulosViewModel</name>
+    <message>
+        <location filename="../src/app/comun/ModulosViewModel.cpp" line="+59"/>
+        <source>No existe el módulo «%1»</source>
+        <translation>Não existe o módulo “%1”</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>«%1» no está incluido en esta versión del programa</source>
+        <translation>“%1” não está incluído nesta versão do programa</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+15"/>
+        <source>No se pudo guardar qué módulos se usan (Config/modulos.json)</source>
+        <translation>Não foi possível salvar quais módulos são usados (Config/modulos.json)</translation>
+    </message>
+    <message>
+        <location line="-11"/>
+        <source>«%1» necesita también: %2</source>
+        <translation>“%1” também precisa de: %2</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sin «%1» se apaga también: %2</source>
+        <translation>Sem “%1” também se desliga: %2</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>No existe el perfil «%1»</source>
+        <translation>Não existe o perfil “%1”</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Todavía no se puede: el programa está abriendo</source>
+        <translation>Ainda não é possível: o programa está abrindo</translation>
     </message>
 </context>
 <context>
@@ -22789,6 +22848,109 @@ Adicione imagens pela aba Arquivos.</translation>
     </message>
 </context>
 <context>
+    <name>PanelModulos</name>
+    <message>
+        <location filename="../src/app/qml/controls/PanelModulos.qml" line="+23"/>
+        <source>Apagá lo que este equipo no usa: no arranca, no ocupa memoria ni procesador y sus páginas no aparecen. Es de esta máquina (no del evento) y no borra nada: al prenderlo de nuevo está todo como lo dejaste.</source>
+        <translation>Desligue o que este computador não usa: não inicia, não ocupa memória nem processador e suas páginas não aparecem. É desta máquina (não do evento) e não apaga nada: ao ligar de novo, tudo está como você deixou.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Falta reiniciar</source>
+        <translation>Falta reiniciar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lo que cambiaste empieza a regir cuando el programa vuelva a abrir.</source>
+        <translation>O que você mudou passa a valer quando o programa abrir de novo.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Reiniciar ahora</source>
+        <translation>Reiniciar agora</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cambiando los módulos: la app se reinicia</source>
+        <translation>Mudando os módulos: o app está reiniciando</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>¿Reiniciar ahora?</source>
+        <translation>Reiniciar agora?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hay algo al aire, grabando o gente conectada: reiniciar lo corta.</source>
+        <translation>Há algo no ar, gravando ou gente conectada: reiniciar interrompe.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reiniciar igual</source>
+        <translation>Reiniciar mesmo assim</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Cancelar</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Perfil</source>
+        <translation>Perfil</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A medida: elegiste los módulos de a uno.</source>
+        <translation>Personalizado: você escolheu os módulos um a um.</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Interfaz liviana</source>
+        <translation>Interface leve</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Para equipos con la placa de video integrada: tarjetas sin desenfoque, páginas que se arman recién al abrirlas y vistas previas más chicas. No cambia lo que sale al aire ni lo que se graba.</source>
+        <translation>Para computadores com placa de vídeo integrada: cartões sem desfoque, páginas montadas só ao abrir e prévias menores. Não muda o que vai ao ar nem o que é gravado.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Poner liviana</source>
+        <translation>Deixar leve</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Como viene de fábrica</source>
+        <translation>Voltar ao padrão</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Qué se ahorra: %1</source>
+        <translation>O que se economiza: %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No incluido en esta versión</source>
+        <translation>Não incluído nesta versão</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Necesita: %1</source>
+        <translation>Precisa de: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Se prende al reiniciar</source>
+        <translation>Liga ao reiniciar</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Se apaga al reiniciar</source>
+        <translation>Desliga ao reiniciar</translation>
+    </message>
+</context>
+<context>
     <name>PanelNotificadores</name>
     <message>
         <location filename="../src/app/qml/controls/PanelNotificadores.qml" line="+14"/>
@@ -27007,7 +27169,7 @@ Adicione imagens pela aba Arquivos.</translation>
 <context>
     <name>PantallasViewModel</name>
     <message>
-        <location filename="../src/app/ui/PantallasViewModel.cpp" line="+244"/>
+        <location filename="../src/app/ui/PantallasViewModel.cpp" line="+245"/>
         <source>Este programa se compiló sin búsqueda en la red: agregá el televisor a mano con su dirección IP.</source>
         <translation>Este programa foi compilado sem busca na rede: adicione a TV manualmente com seu endereço IP.</translation>
     </message>
@@ -27017,7 +27179,7 @@ Adicione imagens pela aba Arquivos.</translation>
         <translation>(o gateway a pede ao enviar)</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PantallasViewModel.cpp" line="+170"/>
+        <location filename="../src/app/ui/PantallasViewModel.cpp" line="+172"/>
         <source>No encontré ningún televisor en la red</source>
         <translation>Não encontrei nenhuma TV na rede</translation>
     </message>
@@ -27666,7 +27828,7 @@ De frente, de lado, com óculos e sem: assim a pessoa é reconhecida no dia real
 <context>
     <name>PersonasViewModel</name>
     <message>
-        <location filename="../src/app/ui/PersonasViewModel.cpp" line="+103"/>
+        <location filename="../src/app/ui/PersonasViewModel.cpp" line="+104"/>
         <source>Este equipo se compiló sin reconocimiento de rostros. Para activarlo: `make deps-rostros` y volver a compilar.</source>
         <translation>Este equipamento foi compilado sem reconhecimento de rostos. Para ativá-lo: `make deps-rostros` e compilar de novo.</translation>
     </message>
@@ -27686,7 +27848,12 @@ De frente, de lado, com óculos e sem: assim a pessoa é reconhecida no dia real
         <translation>Não há imagem em “%1”.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/PersonasViewModel.cpp" line="+306"/>
+        <location filename="../src/app/ui/PersonasViewModel.cpp" line="+139"/>
+        <source>El reconocimiento de personas está apagado en este equipo (Configuración → Módulos).</source>
+        <translation>O reconhecimento de pessoas está desligado neste computador (Configuração → Módulos).</translation>
+    </message>
+    <message>
+        <location line="+169"/>
         <location line="+22"/>
         <location line="+32"/>
         <source>La foto no se pudo leer.</source>
@@ -27809,7 +27976,7 @@ De frente, de lado, com óculos e sem: assim a pessoa é reconhecida no dia real
 <context>
     <name>Plugins</name>
     <message>
-        <location filename="../src/app/plugins/Plugins.cpp" line="+1805"/>
+        <location filename="../src/app/plugins/Plugins.cpp" line="+1809"/>
         <location line="+45"/>
         <source>No es un JSON válido (tiene que ser un objeto: { … })</source>
         <translation>Não é um JSON válido (precisa ser um objeto: { … })</translation>
@@ -31673,7 +31840,7 @@ Tente baixar o nível, tirar o módulo ou esvaziar a busca. Os arquivos estão e
 (clique direito: abrir em sua própria janela)</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+79"/>
         <location line="+11"/>
         <source>Asistente</source>
         <translation>Assistente</translation>
@@ -32458,7 +32625,7 @@ Adicione uma em Cenas e fontes: posicione-a onde quer que o GC apareça, e depoi
 <context>
     <name>SatelliteServidor</name>
     <message>
-        <location filename="../src/app/control/SatelliteServidor.cpp" line="+173"/>
+        <location filename="../src/app/control/SatelliteServidor.cpp" line="+175"/>
         <source>puerto entre 1024 y 65535</source>
         <translation>porta entre 1024 e 65535</translation>
     </message>
@@ -32478,12 +32645,12 @@ Adicione uma em Cenas e fontes: posicione-a onde quer que o GC apareça, e depoi
         <translation>não consegui abrir a porta %1: %2</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+31"/>
         <source>fuera de la red local</source>
         <translation>fora da rede local</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+72"/>
         <source>falta DEVICEID</source>
         <translation>falta DEVICEID</translation>
     </message>
@@ -33160,7 +33327,7 @@ Para a cena base da qual saem as demais.</translation>
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../src/app/qml/pages/SettingsPage.qml" line="+35"/>
+        <location filename="../src/app/qml/pages/SettingsPage.qml" line="+37"/>
         <source>General</source>
         <translation>Geral</translation>
     </message>
@@ -33311,12 +33478,12 @@ Para a cena base da qual saem as demais.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+731"/>
+        <location line="+736"/>
         <source>Seguridad</source>
         <translation>Segurança</translation>
     </message>
     <message>
-        <location line="-731"/>
+        <location line="-736"/>
         <source>Archivos</source>
         <translation>Arquivos</translation>
     </message>
@@ -33385,7 +33552,7 @@ Para a cena base da qual saem as demais.</translation>
         <location line="+1"/>
         <location line="+12"/>
         <location line="+163"/>
-        <location line="+349"/>
+        <location line="+354"/>
         <location line="+81"/>
         <location line="+117"/>
         <location line="+338"/>
@@ -33396,7 +33563,7 @@ Para a cena base da qual saem as demais.</translation>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-1158"/>
+        <location line="-1163"/>
         <source>Configuración, credenciales, grabaciones y archivos no se tocan.</source>
         <translation>Configuração, credenciais, gravações e arquivos não são alterados.</translation>
     </message>
@@ -33442,12 +33609,12 @@ Para a cena base da qual saem as demais.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+401"/>
+        <location line="+406"/>
         <source>● Guardado</source>
         <translation>● Salvo</translation>
     </message>
     <message>
-        <location line="-401"/>
+        <location line="-406"/>
         <source>● Sin token</source>
         <translation>● Sem token</translation>
     </message>
@@ -33458,19 +33625,19 @@ Para a cena base da qual saem as demais.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+401"/>
+        <location line="+406"/>
         <location line="+35"/>
         <source>Guardar</source>
         <translation>Salvar</translation>
     </message>
     <message>
-        <location line="-432"/>
+        <location line="-437"/>
         <source>Token de Cloudflare guardado (cifrado). Prendé el túnel y aplicá.</source>
         <translation>Token do Cloudflare salvo (criptografado). Ligue o túnel e aplique.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+395"/>
+        <location line="+400"/>
         <location line="+4"/>
         <location line="+31"/>
         <location line="+501"/>
@@ -33483,7 +33650,7 @@ Para a cena base da qual saem as demais.</translation>
         <translation>Apagar</translation>
     </message>
     <message>
-        <location line="-1444"/>
+        <location line="-1449"/>
         <source>Token de Cloudflare borrado.</source>
         <translation>Token do Cloudflare apagado.</translation>
     </message>
@@ -33509,12 +33676,12 @@ Para a cena base da qual saem as demais.</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+556"/>
+        <location line="+561"/>
         <source>Valores por defecto de esta sección</source>
         <translation>Valores padrão desta seção</translation>
     </message>
     <message>
-        <location line="-545"/>
+        <location line="-550"/>
         <source>Reiniciar el servidor ahora</source>
         <translation>Reiniciar o servidor agora</translation>
     </message>
@@ -33530,12 +33697,12 @@ Para a cena base da qual saem as demais.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+547"/>
+        <location line="+552"/>
         <source>Reiniciar</source>
         <translation>Reiniciar</translation>
     </message>
     <message>
-        <location line="-544"/>
+        <location line="-549"/>
         <source>El servidor se está reiniciando.</source>
         <translation>O servidor está reiniciando.</translation>
     </message>
@@ -33545,7 +33712,7 @@ Para a cena base da qual saem as demais.</translation>
         <translation>As mudanças marcadas “reinicia o servidor” o reiniciam sozinhas ao serem aplicadas; o resto do programa continua rodando.</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+54"/>
         <source>¿Cuántos invitados aguanta esta máquina, otra o la conexión? La prueba de capacidad está en la página Pruebas, con la prueba de sala y la de asamblea.</source>
         <translation>Quantos convidados esta máquina, outra ou a conexão aguenta? O teste de capacidade fica na página Testes, junto com o teste de sala e o de assembleia.</translation>
     </message>
@@ -35203,7 +35370,7 @@ e ele abre de novo sozinho. Configuração, credenciais, gravações e arquivos 
 <context>
     <name>StudioViewModel</name>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+147"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+148"/>
         <source>%1 (no se pudo: %2)</source>
         <translation>%1 (não foi possível: %2)</translation>
     </message>
@@ -35228,7 +35395,12 @@ e ele abre de novo sozinho. Configuração, credenciais, gravações e arquivos 
         <translation>A playlist continua onde estava antes da queda</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+68"/>
+        <source>Hay cambios sin aplicar en Configuración: aplicalos o descartalos primero</source>
+        <translation>Há mudanças não aplicadas em Configuração: aplique ou descarte primeiro</translation>
+    </message>
+    <message>
+        <location line="+14"/>
         <source>Un rótulo automático no salió: %1</source>
         <translation>Um GC automático não saiu: %1</translation>
     </message>
@@ -35258,7 +35430,7 @@ e ele abre de novo sozinho. Configuração, credenciais, gravações e arquivos 
         <translation>A interface ficou travada %1 s; o ar continuou</translation>
     </message>
     <message>
-        <location line="+203"/>
+        <location line="+205"/>
         <source>Guardado</source>
         <translation>Salvo</translation>
     </message>
@@ -35268,7 +35440,7 @@ e ele abre de novo sozinho. Configuração, credenciais, gravações e arquivos 
         <translation>Não foi possível salvar: %1</translation>
     </message>
     <message>
-        <location line="-311"/>
+        <location line="-313"/>
         <source>Se restauró lo que estaba al aire antes del corte (placa o negro)</source>
         <translation>Foi restaurado o que estava no ar antes da queda (cartela ou preto)</translation>
     </message>
@@ -36225,7 +36397,7 @@ e ele abre de novo sozinho. Configuração, credenciais, gravações e arquivos 
         <translation>pode melhorar</translation>
     </message>
     <message numerus="yes">
-        <location line="+43"/>
+        <location line="+45"/>
         <source>%n s</source>
         <comment>segundos, abreviado</comment>
         <translation>
@@ -37251,7 +37423,7 @@ e ele abre de novo sozinho. Configuração, credenciais, gravações e arquivos 
 <context>
     <name>TwitchViewModel</name>
     <message>
-        <location filename="../src/app/ui/TwitchViewModel.cpp" line="+156"/>
+        <location filename="../src/app/ui/TwitchViewModel.cpp" line="+159"/>
         <source>App de Twitch guardada: ahora conecta tu cuenta.</source>
         <translation>App da Twitch salvo: agora conecte sua conta.</translation>
     </message>
@@ -38875,7 +39047,7 @@ Escuta:
         <translation>o vínculo não diz de onde sai nenhum campo</translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+104"/>
         <source>no existe ese vínculo</source>
         <translation>esse vínculo não existe</translation>
     </message>
@@ -40637,7 +40809,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
 <context>
     <name>YouTubeViewModel</name>
     <message>
-        <location filename="../src/app/ui/YouTubeViewModel.cpp" line="+113"/>
+        <location filename="../src/app/ui/YouTubeViewModel.cpp" line="+116"/>
         <source>Credenciales de Google guardadas: ahora conecta tu cuenta.</source>
         <translation>Credenciais do Google salvas: agora conecte sua conta.</translation>
     </message>
@@ -41228,6 +41400,16 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <location line="+0"/>
         <source>Al cortar a una escena nueva, lo más que se espera su primer cuadro antes de mostrar lo que haya.</source>
         <translation>Ao cortar para uma cena nova, o máximo que se espera seu primeiro quadro antes de mostrar o que houver.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El preview descansa si nadie lo mira</source>
+        <translation>A prévia descansa se ninguém a vê</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>La imagen compuesta de lo armado se deja de hacer cuando ningún monitor ni el multiview la muestra, y vuelve sola al mirarla. El TAKE no pasa por ella.</source>
+        <translation>A imagem composta do que está armado deixa de ser feita quando nenhum monitor nem o multiview a mostra, e volta sozinha ao olhá-la. O TAKE não passa por ela.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -42186,7 +42368,27 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <translation>Quando muitos entram ao mesmo tempo (admitir todos, sem sala de espera, a entrada direta, o teste de sala), entram neste ritmo e em ordem de chegada; os demais veem «entrando…» até chegar a vez deles. Cada um que entra é uma conexão a negociar e mais uma câmera para decodificar: com 120 de uma vez a 2 por segundo, todos dentro em um minuto. Aumente se a máquina aguentar.</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+14"/>
+        <source>Vidrio en las tarjetas</source>
+        <translation>Vidro nos cartões</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>El desenfoque y la sombra de las tarjetas del dashboard. Es lo que más usa la placa de video de toda la interfaz: apagalo en una notebook con la placa integrada. No cambia lo que sale al aire.</source>
+        <translation>O desfoque e a sombra dos cartões do dashboard. É o que mais usa a placa de vídeo em toda a interface: desligue em um notebook com placa integrada. Não muda o que vai ao ar.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Preparar las páginas al abrir</source>
+        <translation>Preparar as páginas ao abrir</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Arma todas las páginas en segundo plano para que abran al instante. Apagado, cada una se arma la primera vez que la abrís: tarda un poco más y se usa menos memoria.</source>
+        <translation>Monta todas as páginas em segundo plano para que abram na hora. Desligado, cada uma é montada na primeira vez que você a abre: demora um pouco mais e usa menos memória.</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>Conexiones simultáneas por puerta</source>
         <translation>Conexões simultâneas por porta</translation>
     </message>
@@ -42366,7 +42568,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <translation>não é uma das opções</translation>
     </message>
     <message>
-        <location line="-246"/>
+        <location line="-248"/>
         <source>Mensajes de chat que se guardan</source>
         <translation>Mensagens de chat que são guardadas</translation>
     </message>
@@ -42741,7 +42943,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <translation>Telas: buscar durante</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Pantallas: revisar lo que muestran cada</source>
         <translation>Telas: verificar o que mostram a cada</translation>
     </message>
@@ -42976,7 +43178,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <translation>Resposta mais longa</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/SettingsModel.cpp" line="+287"/>
+        <location filename="../src/app/ui/SettingsModel.cpp" line="+288"/>
         <location filename="../src/core/ajustes/Registro.cpp" line="+0"/>
         <source>tokens</source>
         <translation>tokens</translation>
@@ -43477,7 +43679,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <translation>A que os navegadores recebem para usar o TURN (renova-se sozinha).</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/SettingsModel.cpp" line="-236"/>
+        <location filename="../src/app/ui/SettingsModel.cpp" line="-237"/>
         <source>Video</source>
         <translation>Vídeo</translation>
     </message>
@@ -43565,6 +43767,11 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <location line="+1"/>
         <source>Capacidad</source>
         <translation>Capacidade</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Módulos</source>
+        <translation>Módulos</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -45683,7 +45890,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
 <context>
     <name>app</name>
     <message>
-        <location filename="../src/app/main.cpp" line="+62"/>
+        <location filename="../src/app/main.cpp" line="+63"/>
         <source>terminate sin excepción</source>
         <translation>terminate sem exceção</translation>
     </message>
@@ -45698,7 +45905,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <translation>exceção não tratada (de um tipo que não é std::exception)</translation>
     </message>
     <message>
-        <location line="+107"/>
+        <location line="+116"/>
         <source>compilado sin GStreamer: no hay motor de emisión</source>
         <translation>compilado sem GStreamer: não há motor de emissão</translation>
     </message>
@@ -45790,7 +45997,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <translation>inicialização: COM da thread do áudio do sistema: %1</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+83"/>
         <source>arranque: el cartel de carga ya se ve</source>
         <translation>inicialização: a tela de carregamento já aparece</translation>
     </message>
@@ -45830,7 +46037,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <translation>inicialização: a configuração, %1 ms</translation>
     </message>
     <message>
-        <location line="+77"/>
+        <location line="+79"/>
         <source>el motor no pudo arrancar: %1</source>
         <translation>o motor não conseguiu iniciar: %1</translation>
     </message>
@@ -45998,7 +46205,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
     </message>
     <message>
         <location line="-57"/>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="-964"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-976"/>
         <source>arranque: %1 tardó %2 ms</source>
         <translation>inicialização: %1 levou %2 ms</translation>
     </message>
@@ -46417,7 +46624,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../src/app/asamblea/SeguirMicrofono.cpp" line="+151"/>
+        <location filename="../src/app/asamblea/SeguirMicrofono.cpp" line="+152"/>
         <source>Banca %1</source>
         <translation>Cadeira %1</translation>
     </message>
@@ -47477,7 +47684,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
 <context>
     <name>asistente</name>
     <message>
-        <location filename="../src/app/agent/AgentViewModel.cpp" line="-2223"/>
+        <location filename="../src/app/agent/AgentViewModel.cpp" line="-2229"/>
         <source>Claude — suscripción Pro/Max</source>
         <translation>Claude — assinatura Pro/Max</translation>
     </message>
@@ -47552,7 +47759,7 @@ Escolha outra coisa em Saídas → Telas.</translation>
         <translation>Para o papel «%1» (você o atende, nesta conversa do evento). Instruções do papel:</translation>
     </message>
     <message>
-        <location line="+451"/>
+        <location line="+457"/>
         <source>%1 — Atendelo según lo acordado (si no hay nada acordado, revisá con las herramientas, contame qué pasó y proponé qué hacer).</source>
         <translation>%1 — Atenda conforme o combinado (se não houver nada combinado, verifique com as ferramentas, me conte o que aconteceu e proponha o que fazer).</translation>
     </message>
@@ -48442,12 +48649,12 @@ Dados (de %2): %3</translation>
         <translation> O que eu já sei: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/AsistenteViewModel.cpp" line="-241"/>
+        <location filename="../src/app/ui/AsistenteViewModel.cpp" line="-245"/>
         <source>La app se reinició y ya está abierto el evento «%1». Si estabas en medio de algo, seguí desde donde quedaste; si no, esperá lo que te pida el operador.</source>
         <translation>O app reiniciou e o evento “%1” já está aberto. Se você estava no meio de algo, continue de onde parou; se não, aguarde o que o operador pedir.</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+85"/>
         <source>el invitado %1</source>
         <translation>o convidado %1</translation>
     </message>
@@ -48582,7 +48789,7 @@ Dados (de %2): %3</translation>
         <translation>Só faz fade.</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+487"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+499"/>
         <source>Terminó la medición «%1». Mirala (calibracion_medicion {&quot;id&quot;: &quot;%1&quot;}) y el análisis (calibracion_ver) y contale al operador, corto y en criollo, qué se nota de la sala y qué conviene hacer después. No apliques nada ni midas de nuevo sin que te lo pida.</source>
         <translation>A medição «%1» terminou. Veja-a (calibracion_medicion {&quot;id&quot;: &quot;%1&quot;}) e a análise (calibracion_ver) e conte ao operador, de forma curta e simples, o que se nota da sala e o que convém fazer depois. Não aplique nada nem meça de novo sem que peçam.</translation>
     </message>
@@ -51559,7 +51766,7 @@ Dados (de %2): %3</translation>
         <translation>o travamento da interface durou cerca de %1 ms (pilhas em %2)</translation>
     </message>
     <message>
-        <location filename="../src/app/arranque/GuiMode.cpp" line="-429"/>
+        <location filename="../src/app/arranque/GuiMode.cpp" line="-431"/>
         <source>--detectar-acoples solo anda con --test: no se enciende</source>
         <translation>--detectar-acoples só funciona com --test: não é ligado</translation>
     </message>
@@ -55381,7 +55588,7 @@ Dados (de %2): %3</translation>
 <context>
     <name>eventos</name>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="-743"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="-755"/>
         <source>cada evento a su carpeta: %1</source>
         <translation>cada evento na sua pasta: %1</translation>
     </message>
@@ -58084,7 +58291,7 @@ Dados (de %2): %3</translation>
         <translation>cada camada de “escena” tem que ser um objeto</translation>
     </message>
     <message>
-        <location filename="../src/app/graficos/Vinculos.cpp" line="-285"/>
+        <location filename="../src/app/graficos/Vinculos.cpp" line="-287"/>
         <source>sí</source>
         <translation>sim</translation>
     </message>
@@ -58094,7 +58301,7 @@ Dados (de %2): %3</translation>
         <translation>não</translation>
     </message>
     <message>
-        <location filename="../src/app/ui/StudioViewModel.cpp" line="+998"/>
+        <location filename="../src/app/ui/StudioViewModel.cpp" line="+1010"/>
         <source>«%1» no arrancó al abrir: %2</source>
         <translation>“%1” não iniciou ao abrir: %2</translation>
     </message>
@@ -60432,7 +60639,7 @@ O que fica vazio não deixa separadores sobrando: “{nombre} — {cargo}” sem
 <context>
     <name>mcp</name>
     <message>
-        <location filename="../src/app/arranque/GuiMode.cpp" line="+268"/>
+        <location filename="../src/app/arranque/GuiMode.cpp" line="+270"/>
         <source>MODO PRUEBA (--test): el MCP no pide aprobaciones, ni siquiera las de aire</source>
         <translation>MODO DE TESTE (--test): o MCP não pede aprovações, nem mesmo as de ar</translation>
     </message>
@@ -61827,11 +62034,6 @@ A aba: `pestana` (seu id, seu número a partir de 1, ou parte do título ou da u
         <translation>Estado das contas</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Para YouTube, Twitch y Facebook: si hay credencial, si hay cuenta conectada (cual) y el PASO SIGUIENTE (`next`). Nunca devuelve secretos.</source>
-        <translation>Para YouTube, Twitch e Facebook: se há credencial, se há conta conectada (qual) e o PRÓXIMO PASSO (`next`). Nunca devolve segredos.</translation>
-    </message>
-    <message>
         <location line="+11"/>
         <source>Pasos para conectar una plataforma</source>
         <translation>Passos para conectar uma plataforma</translation>
@@ -62127,7 +62329,7 @@ O QUE É PRECISO SABER AO LIGAR: a salvaguarda de aprovações (`mcp.approval`) 
         <translation>Uma cartela por cima de tudo o que sai (&quot;Cuarto intermedio&quot;, &quot;Volvemos enseguida&quot;, &quot;Minuto de silencio&quot;…), com `texto`, uma `imagen` opcional (caminho) e `ms` de fade (600). Não depende das cenas. Ativá-la no ar pede confirmação se algo automático pedir; tirá-la, não. Sobrevive a uma queda do app. Cada saída tem sua cartela (`salida`).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpService.cpp" line="+1273"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="+1274"/>
         <source>El supervisor relanza la app si deja de latir. El latido sale de la interfaz Y de un hilo que mira los cuadros del motor: si la interfaz se traba y el motor sigue, el aire NO se corta. Con la interfaz trabada más de `espera_ui_s` (10 a 3600, de fábrica 60) y `matar_si_ui_trabada_sin_aire` (de fábrica true), se relanza solo si no hay transmisión ni grabación. La interfaz trabada CON aire es una alarma que sale sin la interfaz, al control web y a los notificadores de `notificar` («todos», de fábrica, o una lista de ids de notificador_listar; [] = ninguno). Sin argumentos, la muestra (con el estado: motor_vivo, ui_viva, ui_trabada_ms, ultima_traba_ms).</source>
         <translation>O watchdog relança o app se ele parar de dar sinal de vida. O sinal sai da interface E de uma thread que observa os quadros do motor: se a interface travar e o motor continuar, o ar NÃO é cortado. Com a interface travada por mais de `espera_ui_s` (10 a 3600, padrão 60) e `matar_si_ui_trabada_sin_aire` (padrão true), relança só se não houver transmissão nem gravação. A interface travada COM ar é um alarme que sai sem a interface, para o controle web e para os notificadores de `notificar` (“todos”, padrão, ou uma lista de ids de notificador_listar; [] = nenhum). Sem argumentos, mostra a configuração (com o estado: motor_vivo, ui_viva, ui_trabada_ms, ultima_traba_ms).</translation>
     </message>
@@ -62212,12 +62414,7 @@ O QUE É PRECISO SABER AO LIGAR: a salvaguarda de aprovações (`mcp.approval`) 
         <translation>Quanto disco resta e para quantas horas dá no bitrate de tudo o que se grava (gravação, cópia, sinal limpo e ISO de todas as saídas, dividido por disco: vale o que lotar primeiro; sem gravar, o que somaria iniciar a gravação); se alguma cópia vai para o mesmo disco que sua gravação (`copia_mismo_volumen`, `mismo_volumen`); e o estado da última conversão para MP4 (remux).</translation>
     </message>
     <message>
-        <location line="+282"/>
-        <source>Un destino adicional: `nombre`, `url` (rtmp://, rtmps://, srt:// o rist://), `clave` (se guarda cifrada; mejor que la cargue el operador en Salidas &gt; + Destino…, donde no la ves; en SRT es la passphrase, en RTMP la stream key), `respaldo`. SRT: `modo` (caller, listener, rendezvous) y `latencia_ms` (120 en LAN, 4× el ping por internet). `url_respaldo`: el punto de ingest de respaldo de la plataforma (la misma clave; sale a los dos a la vez con el mismo codificador; &quot;&quot; lo saca). Con `id` de uno existente, lo cambia (stream_destino_editar es lo mismo).</source>
-        <translation>Um destino adicional: `nombre`, `url` (rtmp://, rtmps://, srt:// ou rist://), `clave` (é salva criptografada; melhor que o operador a preencha em Saídas &gt; + Destino…, onde você não a vê; no SRT é a passphrase, no RTMP a stream key), `respaldo`. SRT: `modo` (caller, listener, rendezvous) e `latencia_ms` (120 em LAN, 4× o ping pela internet). `url_respaldo`: o ponto de ingest de backup da plataforma (a mesma chave; sai para os dois ao mesmo tempo com o mesmo codificador; &quot;&quot; o remove). Com `id` de um existente, altera-o (stream_destino_editar é o mesmo).</translation>
-    </message>
-    <message>
-        <location line="+38"/>
+        <location line="+320"/>
         <source>Cambia `nombre`, `url`, `url_respaldo` (el ingest de respaldo, misma clave; &quot;&quot; lo saca), `clave` o `respaldo` del destino `id`; con `salida`, lo pasa a tomar el programa de esa salida.</source>
         <translation>Altera `nombre`, `url`, `url_respaldo` (o ingest de backup, mesma chave; &quot;&quot; o remove), `clave` ou `respaldo` do destino `id`; com `salida`, faz com que passe a pegar o programa dessa saída.</translation>
     </message>
@@ -64980,17 +65177,12 @@ O `id` QUE DEVOLVE É USADO TAL COMO ESTÁ em `audio_module_add`. Os seis do cat
         <translation>Tema das interfaces web</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>El tema de todas las páginas de control (dashboard, botonera, presidencia, rótulos, corrección): sin `tema`, el actual y los que hay; con `tema` (un id), lo cambia en todos los aparatos sin recargar (como Servicios → Templates o Configuración).</source>
-        <translation>O tema de todas as páginas de controle (dashboard, superfície de controle, presidência, GCs, correção): sem `tema`, o atual e os que existem; com `tema` (um id), muda-o em todos os dispositivos sem recarregar (como Serviços → Templates ou Configurações).</translation>
-    </message>
-    <message>
         <location line="+11"/>
         <source>No hay un tema «%1» (web_tema sin nada: la lista).</source>
         <translation>Não há um tema “%1” (web_tema sem nada: a lista).</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpCore.cpp" line="+98"/>
+        <location filename="../src/app/mcp/McpCore.cpp" line="+99"/>
         <source>Ayuda</source>
         <translation>Ajuda</translation>
     </message>
@@ -65126,7 +65318,7 @@ Você é o papel `%1`: este é TODO o seu conjunto. O que não está aqui você 
         <translation>o conjunto de &apos;%1&apos; nomeia a categoria &apos;%2&apos;, que nenhuma ferramenta usa (ver addCategory)</translation>
     </message>
     <message>
-        <location line="+76"/>
+        <location line="+85"/>
         <source>la herramienta de aire «%1» no dice por qué (porQueAire)</source>
         <translation>a ferramenta de ar “%1” não diz por quê (porQueAire)</translation>
     </message>
@@ -65141,7 +65333,7 @@ Você é o papel `%1`: este é TODO o seu conjunto. O que não está aqui você 
         <translation>Não existe a saída &apos;%1&apos;. Saídas: %2. `salidas_listar` as mostra.</translation>
     </message>
     <message>
-        <location line="+95"/>
+        <location line="+106"/>
         <source>`%1` debe ser %2 (llego %3)</source>
         <translation>`%1` deve ser %2 (chegou %3)</translation>
     </message>
@@ -65241,7 +65433,17 @@ Você é o papel `%1`: este é TODO o seu conjunto. O que não está aqui você 
         <translation>A interface está ocupada (não respondeu em %1 ms): “%2” NÃO foi feito. Tente de novo daqui a pouco; o que se sabe sem ela vai em `foto` (o ar, o sinal de vida).</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+27"/>
+        <source>&apos;%1&apos; es del módulo «%2», que esta versión del programa no trae.</source>
+        <translation>&apos;%1&apos; é do módulo “%2”, que esta versão do programa não traz.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&apos;%1&apos; es del módulo «%2», que está apagado en este equipo. Para usarla, prendelo con `modulos_poner {&quot;id&quot;: &quot;%3&quot;, &quot;prendido&quot;: true}` (o en Configuración → Módulos) y reiniciá el programa.</source>
+        <translation>&apos;%1&apos; é do módulo “%2”, que está desligado neste computador. Para usá-la, ligue-o com `modulos_poner {&quot;id&quot;: &quot;%3&quot;, &quot;prendido&quot;: true}` (ou em Configuração → Módulos) e reinicie o programa.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
         <source>NO EXISTE la herramienta &apos;%1&apos;%2%3</source>
         <translation>A ferramenta &apos;%1&apos; NÃO EXISTE%2%3</translation>
     </message>
@@ -65322,7 +65524,7 @@ Você é o papel `%1`: este é TODO o seu conjunto. O que não está aqui você 
     </message>
     <message>
         <location line="+2"/>
-        <location filename="../src/app/mcp/McpService.cpp" line="-881"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="-882"/>
         <source>La herramienta fallo: %1</source>
         <translation>A ferramenta falhou: %1</translation>
     </message>
@@ -65837,11 +66039,6 @@ Você é o papel `%1`: este é TODO o seu conjunto. O que não está aqui você 
         <translation>Presentes do Quórum a partir da unidade central</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Con `activo: true`, Quórum cuenta los presentes que dice la asistencia de la central (en vez del padrón del evento). Sin argumentos, dice cómo está y los dos números.</source>
-        <translation>Com `activo: true`, o Quórum conta os presentes que a presença da unidade central indica (em vez da lista de membros do evento). Sem argumentos, diz como está e os dois números.</translation>
-    </message>
-    <message>
         <location line="+12"/>
         <source>Conectar la central de conferencia</source>
         <translation>Conectar a unidade central de conferência</translation>
@@ -66061,11 +66258,6 @@ Você é o papel `%1`: este é TODO o seu conjunto. O que não está aqui você 
         <location line="+5"/>
         <source>Buscar equipos</source>
         <translation>Buscar equipamentos</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Busca con un `detector` (%1) o con todos. Devuelve cada equipo con su id, tipo y las acciones que se le pueden hacer (equipo_accion).</source>
-        <translation>Busca com um `detector` (%1) ou com todos. Devolve cada equipamento com seu id, tipo e as ações que podem ser feitas com ele (equipo_accion).</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -68214,7 +68406,7 @@ Antes de inventar um novo, veja se algum destes serve mudando os parâmetros: qu
     <message>
         <location line="+13"/>
         <location line="+33"/>
-        <location line="+173"/>
+        <location line="+174"/>
         <location line="+92"/>
         <location line="+37"/>
         <location line="+27"/>
@@ -68222,7 +68414,7 @@ Antes de inventar um novo, veja se algum destes serve mudando os parâmetros: qu
         <translation>Não há motor de gráficos.</translation>
     </message>
     <message>
-        <location line="-352"/>
+        <location line="-353"/>
         <source>Ver cómo queda un gráfico</source>
         <translation>Ver como fica um gráfico</translation>
     </message>
@@ -68276,12 +68468,12 @@ Olhe as imagens de verdade: ali se vê se o texto entra tarde, se a caixa cobre 
     </message>
     <message>
         <location line="+28"/>
-        <location line="+155"/>
+        <location line="+156"/>
         <source>Id de la fuente (grafico_en_escena).</source>
         <translation>Id da fonte (grafico_en_escena).</translation>
     </message>
     <message>
-        <location line="-154"/>
+        <location line="-155"/>
         <source>Qué gráfico mostrar.</source>
         <translation>Qual gráfico mostrar.</translation>
     </message>
@@ -68302,13 +68494,13 @@ Olhe as imagens de verdade: ali se vê se o texto entra tarde, se a caixa cobre 
     </message>
     <message>
         <location line="+5"/>
-        <location line="+139"/>
+        <location line="+140"/>
         <location line="+239"/>
         <source>El renderizador de gráficos no está en este bundle.</source>
         <translation>O renderizador de gráficos não está neste bundle.</translation>
     </message>
     <message>
-        <location line="-370"/>
+        <location line="-371"/>
         <source>No hay una fuente de gráfico con ese id (grafico_en_escena).</source>
         <translation>Não há uma fonte de gráfico com esse id (grafico_en_escena).</translation>
     </message>
@@ -68328,12 +68520,7 @@ Olhe as imagens de verdade: ali se vê se o texto entra tarde, se a caixa cobre 
         <translation>“%1” não leva vídeo ao vivo (não tem um parâmetro do tipo “fuente”).</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>No hay ninguna fuente «%1» (scene_list las dice).</source>
-        <translation>Não há nenhuma fonte “%1” (scene_list as diz).</translation>
-    </message>
-    <message>
-        <location line="+12"/>
+        <location line="+17"/>
         <source>«%1» armado en el preview («%2»): sale con TAKE.</source>
         <translation>“%1” carregado na prévia (“%2”): entra com TAKE.</translation>
     </message>
@@ -68520,7 +68707,7 @@ Depois, na descrição: {&quot;tipo&quot;: &quot;medio&quot;, &quot;archivo&quot
         <translation>Os vínculos que existem e, sobretudo, as ORIGENS que podem ser usadas.</translation>
     </message>
     <message>
-        <location line="-309"/>
+        <location line="-310"/>
         <source>Antes de usar esto hay que haber mirado el gráfico con grafico_probar. Una vez que sale, lo ve el público.
 
 La fuente tiene que existir en una escena: se agrega como cualquier otra, con tipo «Gráfico animado» (ba_grafico). `grafico_en_escena` las lista con su id.
@@ -68554,7 +68741,7 @@ VÍDEO AO VIVO DENTRO (a câmera do orador no GC, “GC com câmera”): um grá
         <translation>A fonte de vídeo (como em scene_list) ou a cena que vai dentro do gráfico: preenche seus parâmetros do tipo «fuente». Só para gráficos com vídeo ao vivo.</translation>
     </message>
     <message>
-        <location line="+271"/>
+        <location line="+215"/>
         <source>Un vinculo dice de donde sale cada campo de un grafico, una sola vez, y despues se mantiene solo: cuando lo que resuelve cambia (cambio el orador, cambio la escena), el grafico vuelve a salir al aire con lo nuevo.
 
 `origenes` es lo que se puede poner entre llaves, CON SU VALOR DE AHORA. Miralo antes de escribir un vinculo: si el origen que ibas a usar no esta en esa lista, no existe, y el vinculo no se va a guardar.
@@ -68962,7 +69149,7 @@ Com este repertório monta-se um gráfico SEM escrever código: é o que convém
     </message>
     <message>
         <location line="+1"/>
-        <location filename="../src/app/mcp/McpService.cpp" line="+722"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="+723"/>
         <source>Escenas</source>
         <translation>Cenas</translation>
     </message>
@@ -73692,12 +73879,7 @@ Não muda nada do evento, salvo adicionar os itens manuais que faltem na checkli
         <translation>Os teleprompters (vários, cada um com seu texto e sua página)</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Sin argumentos: los teleprompters del evento ({id, nombre, titulo cargado, corriendo, oradores}) y cuál está elegido. Cada uno tiene su texto, su velocidad y su página: el principal en /prompter/, los demás en /prompter/&lt;id&gt;/ (el enlace y el QR, en la página Teleprompter). `agregar: nombre` crea uno (queda elegido); `quitar: id` lo saca; `renombrar: {id, nombre}`; `elegir: id` lo elige. Las demás herramientas prompter_* y el cue «teleprompter» del guion reciben `prompter` (el id).</source>
-        <translation>Sem argumentos: os teleprompters do evento ({id, nombre, titulo cargado, corriendo, oradores}) e qual está escolhido. Cada um tem seu texto, sua velocidade e sua página: o principal em /prompter/, os demais em /prompter/&lt;id&gt;/ (o link e o QR, na página Teleprompter). `agregar: nombre` cria um (fica escolhido); `quitar: id` o remove; `renombrar: {id, nombre}`; `elegir: id` o escolhe. As demais ferramentas prompter_* e a deixa “teleprompter” do roteiro recebem `prompter` (o id).</translation>
-    </message>
-    <message>
-        <location line="+38"/>
+        <location line="+41"/>
         <source>Cómo está el teleprompter</source>
         <translation>Como está o teleprompter</translation>
     </message>
@@ -73764,7 +73946,7 @@ Não muda nada do evento, salvo adicionar os itens manuais que faltem na checkli
         <translation>Salvo.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpPrompterTools.cpp" line="+10"/>
+        <location line="+163"/>
         <source>Ordenar los discursos</source>
         <translation>Organizar os discursos</translation>
     </message>
@@ -76364,7 +76546,7 @@ Ao chegar a 500 perfis desliga sozinho e avisa. Sem `activo` só informa como es
         <translation>Não aparece ninguém nas câmeras de espera.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpService.cpp" line="-1036"/>
+        <location filename="../src/app/mcp/McpService.cpp" line="-1037"/>
         <source>OJO: REINICIA EL MOTOR. Por unos segundos se corta TODO lo que sale (el programa, la sala, las pantallas, lo que ven los invitados) y las cámaras se vuelven a abrir. Con una transmisión o una grabación andando no se aplica. No lo uses para arreglar una cámara: decíselo antes al operador y pedile que confirme.</source>
         <translation>ATENÇÃO: REINICIA O MOTOR. Por alguns segundos TUDO o que sai é cortado (o programa, a sala, as telas, o que os convidados veem) e as câmeras são reabertas. Com uma transmissão ou uma gravação rodando, não é aplicado. Não use para corrigir uma câmera: diga ao operador antes e peça que confirme.</translation>
     </message>
@@ -76424,7 +76606,7 @@ Ao chegar a 500 perfis desliga sozinho e avisa. Sem `activo` só informa como es
         <translation>preset desconhecido &apos;%1&apos;. Válidos: full, left, right, top, bottom, center, top-left, top-right, bottom-left, bottom-right, pip-tl, pip-tr, pip-bl, pip-br, lower-third, third-1..3, grid-&lt;n&gt;-&lt;i&gt; (ex. grid-4-2), ou {x,y,w,h}.</translation>
     </message>
     <message>
-        <location line="+293"/>
+        <location line="+294"/>
         <source>«%1» YA ENTRO sola (estaba en la lista de auto-aceptar del evento): no le pidas los datos de cero, mostrale los que ya tenemos para que confirme. </source>
         <translation>“%1” JÁ ENTROU sozinha (estava na lista de aceitação automática do evento): não peça os dados do zero, mostre os que já temos para ela confirmar. </translation>
     </message>
@@ -78283,7 +78465,7 @@ Se vai ser ouvido depende de o equipamento ter um monitor de áudio configurado;
         <translation>Os destinos adicionais (reserva, outras plataformas), que compartilham os codificadores do principal: cada um com seu estado (ativo, reconectando, quadros perdidos) e se tem chave salva. O principal é o de stream_start sem `destino`.</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+68"/>
         <source>Borra el destino `id` (si estaba transmitiendo, lo corta) y su clave guardada.</source>
         <translation>Exclui o destino `id` (se estava transmitindo, corta) e sua chave salva.</translation>
     </message>
@@ -78754,7 +78936,7 @@ Os arquivos vão para Recordings/entradas/, com o nome da fonte dentro.</transla
         <translation>Câmeras e placas de captura</translation>
     </message>
     <message>
-        <location line="-80"/>
+        <location line="-84"/>
         <source>QUE ES: suma a la emision una entrada de audio de esta maquina (microfono, linea, interfaz). PARA QUE: el audio del lugar, un microfono de mano, una consola. COMO SE USA: `device` es el `value` que informa `audio_devices` en `inputs` (&quot;default&quot; = la predeterminada del sistema). Va a un canal GLOBAL, como el audio de los invitados: suena en TODAS las escenas, no es un item de escena y no ocupa lugar en el lienzo. Queda guardada y vuelve al arrancar. Para procesarla (gate, compresor, EQ): `audio_rack` y `audio_module_add` con su nombre.</source>
         <translation>O QUE É: adiciona à emissão uma entrada de áudio desta máquina (microfone, linha, interface). PARA QUÊ: o áudio do local, um microfone de mão, uma mesa. COMO SE USA: `device` é o `value` que `audio_devices` informa em `inputs` (&quot;default&quot; = a padrão do sistema). Vai para um canal GLOBAL, como o áudio dos convidados: soa em TODAS as cenas, não é um item de cena e não ocupa lugar no canvas. Fica salva e volta ao iniciar. Para processá-la (gate, compressor, EQ): `audio_rack` e `audio_module_add` com o nome dela.</translation>
     </message>
@@ -78830,12 +79012,7 @@ Os arquivos vão para Recordings/entradas/, com o nome da fonte dentro.</transla
         <translation>não há uma entrada de áudio “%1”</translation>
     </message>
     <message>
-        <location line="+13"/>
-        <source>Camaras USB, capturadoras y cualquier dispositivo de video (por GStreamer: V4L2 en Linux, Media Foundation en Windows, AVFoundation en macOS), del registro de la maquina: `name` es el nombre que les puso el operador, `tecnico` el del sistema, `conectado` si esta ahora. Con `device` (el value, el id o el nombre): sus `modos` (tamaño, cps, formato real: crudo, mjpeg, h264, h265; quién lo decodifica y si la GPU; `convertido_por_el_sistema`: un crudo que el sistema fabrica decodificando en la CPU) y `automatico` (el que se elige solo para el lienzo, con `porque`). Para todo lo que anuncia el dispositivo (API, propiedades, caps crudas): dispositivos_video. Para agregarla: video_input_add (`modo` = un `valor`).</source>
-        <translation>Câmeras USB, placas de captura e qualquer dispositivo de vídeo (pelo GStreamer: V4L2 no Linux, Media Foundation no Windows, AVFoundation no macOS), do registro da máquina: `name` é o nome que o operador deu, `tecnico` o do sistema, `conectado` se está agora. Com `device` (o value, o id ou o nome): seus `modos` (tamanho, qps, formato real: bruto, mjpeg, h264, h265; quem o decodifica e se é a GPU; `convertido_por_el_sistema`: um bruto que o sistema fabrica decodificando na CPU) e `automatico` (o que é escolhido sozinho para o canvas, com `porque`). Para tudo o que o dispositivo anuncia (API, propriedades, caps brutas): dispositivos_video. Para adicioná-la: video_input_add (`modo` = um `valor`).</translation>
-    </message>
-    <message>
-        <location line="+42"/>
+        <location line="+55"/>
         <source>Todo lo que anuncia cada dispositivo de video</source>
         <translation>Tudo o que cada dispositivo de vídeo anuncia</translation>
     </message>
@@ -79100,12 +79277,7 @@ Os arquivos vão para Recordings/entradas/, com o nome da fonte dentro.</transla
         <translation>é dito se não for entendido</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>solo tipo documento: los tipos aceptados (documento_tipos; vacío = cualquiera)</source>
-        <translation>só tipo documento: os tipos aceitos (documento_tipos; vazio = qualquer)</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>para el operador («Entrada principal»)</source>
         <translation>para o operador (“Entrada principal”)</translation>
     </message>
@@ -79201,20 +79373,7 @@ Os arquivos vão para Recordings/entradas/, com o nome da fonte dentro.</transla
         <translation>Cria um totem de credenciamento no evento aberto. Por padrão pede nome (obrigatório) e e-mail; é possível passar todo o resto de uma vez (campos, saudação…).</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Tipos de campo: `nombre` (con mayúsculas), `correo` (dicho: «juan punto perez arroba gmail punto com»), `telefono` (dígitos o palabras), `numero`, `sino`, `opcion` (con `opciones`), `texto` y `documento` (muestra su DNI a la cámara y se lee el código de barras —si no sale y hay un modelo con visión (el local con su complemento de visión, o el propio), le pide el dorso y se leen los renglones de atrás—; `documentos`: los tipos aceptados, de `documento_tipos`; completa el nombre y las claves apellido/nombres/dni/nacimiento/cuil).
-
-Los textos se dicen en voz alta: frases cortas, de a una pregunta, en castellano rioplatense. {evento} es el nombre del evento; {hola} es «Hola» o «Hola Ana» si la reconoce.
-
-Después: `totem_enlace` (la url y el QR) o `totem_proyectar` (a una TV).</source>
-        <translation>Tipos de campo: `nombre` (com maiúsculas), `correo` (ditado: “juan ponto perez arroba gmail ponto com”), `telefono` (dígitos ou palavras), `numero`, `sino`, `opcion` (com `opciones`), `texto` e `documento` (mostra o documento à câmera e lê-se o código de barras —se não sair e houver um modelo com visão (o local com seu complemento de visão, ou o próprio), pede o verso e leem-se as linhas de trás—; `documentos`: os tipos aceitos, de `documento_tipos`; completa o nome e as chaves apellido/nombres/dni/nacimiento/cuil).
-
-Os textos são ditos em voz alta: frases curtas, uma pergunta por vez, em português do Brasil. {evento} é o nome do evento; {hola} é “Olá” ou “Olá, Ana” se a reconhecer.
-
-Depois: `totem_enlace` (a url e o QR) ou `totem_proyectar` (para uma TV).</translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>[a-z0-9-]{1,32}; vacío = sale del nombre</source>
         <translation>[a-z0-9-]{1,32}; vazio = sai do nome</translation>
     </message>
@@ -79390,15 +79549,6 @@ O VERSO: os tipos com `dorso: true` (o DNI e `mrz-td1`) também são lidos pela 
         <location line="+3"/>
         <source>Busca códigos de barras (PDF417, QR, DataMatrix…) en el cuadro de una cámara (`video`: una clave de video, p. ej. «registro:1», la cámara del tótem del canal 1), en una imagen (`archivo` o `imagen_base64`) o en un texto ya leído (`texto`), y dice si es un documento de los tipos aceptados. Con `lado` lee también el DORSO (los renglones de la zona de lectura mecánica, con el modelo propio). Devuelve un RESUMEN (tipo, nombre, últimos tres dígitos): los datos completos no salen de la máquina.</source>
         <translation>Busca códigos de barras (PDF417, QR, DataMatrix…) no quadro de uma câmera (`video`: uma chave de vídeo, p. ex. “registro:1”, a câmera do totem do canal 1), em uma imagem (`archivo` ou `imagen_base64`) ou em um texto já lido (`texto`), e diz se é um documento dos tipos aceitos. Com `lado` lê também o VERSO (as linhas da zona de leitura mecânica, com o modelo próprio). Devolve um RESUMO (tipo, nome, últimos três dígitos): os dados completos não saem da máquina.</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Sirve para probar la cámara de un tótem («¿lee el DNI?») o un tipo de documento de un plugin. `tipos`: los aceptados en orden (vacío = todos; `documento_tipos`). Si no lee: más cerca, más quieto, sin reflejo, del lado del código de barras.
-
-`lado`: «frente» (solo el código de barras), «dorso» (solo los renglones de atrás: los transcribe el modelo de visión —el local primero— y se validan con los dígitos verificadores; unos segundos por foto) o «auto» (por defecto: el código y, si no hay un documento, el dorso si se puede). Del dorso hace falta una foto ENTERA y nítida (`archivo`/`imagen_base64`: la de la cámara de 1920x1080; el video `registro:&lt;k&gt;` llega comprimido a 960x540 y el modelo no ve los renglones). Si cierran todos los verificadores menos el compuesto, contesta `dudosa`: llamala de nuevo con otra foto de la misma fuente y, si coinciden, se acepta. Con `texto` y `formato` «MRZ» se validan unos renglones ya transcriptos (ahí se exige el compuesto).</source>
-        <translation>Serve para testar a câmera de um totem (“lê o DNI?”) ou um tipo de documento de um plugin. `tipos`: os aceitos em ordem (vazio = todos; `documento_tipos`). Se não ler: mais perto, mais parado, sem reflexo, do lado do código de barras.
-
-`lado`: “frente” (só o código de barras), “dorso” (só as linhas de trás: o modelo de visão as transcreve —o local primeiro— e são validadas com os dígitos verificadores; alguns segundos por foto) ou “auto” (padrão: o código e, se não houver um documento, o verso se possível). Do verso é preciso uma foto INTEIRA e nítida (`archivo`/`imagen_base64`: a da câmera de 1920x1080; o vídeo `registro:&lt;k&gt;` chega comprimido a 960x540 e o modelo não vê as linhas). Se fecharem todos os verificadores menos o composto, responde `dudosa`: chame de novo com outra foto da mesma fonte e, se coincidirem, é aceito. Com `texto` e `formato` “MRZ” validam-se linhas já transcritas (aí exige-se o composto).</translation>
     </message>
     <message>
         <location line="+14"/>
@@ -83044,12 +83194,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>Ainda não terminou nenhum teste de assembleia nesta sessão.</translation>
     </message>
     <message>
-        <location filename="../src/app/mcp/McpPruebaSalaTools.cpp" line="-22"/>
-        <source>Simulacro antes del evento: entran `participantes` de prueba por el camino real de los invitados (video con su número y voz sintética) durante `minutos`, para ver si la máquina y la red aguantan. Con `hinchada` (de fábrica, si viene en el programa) los genera esta máquina; si no, devuelve la URL y la credencial de prueba para un generador externo. `decodificar`: cuánto del video que vuelve decodifica el probador («muestra», de fábrica: unos pocos, lo justo para ver que el retorno llega bien sin cargar la máquina que genera; «nada»: solo envía; «todo»: cada uno decodifica lo suyo). `otras_maquinas` &gt; 0 reparte los N entre esta y otras PC: devuelve en `reparto` el código (BAGEN1.…) que se pega en la otra app (prueba_sala_generar) o la línea de hinchada para correr allá.</source>
-        <translation>Simulação antes do evento: `participantes` participantes de teste entram pelo caminho real dos convidados (vídeo com seu número e voz sintética) durante `minutos`, para ver se a máquina e a rede aguentam. Com `hinchada` (padrão, se vier no programa) esta máquina os gera; se não, devolve a URL e a credencial de teste para um gerador externo. `decodificar`: quanto do vídeo que volta o testador decodifica (“muestra”, padrão: alguns poucos, o suficiente para ver que o retorno chega bem sem carregar a máquina geradora; “nada”: só envia; “todo”: cada um decodifica o seu). `otras_maquinas` &gt; 0 divide os N entre esta e outros PCs: devolve em `reparto` o código (BAGEN1.…) que se cola no outro app (prueba_sala_generar) ou a linha do hinchada para rodar lá.</translation>
-    </message>
-    <message>
-        <location line="+24"/>
+        <location filename="../src/app/mcp/McpPruebaSalaTools.cpp" line="+2"/>
         <source>cuántos hablan a la vez (0: cada uno a su ritmo)</source>
         <translation>quantos falam ao mesmo tempo (0: cada um no seu ritmo)</translation>
     </message>
@@ -83160,7 +83305,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>A máquina aguenta um teste de sala?</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+105"/>
         <source>Mide la máquina ahora (memoria disponible, carga, hilos de la app) y dice si la guardia dejaría arrancar una prueba con `participantes` (`puede`: vacío = sí; si no, por qué).</source>
         <translation>Mede a máquina agora (memória disponível, carga, threads do app) e diz se a guarda deixaria iniciar um teste com `participantes` (`puede`: vazio = sim; se não, por quê).</translation>
     </message>
@@ -83210,34 +83355,14 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>Medir o link pelo túnel</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Mide el enlace por el túnel WireGuard hasta el eco del servidor (el camino real de los invitados): RTT en reposo, subida y bajada UDP en escalones (2, 5, 10, 20… Mbps hasta `tope_kbps`, de fábrica 100 Mbps; para cuando el enlace se llena) con el RTT, el jitter y la pérdida con carga. Con `tasa_kbps`, una sola tasa fija. Tarda ~15-30 s; seguila con enlace_estado.</source>
-        <translation>Mede o link pelo túnel WireGuard até o eco do servidor (o caminho real dos convidados): RTT em repouso, upload e download UDP em degraus (2, 5, 10, 20… Mbps até `tope_kbps`, 100 Mbps por padrão; para quando o link enche) com o RTT, o jitter e a perda com carga. Com `tasa_kbps`, uma única taxa fixa. Leva ~15-30 s; acompanhe com enlace_estado.</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Necesita el túnel WireGuard y el eco instalado en el servidor (si no contesta, enlace_estado lo dice; el instalador está en la tarjeta «Enlace» de la página Sala). La medición CARGA el enlace: con invitados conectados o algo al aire no arranca sin `confirmar` (preguntale al operador) y entonces mide suave (hasta 5 Mbps). Con una prueba de sala corriendo, no. Al terminar, el resultado va a la lista de chequeo del evento abierto (ítem «enlace»).</source>
-        <translation>Precisa do túnel WireGuard e do eco instalado no servidor (se não responder, enlace_estado avisa; o instalador está no cartão «Link» da página Sala). A medição CARREGA o link: com convidados conectados ou algo no ar não começa sem `confirmar` (pergunte ao operador) e então mede de leve (até 5 Mbps). Com um teste de sala rodando, não. Ao terminar, o resultado vai para a lista de verificação do evento aberto (item «enlace»).</translation>
-    </message>
-    <message>
-        <location line="+8"/>
+        <location line="+16"/>
         <source>el operador aceptó medir con invitados o al aire</source>
         <translation>o operador aceitou medir com convidados ou no ar</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Midiendo el enlace. Seguilo con enlace_estado.</source>
-        <translation>Medindo o link. Acompanhe com enlace_estado.</translation>
-    </message>
-    <message>
-        <location line="+7"/>
+        <location line="+13"/>
         <source>Cancelar la medición del enlace</source>
         <translation>Cancelar a medição do link</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Corta la medición del enlace que esté corriendo.</source>
-        <translation>Interrompe a medição do link em andamento.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -83255,11 +83380,6 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>Como está o link</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>El estado de la medición del enlace (sin túnel, libre o midiendo, con la fase y el avance), lo parcial mientras mide, la última medición (reposo, subida y bajada con sus escalones; si fue cancelada, también la última buena, con la que se hace la cuenta), el riesgo de medir ahora y la cuenta para el cupo de la sala (enlace_necesita).</source>
-        <translation>O estado da medição do link (sem túnel, livre ou medindo, com a fase e o progresso), o parcial enquanto mede, a última medição (repouso, upload e download com seus degraus; se foi cancelada, também a última boa, usada na conta), o risco de medir agora e a conta para a capacidade da sala (enlace_necesita).</translation>
-    </message>
-    <message>
         <location line="+10"/>
         <source>Cuánto enlace necesita el evento</source>
         <translation>Quanto link o evento precisa</translation>
@@ -83273,11 +83393,6 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <location filename="../src/app/mcp/McpCapacidadTools.cpp" line="+36"/>
         <source>Arrancar una prueba de capacidad (cuántos invitados aguanta)</source>
         <translation>Iniciar um teste de capacidade (quantos convidados aguenta)</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Prueba cuántos invitados aguanta un sistema. `prueba`: «este_equipo» (invitados de prueba generados acá contra esta misma conferencia, por escalones 10, 20, 40, 60, 80… hasta `tope` o hasta que se degrade), «remoto» (lo mismo contra OTRO BroadcastAppliance que está recibiendo: `codigo` es el que muestra el otro, empieza con BACAP1.) o «internet» (la conexión: el túnel WireGuard si está y el camino de los invitados por pinggy; con `prender_pinggy` lo prende si está apagado y lo apaga al terminar). `decodificar` (este_equipo y remoto): cuánto del video que vuelve decodifica hinchada («muestra», de fábrica: unos pocos, para ver que el retorno llega bien sin cargar la máquina que genera; «nada»: solo envía; «todo»). Remoto con `minutos`: una prueba de sala contra la otra PC (N de una vez); varias PC pueden generar contra la misma pegando el mismo código. Lo de esta máquina (CPU, red, ficha) viaja al otro con cada pedido de su medida y queda en su informe. Seguila con capacidad_estado (con `serie`: los gráficos de CPU y red de los dos lados).</source>
-        <translation>Testa quantos convidados um sistema aguenta. `prueba`: “este_equipo” (convidados de teste gerados aqui contra esta mesma conferência, em etapas 10, 20, 40, 60, 80… até `tope` ou até degradar), “remoto” (o mesmo contra OUTRO BroadcastAppliance que está recebendo: `codigo` é o que o outro mostra, começa com BACAP1.) ou “internet” (a conexão: o túnel WireGuard, se houver, e o caminho dos convidados pelo pinggy; com `prender_pinggy` ele é ligado se estiver desligado e desligado ao terminar). `decodificar` (este_equipo e remoto): quanto do vídeo que volta o hinchada decodifica (“muestra”, padrão: alguns poucos, para ver que o retorno chega bem sem carregar a máquina geradora; “nada”: só envia; “todo”). Remoto com `minutos`: um teste de sala contra o outro PC (N de uma vez); vários PCs podem gerar contra o mesmo colando o mesmo código. Os dados desta máquina (CPU, rede, ficha) viajam para o outro a cada pedido da sua medição e ficam no relatório dele. Acompanhe com capacidad_estado (com `serie`: os gráficos de CPU e rede dos dois lados).</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -83416,11 +83531,6 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>As contas de cada plataforma</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Las cuentas de YouTube, Twitch y Facebook del aparato (puede haber varias por plataforma; la «principal» es la de la página de la plataforma), con su `estado`: conectada, sin_conectar, conectando, vencida (hay que reautorizarla con cuenta_conectar), sin_permiso (reautorizar) o sin_app (falta la app de la plataforma: account_setup_guide). Nunca devuelve secretos. `plataforma` filtra.</source>
-        <translation>As contas de YouTube, Twitch e Facebook do aparelho (pode haver várias por plataforma; a «principal» é a da página da plataforma), com seu `estado`: conectada, sin_conectar, conectando, vencida (reautorizar com cuenta_conectar), sin_permiso (reautorizar) ou sin_app (falta o app da plataforma: account_setup_guide). Nunca devolve segredos. `plataforma` filtra.</translation>
-    </message>
-    <message>
         <location line="+13"/>
         <source>Agregar una cuenta de una plataforma</source>
         <translation>Adicionar uma conta de plataforma</translation>
@@ -83506,11 +83616,6 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>Atribuir uma transmissão ou destino a uma saída</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Un destino más de la salida (`salida`; sin ella, la de quien llama o la por omisión): el vivo `vivo` (vivos_listar) de la cuenta `cuenta` de `plataforma` (en Twitch, sin `vivo`: el canal), o uno genérico con `url` (rtmp://, rtmps://, srt://, rist://) y `clave` (va cifrada). Pide la ingesta a la plataforma (en YouTube enlaza un stream si el vivo no tiene) y queda guardado como los demás destinos (vuelve tras un corte de luz). No lo arranca: stream_start con `destino` (su id). Si otro destino (de esta u otra salida) ya manda a ese vivo, no se asigna y el error dice cuál. Con `id` reemplaza a ese destino.</source>
-        <translation>Mais um destino da saída (`salida`; sem ela, a de quem chama ou a padrão): a transmissão `vivo` (vivos_listar) da conta `cuenta` de `plataforma` (no Twitch, sem `vivo`: o canal), ou um genérico com `url` (rtmp://, rtmps://, srt://, rist://) e `clave` (guardada cifrada). Pede a ingestão à plataforma (no YouTube vincula um stream se a transmissão não tiver) e fica salvo como os demais destinos (volta após uma queda de energia). Não o inicia: stream_start com `destino` (seu id). Se outro destino (desta ou de outra saída) já envia para essa transmissão, não é atribuído e o erro diz qual. Com `id` substitui esse destino.</translation>
-    </message>
-    <message>
         <location line="+16"/>
         <source>El destino a reemplazar (stream_destinos).</source>
         <translation>O destino a substituir (stream_destinos).</translation>
@@ -83524,6 +83629,61 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <location line="+3"/>
         <source>Cada destino (de todas las salidas, o de `salida`) con su plataforma, cuenta y vivo, su `estado` (detenido, conectando, en_vivo, reintentando), el bitrate que sale (`kbps`), la salud que informa la plataforma (`salud`: en YouTube estado_stream y salud good/ok/bad; espectadores en Twitch y Facebook) y `choque` si manda al mismo vivo que otro.</source>
         <translation>Cada destino (de todas as saídas, ou de `salida`) com sua plataforma, conta e transmissão, seu `estado` (detenido, conectando, en_vivo, reintentando), a taxa de bits que sai (`kbps`), a saúde que a plataforma informa (`salud`: no YouTube estado_stream e salud good/ok/bad; espectadores no Twitch e no Facebook) e `choque` se envia para a mesma transmissão que outro.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/mcp/McpModulosTools.cpp" line="+27"/>
+        <source>Módulos del programa</source>
+        <translation>Módulos do programa</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Las secciones del programa que se pueden apagar en este equipo (youtube, asistente, asamblea, plugins…): cuáles están prendidas ahora (`ahora`), cuáles quedan para el próximo arranque (`prendido`), qué ahorra apagar cada una, de cuáles depende y el perfil. Mirala cuando una herramienta conteste que su módulo está apagado, o si el programa anda lento en un equipo chico.</source>
+        <translation>As seções do programa que podem ser desligadas neste computador (youtube, asistente, asamblea, plugins…): quais estão ligadas agora (`ahora`), quais ficam para a próxima inicialização (`prendido`), o que se economiza ao desligar cada uma, de quais depende e o perfil. Consulte quando uma ferramenta responder que seu módulo está desligado, ou se o programa estiver lento em um computador pequeno.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Prender o apagar módulos</source>
+        <translation>Ligar ou desligar módulos</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Prende o apaga una sección del programa en este equipo (`id` y `prendido`), o pone un `perfil` entero. NO cambia nada ahora: queda guardado y rige cuando el programa vuelva a abrir. Al prender uno se prenden los que necesita, y al apagarlo, los que dependen de él (van en `arrastrados`). No borra nada de lo que ese módulo tenía guardado. Hacelo solo si el operador lo pidió.</source>
+        <translation>Liga ou desliga uma seção do programa neste computador (`id` e `prendido`), ou aplica um `perfil` inteiro. NÃO muda nada agora: fica salvo e passa a valer quando o programa abrir de novo. Ao ligar um, ligam-se os de que precisa; ao desligá-lo, os que dependem dele (vão em `arrastrados`). Não apaga nada do que esse módulo tinha salvo. Faça só se o operador pediu.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>El módulo (ver modulos_listar).</source>
+        <translation>O módulo (ver modulos_listar).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>true lo prende, false lo apaga (va con `id`).</source>
+        <translation>true liga, false desliga (vai com `id`).</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>En vez de `id`: el perfil entero (completa, conferencia, asamblea o switcher).</source>
+        <translation>Em vez de `id`: o perfil inteiro (completa, conferencia, asamblea ou switcher).</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Pasá `id` con `prendido`, o `perfil`: una de las dos cosas.</source>
+        <translation>Passe `id` com `prendido`, ou `perfil`: uma das duas coisas.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Falta `prendido`: true lo prende, false lo apaga.</source>
+        <translation>Falta `prendido`: true liga, false desliga.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Guardado. Rige cuando el programa vuelva a abrir.</source>
+        <translation>Salvo. Passa a valer quando o programa abrir de novo.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Guardado. Es lo que ya está andando: no hace falta reiniciar.</source>
+        <translation>Salvo. É o que já está rodando: não precisa reiniciar.</translation>
     </message>
 </context>
 <context>
@@ -84267,13 +84427,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>ftb fade para preto preto saída corte segurança emergência</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>placa seguridad cuarto intermedio volvemos enseguida minuto de silencio cartel emergencia</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>cartela segurança intervalo já voltamos minuto de silêncio aviso emergência</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>placas textos ftb estado</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>cartelas textos ftb estado</translation>
@@ -84507,13 +84661,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>playlist lista de vídeos clipes montar playlist in out encadear</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>playlist play siguiente anterior parar auto next loop reproducir lista</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>playlist play próximo anterior parar auto next loop reproduzir lista</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>senal limpia clean feed sin graficos sin zocalos sin dsk sin logo programa limpio canal</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>sinal limpo clean feed sem gráficos sem gcs sem dsk sem logo programa limpo canal</translation>
@@ -85021,19 +85169,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>tirar destaque chat</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>interlock ptz camara al aire no mover bloqueo seguridad</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>intertravamento interlock ptz câmera no ar não mover bloqueio segurança</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>bancas oradores presenciales fila integrantes recinto</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>cadeiras oradores presenciais fila membros plenário</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+6"/>
         <source>fila banca agregar quitar orador presencial anotar en la fila pedir la palabra lista de oradores presenciales</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>fila cadeira adicionar remover orador presencial inscrever na fila pedir a palavra lista de oradores presenciais</translation>
@@ -85159,13 +85295,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>criar página superfície de controle grade</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>editar pagina botonera</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>editar página superfície de controle</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>borrar pagina botonera</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>apagar página superfície de controle</translation>
@@ -85267,13 +85397,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>quedas reinício causa crash watchdog</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>configuracion version anterior restaurar corrupta</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>configuração versão anterior restaurar corrompida</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>modo en vivo proteger paginas candado</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>modo ao vivo proteger páginas cadeado</translation>
@@ -85429,13 +85553,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>seguir microfone aberto cadeira pediu a palavra automático</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>seguir microfono estado propuesta banca</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>seguir microfone estado proposta cadeira</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>capas dsk logo mosca interprete lsa encima programa</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>camadas dsk logo marca d&apos;água intérprete libras língua de sinais sobre o programa</translation>
@@ -85501,13 +85619,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>watchdog pulso interface travada congelada relançar reiniciar ar</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>seguridad contaminacion sesion permisos aprobacion</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>segurança contaminação sessão permissões aprovação</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>version compilacion build acerca de datos del equipo</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>versão compilação build sobre dados do equipamento</translation>
@@ -85789,43 +85901,19 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>bypass desativar pular efeito comparar</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>el microfono queda abierto se escucha todo lo de alrededor micro abierto compuerta gate ruido de fondo silencio respiracion</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>o microfone fica aberto ouve-se tudo em volta micro aberto gate porta de ruído ruído de fundo silêncio respiração</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>compresor compresion dinamica nivelar parejo</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>compressor compressão dinâmica nivelar uniforme</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>deesser sibilancia ese silbido</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>de-esser sibilância s assobio</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>ecualizador eq graves medios agudos tono frecuencia</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>equalizador eq graves médios agudos timbre frequência</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>multibanda compresion por bandas</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>multibanda compressão por bandas</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>limitador limite pico clip saturacion proteger</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>limitador limite pico clip saturação proteger</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+6"/>
         <source>analizar espectro medir problema ruido zumbido</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>analisar espectro medir problema ruído zumbido</translation>
@@ -85843,13 +85931,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>tom gerador teste ruído rosa sinal de teste</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>salidas de audio a donde sale</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>saídas de áudio para onde sai</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>cambiar salida de audio destino</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>mudar saída de áudio destino</translation>
@@ -85963,37 +86045,19 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>várias capturas seguidas ver o que muda movimento quadros seguidos congelado travado pisca várias fotos</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>ver la interfaz de la app pantalla del operador</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>ver a interface do app tela do operador</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>que camaras hay conectadas que señales llegan que señales hay entrando fuentes de video</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>quais câmeras estão conectadas quais sinais chegam quais sinais estão entrando fontes de vídeo</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>se cayo un invitado se desconecto se fue quien quedo quien esta en la sala en la conferencia conectados lista de gente cuanta gente cuantos hay cuantos son quienes estan esperando en el lobby estado de la sala estado de la conferencia</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>um convidado caiu desconectou saiu quem ficou quem está na sala na conferência conectados lista de pessoas quanta gente quantos há quantos são quem está aguardando na sala de espera estado da sala estado da conferência</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+9"/>
         <source>configurar sala configurar conferencia cupo cerrar abrir limite</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>configurar sala configurar conferência vagas fechar abrir limite</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>prueba de sala simulacro prueba de carga ensayo con gente participantes de prueba hinchada aguanta la maquina la red</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>teste de sala simulação teste de carga ensaio com gente participantes de teste hinchada aguenta a máquina a rede</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>prueba de asamblea simular integrantes consejeros de prueba remotos sesion remota celulares probar la sesion votacion simulada hinchada carga</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>teste de assembleia simular membros conselheiros de teste remotos sessão remota celulares testar a sessão votação simulada hinchada carga</translation>
@@ -86065,13 +86129,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>gerar carga para outro equipamento outro pc outra máquina geradora entrar código hinchada trabalhador várias máquinas</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>capacidad cuantos invitados aguanta la maquina cuantos usuarios soporta prueba de carga rampa hinchada cpu memoria ancho de banda conexion a internet otro equipo remoto</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>capacidade quantos convidados aguenta a máquina quantos usuários suporta teste de carga estresse rampa hinchada cpu memória largura de banda conexão internet outro equipamento remoto</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>dejar que otro equipo me pruebe recibir prueba de capacidad codigo credencial remoto</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>deixar outro equipamento me testar receber teste de capacidade código credencial remoto</translation>
@@ -86095,13 +86153,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>resultado do teste de capacidade quantos aguenta histórico última medição da conexão</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>medir velocidad del enlace internet subida bajada ancho de banda speedtest test de velocidad tunel wireguard starlink latencia ping jitter perdida</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>medir velocidade do link internet upload download largura de banda speedtest teste de velocidade tunel wireguard starlink latencia ping jitter perda</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>cancelar cortar parar medicion del enlace test de velocidad</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>cancelar parar interromper medicao do link teste de velocidade</translation>
@@ -86125,13 +86177,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>pin chave código de acesso senha da sala da conferência</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>enlace invitacion link para entrar compartir acceso url de la sala url de la conferencia</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>link convite link para entrar compartilhar acesso url da sala url da conferência</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+19"/>
         <source>subir bajar volumen silenciar mutear desmutear callar cerrar abrir el micro mic acople satura fuerte despacio nivel db</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>subir baixar volume silenciar mutar desmutar calar fechar abrir o micro mic microfonia satura alto baixo nível db</translation>
@@ -86317,13 +86363,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>restaurar resetar interface lsp janelas zoom escala</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>matriz de mezcla ruteo envios a donde va cada fuente buses pistas</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>matriz de mixagem roteamento envios para onde vai cada fonte buses pistas</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>cruce rutear mandar una fuente a un bus envio enviar a una pista</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>cruzamento rotear enviar uma fonte para um bus envio enviar para uma pista</translation>
@@ -86401,13 +86441,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>gravações arquivos transmissões transcrições capítulos do evento</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>preparar senal de ajuste barras tono placa antes de empezar fin de transmision</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>preparar sinal de teste barras tom cartela antes de começar fim de transmissão</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>sellos integridad no se toco intacto sha256</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>selos integridade não foi alterado intacto sha256</translation>
@@ -86425,13 +86459,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>ver a linha previsao que horas entra cada coisa back time quanto falta over under espelho</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>que esta al aire que sigue entra solo hold vamos atrasados adelantados hard start corte de luz retoma</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>o que esta no ar o que vem entra sozinho hold estamos atrasados adiantados hard start queda de energia retomada</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>editar la linea agregar paso mover quitar cambiar hora fija hard start pieza zocalo en lote probar diff</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>editar a linha adicionar passo mover remover mudar hora fixa hard start peca gc tarja em lote testar diff</translation>
@@ -86467,25 +86495,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>camera cinegrafista proximos planos ptz quando entra minha camera tela da camera</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>hold frenar retener que no pase solo esperar automatico</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>hold travar segurar que nao passe sozinho esperar automatico</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>mover el proximo para adelante saltear hasta f10 next</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>mover o proximo para frente pular ate f10 next</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>mover el proximo para atras volver a pasar f9</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>mover o proximo para tras passar de novo f9</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+10"/>
         <source>saltear saltar el proximo paso no va</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>pular saltar o proximo passo nao entra</translation>
@@ -87005,31 +87015,31 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>apresentador condutor moderador anfitrião</translation>
     </message>
     <message>
-        <location line="-700"/>
+        <location line="-714"/>
         <source>revocar tablet token botonera companion http acceso sacarle el acceso</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>revogar tablet token botoeira companion http acesso tirar o acesso</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+26"/>
         <source>salud transmision kbps perdidos congestion reconexiones como esta la transmision cuadros perdidos stream red</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>saúde transmissão kbps perdidos congestionamento reconexões como está a transmissão quadros perdidos stream rede</translation>
     </message>
     <message>
-        <location line="+208"/>
+        <location line="+115"/>
         <source>arrancar solo al encender corte de luz volver solo inicio automatico arrancar la app al prender la maquina iniciar con el sistema</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>iniciar sozinho ao ligar queda de energia voltar sozinho início automático abrir o app ao ligar a máquina iniciar com o sistema</translation>
     </message>
     <message>
-        <location line="+282"/>
+        <location line="+14"/>
         <source>go take entra el siguiente paso adelante dale revision previa antes de salir</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>go take entra o seguinte passo adiante vai solta revisão antes de sair</translation>
     </message>
     <message>
-        <location line="+181"/>
+        <location line="+175"/>
         <source>configurar fila de oradores tiempos reglas activar el modo oradores minutos por orador tiempo general de cada orador margen carrusel</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>configurar fila de oradores tempos regras ativar o modo oradores minutos por orador tempo geral de cada orador margem carrossel</translation>
@@ -87041,13 +87051,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>tempo cronômetro relógio quanto falta para o orador oradora mais tempo somar estender prolongar minutos dar tempo a quem está falando quanto tempo tem para falar</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>ir a la pestaña abrir seccion navegar mostrar pagina personas rostros</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>ir para a aba abrir seção navegar mostrar página pessoas rostos</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+7"/>
         <source>abrir en ventana aparte sacar a otra ventana</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>abrir em janela à parte levar para outra janela</translation>
@@ -87077,13 +87081,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>levar a lista de membros ou as perguntas ou a urna para sua janela painel em outro monitor janela dedicada para moderar</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>avisar en pantalla toast mensaje al operador</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>avisar na tela toast mensagem ao operador</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+5"/>
         <source>barra lateral menu navegacion</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>barra lateral menu navegação</translation>
@@ -87377,13 +87375,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>converter passar para pdf exportar word docx excel planilha powerpoint html markdown texto imagem imprimir</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>pdf en la escena mostrar pdf en pantalla que pagina</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>pdf na cena mostrar pdf na tela qual página</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>pasar pagina pdf siguiente anterior elegir pdf mostrar documento en pantalla</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>passar página pdf próxima anterior escolher pdf mostrar documento na tela</translation>
@@ -87551,13 +87543,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>enviar texto ao assistente escrever para ele</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>que roles hay agentes disponibles</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>quais papéis existem agentes disponíveis</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>configurar agente motor modelo prender apagar rol darle consola a un rol permitirle disco e internet herramientas propias del agente</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>configurar agente motor modelo ligar desligar papel dar console a um papel permitir disco e internet ferramentas próprias do agente</translation>
@@ -87593,19 +87579,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>câmeras webcams placas de captura dispositivos de vídeo</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>gst device monitor caps formatos mjpeg h264 crudo resolucion modos de la camara por que no da 1080 30 api media foundation v4l2 avfoundation</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>gst device monitor caps formatos mjpeg h264 bruto resolução modos da câmera por que não dá 1080 30 api media foundation v4l2 avfoundation</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>agregar camara webcam capturadora</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>adicionar câmera webcam placa de captura</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+6"/>
         <source>agregar camara ip rtsp srt stream entrante url</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>adicionar câmera ip rtsp srt stream de entrada url</translation>
@@ -87719,13 +87693,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>salvar posição com nome registrar plano da câmera adicionar posição</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>renombrar posicion cambiar comentario regrabar plano</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>renomear posição mudar comentário regravar plano</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>borrar posicion eliminar plano guardado</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>apagar posição excluir plano salvo</translation>
@@ -88283,13 +88251,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>mover arquivos para outra pasta organizar renomear criar pasta apagar limpar arrumar as mídias lixeira</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>ver la interfaz mirar la pantalla del aparato como se ve la pagina captura de la ventana revisar el gui algo se ve mal encimado cortado</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>ver a interface olhar a tela do equipamento como a página aparece captura da janela revisar a gui algo aparece errado sobreposto cortado</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+6"/>
         <source>ver la pagina web como la ve el publico en el celular captura de la web del evento como se ve en la tablet la pagina de los invitados</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>ver a pagina web como o publico ve no celular captura da web do evento como fica no tablet a pagina dos convidados</translation>
@@ -88845,12 +88807,6 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <source>la invitacion de alguien enlace personal para invitar mandarle el qr a una persona convocar a un invitado su codigo para acreditarse</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
         <translation>o convite de alguém link pessoal para convidar enviar o qr a uma pessoa convocar um convidado seu código para se credenciar</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>estan listos los que esperan probar camara y microfono antes prueba tecnica previa se escucha bien el invitado esta listo para salir</source>
-        <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>os que aguardam estão prontos testar câmera e microfone antes teste técnico prévio o convidado é ouvido bem está pronto para entrar</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -89484,9 +89440,14 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
     </message>
     <message>
         <location line="+3"/>
-        <source>que se puede configurar opciones disponibles</source>
+        <source>modulos secciones del programa prendidas apagadas que se usa en este equipo perfil liviano lento</source>
         <extracomment>palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra</extracomment>
-        <translation>o que pode ser configurado opções disponíveis</translation>
+        <translation>modulos secoes do programa ligadas desligadas o que se usa neste computador perfil leve lento</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>prender apagar desactivar modulo seccion del programa perfil conferencia asamblea switcher</source>
+        <translation>ligar desligar desativar modulo secao do programa perfil conferencia assembleia switcher</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -89641,12 +89602,12 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
 <context>
     <name>metricas</name>
     <message>
-        <location filename="../src/app/mcp/McpCore.cpp" line="-662"/>
+        <location filename="../src/app/mcp/McpCore.cpp" line="-681"/>
         <source>Pedidos MCP que la interfaz no tomó a tiempo (no se hicieron)</source>
         <translation>Pedidos MCP que a interface não atendeu a tempo (não foram feitos)</translation>
     </message>
     <message>
-        <location line="+219"/>
+        <location line="+238"/>
         <source>Pedidos MCP frenados por el límite de frecuencia de su sesión</source>
         <translation>Pedidos MCP freados pelo limite de frequência da sessão</translation>
     </message>
@@ -90350,6 +90311,347 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <source>parametro desconocido</source>
         <translation>parâmetro desconhecido</translation>
     </message>
+    <message>
+        <location filename="../src/app/main.cpp" line="-20"/>
+        <source>módulos apagados en esta corrida: %1</source>
+        <translation>módulos desligados nesta execução: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/modulos/Modulos.cpp" line="+44"/>
+        <source>La cuenta de YouTube: crear y manejar vivos, videos y el chat. Transmitir con la clave a mano sigue andando.</source>
+        <translation>A conta do YouTube: criar e gerenciar lives, vídeos e o chat. Transmitir com a chave digitada continua funcionando.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>las consultas a YouTube y su chat</source>
+        <translation>as consultas ao YouTube e seu chat</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La cuenta de Twitch: el canal, el vivo y el chat. Transmitir con la clave a mano sigue andando.</source>
+        <translation>A conta da Twitch: o canal, a live e o chat. Transmitir com a chave digitada continua funcionando.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>las consultas a Twitch y su chat</source>
+        <translation>as consultas à Twitch e seu chat</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Las páginas de Facebook: vivos, videos y comentarios. Transmitir con la clave a mano sigue andando.</source>
+        <translation>As páginas do Facebook: lives, vídeos e comentários. Transmitir com a chave digitada continua funcionando.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>las consultas a Facebook y sus comentarios</source>
+        <translation>as consultas ao Facebook e seus comentários</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Asistente, voz y modelos locales</source>
+        <translation>Assistente, voz e modelos locais</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El asistente de IA, el dictado, los subtítulos y la traducción automáticos, el texto a voz y los modelos que corren en esta máquina.</source>
+        <translation>O assistente de IA, o ditado, as legendas e a tradução automáticas, o texto para voz e os modelos que rodam nesta máquina.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>el agente, el reconocedor de voz y el servidor del modelo local</source>
+        <translation>o agente, o reconhecedor de voz e o servidor do modelo local</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Agentes automáticos</source>
+        <translation>Agentes automáticos</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Los roles que trabajan solos: recepción, limpieza, mirar imágenes.</source>
+        <translation>Os papéis que trabalham sozinhos: recepção, limpeza, olhar imagens.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>las corridas de los roles</source>
+        <translation>as execuções dos papéis</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Personas y rostros</source>
+        <translation>Pessoas e rostos</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La libreta de personas y reconocerlas por la cara.</source>
+        <translation>A agenda de pessoas e reconhecê-las pelo rosto.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>el reconocimiento de caras sobre las cámaras</source>
+        <translation>o reconhecimento de rostos nas câmeras</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Tótems de registro</source>
+        <translation>Totens de registro</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Registrar gente en un tótem, por voz y con el documento.</source>
+        <translation>Registrar pessoas em um totem, por voz e com o documento.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>la conversación y la cámara de cada tótem</source>
+        <translation>a conversa e a câmera de cada totem</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Atención por voz</source>
+        <translation>Atendimento por voz</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Atender hablando a quien se conecta a la sala o a la asamblea.</source>
+        <translation>Atender falando a quem se conecta à sala ou à assembleia.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>la conversación con quien espera</source>
+        <translation>a conversa com quem espera</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+125"/>
+        <source>Asamblea</source>
+        <translation>Assembleia</translation>
+    </message>
+    <message>
+        <location line="-124"/>
+        <source>La central de conferencia, el recinto, el debate, el quórum, el orden del día y la sesión remota.</source>
+        <translation>A central de conferência, o recinto, o debate, o quórum, a ordem do dia e a sessão remota.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>la conexión con la central y la sesión remota</source>
+        <translation>a conexão com a central e a sessão remota</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Público</source>
+        <translation>Público</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Las preguntas de la gente y su moderación. La votación de la sala sigue.</source>
+        <translation>As perguntas do público e sua moderação. A votação da sala continua.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>la consulta de la cola de preguntas</source>
+        <translation>a consulta da fila de perguntas</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Teleprompter</source>
+        <translation>Teleprompter</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Los discursos y el control del atril.</source>
+        <translation>Os discursos e o controle do púlpito.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>el seguimiento del texto</source>
+        <translation>o acompanhamento do texto</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Plugins de Python</source>
+        <translation>Plugins de Python</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Los programas en Python para equipos, tarjetas y automatizaciones.</source>
+        <translation>Os programas em Python para equipamentos, cartões e automações.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>un proceso de Python por plugin</source>
+        <translation>um processo de Python por plugin</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Carruseles</source>
+        <translation>Carrosséis</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Las láminas que pasan solas y su tarjeta.</source>
+        <translation>As lâminas que passam sozinhas e seu cartão.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>el seguimiento del carrusel de la escena</source>
+        <translation>o acompanhamento do carrossel da cena</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Códigos QR</source>
+        <translation>Códigos QR</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La biblioteca y el estudio de diseño. Los QR de los enlaces siguen.</source>
+        <translation>A biblioteca e o estúdio de design. Os QR dos links continuam.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>el dibujo de los QR en las escenas</source>
+        <translation>o desenho dos QR nas cenas</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Botonera y control web</source>
+        <translation>Superfície de controle e controle web</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Manejar el programa desde una tablet, un Stream Deck, MIDI o el navegador, y los atajos de teclado propios.</source>
+        <translation>Operar o programa de um tablet, um Stream Deck, MIDI ou do navegador, e seus próprios atalhos de teclado.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>la búsqueda de aparatos, las caras de los botones y la réplica al navegador</source>
+        <translation>a busca de aparelhos, o desenho dos botões e a réplica para o navegador</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Pantallas de la red</source>
+        <translation>Telas da rede</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Los televisores y Chromecast de la red. Los monitores de esta máquina siguen.</source>
+        <translation>As TVs e Chromecast da rede. Os monitores desta máquina continuam.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>la búsqueda en la red</source>
+        <translation>a busca na rede</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>El muro de varias fuentes con tally y vúmetros.</source>
+        <translation>O mural de várias fontes com tally e medidores de nível.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>el video de cada fuente del muro</source>
+        <translation>o vídeo de cada fonte do mural</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Histórico</source>
+        <translation>Histórico</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Consultar los eventos pasados. La bitácora se sigue escribiendo.</source>
+        <translation>Consultar os eventos passados. O registro continua sendo escrito.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>la lectura de los eventos guardados</source>
+        <translation>a leitura dos eventos salvos</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pruebas y capacidad</source>
+        <translation>Testes e capacidade</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>La prueba de sala, la de asamblea, la capacidad de la máquina y la medición del enlace.</source>
+        <translation>O teste de sala, o de assembleia, a capacidade da máquina e a medição do link.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>las mediciones</source>
+        <translation>as medições</translation>
+    </message>
+    <message>
+        <location line="+86"/>
+        <source>Completa</source>
+        <translation>Completa</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Todo prendido, como viene de fábrica.</source>
+        <translation>Tudo ligado, como vem de fábrica.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Conferencia</source>
+        <translation>Conferência</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Una charla o entrevista con invitados, público y redes; sin asamblea, asistente ni plugins.</source>
+        <translation>Uma palestra ou entrevista com convidados, público e redes; sem assembleia, assistente nem plugins.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Una sesión con central de conferencia, votación y pantallas; sin asistente, tótems ni plugins.</source>
+        <translation>Uma sessão com central de conferência, votação e telas; sem assistente, totens nem plugins.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Switcher</source>
+        <translation>Switcher</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Solo mezclar, grabar y transmitir: cámaras, escenas, audio e invitados.</source>
+        <translation>Só mixar, gravar e transmitir: câmeras, cenas, áudio e convidados.</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>modulos.json no se entiende (%1): se prenden todos los módulos</source>
+        <translation>modulos.json não pode ser entendido (%1): todos os módulos são ligados</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>no se pudo leer</source>
+        <translation>não foi possível ler</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>no es un objeto JSON</source>
+        <translation>não é um objeto JSON</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>no dice «apagados» ni «perfil»</source>
+        <translation>não diz “apagados” nem “perfil”</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>el perfil no existe</source>
+        <translation>o perfil não existe</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>«apagados» no es una lista</source>
+        <translation>“apagados” não é uma lista</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>no existe el módulo «%1»</source>
+        <translation>não existe o módulo “%1”</translation>
+    </message>
 </context>
 <context>
     <name>motor</name>
@@ -90361,7 +90663,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
     <message>
         <location line="+30"/>
         <location filename="../src/motor/Composicion.cpp" line="+1498"/>
-        <location filename="../src/motor/Entrada.cpp" line="+1764"/>
+        <location filename="../src/motor/Entrada.cpp" line="+1765"/>
         <location line="+226"/>
         <location filename="../src/motor/Mezcla.cpp" line="+451"/>
         <location filename="../src/motor/OrigenRed.cpp" line="+235"/>
@@ -90540,7 +90842,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>composição %1 (%2): %3</translation>
     </message>
     <message>
-        <location filename="../src/motor/Entrada.cpp" line="-996"/>
+        <location filename="../src/motor/Entrada.cpp" line="-997"/>
         <source>%1: la placa no se pudo armar (%2): sin placa</source>
         <translation>%1: a cartela não pôde ser montada (%2): sem cartela</translation>
     </message>
@@ -90574,12 +90876,12 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <location line="+207"/>
         <location line="+38"/>
         <location line="+110"/>
-        <location line="+1133"/>
+        <location line="+1134"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location line="-1481"/>
+        <location line="-1482"/>
         <source>el micrófono %1: se espera a que se conecte</source>
         <translation>o microfone %1: aguarda-se que se conecte</translation>
     </message>
@@ -90629,7 +90931,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>%1: cadeia: %2</translation>
     </message>
     <message>
-        <location line="+381"/>
+        <location line="+382"/>
         <source>%1: las horas de su video van y vienen (%2 ms, %3 ms): no se realinea por un minuto</source>
         <translation>%1: os horários do vídeo vão e vêm (%2 ms, %3 ms): não se realinha por um minuto</translation>
     </message>
@@ -90862,17 +91164,17 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>o bus PROGRAMA não iniciou: %1</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>el video del PROGRAMA no arrancó: %1</source>
         <translation>o vídeo do PROGRAMA não iniciou: %1</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+63"/>
         <source>el programa para el gateway: %1</source>
         <translation>o programa para o gateway: %1</translation>
     </message>
     <message>
-        <location line="-129"/>
+        <location line="-162"/>
         <source>al apagar quedaron %1 órdenes sin correr</source>
         <translation>ao desligar ficaram %1 ordens sem rodar</translation>
     </message>
@@ -90887,7 +91189,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>não há uma saída «%1»</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+112"/>
         <source>la salida «%1» no tiene emisor aparte</source>
         <translation>a saída “%1” não tem emissor à parte</translation>
     </message>
@@ -90927,12 +91229,12 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>latência do estúdio: %1 ms (definida por “%2”)</translation>
     </message>
     <message>
-        <location line="+874"/>
+        <location line="+893"/>
         <source>tic de la entrada «%1»</source>
         <translation>tique da entrada “%1”</translation>
     </message>
     <message>
-        <location line="-687"/>
+        <location line="-705"/>
         <source>falta el id</source>
         <translation>falta o id</translation>
     </message>
@@ -90954,8 +91256,8 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <location line="+22"/>
         <location line="+10"/>
         <location line="+19"/>
-        <location line="+245"/>
-        <location line="+669"/>
+        <location line="+254"/>
+        <location line="+678"/>
         <location line="+126"/>
         <location line="+23"/>
         <location line="+36"/>
@@ -90963,7 +91265,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>não há uma entrada “%1”</translation>
     </message>
     <message>
-        <location line="-1187"/>
+        <location line="-1205"/>
         <source>no se pudo publicar el reloj en el puerto %1</source>
         <translation>não foi possível publicar o relógio na porta %1</translation>
     </message>
@@ -90985,17 +91287,17 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
     <message>
         <location line="+39"/>
         <location line="+20"/>
-        <location line="+61"/>
+        <location line="+70"/>
         <location line="+50"/>
-        <location line="+146"/>
+        <location line="+155"/>
         <location line="+2"/>
         <location line="+254"/>
-        <location line="+986"/>
+        <location line="+989"/>
         <source>no hay una escena «%1»</source>
         <translation>não há uma cena “%1”</translation>
     </message>
     <message>
-        <location line="-1436"/>
+        <location line="-1448"/>
         <source>transición: corte, mezcla, empuje o cortina</source>
         <translation>transição: corte, mezcla, empuje ou cortina</translation>
     </message>
@@ -91006,18 +91308,18 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
     </message>
     <message>
         <location line="+13"/>
-        <location line="+63"/>
+        <location line="+72"/>
         <location line="+1046"/>
         <source>el motor está sin video</source>
         <translation>o motor está sem vídeo</translation>
     </message>
     <message>
-        <location line="-1081"/>
+        <location line="-1090"/>
         <source>el PROGRAMA no tiene DSK</source>
         <translation>o PROGRAMA não tem DSK</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+51"/>
         <source>el multiview no arrancó: %1</source>
         <translation>a multiview não iniciou: %1</translation>
     </message>
@@ -91076,7 +91378,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>não há uma análise em andamento em “%1”</translation>
     </message>
     <message>
-        <location line="+237"/>
+        <location line="+240"/>
         <source>esperarCola desde el hilo de la interfaz: no tendría que esperar</source>
         <translation>esperarCola a partir da thread da interface: não deveria esperar</translation>
     </message>
@@ -91739,7 +92041,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>o televisor não disse por onde falar com o aplicativo</translation>
     </message>
     <message>
-        <location filename="../src/app/pantallas/Catalogo.cpp" line="+28"/>
+        <location filename="../src/app/pantallas/Catalogo.cpp" line="+29"/>
         <source>Padrón</source>
         <translation>Lista de membros</translation>
     </message>
@@ -91820,7 +92122,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>O fundo do painel</translation>
     </message>
     <message>
-        <location line="+239"/>
+        <location line="+240"/>
         <source>%1 (ya no existe)</source>
         <translation>%1 (não existe mais)</translation>
     </message>
@@ -92396,7 +92698,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>não foi possível criar um pipe</translation>
     </message>
     <message>
-        <location filename="../src/app/plugins/Plugins.cpp" line="-2039"/>
+        <location filename="../src/app/plugins/Plugins.cpp" line="-2042"/>
         <source>%1
 …(cortado)</source>
         <translation>%1
@@ -92404,21 +92706,21 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
     </message>
     <message>
         <location line="+203"/>
-        <location line="+201"/>
+        <location line="+202"/>
         <location line="+163"/>
         <location line="+30"/>
         <location line="+145"/>
-        <location line="+1271"/>
+        <location line="+1273"/>
         <source>no existe el plugin «%1»</source>
         <translation>o plugin “%1” não existe</translation>
     </message>
     <message>
-        <location line="-1798"/>
+        <location line="-1801"/>
         <source>«%1» no estaba aprobado</source>
         <translation>“%1” não estava aprovado</translation>
     </message>
     <message>
-        <location line="+126"/>
+        <location line="+127"/>
         <source>tu documento</source>
         <translation>seu documento</translation>
     </message>
@@ -92499,12 +92801,12 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
     </message>
     <message>
         <location line="+1"/>
-        <location line="+172"/>
+        <location line="+174"/>
         <source>falta el Python del programa (%1)</source>
         <translation>falta o Python do programa (%1)</translation>
     </message>
     <message>
-        <location line="-149"/>
+        <location line="-151"/>
         <source>Dependencias de «%1» (pip)</source>
         <translation>Dependências de “%1” (pip)</translation>
     </message>
@@ -92534,7 +92836,12 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
         <translation>o testador não devolveu um relatório</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+14"/>
+        <source>los plugins están apagados en este equipo (Configuración → Módulos)</source>
+        <translation>os plugins estão desligados neste computador (Configuração → Módulos)</translation>
+    </message>
+    <message>
+        <location line="+56"/>
         <source>el código cambió desde que se aprobó para el aire: en vivo no arranca (revisalo y aprobalo de nuevo)</source>
         <translation>o código mudou desde que foi aprovado para o ar: ao vivo não inicia (revise-o e aprove-o de novo)</translation>
     </message>
@@ -95059,7 +95366,7 @@ PROPONHA, NÃO APLIQUE: mostre à pessoa o que muda e aplique só se ela confirm
 <context>
     <name>riel</name>
     <message>
-        <location filename="../src/app/ui/RielConfig.cpp" line="+40"/>
+        <location filename="../src/app/ui/RielConfig.cpp" line="+41"/>
         <source>En vivo</source>
         <translation>Ao vivo</translation>
     </message>

@@ -39,7 +39,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 
 <!-- registro: lo genera tools/docs/mcp-inventario.py --desde-codigo; no se edita a mano -->
 
-**862 herramientas** en 56 categorías: 288 de lectura, 506 de escritura, 50 de aire y 18 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
+**864 herramientas** en 56 categorías: 289 de lectura, 507 de escritura, 50 de aire y 18 de interfaz (la clase la declara cada una al registrarse; ver «Clases» más abajo).
 
 | Categoría | Herramientas | Lectura | Escritura | Aire | Interfaz |
 |---|---:|---:|---:|---:|---:|
@@ -53,7 +53,7 @@ etiquetas de búsqueda, en qué archivo vive), y esta tabla. `test_mcp_registro`
 | Botonera y eventos (`botonera`) | 38 | 17 | 21 | 0 | 0 |
 | Cámaras PTZ (`camaras`) | 22 | 5 | 10 | 7 | 0 |
 | Central de conferencia (micrófonos de banca) (`conferencia`) | 33 | 9 | 19 | 5 | 0 |
-| Configuración (`config`) | 5 | 1 | 3 | 1 | 0 |
+| Configuración (`config`) | 7 | 2 | 4 | 1 | 0 |
 | Configuraciones (cada una con lo suyo) (`configuraciones`) | 4 | 1 | 2 | 1 | 0 |
 | Control web (`control_web`) | 7 | 1 | 6 | 0 | 0 |
 | Cuentas (YouTube, Twitch, Facebook) (`cuentas`) | 12 | 5 | 7 | 0 | 0 |

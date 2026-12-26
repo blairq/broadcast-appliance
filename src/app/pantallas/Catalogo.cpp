@@ -3,6 +3,7 @@
 // ============================================================================
 #include "pantallas/Catalogo.hpp"
 
+#include "modulos/Modulos.hpp"
 #include "pantallas/Tarjetas.hpp"
 
 #include <QCoreApplication>
@@ -189,6 +190,7 @@ std::vector<CatalogoVisible::Cosa> CatalogoVisible::armar() const {
     // 5) Los paneles (los que son más que su tarjeta, y los del evento).
     for (const Panel& p : kPaneles) {
         const QString id = QString::fromUtf8(p.id);
+        if (!modulos::prendido(modulos::deTarjeta(p.tarjeta)) || (id == "preguntas" && !modulos::prendido("publico"))) continue;
         out.push_back({id, "panel", QCoreApplication::translate("pantallas", p.titulo), QString::fromUtf8(p.icono),
                        QVariantMap{{"modo", "panel"}, {"panel", id}}, QString::fromUtf8(p.redTipo), {},
                        QString::fromUtf8(p.tarjeta)});
@@ -203,7 +205,7 @@ std::vector<CatalogoVisible::Cosa> CatalogoVisible::armar() const {
     // 6) El resto de las tarjetas del tablero, cada una en su ventana.
     for (const auto& t : tarjetas::kTipos) {
         const QString kind = QString::fromUtf8(t.id);
-        if (tienePanelPropio(kind)) continue;
+        if (tienePanelPropio(kind) || !modulos::prendido(modulos::deTarjeta(t.id))) continue;
         out.push_back({"tarjeta:" + kind, "tarjeta", QCoreApplication::translate("tarjetas", t.titulo), QString::fromUtf8(t.icono),
                        QVariantMap{{"modo", "panel"}, {"panel", "tarjeta:" + kind}}, "", {}, kind});
     }

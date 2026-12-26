@@ -4,6 +4,7 @@
 
 #include "ui/FacebookViewModel.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "modulos/Modulos.hpp"
 #include "platform/Paths.hpp"
 
 #include <QDir>
@@ -50,7 +51,8 @@ FacebookViewModel::FacebookViewModel(AppRuntime& rt, VentanillaMotor& ventanilla
             });
     chatTimer_.setSingleShot(true);
     connect(&chatTimer_, &QTimer::timeout, this, &FacebookViewModel::pollChat);
-    if (loggedIn()) QTimer::singleShot(2000, this, &FacebookViewModel::refresh);
+    // Con el módulo apagado, la cuenta queda guardada pero nadie le pregunta nada a la red.
+    if (modulos::prendido("facebook") && loggedIn()) QTimer::singleShot(2000, this, &FacebookViewModel::refresh);
 }
 
 FacebookViewModel::~FacebookViewModel() = default;

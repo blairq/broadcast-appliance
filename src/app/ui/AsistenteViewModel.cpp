@@ -19,6 +19,7 @@
 #include "agent/Voz.hpp"
 #include "agent/VozPrompter.hpp"
 #include "ajustes/Ajustes.hpp"
+#include "modulos/Modulos.hpp"
 #include "arranque/RuntimeMotor.hpp"
 #include "asamblea/Cuerpo.hpp"
 #include "control/Dsk.hpp"
@@ -125,11 +126,12 @@ void AsistenteViewModel::armarAsistentes() {
     connect(despachador_.get(), &agent::Despachador::notify, this, &AsistenteViewModel::notify);
     // Las alertas las recibe el de automatización: él se las ofrece primero a los roles
     // (una sola vez por alerta; el del evento ya no las mira).
-    agenteAuto_->setReclamado([this](const nlohmann::json& ev) { return despachador_->evento(ev); });
+    // Sin el módulo de los agentes no hay roles que las reclamen: siguen siendo avisos.
+    if (modulos::prendido("agentes")) agenteAuto_->setReclamado([this](const nlohmann::json& ev) { return despachador_->evento(ev); });
     // El modelo local: sus archivos en Modelos/ (portable), el motor junto a ba-app.
     modelos_ = std::make_unique<agent::ModelosLocales>(p_.rt.dataRoot(), QCoreApplication::applicationDirPath());
     connect(modelos_.get(), &agent::ModelosLocales::notify, this, &AsistenteViewModel::notify);
-    QTimer::singleShot(0, modelos_.get(), [m = modelos_.get()]() { m->arrancarSiCorresponde(); });
+    if (modulos::prendido("asistente")) QTimer::singleShot(0, modelos_.get(), [m = modelos_.get()]() { m->arrancarSiCorresponde(); });
     voz_ = std::make_unique<agent::Voz>(p_.rt, p_.ventanilla, *modelos_);
     modelos_->setProbadorTc([v = voz_.get()](const QString& frase, agent::ModelosLocales::Respuesta r) {
         v->probarTc(frase, std::move(r));
@@ -259,6 +261,9 @@ void AsistenteViewModel::armarTextos() {
 
 void AsistenteViewModel::conRacks(audio::RackManager& racks) {
 #if defined(BA_HAVE_CLAP)
+    // Con el módulo apagado, las tarjetas de voz de los racks dejan pasar el audio como si
+    // no estuvieran: no se carga ningún modelo (es lo mismo que compilar sin CLAP).
+    if (!modulos::prendido("asistente")) return;
     auto* r = &racks;
     voz_->setRacks(r); // la voz sale de los nodos «Voz a texto»
     // Las salidas de texto: las de las tarjetas «Voz a texto» y las traducidas.

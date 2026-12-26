@@ -2247,6 +2247,8 @@ const Fila kPropias[] = {
     {"perfil", QT_TRANSLATE_NOOP("mcp-etiquetas", "rendimiento lento cpu gpu consumo que consume uso del procesador placa de video hilos "
                "perfilar diagnostico de rendimiento por que va lento se traba")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
+    {"modulos_listar", QT_TRANSLATE_NOOP("mcp-etiquetas", "modulos secciones del programa prendidas apagadas que se usa en este equipo perfil liviano lento")},
+    {"modulos_poner", QT_TRANSLATE_NOOP("mcp-etiquetas", "prender apagar desactivar modulo seccion del programa perfil conferencia asamblea switcher")},
     {"settings_list", QT_TRANSLATE_NOOP("mcp-etiquetas", "ajustes configuracion que se puede configurar opciones disponibles")},
     //: palabras de búsqueda separadas por espacios, en el idioma: sinónimos, no una traducción palabra por palabra
     {"settings_set", QT_TRANSLATE_NOOP("mcp-etiquetas", "cambiar una configuracion ajustar opcion")},

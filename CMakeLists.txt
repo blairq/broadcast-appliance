@@ -280,6 +280,7 @@ endif()
 include(${CMAKE_SOURCE_DIR}/cmake/BaOnnxRuntime.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/BaGStreamer.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/BaPython.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/BaModulos.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/BaHerramientas.cmake)
 # zxing-cpp para leer documentos (el DNI) de la cámara: antes de src/core, que arma `ba_codigos`.
 include(${CMAKE_SOURCE_DIR}/cmake/BaZxing.cmake)
@@ -329,7 +330,9 @@ endif()
 add_subdirectory(src/app)
 add_subdirectory(src/grafico)
 # El modelo local fuera de la Mac (llama.cpp): ver src/modelo-llama.
-add_subdirectory(src/modelo-llama)
+if(NOT BA_SIN_ASISTENTE)
+    add_subdirectory(src/modelo-llama)
+endif()
 
 # --- Reglas de instalación (layout 5.1) -------------------------------------
 # Layout portable (spec §5.1). Las rutas de destino son relativas a
@@ -433,7 +436,9 @@ else()
     set(_ba_hinchada_exe hinchada)
 endif()
 set(BA_HINCHADA_DIR "${CMAKE_SOURCE_DIR}/extern/hinchada/${_ba_hinchada_plat}" CACHE PATH "El paquete de hinchada (prueba de sala)")
-if(EXISTS "${BA_HINCHADA_DIR}/${_ba_hinchada_exe}")
+if(BA_SIN_PRUEBAS)
+    message(STATUS "ba-bundle: sin hinchada (el módulo «pruebas» está excluido)")
+elseif(EXISTS "${BA_HINCHADA_DIR}/${_ba_hinchada_exe}")
     install(PROGRAMS "${BA_HINCHADA_DIR}/${_ba_hinchada_exe}" DESTINATION bin/64bit/hinchada COMPONENT bundle)
     install(FILES "${BA_HINCHADA_DIR}/cacert.pem" "${BA_HINCHADA_DIR}/README.md" DESTINATION bin/64bit/hinchada COMPONENT bundle OPTIONAL)
     message(STATUS "ba-bundle: hinchada incluido (${BA_HINCHADA_DIR})")
@@ -463,7 +468,7 @@ endif()
 # ba-modelo (el modelo local en la Mac: MLX, ver src/modelo-mac) si se compilo
 # con `make modelo-mac`. Va con su mlx-swift_Cmlx.bundle al lado: ahi esta el
 # default.metallib (los kernels de Metal) y MLX lo busca junto al ejecutable.
-if(APPLE)
+if(APPLE AND NOT BA_SIN_ASISTENTE)
     set(BA_MODELO_MAC_DIR "${CMAKE_SOURCE_DIR}/build/modelo-mac/Build/Products/Release")
     if(EXISTS "${BA_MODELO_MAC_DIR}/ba-modelo")
         install(PROGRAMS "${BA_MODELO_MAC_DIR}/ba-modelo" DESTINATION bin/64bit COMPONENT bundle)

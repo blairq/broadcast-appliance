@@ -3,6 +3,7 @@
 #include "control/BotoneraGateway.hpp"
 
 #include "control/Botonera.hpp"
+#include "modulos/Modulos.hpp"
 #include "qr/Qr.hpp"
 #include "sala/Pedido.hpp"
 #include "ui/ConferenceClient.hpp"
@@ -47,6 +48,12 @@ void BotoneraGateway::enviar(const std::string& ruta, const json& cuerpo) {
 
 void BotoneraGateway::evento(const json& ev) {
     const std::string tipo = texto(ev, "tipo");
+    if (!modulos::prendido("botonera")) {
+        if (tipo == "solicitud")
+            enviar("/api/v1/botonera/resolver", {{"solicitud", texto(ev, "solicitud")}, {"estado", "invalido"},
+                                                 {"error", tr("La botonera está apagada en este equipo").toStdString()}});
+        return;
+    }
     if (tipo == "solicitud") {
         const std::string sol = texto(ev, "solicitud");
         const std::string e = bot_.solicitud(sol, texto(ev, "codigo"), texto(ev, "nombre"), texto(ev, "ip"));
@@ -64,6 +71,9 @@ void BotoneraGateway::evento(const json& ev) {
 
 void BotoneraGateway::sincronizar() {
     if (!gw_.online()) return;
+    // Con el módulo apagado, la lista va vacía: el gateway no deja entrar a ninguna tablet
+    // (los emparejamientos quedan guardados acá, para cuando se prenda).
+    if (!modulos::prendido("botonera")) return enviar("/api/v1/botonera/credenciales", {{"dispositivos", json::array()}});
     enviar("/api/v1/botonera/credenciales", {{"dispositivos", bot_.credencialesParaGateway()}});
     // Las solicitudes de emparejamiento son estado del gateway: las que llegaron sin que esta
     // app las oyera (no estaba, o se perdió el evento) se van a buscar.

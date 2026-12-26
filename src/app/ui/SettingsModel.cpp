@@ -66,6 +66,7 @@ constexpr const char* kSecciones[] = {
     QT_TRANSLATE_NOOP("ajustes", "Apariencia"),
     QT_TRANSLATE_NOOP("ajustes", "Sistema y datos"),
     QT_TRANSLATE_NOOP("ajustes", "Capacidad"),
+    QT_TRANSLATE_NOOP("ajustes", "Módulos"),
     QT_TRANSLATE_NOOP("ajustes", "Audio"),
     QT_TRANSLATE_NOOP("ajustes", "Botonera y superficies"),
     QT_TRANSLATE_NOOP("ajustes", "Caras"),
@@ -287,7 +288,7 @@ SettingsModel::SettingsModel(AppRuntime& rt, VentanillaMotor& ventanilla, QObjec
         {"modelo.contexto", "Modelos locales", traducir("ajustes", "Memoria de la charla (contexto)"), "int", {}, 2048, 262144, traducir("ajustes", "tokens"), traducir("ajustes", "Contexto del modelo local de chat (pestaña Asistente, «modelo local»). Más, recuerda más de la charla y usa más memoria de la placa. Rige al volver a arrancarlo."), "live", 32768},
         {"modelo.capasGpu", "Modelos locales", traducir("ajustes", "Capas en la GPU"), "int", {}, 0, 999, "", traducir("ajustes", "999 = todas (lo más rápido). Si la placa se queda sin memoria, bajalo; 0 = solo la CPU. Rige al volver a arrancarlo."), "live", 999},
         // --- Apariencia ------------------------------------------------------------
-        {"ui.previewWidth", "Apariencia", traducir("ajustes", "Ancho de las vistas previas"), "int", {}, 320, 3840, "px", traducir("ajustes", "El tamaño con que se dibujan las vistas previas del programa y las escenas. Más grande se ve mejor y usa más la placa."), "restart", 960},
+        {"ui.previewWidth", "Apariencia", traducir("ajustes", "Ancho de las vistas previas"), "int", {}, 320, 3840, "px", traducir("ajustes", "El tamaño con que se dibujan las vistas previas del programa y las escenas. Más grande se ve mejor y usa más la placa."), "restart", 1280},
         {"ui.theme", "Apariencia", traducir("ajustes", "Tema"), "choice", choices({{"dark", traducir("ajustes", "Oscuro")},{"light", traducir("ajustes", "Claro")}}), 0, 0, "", "", "live", "dark"},
         {"web.tema", "Apariencia", traducir("ajustes", "Tema de las interfaces web"), "choice", opcionesTemaWeb(), 0, 0, "", traducir("ajustes", "El de todas las páginas de control (dashboard, botonera, presidencia, rótulos, corrección): cambia en todos los aparatos sin recargar. También en Servicios → Templates."), "live", "neuro-oscuro"},
         // --- Sistema y datos -------------------------------------------------------

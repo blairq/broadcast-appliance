@@ -297,6 +297,8 @@ class McpCore {
     std::string mapaDeCategorias(const std::string& rol = {}) const;
     void addCategory(const std::string& id, const std::string& title, const std::string& summary);
     void addTool(Tool tool);
+    /// El módulo apagado del que es esa herramienta; "" si existe, o si no existió nunca.
+    std::string moduloApagadoDe(const std::string& herramienta) const;
     void addTopic(HelpTopic topic);
     void addResource(Resource resource);
     void addPrompt(Prompt prompt);
@@ -605,6 +607,9 @@ class McpCore {
     std::string instructions_;
     std::vector<Category> categories_;
     std::deque<Tool> tools_;
+    /// Las que no se registraron por ser de un módulo apagado (también por su nombre viejo) → el módulo.
+    std::map<std::string, std::string> apagadas_;
+    std::set<std::string> categoriasApagadas_;
     /// El registro (herramientas, categorías, temas, recursos, prompts, roles): lo
     /// escribe la interfaz al registrar y lo leen todos los hilos. Recursivo: las
     /// lecturas se llaman entre sí (search → permitida).

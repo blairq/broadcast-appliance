@@ -26,7 +26,9 @@ QString canonica(const QString& pedida, const QVariantMap& titulos) {
                                                 {"Audio y voz", "Voz del sistema"},
                                                 {"Voz del operador", "Voz del sistema"},
                                                 {"pinggy", "Pinggy"},
-                                                {"capacidad", "Capacidad"}};
+                                                {"capacidad", "Capacidad"},
+                                                {"modulos", "Módulos"},
+                                                {"Modulos", "Módulos"}};
     const QString s = pedida.trimmed();
     if (titulos.contains(s)) return s;
     if (const auto it = kAntes.constFind(s); it != kAntes.cend()) return it.value();

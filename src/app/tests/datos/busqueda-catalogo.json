@@ -1866,6 +1866,14 @@
    "consulta": "esta prendido el modo vivo"
   },
   {
+   "herramienta": "modulos_listar",
+   "consulta": "qué módulos del programa están prendidos en este equipo"
+  },
+  {
+   "herramienta": "modulos_poner",
+   "consulta": "apagar un módulo del programa que no uso"
+  },
+  {
    "herramienta": "monitor_asignar",
    "consulta": "fijar el programa en un monitor"
   },
