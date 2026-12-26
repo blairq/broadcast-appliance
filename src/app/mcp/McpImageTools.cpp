@@ -81,6 +81,18 @@ bool feedImage(InterfazMcp& vm, const std::string& key, QImage& out) {
     return frames->latest(QString::fromStdString(key), out, serial) && !out.isNull();
 }
 
+/// Como feedImage, y si a esa vista no la miraba nadie (FrameService::dormida) la despierta y
+/// espera su cuadro, hasta dos segundos. `listo`, en el hilo de la interfaz: false, no hay.
+void feedImageAlDespertar(InterfazMcp& vm, const std::string& key, std::function<void(bool hay, QImage img)> listo, int intentos = 40) {
+    QImage img;
+    const bool hay = feedImage(vm, key, img);
+    if (hay || intentos <= 0 || !static_cast<FrameService*>(vm.frames())->dormida(QString::fromStdString(key)))
+        return listo(hay, img);
+    QTimer::singleShot(50, vm.frames(), [&vm, key, listo = std::move(listo), intentos]() mutable {
+        feedImageAlDespertar(vm, key, std::move(listo), intentos - 1);
+    });
+}
+
 const json kImageProps = {
     {"maxWidth",
      {{"type", "integer"}, {"minimum", 64}, {"maximum", 3840}, {"description", QT_TRANSLATE_NOOP("mcp", "Ancho maximo en px.")}}},
@@ -373,6 +385,8 @@ void McpService::registerImageTools() {
                 std::uint64_t serie = 0;
                 {
                     std::lock_guard<std::mutex> l(mu);
+                    // Dormida (nadie la miraba): lo codificado es de hace rato; leerla la despierta.
+                    if (frames != nullptr && frames->dormida(p.clave)) hechos.erase(p.clave);
                     const auto it = hechos.find(p.clave);
                     if (it != hechos.end() && it->second.ancho == ancho && it->second.calidad == calidad) serie = it->second.serie;
                 }
@@ -473,18 +487,20 @@ void McpService::registerImageTools() {
         t.inputSchema = withImageProps(json{{"key", {{"type", "string"}}}});
         t.inputSchema["required"] = {"key"};
         t.run = [&vm, &rt, &core](const json& a, Done done) {
-            QImage img;
-            if (!feedImage(vm, a["key"], img))
-                return done(
-                    ToolResult::error(ba::i18n::llenar(ba::i18n::traducir("mcp", "Sin imagen en '%1' (nadie publica ese video ahora). feeds_list muestra los validos."),
-                                                       {a["key"].get<std::string>()})));
-            enPool(qApp, [img, a, destino = destinoImagen(core, rt.dataRoot())]() {
-                ToolResult r;
-                r.text(a["key"].get<std::string>() + " (" + std::to_string(img.width()) + "x" +
-                       std::to_string(img.height()) + ")");
-                addImage(r, img, a, 960, destino);
-                return r;
-            }, done);
+            const DestinoImagen destino = destinoImagen(core, rt.dataRoot());
+            feedImageAlDespertar(vm, a["key"], [a, destino, done](bool hay, QImage img) {
+                if (!hay)
+                    return done(
+                        ToolResult::error(ba::i18n::llenar(ba::i18n::traducir("mcp", "Sin imagen en '%1' (nadie publica ese video ahora). feeds_list muestra los validos."),
+                                                           {a["key"].get<std::string>()})));
+                enPool(qApp, [img, a, destino]() {
+                    ToolResult r;
+                    r.text(a["key"].get<std::string>() + " (" + std::to_string(img.width()) + "x" +
+                           std::to_string(img.height()) + ")");
+                    addImage(r, img, a, 960, destino);
+                    return r;
+                }, done);
+            });
         };
         core_.addTool(std::move(t));
     }
@@ -638,9 +654,10 @@ void McpService::registerImageTools() {
             const auto grab = [&rt, &vm, target, maxW](std::function<void(QImage, std::string)> listo) {
                 if (target == "program") return renderAparte(rt, "", maxW, std::move(listo));
                 if (target.find(':') != std::string::npos) {
-                    QImage img;
-                    if (feedImage(vm, target, img)) return listo(img, std::string());
-                    return listo(QImage(), ba::i18n::llenar(ba::i18n::traducir("mcp", "sin imagen en %1"), {target}));
+                    return feedImageAlDespertar(vm, target, [target, listo = std::move(listo)](bool hay, QImage img) {
+                        if (hay) return listo(img, std::string());
+                        listo(QImage(), ba::i18n::llenar(ba::i18n::traducir("mcp", "sin imagen en %1"), {target}));
+                    });
                 }
                 renderAparte(rt, target, maxW, std::move(listo));
             };
@@ -815,16 +832,17 @@ void McpService::registerImageTools() {
                     seguir(img);
                 });
             }
-            QImage img;
-            if (feedImage(vm, fuente, img)) return seguir(img);
-            // Una escena o una fuente por su nombre: se dibuja aparte (no toca
-            // el programa ni la armada).
-            renderAparte(rt, fuente, 1280, [seguir, done, fuente](QImage img, std::string err) {
-                if (img.isNull())
-                    return done(ToolResult::error(ba::i18n::llenar(ba::i18n::traducir("mcp", "Sin imagen en '%1': no es una escena, una fuente ni una "
-                                                                       "clave de feeds_list (%2)."),
-                                                  {fuente, err})));
-                seguir(img);
+            feedImageAlDespertar(vm, fuente, [&rt, seguir, done, fuente](bool hay, QImage img) {
+                if (hay) return seguir(img);
+                // Una escena o una fuente por su nombre: se dibuja aparte (no toca
+                // el programa ni la armada).
+                renderAparte(rt, fuente, 1280, [seguir, done, fuente](QImage img, std::string err) {
+                    if (img.isNull())
+                        return done(ToolResult::error(ba::i18n::llenar(ba::i18n::traducir("mcp", "Sin imagen en '%1': no es una escena, una fuente ni una "
+                                                                           "clave de feeds_list (%2)."),
+                                                      {fuente, err})));
+                    seguir(img);
+                });
             });
         };
         core_.addTool(std::move(t));

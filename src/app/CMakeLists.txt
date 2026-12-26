@@ -2427,6 +2427,12 @@ endif()
     target_compile_definitions(test_sala_grilla PRIVATE BA_QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
     set_target_properties(test_sala_grilla PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
     add_test(NAME test_sala_grilla COMMAND test_sala_grilla)
+    # Lo que nadie mira no se le pide al motor: qué claves se muestran (VideoItem) y la gracia.
+    add_executable(test_vistas_miradas tests/test_vistas_miradas.cpp)
+    target_include_directories(test_vistas_miradas PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_vistas_miradas PRIVATE ba_app_ui ba_app_base Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::Qml Qt6::Quick)
+    set_target_properties(test_vistas_miradas PROPERTIES AUTOMOC ON BUILD_RPATH "${BA_QT_PREFIX}/lib")
+    add_test(NAME test_vistas_miradas COMMAND test_vistas_miradas)
     # La lista genérica de la vista avisa solo las filas y los roles que cambiaron.
     add_executable(test_json_list_model tests/test_json_list_model.cpp)
     target_include_directories(test_json_list_model PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")

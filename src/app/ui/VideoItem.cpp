@@ -203,7 +203,21 @@ VideoItem::VideoItem(QQuickItem* parent) : QQuickItem(parent) {
     }
 }
 
-VideoItem::~VideoItem() { contadores().vivos.fetch_sub(1, kRelajado); }
+VideoItem::~VideoItem() {
+    if (service_ != nullptr && !mirando_.isEmpty()) service_->mirar(mirando_, false);
+    contadores().vivos.fetch_sub(1, kRelajado);
+}
+
+void VideoItem::avisarMirada() {
+    // Lo mismo que decide traer(): sin cuadro todavía, el primero se quiere aunque esté oculto.
+    const QQuickWindow* w = window();
+    const bool seVe = isVisible() && !diminuto() && !minimizada() && w != nullptr && w->visibility() != QWindow::Hidden;
+    const QString ahora = enVista_ && w != nullptr && (image_.isNull() || seVe) ? source_ : QString();
+    if (ahora == mirando_ || service_ == nullptr) return;
+    const QString antes = std::exchange(mirando_, ahora);
+    if (!ahora.isEmpty()) service_->mirar(ahora, true);
+    if (!antes.isEmpty()) service_->mirar(antes, false);
+}
 
 void VideoItem::setSource(const QString& s) {
     if (s == source_) {
@@ -225,6 +239,7 @@ void VideoItem::setSource(const QString& s) {
         dirty_ = true;
         update();
     }
+    avisarMirada();
     traer(true);
 }
 
@@ -255,6 +270,7 @@ void VideoItem::setFillMode(FillMode m) {
 void VideoItem::setEnVista(bool si) {
     if (si == enVista_) return;
     enVista_ = si;
+    avisarMirada();
     emit enVistaChanged();
     // De vuelta en la vista: lo último que haya, sin esperar al próximo cuadro.
     if (si) traer(true);
@@ -312,6 +328,7 @@ void VideoItem::traer(bool sinTurno) {
         dirty_ = true;
         update();
         if (!had) {
+            avisarMirada(); // oculta: ya tiene el primero, no quiere más
             emit hasFrameChanged();
         }
         if (image_.size() != antes) {
@@ -322,12 +339,17 @@ void VideoItem::traer(bool sinTurno) {
 
 void VideoItem::itemChange(ItemChange change, const ItemChangeData& value) {
     QQuickItem::itemChange(change, value);
-    if (change == ItemVisibleHasChanged && value.boolValue) traer(true);
+    if (change == ItemVisibleHasChanged) {
+        avisarMirada();
+        if (value.boolValue) traer(true);
+    }
     if (change == ItemSceneChange) {
         mirarVentana(value.window);
         disconnect(alMinimizar_);
+        avisarMirada();
         if (value.window != nullptr)
             alMinimizar_ = connect(value.window, &QWindow::visibilityChanged, this, [this](QWindow::Visibility v) {
+                avisarMirada();
                 if (v != QWindow::Minimized && v != QWindow::Hidden && isVisible()) traer(true);
             });
     }
@@ -337,6 +359,7 @@ void VideoItem::geometryChange(const QRectF& nuevo, const QRectF& viejo) {
     QQuickItem::geometryChange(nuevo, viejo);
     const bool era = diminuto(viejo.size()), es = diminuto(nuevo.size());
     if (era == es) return;
+    avisarMirada();
     // Diminuto: updatePaintNode suelta la textura. Visible de nuevo: lo último que haya
     // (sin esperar al próximo cuadro, por si la fuente está quieta) y los cuadros que siguen.
     dirty_ = true;

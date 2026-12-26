@@ -678,7 +678,8 @@ void McpService::registerUiTools() {
             for (const QString& k : keys) {
                 QImage img;
                 std::uint64_t serial = 0;
-                const bool live = frames->latest(k, img, serial);
+                // (dormida: tiene imagen, nadie la mira ahora; leerla la despertaría)
+                const bool live = frames->dormida(k) || frames->latest(k, img, serial);
                 if (!live && (k.startsWith("lobby:") || k.startsWith("backstage:") || k.startsWith("registro:")))
                     continue; // los vacios no suman
                 out.push_back(json{

@@ -53,7 +53,9 @@ class VistasYMedicion {
     std::vector<std::string> nombresEnVistas() const;
     bool renderScenePreview(const std::string& canal, motor::Cuadro& out, std::uint64_t& serial);
     void soltarVistasSinMirar(bool on);
-    bool vistasSinMirar() const { return vistasSinMirar_; }
+    /// Le dice al motor (también al que se rearma) cuánto espera una vista que nadie lee antes
+    /// de dormirse: siempre, y antes con calor. BA_VISTAS_SIEMPRE=1: nunca (para comparar el gasto).
+    void aplicarSinMirar();
 
     // --- Capturas -------------------------------------------------------------------------
     void capturarAparte(const std::string& name, int maxWidth, BroadcastEngine::Captura listo, bool soltarla);

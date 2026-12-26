@@ -222,9 +222,9 @@ class ApiMotor {
     virtual ProgramaVideo programaVideo(const std::string& salida = "") const = 0;
     /// El tope de la latencia del estudio (ms; -1 = automático).
     virtual void ponerTopeEstudio(long long ms) = 0;
-    /// La política térmica (F4-05): dormir las vistas del motor que nadie mira (las vistas
-    /// previas, las capturas que quedaron vivas) hasta que alguien las lea. Vale también
-    /// para el motor que se rearme.
+    /// La política térmica (F4-05): dormir ANTES (a los 2 s, no a los 10 de siempre) las vistas
+    /// del motor que nadie mira (las vistas previas, las capturas que quedaron vivas) hasta que
+    /// alguien las lea. Vale también para el motor que se rearme.
     virtual void soltarVistasSinMirar(bool on) = 0;
     /// {latencia_ms, tope_ms, automatico, tarde: [entradas que pasan el tope]}.
     virtual nlohmann::json latenciaEstudio() const = 0;
