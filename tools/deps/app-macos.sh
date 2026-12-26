@@ -241,7 +241,15 @@ hdiutil create -quiet -volname "$NOMBRE" -srcfolder "$STAGE" -fs APFS -format UD
 MONTADO="$STAGE.montado"
 mkdir -p "$MONTADO"
 trap 'hdiutil detach -quiet -force "$MONTADO" 2>/dev/null || true; rmdir "$MONTADO" 2>/dev/null || true; rm -rf "$STAGE"' EXIT
-hdiutil attach -quiet -readonly -nobrowse -mountpoint "$MONTADO" "$DMG" || morir "el .dmg no se puede abrir"
+# Recién armado, macOS a veces no lo abre en el momento (pasó en la Mac de GitHub): se insiste, y
+# sin -quiet, para que quede dicho por qué no.
+intento=1
+until hdiutil attach -readonly -nobrowse -mountpoint "$MONTADO" "$DMG"; do
+    [ "$intento" -lt 5 ] || morir "el .dmg no se puede abrir"
+    log "el .dmg no abrió (intento $intento de 5): otra vez en 10 s"
+    intento=$((intento + 1))
+    sleep 10
+done
 if ! codesign --verify --strict "$MONTADO/$(basename "$APP")"; then
     hdiutil detach -quiet -force "$MONTADO" || true
     rm -f "$DMG"
