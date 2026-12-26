@@ -34,6 +34,7 @@ deps-macos: check-macos-tools deps-qt-host deps-src deps-estaticas-mac deps-lwip
 	@# sin el, el rack funciona con el analizador y el generador.
 	-$(MAKE) deps-lsp-macos
 	$(MAKE) deps-lspdsp-macos
+	tools/deps/llamacpp-lib.sh mac
 
 macos: compilar-mac
 	$(TESTS_CACHE)
