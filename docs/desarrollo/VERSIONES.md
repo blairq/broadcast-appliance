@@ -168,9 +168,20 @@ Tiene README en inglés (`README.md`) y en español (`README.es.md`). El marco c
 `versiones/plantilla/lectura.<idioma>.md` y lo propio, en `versiones/<id>/lectura.<idioma>.md`: el lema, la
 bajada y el cuerpo. El nombre no se escribe: `{{nombre}}` y `{{corto}}` salen de `version.json`.
 
+En la lectura, cada función es un renglón `- (icono) **Título.** Texto`: sale como ficha, con el icono de
+`versiones/plantilla/iconos/` (de Lucide) en los colores de la versión. Los dos idiomas llevan los mismos, en el mismo
+orden. La tabla de plantillas toma las ilustraciones en el orden de `version.json`. `{{trabajo}}` y `{{temas}}` dicen
+dónde van esas imágenes.
+
 Las capturas son del programa andando, no dibujos: `versiones/<id>/docs/screenshots/<idioma>/`, con `splash`
-(la pantalla de carga), `start` (el inicio), `work` (trabajando), `themes` (otro tema) y `page` (la
-página del público, abajo de `work`), en `.jpg`. La que falta en inglés sale en español. En el README, `{{trabajo}}` y `{{temas}}` dicen dónde van; el inicio va siempre arriba.
+(la pantalla de carga), `start` (el inicio), `work` (trabajando), `themes` (los temas) y `page` (la página del
+público), en `.jpg`. Con ellas, `tools/generar/portadas_github.py` hace las imágenes del README: el encabezado, el GIF
+que recorre el programa, la pantalla en uso y los temas. No se guardan acá (pesan) sino en cada repositorio derivado,
+en `docs/art/`: si cambia una captura, un lema o un color, se corre antes de `tools/derivados.py`. Si no se corre, quedan
+las que había.
+
+La página de inicio de la organización es el repositorio `.github`: sale de `versiones/portada/` con
+`tools/derivados.py --portada <carpeta>`. Las frases de las tarjetas están en `versiones/portada/tarjetas.json`.
 
 La pantalla de carga de cada versión sale sola: la imagen es `src/app/qml/interfaces/inicio/<Oficio>/carga.jpg`
 (640 × 840), y los colores, las letras y el lema, los de `<Oficio>.qml` (`lema`, o si no `bajada`). Para mirarla

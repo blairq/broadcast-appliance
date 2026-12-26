@@ -7,24 +7,24 @@ hasta la firma del acta.
 
 ## Qué podés hacer
 
-- **Pegar la lista y recibir en la puerta.** Copiás tu planilla una vez. Cuando llega alguien, lo buscás por
+- (clipboard-list) **Pegar la lista y recibir en la puerta.** Copiás tu planilla una vez. Cuando llega alguien, lo buscás por
   apellido o unidad, lo marcás y le das su código para votar.
-- **Contar como dice tu estatuto.** Por persona, por unidad o por coeficiente; primera y segunda convocatoria; tope
+- (calculator) **Contar como dice tu estatuto.** Por persona, por unidad o por coeficiente; primera y segunda convocatoria; tope
   de poderes; deudores que votan o no; mayoría simple, dos tercios o la que pida cada asunto.
-- **Ver el quórum en vivo.** Sube con cada uno que llega y baja con cada uno que se va. Si se pierde, te avisa.
-- **Usar los micrófonos Bosch de la mesa.** Si tu sala los tiene, al abrirse uno aparece el nombre y la cámara de quien
+- (users) **Ver el quórum en vivo.** Sube con cada uno que llega y baja con cada uno que se va. Si se pierde, te avisa.
+- (mic) **Usar los micrófonos Bosch de la mesa.** Si tu sala los tiene, al abrirse uno aparece el nombre y la cámara de quien
   habla, y siempre podés pasar a mano. Por ahora está probado con un equipo simulado.
-- **Votar con el teléfono, una sola vez cada uno.** Un código QR y un código personal. Quien trae poderes vota por
+- (smartphone) **Votar con el teléfono, una sola vez cada uno.** Un código QR y un código personal. Quien trae poderes vota por
   cada uno. Quien está lejos vota desde su casa, y el que no tiene teléfono, a mano alzada o en la mesa.
-- **Guardar el secreto y poder probarlo.** En una votación secreta nadie ve qué votó otro, y la cuenta no aparece
+- (lock-keyhole) **Guardar el secreto y poder probarlo.** En una votación secreta nadie ve qué votó otro, y la cuenta no aparece
   hasta cerrar. Cada votante recibe un comprobante y puede buscarlo después en la página o en el acta.
-- **Terminar con el acta hecha.** Las horas, los presentes, los poderes, el quórum, cada votación y lo que alguien
+- (file-check) **Terminar con el acta hecha.** Las horas, los presentes, los poderes, el quórum, cada votación y lo que alguien
   pidió que conste. La abrís para imprimir o en Word.
-- **Una carpeta por si alguien la discute.** Junta el acta, la asistencia y las grabaciones con la huella de cada
+- (folder-check) **Una carpeta por si alguien la discute.** Junta el acta, la asistencia y las grabaciones con la huella de cada
   archivo, y una constancia para firmar. Meses después, cualquiera comprueba si algo cambió, sin internet.
-- **Transmitirla solo para los miembros.** Por YouTube, con un enlace que no aparece en las búsquedas. La grabación
+- (radio) **Transmitirla solo para los miembros.** Por YouTube, con un enlace que no aparece en las búsquedas. La grabación
   queda en tu computadora.
-- **Pedir lo que necesitás con tus palabras.** «Cargá el padrón de socios», «¿Quiénes no votaron todavía?». El
+- (sparkles) **Pedir lo que necesitás con tus palabras.** «Cargá el padrón de socios», «¿Quiénes no votaron todavía?». El
   asistente incluido contesta y lo hace.
 
 {{trabajo}}

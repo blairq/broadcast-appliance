@@ -6,26 +6,26 @@ while thirty people wait for you. {{corto}} puts them together. Pick the kind of
 
 ## What you can do
 
-- **Bring in students who are at home.** They open a link in their browser and join with camera and
+- (house) **Bring in students who are at home.** They open a link in their browser and join with camera and
   microphone. They install nothing, and you decide who comes in from the waiting room.
-- **Switch what everyone sees with one click.** You, your PDF, the whole group, or the student who is
+- (layout-grid) **Switch what everyone sees with one click.** You, your PDF, the whole group, or the student who is
   asking. Each view is a thumbnail, so you know what you are about to show.
-- **Take questions without losing the thread.** Students send them and vote for the ones they share. You
+- (messages-square) **Take questions without losing the thread.** Students send them and vote for the ones they share. You
   put a question on screen or dismiss it.
-- **Find out if they got it.** One button asks "Did you get it?" and every student answers on their phone,
+- (circle-check) **Find out if they got it.** One button asks "Did you get it?" and every student answers on their phone,
   without giving a name. The question and the results also go on the projector.
-- **Take attendance without calling names.** Paste the class list once. Students who join from home are marked
+- (clipboard-check) **Take attendance without calling names.** Paste the class list once. Students who join from home are marked
   by themselves; the ones in the room, with one tap. Then copy it for the school office.
-- **Record the class for whoever missed it.** The recording is saved on your computer. You can also stream
+- (video) **Record the class for whoever missed it.** The recording is saved on your computer. You can also stream
   live to YouTube, with a link that does not show up in searches.
-- **Send a single link.** The class has a page with a key: students join, answer, download the materials and see
+- (link) **Send a single link.** The class has a page with a key: students join, answer, download the materials and see
   the homework there. Without the link, the page shows nothing.
-- **Protect the children on camera.** If you stream, their faces go out covered. Mark once whoever must not be
+- (shield) **Protect the children on camera.** If you stream, their faces go out covered. Mark once whoever must not be
   shown and, when they speak from home, only their voice goes out. It is not infallible and does not replace
   permission.
-- **Cover the class instantly.** If something shows that should not, one button turns the stream and the
+- (eye-off) **Cover the class instantly.** If something shows that should not, one button turns the stream and the
   recording black and silent.
-- **Ask for what you need in plain words.** "Build a 40-minute class on the cell", "Prepare a review", "Show
+- (sparkles) **Ask for what you need in plain words.** "Build a 40-minute class on the cell", "Prepare a review", "Show
   another example with a cake". The built-in assistant sets it up.
 
 {{trabajo}}

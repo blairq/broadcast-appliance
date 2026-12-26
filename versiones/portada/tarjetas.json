@@ -1,0 +1,46 @@
+{
+  "portada": {
+    "en": "Ten live studios. One for each kind of gathering.",
+    "es": "Diez estudios en vivo. Uno para cada encuentro."
+  },
+  "maestros": {
+    "en": {"para": "For teachers", "que": "Teach the students in the room and the ones at home, in the same class.", "boton": "See OurClass"},
+    "es": {"para": "Para docentes", "que": "Dales clase a los que están en el aula y a los que están en su casa, a la vez.", "boton": "Ver OurClass"}
+  },
+  "reuniones": {
+    "en": {"para": "For teams", "que": "One link to join, each topic with its time, and the minutes written at the end.", "boton": "See OurMeet"},
+    "es": {"para": "Para equipos", "que": "Un enlace para entrar, cada tema con su tiempo y la minuta escrita al terminar.", "boton": "Ver OurMeet"}
+  },
+  "gobierno": {
+    "en": {"para": "For councils and legislatures", "que": "Agenda, seats, quorum and votes, with the sitting open to the public.", "boton": "See OurCouncil"},
+    "es": {"para": "Para concejos y legislaturas", "que": "Orden del día, bancas, quórum y votos, con la sesión abierta al público.", "boton": "Ver OurCouncil"}
+  },
+  "iglesias": {
+    "en": {"para": "For faith communities", "que": "Lyrics, readings and cameras in order, for those present and those far away.", "boton": "See OurWorship"},
+    "es": {"para": "Para comunidades de fe", "que": "Letras, lecturas y cámaras en orden, para los que están y los que están lejos.", "boton": "Ver OurWorship"}
+  },
+  "asambleas": {
+    "en": {"para": "For co-ops, clubs and condominiums", "que": "Who came, whether there is a quorum, every vote, and the minutes to sign.", "boton": "See OurAssembly"},
+    "es": {"para": "Para consorcios, clubes y cooperativas", "que": "Quién vino, si hay quórum, cada voto y el acta para firmar.", "boton": "Ver OurAssembly"}
+  },
+  "conferencias": {
+    "en": {"para": "For conferences and talks", "que": "Speakers, slides and audience questions, on schedule and on one page.", "boton": "See OurSummit"},
+    "es": {"para": "Para conferencias y charlas", "que": "Oradores, láminas y preguntas del público, a horario y en una sola página.", "boton": "Ver OurSummit"}
+  },
+  "creadores": {
+    "en": {"para": "For streamers and podcasters", "que": "Your game, camera, guests and chat in one window. Choose, test and go live.", "boton": "See OurShow"},
+    "es": {"para": "Para streamers y podcasts", "que": "Tu juego, tu cámara, tus invitados y el chat en una ventana. Elegís, probás y salís.", "boton": "Ver OurShow"}
+  },
+  "deportes": {
+    "en": {"para": "For clubs and leagues", "que": "Scoreboard, replays and the whole tournament bracket, run by one person.", "boton": "See OurMatch"},
+    "es": {"para": "Para clubes y ligas", "que": "Marcador, repeticiones y la llave de todo el torneo, con una sola persona.", "boton": "Ver OurMatch"}
+  },
+  "senaletica": {
+    "en": {"para": "For shops and waiting rooms", "que": "Prices, notices and turn numbers on every TV. Change it once, it changes everywhere.", "boton": "See OurSigns"},
+    "es": {"para": "Para comercios y salas de espera", "que": "Precios, avisos y turnos en todos los televisores. Lo cambiás una vez.", "boton": "Ver OurSigns"}
+  },
+  "actos": {
+    "en": {"para": "For schools and ceremonies", "que": "The programme, the music and every graduate's name on screen, right on time.", "boton": "See OurCeremony"},
+    "es": {"para": "Para escuelas y actos", "que": "El programa, la música y el nombre de cada egresado en pantalla, a tiempo.", "boton": "Ver OurCeremony"}
+  }
+}
