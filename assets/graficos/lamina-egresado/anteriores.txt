@@ -1,0 +1,3 @@
+# Huellas de los grafico.qml de fábrica anteriores (src/app/graficos/DeFabrica.hpp): un proyecto que tiene
+# una copia igual a una de estas recibe la de ahora.
+749cde755a9b225c # 2.1.0: con un cambio al aire la lámina quedaba en blanco

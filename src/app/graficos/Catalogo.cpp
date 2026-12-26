@@ -2,6 +2,7 @@
 // src/app/graficos/Catalogo.cpp — ver Catalogo.hpp
 // ============================================================================
 #include "graficos/Catalogo.hpp"
+#include "graficos/DeFabrica.hpp"
 #include <QCoreApplication>
 #include "diag/Registro.hpp"
 #include "i18n/I18nTexto.hpp"
@@ -67,6 +68,10 @@ QJsonObject losQueConoce(const QString& nombre, const QJsonObject& ficha, const 
 Catalogo::Catalogo(const std::filesystem::path& raizDatos)
     : raiz_(QString::fromStdString((raizDatos / "Graficos").string())) {
     QDir().mkpath(raiz_);
+    // Las copias de fábrica que el proyecto tiene sin tocar y quedaron viejas (con una falla ya arreglada).
+    for (const std::string& g : actualizarDeFabrica(ba::platform::bundleRoot() / "Graficos", raizDatos / "Graficos"))
+        ba::diag::registro().linea(ba::diag::Nivel::Info, "graficos", 0,
+                                   "«" + g + "»: la copia de fábrica del proyecto era de una versión anterior y se actualizó");
 }
 
 QString Catalogo::raiz() const { return raiz_; }

@@ -38,7 +38,11 @@ Item {
     }
 
     width: 1920; height: 1080
-    onNombreChanged: if (hay) entrar.restart()
+    // Un cambio al aire (otro nombre con la lámina puesta) llega con «sinEntrada», y llega DESPUÉS de los valores: el
+    // nombre nuevo ya arrancó la entrada. Si se cortara ahí, la lámina quedaría en el primer cuadro, transparente.
+    // Con «sinEntrada» queda entera y en su lugar, como pantalla-aula y tablero-reunion.
+    onNombreChanged: if (hay && !sinEntrada) entrar.restart()
+    onSinEntradaChanged: if (sinEntrada) { entrar.stop(); lamina.opacity = 1; lamina.corre = 0 }
     ParallelAnimation {
         id: entrar
         running: raiz.hay && !raiz.sinEntrada

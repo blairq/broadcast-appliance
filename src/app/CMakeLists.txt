@@ -698,7 +698,7 @@ if(BA_APP_QT_OK)
     # Los gráficos (el proceso ba-grafico, su catálogo, sus vínculos y el video en un gráfico).
     ba_biblioteca(ba_app_graficos NIVEL 2
         DEPENDE ba_app_base ba_app_comun ba_core ba_motor ba_emisor_pedido ${_ba_w6_gst} nlohmann_json::nlohmann_json Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::Multimedia
-        FUENTES graficos/Catalogo.cpp graficos/Emisor.cpp graficos/GraficoProceso.cpp
+        FUENTES graficos/Catalogo.cpp graficos/DeFabrica.cpp graficos/Emisor.cpp graficos/GraficoProceso.cpp
                 graficos/GraficoSource.cpp graficos/Medios.cpp graficos/VideoEnGrafico.cpp
                 graficos/Vinculos.cpp)
     ba_biblioteca_completa(ba_app_graficos graficos)
@@ -1604,6 +1604,11 @@ endif()
         target_link_libraries(test_graficos_catalogo PRIVATE ba_app_graficos Qt6::Core)
         set_target_properties(test_graficos_catalogo PROPERTIES BUILD_RPATH "${BA_QT_PREFIX}/lib")
         add_test(NAME test_graficos_catalogo COMMAND test_graficos_catalogo)
+        # Las copias de fábrica viejas de un proyecto (graficos/DeFabrica): se actualizan solo si nadie las tocó.
+        add_executable(test_graficos_de_fabrica tests/test_graficos_de_fabrica.cpp graficos/DeFabrica.cpp)
+        target_include_directories(test_graficos_de_fabrica PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+        target_link_libraries(test_graficos_de_fabrica PRIVATE ba_core)
+        add_test(NAME test_graficos_de_fabrica COMMAND test_graficos_de_fabrica)
         # El video en vivo dentro de un gráfico (graficos/VideoEnGrafico): la declaración,
         # la línea de tiempo y el paso al lienzo del motor, sin motor.
         add_executable(test_video_en_grafico tests/test_video_en_grafico.cpp)
