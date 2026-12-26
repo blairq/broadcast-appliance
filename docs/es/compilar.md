@@ -118,7 +118,7 @@ Secuencia completa desde cero, en Linux. Los pasos 1 y 2 se hacen una sola vez.
 ### 1. Clonar e instalar las dependencias de build
 
 ```bash
-git clone https://github.com/blairq/broadcast-appliance.git
+git clone https://github.com/broadcast-appliance/broadcast-appliance.git
 cd broadcast-appliance
 ```
 

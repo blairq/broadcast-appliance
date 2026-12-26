@@ -3,7 +3,7 @@
   "nombre": "Broadcast Appliance Prueba",
   "identificador": "io.github.blairq.broadcastappliance.prueba",
   "paquete": "BroadcastAppliance-Prueba",
-  "repositorio": "blairq/broadcast-appliance",
+  "repositorio": "broadcast-appliance/broadcast-appliance",
   "interfaz": "interfaz/Prueba.qml",
   "excluir": ["agentes", "asamblea", "atencion", "microfonos", "pruebas", "totems"],
   "plantillas": ["clase-hibrida", "webinar"]

@@ -16,14 +16,14 @@
 
 <p align="center">
   <a href="#"><img alt="Beta" src="https://img.shields.io/badge/estado-beta-orange?style=flat-square"></a>
-  <a href="https://github.com/blairq/broadcast-appliance/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/blairq/broadcast-appliance?style=flat-square&label=release&color=ff6a2b"></a>
-  <a href="https://github.com/blairq/broadcast-appliance/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/blairq/broadcast-appliance/total?style=flat-square&label=descargas&color=2ea44f"></a>
+  <a href="https://github.com/broadcast-appliance/broadcast-appliance/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/broadcast-appliance/broadcast-appliance?style=flat-square&label=release&color=ff6a2b"></a>
+  <a href="https://github.com/broadcast-appliance/broadcast-appliance/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/broadcast-appliance/broadcast-appliance/total?style=flat-square&label=descargas&color=2ea44f"></a>
   <a href="#licencia"><img alt="License" src="https://img.shields.io/badge/licencia-GPL--3.0-blue?style=flat-square"></a>
   <br>
   <img alt="Windows" src="https://img.shields.io/badge/Windows-0078D6?style=flat-square&logo=windows&logoColor=white">
   <img alt="macOS" src="https://img.shields.io/badge/macOS-000000?style=flat-square&logo=apple&logoColor=white">
   <img alt="Linux" src="https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black">
-  <a href="https://github.com/blairq/broadcast-appliance/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/blairq/broadcast-appliance/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/broadcast-appliance/broadcast-appliance/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/broadcast-appliance/broadcast-appliance/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 «Armame un evento para mañana a las 19 con dos cámaras y un invitado remoto». Escribís eso, y el asistente incluido
@@ -80,7 +80,7 @@ Están en beta, como el estudio, y sus instaladores están en camino.
 
 ## Inicio rápido
 
-1. **Bajá** el [último release](https://github.com/blairq/broadcast-appliance/releases/latest): `.zip` para Windows,
+1. **Bajá** el [último release](https://github.com/broadcast-appliance/broadcast-appliance/releases/latest): `.zip` para Windows,
    `.dmg` para macOS (Apple Silicon) o `.tar.gz` para Linux.
 2. **Descomprimilo y abrí `BroadcastAppliance`.** No se instala nada en el sistema. En macOS la app no está
    notarizada: la primera vez, abrila una vez y después andá a **Ajustes del Sistema → Privacidad y seguridad** y elegí
@@ -140,7 +140,7 @@ Están en beta, como el estudio, y sus instaladores están en camino.
 ## Compilar desde el código
 
 ```bash
-git clone https://github.com/blairq/broadcast-appliance.git
+git clone https://github.com/broadcast-appliance/broadcast-appliance.git
 cd broadcast-appliance
 make deps        # las dependencias de terceros, fijadas; nada va al sistema
 make compilar    # compila

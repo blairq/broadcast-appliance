@@ -194,11 +194,42 @@ def test_el_repositorio_se_arma_y_conserva_la_base(ident, tmp_path):
     flujo = (d / derivados.WORKFLOW).read_text(encoding="utf-8")
     assert "compilar.yml@abc123" in flujo
     assert (d / "LICENSE").is_file() and not list(d.glob("lectura.*"))
-    for archivo, _ in derivados.IDIOMAS.values():
+    for archivo in derivados.IDIOMAS.values():
         texto = (d / archivo).read_text(encoding="utf-8")
         assert v["nombre"] in texto and "{{" not in texto
         for ruta in re.findall(r'(?:src=|href=|\]\()"?((?!http|#)[^")\s]+)', texto):
-            assert (d / ruta).is_file(), f"{archivo}: {ruta}"
+            # Las de docs/art no están en este repositorio: se revisan cuando se hicieron.
+            if not ruta.startswith("docs/art/") or (d / "docs/art/icons").is_dir():
+                assert (d / ruta).is_file(), f"{archivo}: {ruta}"
+
+
+@pytest.mark.parametrize("ident", DERIVADOS)
+def test_las_imagenes_del_readme_se_conservan(ident, tmp_path):
+    """Sin rehacerlas, armar de nuevo no se las lleva."""
+    if (derivados.VERSIONES / ident / "docs/art").is_dir():
+        pytest.skip("están hechas acá: se copian esas")
+    d = tmp_path / ident
+    derivados.armar(DERIVADOS[ident], d, "v1")
+    (d / "docs/art/en").mkdir(parents=True)
+    (d / "docs/art/en/hero.webp").write_bytes(b"x")
+    derivados.armar(DERIVADOS[ident], d)
+    assert (d / "docs/art/en/hero.webp").read_bytes() == b"x"
+
+
+@pytest.mark.parametrize("ident", DERIVADOS)
+def test_las_dos_lecturas_dicen_lo_mismo(ident):
+    """Las fichas del README van en el mismo orden en los dos idiomas, y cada icono está."""
+    iconos = [re.findall(r"^- \(([\w-]+)\) \*\*", (derivados.VERSIONES / ident / f"lectura.{i}.md").read_text(encoding="utf-8"), re.M)
+              for i in derivados.IDIOMAS]
+    assert iconos[0] and iconos[0] == iconos[1]
+    assert all((derivados.PLANTILLA / f"iconos/{x}.svg").is_file() for x in iconos[0])
+
+
+def test_la_portada_enlaza_a_todas(tmp_path):
+    derivados.portada(tmp_path)
+    for archivo in derivados.IDIOMAS.values():
+        texto = (tmp_path / "profile" / archivo).read_text(encoding="utf-8")
+        assert "{{" not in texto and all(f"github.com/{v['repositorio']}" in texto for v in DERIVADOS.values())
 
 
 @pytest.mark.parametrize("ident", DERIVADOS)
@@ -257,3 +288,10 @@ def test_una_atras_de_otra_en_la_misma_carpeta_no_se_mezclan(tmp_path):
                          and (tmp_path / "p" / a / f.relative_to(origen)).read_bytes() != f.read_bytes()]
             assert not distintos, (v, distintos)
         assert (tmp_path / "b/generado/iconos/broadcast-appliance.png").read_text() == v
+
+
+def test_la_base_no_es_un_derivado_aunque_comparta_la_organizacion():
+    for ident in ("completa", "minima"):
+        v = json.loads((RAIZ / "versiones" / ident / "version.json").read_text(encoding="utf-8"))
+        assert v["repositorio"] == derivados.BASE_REPO
+        assert ident not in DERIVADOS

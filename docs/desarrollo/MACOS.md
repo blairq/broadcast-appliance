@@ -26,7 +26,7 @@ log dice qué fue (se indica abajo cuál).
 ## 2. Traer el código
 
 ```bash
-git clone https://github.com/blairq/broadcast-appliance.git
+git clone https://github.com/broadcast-appliance/broadcast-appliance.git
 cd broadcast-appliance
 git checkout macos-port
 python3 -m venv .venv

@@ -3,7 +3,7 @@
   "nombre": "Broadcast Appliance Mínima",
   "identificador": "io.github.blairq.broadcastappliance.minima",
   "paquete": "BroadcastAppliance-Minima",
-  "repositorio": "blairq/broadcast-appliance",
+  "repositorio": "broadcast-appliance/broadcast-appliance",
   "interfaz": "Minima",
   "excluir": ["asistente", "asamblea", "botonera", "carruseles", "facebook", "historico", "microfonos", "multiview",
               "pantallas_red", "personas", "plugins", "prompter", "pruebas", "publico", "qr", "twitch", "youtube"],

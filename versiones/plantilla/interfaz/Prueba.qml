@@ -1,6 +1,6 @@
 // La ventana de esta versión. Se apoya en Marco (el cierre, los avisos, la alarma, los
 // monitores…) y todo lo que muestra o hace sale de Studio, igual que en la versión completa.
-// Qué hay para usar: https://github.com/blairq/broadcast-appliance/blob/master/docs/desarrollo/VERSIONES.md
+// Qué hay para usar: https://github.com/broadcast-appliance/broadcast-appliance/blob/master/docs/desarrollo/VERSIONES.md
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
